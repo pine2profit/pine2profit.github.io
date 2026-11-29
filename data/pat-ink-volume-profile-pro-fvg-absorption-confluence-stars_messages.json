@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "pat-ink-volume-profile-pro-fvg-absorption-confluence-stars",
+  "title": "Pat Ink Volume Profile Pro - FVG, Absorption, Confluence Stars",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-28",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "patricknicht64",
+  "tvUrl": "https://www.tradingview.com/script/EQAtx6ZI-Pat-Ink-Volume-Profile-Pro-FVG-Absorption-Confluence-Stars/",
+  "cycleStart": "2026-11-28",
+  "reason": "not tradeable: no plot, alertcondition or alert(); every mark is a drawing that a TradingView alert cannot watch"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator (version 3.2) on CRYPTO:BTCUSD, 1D; the chart here is the same coin on Binance spot, BTCUSDT 1D, over the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T00:00Z]]. The script itself says \"No signals\" (line 18) and its description says \"No buy or sell marks, you trade yourself\": nothing in it can be turned into an alert (A2), so there is no rule, no trade and nothing to compare across timeframes. On a 1D chart the script reads 30-minute candles for its buy and sell volume (line 208).\n**Holding time** and **frequency**: none — the script produces no trades.\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's BTCUSD on Binance spot) |\n| expected hold | no trades |\n| expected signals per month | none that an alert can watch |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "An anchored volume profile with order-flow context. Every output is a drawing — boxes, lines, labels, polylines and a table — and all of it is drawn on the last bar (line 528); the script has no `plot`, no `alertcondition` and no `alert()`. Buy and sell volume per candle comes from lower-timeframe candles through `request.security_lower_tf` (lines 206–222), and from it the profile, the delta per row and two kinds of events: absorption, a candle with at least 1.5× the average delta and 0.8× the average volume that closes against its delta (lines 264–295), and aggression, a candle with 2× the average delta that closes with it (lines 296–344). Stars mark prices where a profile level, an open gap and an unbroken absorption meet, with the share of past visits that held (lines 481–521); a traffic light tells how far price is from the nearest stars (line 520). The volume profile and the delta put the script in the volume group.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| POC, VAH / VAL, HVN / LVN of the anchored range | 187–204, 522+ | level | where the market traded |\n| delta per row | 206–222, 686–692 | colour | buyers vs sellers at a price |\n| fair value gaps until filled | 223–263 | level | open imbalance |\n| absorption line below / above a candle | 264–295, 742 | event (drawing) | sellers / buyers absorbed |\n| aggression ▲ / ▼ with review | 296–344, 862 | event (drawing) | one side pushed through |\n| prior day / week levels, naked POCs | 357–480 | level | reference prices |\n| confluence stars with hit rate | 481–521 | level | several reasons at one price |\n| traffic light | 520 | table | in the zone / near / far |\n| category | indicator · volume |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert on an indicator can only watch its plots, its `alertcondition` calls or its `alert()` calls, and this script has none of them; its marks are boxes, lines and labels, which an alert cannot watch. Absorption and aggression are decided on closed bars (`barstate.isconfirmed`, lines 276 and 324), so they would be final at bar close, but they exist only as drawings. The profile, the stars and the traffic light are recomputed on every new last bar (line 528) and change as the range grows. No rewording helps: \"the close crossed the POC\" needs the POC as a plot. Using any of these marks means changing the author's code, which this audit does not do, so the script is not tradeable through alerts. For example, on the last bar [[t:2026-11-27T00:00Z@59923.1]] the whole profile is drawn anew from the range up to that bar.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| absorption (bullish / bearish) | lines 276–288, drawn as a line | not possible: no plot, alertcondition or alert() |\n| aggression ▲ / ▼ | line 324, drawn as a label | not possible |\n| price at a star / POC / VAH / VAL | drawn on the last bar | not possible |\n| traffic light \"IN THE ZONE\" | table cell (line 520) | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal and no plot, so the comparison of cut histories has nothing to compare and was not run. From the code: the profile, its levels, the stars with their hit rates and the traffic light are drawn on the last bar (line 528) from the whole anchored range, so on a past bar they show what the range looks like now, not what it looked like then — by design, they are context, not signals. Absorption and aggression are fixed at the close of their bar, but they rest on `request.security_lower_tf` (line 209): when lower-timeframe candles are not available for an old bar, the candle's own direction is used instead (lines 210–222), so the same past bar can be classified differently depending on how far back the lower-timeframe history reaches. No `request.security` with lookahead, no `varip`, no `timenow`. The last bar of the chart: [[t:2026-11-27T00:00Z@59923.1]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no plot and no alertable output |\n| delay to final value | absorption / aggression: bar close; profile and stars: redrawn every bar |\n| code findings | line 528: everything drawn on the last bar; line 209: `request.security_lower_tf`, fallback to candle direction without intrabars |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no output an alert can watch, so the rule has nothing to trade over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T00:00Z]] or any other window. Without at least 30 trades over 12 months there is no basis for money figures, which is why blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D (author: CRYPTO:BTCUSD 1D) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO** — not through its alerts: the script has no plot, `alertcondition` or `alert()`, so nothing it shows can trigger an order, and there is nothing to test over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T00:00Z]]. It is a context tool the author asks to read by eye (\"you trade yourself\").\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (no plot / alertcondition / alert()) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. There is no signal to put money behind: every reading of this script — profile levels, stars, absorption — is a judgement the trader makes by eye, and the audit cannot tell how good that judgement would be. Whatever result someone gets with it would be theirs, not the script's.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version in which at least one signal — for example absorption or \"price in a confluence zone\" — is exposed as an `alertcondition`, an `alert()` or a plot and is final at bar close; that version then gets a full first iteration with blocks B and C. The weekly follow-up checks the published version (now 3.2).\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable signal final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-28 and the chart ends with bar [[t:2026-11-27T00:00Z@59923.1]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with an alertable signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| published version | 3.2 |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  }
+ ]
+}

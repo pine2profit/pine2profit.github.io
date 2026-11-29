@@ -1,0 +1,30 @@
+{
+ "head": {
+  "id": "btc-swing-flow",
+  "title": "BTC Swing Flow",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-11-28",
+  "market": "BTCUSDT",
+  "timeframe": "1M",
+  "author": "HAYUB83",
+  "tvUrl": "https://www.tradingview.com/script/1I98cpG8-BTC-Swing-Flow/",
+  "cycleStart": "2026-11-28",
+  "reason": "cannot be evaluated: every signal needs TradingView's volume footprint (request.footprint), which PyneCore does not have"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on CRYPTO:BTCUSD, 1M; the same coin on Binance spot is BTCUSDT, shown here as the last 12 monthly bars [[range:2025-11-01T00:00Z..2026-10-01T00:00Z]].\n\n**What it computes.** The script keeps a regime: bullish, bearish or none (lines 609–650). It draws the regime as a cloud between the 20-bar high and low (lines 433–434, 659–681) around a \"balance\" line. The balance line is the volume-weighted point of control of the last 20 bars (lines 440–448). The regime flips on breaks of recent highs and lows only when order flow agrees. Order flow means buy-minus-sell volume over 5 and 20 bars, stacked imbalances and absorption at the bar's wicks (lines 249–353, 489–590). The two tradeable signals are the alerts \"Bullish Swing\" and \"Bearish Swing\" (lines 723–733). They fire on a confirmed bar when the regime flips (lines 711–721).\n\n**Why it cannot be evaluated.** All the order-flow inputs come from one call, `request.footprint(rowTicks, 70, 300)` (line 124). It returns the bar's volume footprint: buy and sell volume by aggressor for every price row, the point of control and the imbalances. TradingView builds the footprint from tick data, and PyneCore has only OHLCV bars. Its `request.footprint` returns na (pynecore/lib/request.py, lines 315–332).\n\nThe script's `ready` flag (lines 458–466) needs a valid footprint on the current bar and on each of the last 20 bars. When `ready` is false the regime is set to 0 (lines 619–620), so neither alert can fire.\n\n**The run.** The generated Python was run on BTCUSDT with the higher-timeframe filter off: 1M (58 bars, 2022-01 → 2026-10), 1D (1,004 bars) and 4h (4,932 bars). The regime was 0 on every bar, the balance line was never drawn and no alert fired; the last monthly bar is [[t:2026-10-01T00:00Z@77582]]. By the script's own `not na(fp)` guard (line 159), a TradingView account without footprint data would see the same empty chart; this was not measured.\n\n**Why no substitute.** A footprint could be approximated from Binance's taker-buy volume of 1-minute bars. That is not TradingView's footprint, which uses tick-level rows of about $675 on 1M and $50 on 4h, with imbalances at 300%. So the result would not describe this script, and none was built. Without the script's own signals there is no rule, no trade and no money figure.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Bullish Swing / Bearish Swing (alerts) | 723–733 | event | regime flip on a confirmed bar |\n| swing cloud: Upper / Lower Boundary | 659–681 | line / colour | the current regime and its range |\n| Balance Line | 683–689 | line | footprint point of control, volume-weighted over 20 bars |\n| volume candle colours | 697–705 | colour | high and extreme relative volume |\n| what is missing | 124 | data | `request.footprint`: na in PyneCore, so `ready` is false and the regime stays 0 |\n| category | indicator · trend |  |  |"
+  }
+ ]
+}

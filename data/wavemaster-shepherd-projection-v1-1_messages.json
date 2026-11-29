@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "wavemaster-shepherd-projection-v1-1",
+  "title": "WaveMaster Shepherd Projection v1.1",
+  "kind": "indicator",
+  "subcategory": "correlation",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-28",
+  "market": "SOLUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "WaveMaster777",
+  "tvUrl": "https://www.tradingview.com/script/8Szhu9eN-WaveMaster-Shepherd-Projection-v1-1/",
+  "cycleStart": "2026-11-28",
+  "reason": "not tradeable: a price projection drawn on the last bar, with no plot, alertcondition or alert()"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:SOLUSDT, 1D — a pair Binance spot trades directly, so the chart here is SOLUSDT 1D over the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T00:00Z]]. The script answers \"if the shepherd (by default BINANCE:BTCUSDT) reaches a target price (by default 70,000), where would this chart be?\" (lines 33–39) and draws the answer as a box to the right of the last candle. Nothing in it can be turned into an alert (A2), so there is no rule, no trade and nothing to compare across timeframes.\n**Holding time** and **frequency**: none — the script produces no trades.\n\n| metric | value |\n|---|---|\n| run on | 1D, SOLUSDT (the author's market) |\n| expected hold | no trades |\n| expected signals per month | none that an alert can watch |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script reads the shepherd's close on the chart's timeframe through `request.security` (line 92) and, over a rolling 100 bars, measures the correlation and the beta of the chart symbol against it, from log prices and from log returns (lines 94–110). From the user's target price for the shepherd it projects the chart's price four ways — anchored, fair value on the regression line, return beta, and 1:1 ratio (lines 112–116) — and on the last bar draws a box from the lowest to the highest projection, an average line, price labels and a header with the correlation and beta (lines 136–190). Every output is a line, label or box; there is no `plot`, `alertcondition` or `alert()`. None of the subcategory keys fits — it is a correlation and beta calculator against another symbol, not a level, trend or volume tool — so it gets the new key `correlation`.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| projection box Min–Max with the Avg line | 112–116, 136+ | level (drawing) | where this chart would be if the shepherd reached the target |\n| price labels with % from the current price | 119–121, 136+ | level (drawing) | the size of the projected move |\n| header: shepherd, correlation, β | 136+ | text | how much to trust the projection (corr > 0.8) |\n| category | indicator · correlation |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert on an indicator can only watch its plots, its `alertcondition` calls or its `alert()` calls, and this script has none of them; the box, lines and labels are drawn only on the last bar (line 136), which an alert cannot watch. More basically, the script has no event: it answers a what-if question for a target price the user types in, and the answer does not say when to buy or sell. The script is therefore not tradeable through alerts. For example, on the last bar [[t:2026-11-27T00:00Z@71.66]] the projection box is drawn anew for the target of 70,000 on BTCUSDT.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| projected price range | lines 112–116, drawn on the last bar | not possible: no plot, alertcondition or alert(); no event |\n| correlation / β header | drawn on the last bar | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal and no plot, so the comparison of cut histories has nothing to compare and was not run. From the code: the shepherd's close comes from `request.security` on the chart's own timeframe without `lookahead` (line 92); correlation, beta and the projections are recomputed on every bar from the last 100 bars and drawn only on the last bar (line 136), so the box always shows the present calculation and moves as new bars arrive — by design. No `varip`, no `timenow`. The last bar of the chart: [[t:2026-11-27T00:00Z@71.66]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no plot and no alertable output |\n| delay to final value | none: the projection is redrawn on every last bar |\n| code findings | line 92: `request.security` on the chart timeframe, no lookahead; line 136: drawn on the last bar |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no output an alert can watch, so there is nothing to trade over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T00:00Z]] or any other window. Without at least 30 trades over 12 months there is no basis for money figures, which is why blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | SOLUSDT 1D (the author's) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO** — not through its alerts: the script has no plot, `alertcondition` or `alert()`, and no event at all — it projects a price for a target the user chooses — so there is nothing to test over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T00:00Z]].\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (no plot / alertcondition / alert(); no event) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. A projection from a typed-in target says nothing about when the shepherd will get there or whether it will; any trade built on it rests on the trader's own forecast, which the audit cannot measure from this script.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a signal — for example \"price is below the fair-value line by more than one residual σ\" — exposed as an `alertcondition`, an `alert()` or a plot and final at bar close; that version then gets a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable signal final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-28 and the chart ends with bar [[t:2026-11-27T00:00Z@71.66]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with an alertable signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  }
+ ]
+}

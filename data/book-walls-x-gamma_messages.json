@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "book-walls-x-gamma",
+  "title": "Book Walls x Gamma",
+  "kind": "indicator",
+  "subcategory": "options",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-29",
+  "market": "BTCUSDT",
+  "timeframe": "4h",
+  "license": "MPL-2.0",
+  "author": "FOCSAL",
+  "tvUrl": "https://www.tradingview.com/script/0B2hdH6o-Book-Walls-x-Gamma/",
+  "cycleStart": "2026-11-29",
+  "reason": "not tradeable: draws a pasted snapshot of order-book walls and options gamma levels on the last bar, with no plot, alertcondition or alert()"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P, 4h. That is a perpetual contract; the same coin on Binance spot is BTCUSDT, so the chart here is BTCUSDT 4h over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T20:00Z]].\n\nOn the last bar the script draws Binance futures order-book walls next to dealer gamma levels from Deribit options, plus a table. All of it comes from a text string the user pastes into the \"Data\" input (line 16). The author computes that string outside TradingView. It is the third script of this design by the same author, after \"Options OI Profile\" and \"Options Positioning\". Nothing in it can be turned into an alert (A2), so there is no rule, no trade and nothing to compare across timeframes.\n\n**Holding time** and **frequency**: none, because the script produces no trades.\n\n| metric | value |\n|---|---|\n| run on | 4h, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| expected hold | no trades |\n| expected signals per month | none that an alert can watch |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "On the last bar (line 54) the script deletes everything it drew before. It then splits the \"Data\" string into entries separated by `;` and fields separated by `|` (lines 85–133). It draws each kind of entry differently:\n\n- **K, order-book wall:** a green (bid) or red (ask) band whose opacity follows its strength.\n- **O, thin part of the book:** a grey dotted zone.\n- **L, gamma level:** a dotted line for the call wall or put wall, or a yellow dashed line for the gamma flip.\n- **C, confluence:** an orange line with ◆ where a book wall and a gamma level meet.\n- **S, window start:** where the bands begin.\n\nA table lists the rows of the string (lines 151–160). From the chart itself the script reads only ATR(14) and the range of the last 60 bars, and only to space the labels (lines 50–52, 138–140). Every number on the chart is text from the string. With the default empty input it draws only an empty table frame.\n\nEvery output is a box, line, label or table cell; there is no `plot`, `alertcondition` or `alert()`. Like the author's other two scripts, it gets the subcategory key `options`.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| order-book wall bands (bid / ask) | 97–110 | level (drawing) | resting size in the futures book |\n| thin-book zone | 111–115 | level (drawing) | where the book is thin |\n| call wall / put wall / gamma flip lines | 116–125 | level (drawing) | dealer gamma estimate |\n| confluence line ◆ | 126–133 | level (drawing) | book wall and gamma level at one price |\n| table: nearest walls, confluences, gamma levels | 151–160 | text | taken verbatim from the pasted string |\n| category | indicator · options |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert on an indicator can only watch its plots, its `alertcondition` calls or its `alert()` calls, and this script has none of them. The bands, lines and labels are drawn only on the last bar (line 54), and an alert cannot watch drawings.\n\nMore basically, the script has no event: its picture changes only when the user pastes a new string, not when a bar closes. The author says the same: \"Resting orders can be pulled; dealer positioning is an estimate. This is an educational visualization, not a trading signal.\" The script is therefore not tradeable through alerts. For example, on the last bar [[t:2026-11-28T20:00Z@59373.3]] the walls are whatever string was pasted last; with the default empty input nothing is drawn.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| book walls, gamma levels, confluences | lines 97–133, drawn on the last bar from the pasted string | not possible: no plot, alertcondition or alert(); no event |\n| table rows | text of the pasted string (lines 151–160) | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal and no plot, so the comparison of cut histories had nothing to compare and was not run.\n\nFrom the code: on every last bar the script deletes all its boxes, labels and lines and redraws them from the input string (lines 54–62). The picture therefore has no history at all. It shows one snapshot whose time is printed in the table, and it does not update by itself. The bands are drawn back to the start of the order-book window given in the string (lines 64–72), so they cover past bars although the data is from one moment. There is no `request.security`, `varip` or `timenow`.\n\nA run of the generated Python on BTCUSDT 4h, once with an empty string and once with a test string, finished on all 4,938 bars with no plot output. The last bar of the chart is [[t:2026-11-28T20:00Z@59373.3]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no plot and no alertable output |\n| delay to final value | none: the drawing is a pasted snapshot redrawn on the last bar |\n| code findings | lines 54–62: everything redrawn on the last bar; lines 64–72: bands drawn back to the data window's start |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never. The script has no output an alert can watch, so there is nothing to trade over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T20:00Z]] or any other window. With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 4h (the author's BTCUSDT.P on Binance spot) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script has no plot, `alertcondition` or `alert()`, and no event at all: it draws an order-book and options snapshot that the user pastes by hand, so there is nothing to test over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T20:00Z]].\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (no plot / alertcondition / alert(); no event) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The script shows where resting orders and estimated dealer gamma sat at the moment the string was made. As the author notes, resting orders can be pulled. It gives no entry or exit, and any trade built on it rests on the trader's own reading of the levels, which the audit cannot measure from this script.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a signal that is exposed as an `alertcondition`, an `alert()` or a plot and is final at bar close. An example would be \"price closes back above a confluence level\". The data for such a signal would also have to come from a source a script can read on every bar, not from a pasted snapshot. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable signal final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-29 and the chart ends with bar [[t:2026-11-28T20:00Z@59373.3]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with an alertable signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  }
+ ]
+}

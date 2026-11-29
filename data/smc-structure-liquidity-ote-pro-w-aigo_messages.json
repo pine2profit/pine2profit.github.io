@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "smc-structure-liquidity-ote-pro-w-aigo",
+  "title": "SMC Structure, Liquidity & OTE Pro [W.AIgo]",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "NO",
+  "main": -7787,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -1181,
+   -261
+  ],
+  "iterations": 1,
+  "updated": "2026-11-28",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "win1081402",
+  "tvUrl": "https://www.tradingview.com/script/HQd6Ak5N/",
+  "cycleStart": "2026-11-28",
+  "percentile": 11,
+  "reason": "12 months −$7,787; 0/10 markets positive; below 894 of 1,000 random-entry runs"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BITSTAMP:BTCUSD, 30m; every number below is computed on the same coin on Binance spot, BTCUSDT. On 30m the rule produced 120 closed trades in the last 12 months, above the 30-trade minimum, so the author's 30m is the timeframe for every answer below (run run_f76b22e1). The other timeframes are for reference; none is chosen as the \"best\".\n**Holding time.** The median trade lasts 54 bars (27 h); 80% of trades close within 104 bars (52 h); 42.5% close within a day and 98.3% within a week (run run_c0648d0e). Hold is **days**. A trade of typical length: [[trade:111]].\n**Frequency.** 10.1 entries per month over the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]]; the quietest full months had 7 (2025-12 and 2026-10), the busiest 13 (2026-03).\n\n| timeframe | net $ 12m | trades/month | median hold |\n|---|---|---|---|\n| 15m | −$9,638 | 21.1 | 50 bars · 12.5 h |\n| 30m (author) | −$7,787 | 10.0 | 54 bars · 27 h |\n| 1h | −$1,187 | 5.2 | 53.5 bars · 53.5 h |\n| 4h | −$1,951 | 1.2 | 62 bars · 10.3 days |\n| 1D | −$3,234 | 0.1 | 1 trade, 162 days |\n\n| metric | value |\n|---|---|\n| run on | 30m (author's timeframe), BTCUSDT (the author's BTCUSD on Binance spot) |\n| expected hold | 27 h median, 52 h p80 → days |\n| expected signals per month | 10.1 |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A Smart Money Concepts map with no `plot` at all: everything is drawn with boxes, lines, labels and a table, and the signals exist only as 13 `alertcondition` calls (lines 1378–1390). A stroke engine merges inside bars and confirms swing points at least 5 merged bars apart and 1.2 ATR in amplitude (lines 264–456); the swings become the structure targets and the protected \"strong\" high and low (lines 457–771). A close beyond the target in the trend's direction is a BOS, a close beyond the protected anchor against it is a CHoCH that flips the structure (lines 772–917). In a bullish structure the dealing range runs from the protected low to the impulse high, and the OTE pocket is its 61.8–70.5% retracement (lines 1143–1151); \"Bullish OTE Entry\" is the first bar that reaches into that pocket (lines 1157–1166). Order blocks, breakers, FVG / IFVG and liquidity pools are drawn zones with their own tap and sweep alerts; an HTF bias from `request.security` feeds only the dashboard (lines 260, 1273, 1338).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Bullish / Bearish OTE Entry | 1161–1162, 1379–1380 | event | in a bullish (bearish) structure, the retrace into the discount (premium) OTE pocket |\n| OTE Zone Entry (Any) | 1378 | event | either of the two |\n| Bullish / Bearish BOS, CHoCH | 772–917, 1381–1384 | event | structure continuation / change |\n| IDM swept, BSL / SSL swept | 1385–1387 | event | liquidity taken before a reaction |\n| IFVG inversion, Demand / Supply OB tap | 1388–1390 | event | reaction at a zone |\n| OB, BB, FVG, IFVG, EQH / EQL, P/D ruler | 578–1141, 1168–1232 | level | reaction areas |\n| HUD with HTF bias and score | 1233–1376 | table | context |\n| category | indicator · structure |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The entry the author describes — \"in bullish structure, wait for price to retrace below EQ 50% into Discount or the OTE pocket\" — is the alert \"SMC · Bullish OTE Entry\" (`evOteBull`, lines 1161, 1379). It fires when the structure is bullish, the bar reaches into the pocket, the bar did not itself break structure, and the price was outside the pocket on the previous closed bar (lines 1158–1166); the \"was inside\" state is updated only on confirmed bars, so the event is final at bar close. The author's default trigger is \"Wick Touch (Realtime)\", meant for a \"Once Per Bar\" alert inside the bar; here the alert is placed \"Once Per Bar Close\" and the order fills at the next open — the rule adds `barstate.isconfirmed` to both orders, which changes nothing on historical bars. Example: the bullish OTE entry on bar [[t:2026-10-11T21:00Z@83444.91]] (close 83,444.91) opened [[trade:111]] at the next open, 83,444.91; a bearish OTE entry on 2026-10-13 01:00 closed it at the next open, 82,081.87, −$189.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: Bullish OTE Entry | `evOteBull` (line 1161) | condition \"SMC · Bullish OTE Entry\", Once Per Bar Close |\n| exit: Bearish OTE Entry | `evOteBear` (line 1162) | condition \"SMC · Bearish OTE Entry\", Once Per Bar Close |\n| not used: the wick trigger inside a bar | `useWickOte` (line 1157) | Once Per Bar, fills before the close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories cut at different bars and its trades up to the cut were compared with the full run: 19,153 trade comparisons, 0 differences. The script has no plots, so for the signals themselves the two OTE events were exported through two `plot` lines added to a scratch copy of the rule: on all 200 cuts 136,133 signal comparisons, 0 differences (run run_efa573e0) — 0% changed after the fact, final at bar close. For example, the history cut at [[t:2026-08-30T06:30Z@78280.34]] holds the same signals and trades as the full run. In the code: `request.security` with `lookahead_off` (line 260) and pivots with an 8-bar right side (lines 242–243) live in the HTF bias, which feeds only the dashboard; structure breaks are evaluated under `barstate.isconfirmed` (line 773); `barstate.islast` (lines 1168, 1337) only lays out labels and the HUD; no `varip`, `timenow` or negative plot offsets.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars |\n| code findings | line 260: `request.security`, `lookahead_off`, dashboard only; lines 242–243: HTF pivots with a right side, dashboard only; line 773: structure on confirmed bars |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 30m the rule entered 121 times in the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]], 10.1 per month — 120 closed trades and one position still open (run run_c0648d0e). For a timeframe finer than 1h the whole history of this project is the same 12 months (17,520 bars). That is enough data for a verdict.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m (author: BITSTAMP:BTCUSD 30m) |\n| signals per month | 10.1 |\n| last 12 months | 121 entries, 120 closed |\n| whole history | the same 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "Main rule: go long on the \"SMC · Bullish OTE Entry\" alert, filled at the next bar's open; exit on the \"SMC · Bearish OTE Entry\" alert, at the next bar's open. No stop and no target: the author describes where to enter but not how to leave, and the opposite OTE alert is the script's opposite signal. Long only: the account is a spot account, so a bearish OTE entry closes the long and does not open a short; bullish OTE entries while a position is open are ignored. Alternative (not computed): the same entry with the exit on \"SMC · Bearish CHoCH\" (line 1384). The rule is the author's code with the declaration changed to `strategy()` and two orders appended; its trades are the markers on the chart, for example [[trade:111]].\n\n| metric | value |\n|---|---|\n| rule | long on Bullish OTE Entry, exit on Bearish OTE Entry |\n| entry | `evOteBull` on a closed bar → next bar's open |\n| exit | `evOteBear` on a closed bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "Class — crypto spot, taker: commission 0.10%, half spread 0.01% and slippage 0.02% on each side, 0.13% per side, i.e. $13 on entry and $13 on exit at $10,000 notional. They are charged by the backtest engine as a 0.13% commission on every fill. Over the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] that is −$3,114 on 120 trades (run run_c0648d0e); before costs the rule lost $4,673. Execution delay — 1 bar: the alert fires at bar close and the order fills at the next open. The author's script is an indicator and carries no costs of its own.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Fixed $10,000 notional per trade, no leverage, no compounding, at most one position at a time. The rule declares a $1,000,000 initial capital only so that the order size stays at $10,000 after losses; every dollar figure below is the result on the $10,000 traded. There is no 1%-risk variant because the rule has no stop.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "For 30m the whole history of this project is the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] (BTCUSDT 30m): the rule closed 120 trades for −$7,787 after costs (run run_c0648d0e). The most profitable trade — [[trade:93]] 2026-08-19 → 2026-08-23, entry 64,488.00, exit 77,227.91, +$1,947; the worst — [[trade:19]] 2026-01-30 → 2026-02-02, entry 83,385.68, exit 75,703.59, −$946. The cumulative result never rose above zero, so the maximum drawdown on closed trades equals the loss, $7,787. One more position is open: [[trade:121]].\n\n| metric | value |\n|---|---|\n| net $ | −$7,787 |\n| trades | 120 closed, 1 open |\n| average trade | −$65 |\n| winners | 33.3% |\n| max drawdown | $7,787 |\n| period | 2025-11-28 → 2026-11-28 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the last 12 months",
+   "md": "Window [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]]: 120 closed trades, −$7,787 after costs (run run_c0648d0e). The first trade of the window — [[trade:1]] 2025-11-28 → 2025-11-29, entry 92,250.00, exit 90,806.53, −$182. The parameters are the script's defaults; nothing was fitted on these bars. On 30m this window is also the whole history, so the figures match C1.\n\n| metric | value |\n|---|---|\n| net $ | −$7,787 |\n| trades | 120 |\n| average trade | −$65 |\n| winners | 33.3% |\n| max drawdown | $7,787 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, last 12 months",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, 30m, same rule code, same costs, same 12 months as the window [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] of C2, with 3 months of warm-up; each market gets its own 4h bars for the dashboard's `request.security` (run run_ee8ebfa6). 0 of 10 markets are positive after costs.\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$5,067 | 108 |\n| SOLUSDT | −$8,040 | 115 |\n| BNBUSDT | −$5,012 | 139 |\n| XRPUSDT | −$4,731 | 131 |\n| ADAUSDT | −$3,076 | 108 |\n| DOGEUSDT | −$8,222 | 129 |\n| AVAXUSDT | −$4,883 | 113 |\n| LINKUSDT | −$2,189 | 125 |\n| LTCUSDT | −$8,558 | 123 |\n| DOTUSDT | −$6,622 | 117 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "1,000 runs with entries placed at random on flat bars with probability p = 120 / 8,812 flat bars = 0.0136 per bar and the same exit on the bearish OTE entry, over the window [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] (run run_870f088e). The random runs made 129.5 trades on average against the rule's 120. The rule's −$7,787 is below 894 of 1,000 random runs: percentile 11. The random median is −$5,631, the middle 90% of random runs lies between −$8,464 and −$2,728, and 0 of 1,000 are positive. Buy & hold on $10,000 over the same 12 months: −$3,439 (91,333.94 → 59,923.10).\n\n| metric | value |\n|---|---|\n| rule | −$7,787 |\n| random median | −$5,631 |\n| rule percentile | 11 |\n| buy & hold | −$3,439 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the last 12 months 11 of 12 months were losing (run run_c0648d0e); the first three days of the window, 2025-11-28 to 2025-11-30, closed one trade for −$182 and are not counted as a month. Worst month 2026-11: −$2,227 [[range:2026-11-01T00:00Z..2026-11-27T23:30Z]] — it contains [[trade:119]] −$823, [[trade:117]] −$599 and [[trade:120]] −$366. The only positive month, 2026-08: +$1,786. The longest losing streak is 8 trades; the cumulative result never rose above zero, so the drawdown lasted the whole 365 days, from the first trade [[trade:1]] to the end of the window.\n\n| metric | value |\n|---|---|\n| losing months | 11 of 12 |\n| worst month | 2026-11 −$2,227 |\n| losing streak | 8 trades |\n| longest drawdown | 365 days |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "12-month net on BTCUSDT 30m over [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] under changed conditions, with the number of trades in brackets (run run_01cebe97; the 2-bar delay is recomputed from the fills of run run_c0648d0e, and the same formula without the shift gives −$7,787.08 against PyneCore's −$7,787.06). Every numeric input was shifted by −30% and +30%, one at a time and all together, integers rounded, within the input's limits. Only three inputs move the signal at all — the swing amplitude and the two OTE bounds — and none of them, nor anything else, turns the result positive: the best variant is all inputs +30%, −$6,322 on 94 trades.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$7,787 (120) | — |\n| costs ×2 | −$10,901 (120) | yes |\n| Min Swing Amplitude 1.2 → 0.84 | −$7,575 (122) | yes |\n| Min Swing Amplitude 1.2 → 1.56 | −$7,146 (117) | yes |\n| OTE Start 0.618 → 0.5 (−30% is below the minimum 0.5) | −$9,084 (132) | yes |\n| OTE Start 0.618 → 0.803 | −$8,055 (107) | yes |\n| OTE End 0.705 → 0.5 (−30% is below the minimum 0.5) | −$9,055 (134) | yes |\n| OTE End 0.705 → 0.917 | −$8,369 (120) | yes |\n| the other 15 numeric inputs ±30% (zone, liquidity and label limits; HTF pivot length) | −$7,787 (120) | yes (no signal moves) |\n| all −30% | −$9,550 (138) | yes |\n| all +30% | −$6,322 (94) | yes |\n| 2-bar execution delay | −$8,019 (120) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] and executed at the next bar's open with $26 of costs per trade on a $10,000 account, the account would now hold **$2,213** in closed trades (−$7,787, run run_c0648d0e); the open position [[trade:121]] adds −$261 unrealized at the last close.\n\n| metric | value |\n|---|---|\n| account | $2,213 |\n| change | −$7,787 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO** — over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] the rule lost $7,787 of $10,000 on BTCUSDT 30m, none of the 10 other markets is positive, and it is at percentile 11 against random entries with the same exit.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$7,787) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 11 |\n| C7 > $10,000 | no ($2,213) |\n| C6 no sign flip | yes (negative in every variant) |\n| trades in 12m ≥ 30 | 120 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] the middle of the distribution runs from −$1,181 to −$261 per month on $10,000 (25th and 75th percentiles of the monthly results in C5; median −$505, run run_c0648d0e); the ten markets of C3 agree in sign. With the rule at percentile 11 against random entries with the same exit (random median −$5,631), there is no evidence that the bullish OTE entry picks better entry bars than chance.\n\n| metric | value |\n|---|---|\n| expected per month | −$1,181 … −$261 |\n| evidence of an edge | none (percentile 11) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "On this data the result is negative under every condition tested: doubled costs (−$10,901), every parameter shift, a 2-bar delay (−$8,019) and all ten other markets. Costs do not explain it: without the $3,114 of costs the 12-month result is still −$4,673 (run run_c0648d0e). The worst month, 2026-11 [[range:2026-11-01T00:00Z..2026-11-27T23:30Z]] (−$2,227), is a fall of BTC from about 74,000 to under 60,000 in which the structure still read bullish and each retrace into the OTE pocket was bought — [[trade:117]] at 73,790.01, [[trade:119]] at 63,103.30; with no stop, a long is held until a bearish OTE entry, which needs the structure to turn bearish first and then rally into the bearish pocket.\n\n| metric | value |\n|---|---|\n| flips the sign | nothing — negative in all variants |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$4,673 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] the rule lost $7,787 of $10,000 on BTCUSDT 30m, never had a cumulative gain, lost in 11 of 12 months and on all ten other markets, and lost $4,673 even before costs. An expectation of −$1,181 … −$261 per month leaves nothing to bet on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays NO if the paper result over the first 3 months (to 2027-02-28) is below −$783, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] (−$261). It changes to YES only if the paper result over 6 months (to 2027-05-28) is above +$1,200 with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then. The backtest pace of 10.1 entries a month gives about 60 trades in 6 months.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below −$783 (2027-02-28) |\n| condition for YES | 6 months above +$1,200, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-28) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-28 and the history ends with bar [[t:2026-11-27T23:30Z@59923.1]], so there are no new bars yet. One position from the backtest is still open: [[trade:121]], long since 2026-11-27 13:30 at 61,446.79, −$261 at the last close; it was entered before the cycle start and is not part of the paper journal.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes, from the backtest |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-28: 0 trades, $0. The main number C7 is −$7,787 over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]], about −$649 per month; there is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$649 |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 92 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 92 |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  }
+ ]
+}

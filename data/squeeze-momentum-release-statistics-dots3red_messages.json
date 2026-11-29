@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "squeeze-momentum-release-statistics-dots3red",
+  "title": "Squeeze Momentum - Release Statistics [Dots3Red]",
+  "kind": "indicator",
+  "subcategory": "volatility",
+  "verdict": "NO",
+  "main": -6872,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -644,
+   -437
+  ],
+  "iterations": 1,
+  "updated": "2026-11-28",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "author": "Dots3Red",
+  "tvUrl": "https://www.tradingview.com/script/9hka9PuH-Squeeze-Momentum-Release-Statistics-Dots3Red/",
+  "cycleStart": "2026-11-28",
+  "percentile": 31,
+  "reason": "12 months −$6,872; 0/10 markets positive; below 686 of 1,000 random-entry runs; costs $5,874 on a $36 median stop"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD, 30m; every number below is computed on the same coin on Binance spot, BTCUSDT. On 30m the rule produced 226 trades in the last 12 months, above the 30-trade minimum, so the author's 30m is the timeframe for every answer below (run run_ab33fd5e). The other timeframes are for reference; none is chosen as the \"best\".\n**Holding time.** The median trade lasts 3 bars (1.5 h); 80% of trades close within 9 bars (4.5 h); all close within a day — the exit is a 1–2 ATR bracket or 20 bars at most (run run_a2d501b6). Hold is **hours**. A trade of typical length: [[trade:215]].\n**Frequency.** 18.8 entries per month over the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]]; the quietest full months had 15 (2026-02, 2026-04, 2026-09), the busiest 25 (2026-08).\n\n| timeframe | net $ 12m | trades/month | median hold |\n|---|---|---|---|\n| 15m | −$11,442 | 33.4 | 3 bars · 45 min |\n| 30m (author) | −$6,872 | 18.8 | 3 bars · 1.5 h |\n| 1h | −$3,137 | 9.8 | 3 bars · 3 h |\n| 4h | −$1,668 | 2.3 | 4.5 bars · 18 h |\n| 1D | +$110 | 0.4 | 0 bars (exit on the entry bar) |\n\n| metric | value |\n|---|---|\n| run on | 30m (author's timeframe), BTCUSDT (the author's BTCUSD on Binance spot) |\n| expected hold | 1.5 h median, 4.5 h p80 → hours |\n| expected signals per month | 18.8 |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The classic volatility squeeze: a squeeze is on while the Bollinger Bands (20, 2.0) sit inside the Keltner Channels (20, 1.5) (lines 69–73), and momentum is a 20-bar linear regression of the close against the middle of the recent range (lines 75–76). A release is the first bar after a squeeze of at least 3 bars, at least 10 bars after the previous release (lines 84–85); it is bullish when momentum is above zero. The script grades every release itself: from the release close it fixes a target 2 ATR(14) away in the momentum direction and a stop 1 ATR against it, and counts the release as worked if the target comes first within 20 bars (lines 102–125); the dashboard shows the hit rates by type (lines 135–175). The squeeze and the width of the bands put it in the volatility group.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Momentum histogram | 179 | line / colour | direction and acceleration of momentum |\n| Squeeze dots | 180 | colour | squeeze on / off |\n| Bullish / Bearish Squeeze Release (alert) | 194–195 | event | trade the release in the momentum direction |\n| Squeeze Started (alert) | 193 | event | volatility has contracted |\n| release labels with hit rate | 182–190 | event (drawing) | the measured rate of that release type |\n| dashboard | 135–175 | table | counts and hit rates of the four release types |\n| category | indicator · volatility |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "\"Bullish Squeeze Release\" (`release and mom > 0`, line 194) is computed from the bar's close — the squeeze test, the momentum and the squeeze count of the previous bar — and the release counter is advanced only on confirmed bars (line 120), so it is final at bar close and goes into an alert \"Once Per Bar Close\" without rewording. The exit is the author's own grading: at the release close the target is close + 2 × ATR(14) and the stop close − 1 × ATR(14) (lines 124–125), and the release is closed after 20 bars (line 111); through alerts that is a take-profit and a stop-loss placed at the exchange right after the entry, with those levels, and a close after 20 bars. In the 12 months one bar reached both levels, in [[trade:132]]; PyneCore filled the stop, which is also how the author counts it (\"failed\"). Example: the release on bar [[t:2026-02-06T11:30Z@66631.32]] (close 66,631.32, ATR 941.84) opened [[trade:48]] at the next open, 66,631.32, with the target at 68,515.01 and the stop at 65,689.48; the target was hit at 14:30, +$256.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: Bullish Squeeze Release | `release and mom > 0` (line 194) | condition \"Bullish Squeeze Release\", Once Per Bar Close |\n| exit: target | release close + 2 × ATR(14) (line 124) | take-profit at the exchange |\n| exit: stop | release close − 1 × ATR(14) (line 125) | stop-loss at the exchange, OCO with the target |\n| exit: time | 20 bars after the release (line 111) | close by hand or by a timed order |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories cut at different bars and its trades up to the cut were compared with the full run: 32,139 trade comparisons, 0 differences. The release alerts are not plotted, so they were exported through two `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 64,791 signal comparisons, 0 differences (run run_12e502a3) — 0% changed after the fact, final at bar close. For example, the history cut at [[t:2026-08-30T06:30Z@78280.34]] holds the same signals and trades as the full run. In the code: the grading runs on confirmed bars (line 102); `barstate.islast` (line 149) only fills the dashboard; no `request.security`, `varip`, `timenow`, pivots or negative plot offsets.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars |\n| code findings | line 102: grading on confirmed bars; line 149: dashboard only; nothing that repaints |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 30m the rule entered 226 times in the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]], 18.8 per month (run run_a2d501b6); bullish releases that came while a trade was open were skipped. For a timeframe finer than 1h the whole history of this project is the same 12 months (17,520 bars). That is enough data for a verdict.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m (author: CRYPTO:BTCUSD 30m) |\n| signals per month | 18.8 |\n| last 12 months | 226 |\n| whole history | the same 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "Main rule: go long on the \"Bullish Squeeze Release\" alert, filled at the next bar's open; exit at the target 2 ATR(14) above the release close, at the stop 1 ATR(14) below it, or after 20 bars — the exit the author uses to grade every release (lines 102–125), so it is the author's exit, not one chosen here. Long only: the account is a spot account, so bearish releases open nothing; bullish releases while a trade is open are ignored. Alternative (not computed): the same entry with the exit on the \"Bearish Squeeze Release\". The rule is the author's code with the declaration changed to `strategy()` and the orders appended; its trades are the markers on the chart, for example [[trade:48]].\n\n| metric | value |\n|---|---|\n| rule | long on Bullish Squeeze Release; +2 ATR target, −1 ATR stop, 20-bar limit |\n| entry | `release and mom > 0` on a closed bar → next bar's open |\n| exit | take-profit / stop-loss from the release close; else close after 20 bars |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "Class — crypto spot, taker: commission 0.10%, half spread 0.01% and slippage 0.02% on each side, 0.13% per side, i.e. $13 on entry and $13 on exit at $10,000 notional. They are charged by the backtest engine as a 0.13% commission on every fill. Over the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] that is −$5,874 on 226 trades (run run_a2d501b6); before costs the rule lost only $998. On 30m the median stop is 0.36% of the price, $36 on $10,000, so a stopped trade costs about $62 and a target brings about $46: the $26 of costs are 72% of the risk taken. For scale: [[trade:215]] was stopped 0.19% below its entry, −$19 in price and −$45 after costs.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| median stop | 0.36% = $36 |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Fixed $10,000 notional per trade, no leverage, no compounding, at most one position at a time. The rule declares a $1,000,000 initial capital only so that the order size stays at $10,000 after losses. The rule has a stop, so the variant that risks $100 per trade was computed as well: with a median stop of 0.36% a $100 risk needs about $28,000 of notional, which a $10,000 spot account cannot hold, so 223 of the 226 trades stay at $10,000 and the 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] give −$6,834 instead of −$6,872 (run run_a2d501b6).\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100 risk, capped at $10,000 | −$6,834 (223 of 226 trades at the cap) |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "For 30m the whole history of this project is the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] (BTCUSDT 30m): the rule closed 226 trades for −$6,872 after costs (run run_a2d501b6). The most profitable trade — [[trade:48]] 2026-02-06 12:00 → 14:30, entry 66,631.32, exit 68,515.01 at the target, +$256; the worst — [[trade:47]] the same morning, 06:30 → 08:00, entry 65,841.59, exit 64,533.43 at the stop, −$224. The cumulative result never rose above zero; maximum drawdown on closed trades $6,944.\n\n| metric | value |\n|---|---|\n| net $ | −$6,872 |\n| trades | 226 |\n| average trade | −$30 |\n| winners | 27.4% |\n| max drawdown | $6,944 |\n| period | 2025-11-28 → 2026-11-28 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the last 12 months",
+   "md": "Window [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]]: 226 trades, −$6,872 after costs (run run_a2d501b6). The first trade of the window — [[trade:1]] 2025-11-28 14:30, entry 92,964.18, stopped on the entry bar at 92,542.78, −$71. 60 trades reached the target, 152 the stop and 14 ended after 20 bars. The parameters are the script's defaults; nothing was fitted on these bars. On 30m this window is also the whole history, so the figures match C1.\n\n| metric | value |\n|---|---|\n| net $ | −$6,872 |\n| trades | 226 |\n| average trade | −$30 |\n| winners | 27.4% |\n| max drawdown | $6,944 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, last 12 months",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, 30m, same rule code, same costs, same 12 months as the window [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] of C2, with 3 months of warm-up (run run_7e70ffba). 0 of 10 markets are positive after costs.\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$6,696 | 214 |\n| SOLUSDT | −$5,599 | 212 |\n| BNBUSDT | −$5,651 | 209 |\n| XRPUSDT | −$5,969 | 192 |\n| ADAUSDT | −$5,461 | 183 |\n| DOGEUSDT | −$7,248 | 190 |\n| AVAXUSDT | −$4,203 | 200 |\n| LINKUSDT | −$5,702 | 209 |\n| LTCUSDT | −$7,296 | 210 |\n| DOTUSDT | −$6,472 | 175 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "1,000 runs with entries placed at random on flat bars with probability p = 226 / 16,399 flat bars = 0.0138 per bar and the same exit — +2 ATR, −1 ATR from the entry bar's close, or 20 bars — over the window [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] (run run_9ee871f3). The random runs made 223.8 trades on average against the rule's 226. The rule's −$6,872 is below 686 of 1,000 random runs: percentile 31. The random median is −$6,427, the middle 90% of random runs lies between −$8,047 and −$4,780, and 0 of 1,000 are positive. Buy & hold on $10,000 over the same 12 months: −$3,439 (91,333.94 → 59,923.10).\n\n| metric | value |\n|---|---|\n| rule | −$6,872 |\n| random median | −$6,427 |\n| rule percentile | 31 |\n| buy & hold | −$3,439 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the last 12 months all 12 months were losing (run run_a2d501b6); the first three days of the window, 2025-11-28 to 2025-11-30, closed 4 trades for −$224 and are not counted as a month. Worst month 2026-03: −$906 over 19 trades [[range:2026-03-01T00:00Z..2026-03-31T23:30Z]] — it contains [[trade:75]] −$107, [[trade:65]] −$94 and [[trade:62]] −$93. The best month, 2026-09, still lost $321. The longest losing streak is 14 trades; the cumulative result never rose above zero, so the drawdown lasted the whole 365 days, from [[trade:1]] to the end of the window.\n\n| metric | value |\n|---|---|\n| losing months | 12 of 12 |\n| worst month | 2026-03 −$906 |\n| losing streak | 14 trades |\n| longest drawdown | 365 days |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "12-month net on BTCUSDT 30m over [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] under changed conditions, with the number of trades in brackets (run run_85013fdc; the 2-bar delay is recomputed from the fills of run run_a2d501b6, and the same formula without the shift gives −$6,872.36, PyneCore's figure to the cent). Every numeric input was shifted by −30% and +30%, one at a time and all together, integers rounded, within the input's limits. No variant turns the result positive; the best, Keltner Multiplier 1.5 → 1.05, still loses $1,537 on 67 trades, and the variants that trade less lose less, as the costs would suggest. The 2-bar delay loses less than the base because the recomputation moves the stop and target fills to the next bar's open.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$6,872 (226) | — |\n| costs ×2 | −$12,747 (226) | yes |\n| Bollinger Length 20 → 14 | −$5,830 (238) | yes |\n| Bollinger Length 20 → 26 | −$3,443 (109) | yes |\n| Bollinger Multiplier 2 → 1.4 | −$5,337 (225) | yes |\n| Bollinger Multiplier 2 → 2.6 | −$2,868 (100) | yes |\n| Keltner Length 20 → 14 | −$5,402 (168) | yes |\n| Keltner Length 20 → 26 | −$4,192 (153) | yes |\n| Keltner Multiplier 1.5 → 1.05 | −$1,537 (67) | yes |\n| Keltner Multiplier 1.5 → 1.95 | −$5,648 (241) | yes |\n| Min Squeeze Length 3 → 2 | −$8,211 (250) | yes |\n| Min Squeeze Length 3 → 4 | −$6,196 (196) | yes |\n| Min Bars Between Releases 10 → 7 | −$6,891 (235) | yes |\n| Min Bars Between Releases 10 → 13 | −$6,855 (219) | yes |\n| ATR Length 14 → 10 | −$6,387 (227) | yes |\n| ATR Length 14 → 18 | −$6,598 (225) | yes |\n| Target (× ATR) 2 → 1.4 | −$7,305 (227) | yes |\n| Target (× ATR) 2 → 2.6 | −$6,853 (226) | yes |\n| Stop (× ATR) 1 → 0.7 | −$6,521 (227) | yes |\n| Stop (× ATR) 1 → 1.3 | −$6,284 (222) | yes |\n| Max Bars to Resolve 20 → 14 | −$7,242 (226) | yes |\n| Max Bars to Resolve 20 → 26 | −$6,966 (225) | yes |\n| Extended Squeeze From, Min Samples to Show Rate ±30% | −$6,872 (226) | yes (statistics only) |\n| all −30% | −$12,601 (400) | yes |\n| all +30% | −$3,994 (126) | yes |\n| 2-bar execution delay | −$6,000 (226) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] and executed at the next bar's open, with the author's ATR target and stop as exchange orders and $26 of costs per trade on a $10,000 account, the account would now hold **$3,128** (−$6,872, run run_a2d501b6).\n\n| metric | value |\n|---|---|\n| account | $3,128 |\n| change | −$6,872 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO** — over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] the rule lost $6,872 of $10,000 on BTCUSDT 30m, lost in every month, none of the 10 other markets is positive, and it is at percentile 31 against random entries with the same exit.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$6,872) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 31 |\n| C7 > $10,000 | no ($3,128) |\n| C6 no sign flip | yes (negative in every variant) |\n| trades in 12m ≥ 30 | 226 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] the middle of the distribution runs from −$644 to −$437 per month on $10,000 (25th and 75th percentiles of the monthly results in C5; median −$558, run run_a2d501b6); the ten markets of C3 agree in sign. Against random entries with the same exit the rule is at percentile 31 (random median −$6,427), so there is no evidence that the bullish release picks better entries than chance.\n\n| metric | value |\n|---|---|\n| expected per month | −$644 … −$437 |\n| evidence of an edge | none (percentile 31) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "Before costs the 12-month result is −$998 (run run_a2d501b6); the $5,874 of costs make up 85% of the loss. With a 30m stop of 0.36% ($36) and a target of 0.72% ($72), $26 of costs per trade turn a 2:1 bracket into roughly 0.7:1, so the rule needs far more than its 27% hit rate; doubled costs give −$12,747. The longer timeframes, with wider brackets, lose less — 4h −$1,668 on 28 trades, 1D +$110 on 5 trades (A0) — but have too few trades to judge. The worst month is March 2026 [[range:2026-03-01T00:00Z..2026-03-31T23:30Z]], −$906 over 19 trades, almost all of them small stops such as [[trade:75]].\n\n| metric | value |\n|---|---|\n| flips the sign | nothing — negative in all variants |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$998 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] the rule lost $6,872 of $10,000 on BTCUSDT 30m, lost in all 12 months and on all ten other markets, and even before costs it lost $998. Its ATR bracket on 30m is so narrow that the costs alone eat most of every win.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays NO if the paper result over the first 3 months (to 2027-02-28) is below −$1,311, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]] (−$437). It changes to YES only if the paper result over 6 months (to 2027-05-28) is above +$700 with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then. The backtest pace of 18.8 entries a month gives about 110 trades in 6 months.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below −$1,311 (2027-02-28) |\n| condition for YES | 6 months above +$700, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-28) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-28 and the history ends with bar [[t:2026-11-27T23:30Z@59923.1]], so there are no new bars yet. No position is open: the last trade of the backtest, [[trade:226]], reached its target on 2026-11-27 at 08:00 (+$72). The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-28: 0 trades, $0. The main number C7 is −$6,872 over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:30Z]], about −$573 per month; there is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$573 |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 92 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 92 |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  }
+ ]
+}

@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "mkb-ut-bot-mtf-pro-v4-smart-trend-filter",
+  "title": "MKB UT Bot MTF Pro V4 - Smart Trend Filter",
+  "kind": "strategy",
+  "subcategory": "trend-following",
+  "verdict": "NO",
+  "main": -107030,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -9716,
+   -8310
+  ],
+  "iterations": 1,
+  "updated": "2026-11-28",
+  "market": "ETHUSDT",
+  "timeframe": "5m",
+  "author": "mkbfolio",
+  "tvUrl": "https://www.tradingview.com/script/23Z5RPbj-MKB-UT-Bot-MTF-Pro-V4-Smart-Trend-Filter/",
+  "cycleStart": "2026-11-28",
+  "percentile": 9,
+  "reason": "12 months −$107,030 on 4,100 trades (costs $106,598); 0/10 markets positive; below 91 of the 100 random-entry runs"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Tester vs. alerts"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the strategy on OANDA:ETHUSD — a CFD on ether, marked crypto by TradingView — on 5m; every number below is computed on the same coin on Binance spot, ETHUSDT 5m. On 5m the rule made 4,100 trades in the last 12 months, far above the 30-trade minimum, so the author's 5m is the timeframe for every answer below (run run_b4798842). The other timeframes are for reference; none is chosen as the \"best\".\n**Holding time.** The median trade lasts 5 bars (25 minutes); 80% of trades close within 12 bars (1 h); all close within a day (run run_7f3e33f5). Hold is **minutes to hours**. A trade of typical length: [[trade:4071]].\n**Frequency.** 341.7 entries per month over the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]] — about 11 a day; the quietest full months had 315 (2026-06, 2026-09), the busiest 372 (2026-01).\n\n| timeframe | net $ 12m | trades/month | median hold |\n|---|---|---|---|\n| 5m (author) | −$107,030 | 341.7 | 5 bars · 25 min |\n| 15m | −$22,665 | 69.4 | 6 bars · 1.5 h |\n| 1h | −$2,576 | 16.8 | 5 bars · 5 h |\n| 4h | −$1,665 | 3.8 | 5 bars · 20 h |\n| 1D | +$487 | 0.5 | 15 bars · 15 days |\n\n| metric | value |\n|---|---|\n| run on | 5m (author's timeframe), ETHUSDT (the author's OANDA:ETHUSD on Binance spot) |\n| expected hold | 25 min median, 1 h p80 → minutes to hours |\n| expected signals per month | 341.7 |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the strategy compute and how does it trade?",
+   "md": "A UT Bot strategy with many filters. The UT Bot line is an ATR trailing stop — key 2, ATR 10 on a 5-minute chart (parameter set \"Auto\", lines 55–75) — and a BUY is the close crossing above it on a confirmed bar (lines 80–109). A BUY is taken only if the UT direction on 15m and 30m agrees (`request.security` with `[1]` and `lookahead_on`, lines 112–160), ADX is at least 20, choppiness at most 61.8 and the line has not flipped more than 3 times in 20 bars (lines 162–268); a breakout of a 20-bar consolidation range can also open a trade without a new flip (lines 270–385), and a pullback to EMA(20) inside a trend gives a re-entry \"RB\" (lines 391–492). The stop is \"Hybrid\" — the last swing low minus 0.3 ATR or the UT line, between 0.5 and 5 ATR away (lines 785–868) — it trails after +0.5R and moves to break-even after the first target (lines 994–1021, 1264–1361), and an opposite UT signal or a SELL closes the trade (lines 1238–1262). The targets are drawn but not executed (`executeTargets = false`, line 695). The author sizes every trade so that it risks $100 (lines 898–971).\n\n| element | line | what it does |\n|---|---|---|\n| declaration | 2–16 | capital $10,000, commission 0, slippage 0, `currency = USD`, pyramiding 0, `process_orders_on_close = false` |\n| UT Bot signal | 80–109 | close crosses the ATR trailing line on a confirmed bar |\n| MTF confirmation | 112–160 | UT direction on 15m and 30m (`request.security`, `[1]`, `lookahead_on`) |\n| market filter | 162–268 | ADX ≥ 20, CHOP ≤ 61.8, ≤ 3 flips in 20 bars (\"Balanced\") |\n| breakout entries | 270–385 | break of a 20-bar range by 0.15 ATR, without a new flip |\n| RB / RS re-entries | 391–492 | pullback to EMA(20) within 0.25 ATR in an existing trend |\n| stop | 785–868 | swing low − 0.3 ATR or the UT line, 0.5–5 ATR |\n| trailing / break-even | 994–1021, 1264–1361 | trail after +0.5R; break-even after TP1 |\n| exits | 1238–1262, 1362–1406 | opposite UT signal; stop order |\n| size | 898–971 | $100 at risk per trade, at most 90% of equity |\n| category | strategy · trend-following |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Can its orders be executed through alerts?",
+   "md": "Entries are decided on confirmed bars (`confirmed = barstate.isconfirmed`, line 32, used in lines 105–106 and 381–385) and `process_orders_on_close = false` (line 14), so an entry fills at the next bar's open, which an order-fill alert of the strategy can reproduce. The stop is a resting order (`strategy.exit(..., stop = trailingSL)`, line 1383) that the broker emulator fills inside a bar; through alerts it is a stop-loss at the exchange that has to be moved every time the trail moves — on 5-minute bars, often. The opposite UT signal closes at the next open (line 1254), and on a spot account a SELL closes the long instead of opening a short: in the 12 months 3,139 trades ended at the stop, 841 on a SELL and 120 on the UT exit (run run_7f3e33f5). The targets are not executed, so a stop and a target in the same bar cannot happen. Example: the entry signal on bar [[t:2026-11-24T12:40Z@1704.73]] (close 1,704.73) opened [[trade:4071]] at the next open, 1,704.73; a SELL 25 minutes later closed it at 1,687.42, −$127.\n\n| order | as the author has it | as through alerts |\n|---|---|---|\n| entry | market order after a closed bar, next open | order-fill alert → market buy at the next open |\n| size | $100 at risk, up to 90% of equity | fixed $10,000 |\n| stop | stop order, trailed every bar | stop-loss at the exchange, moved with the trail |\n| opposite UT / SELL | `strategy.close` / short entry, next open | market sell at the next open |\n| short entries | allowed | not taken: the account is spot |"
+  },
+  {
+   "code": "A3",
+   "title": "Does it repaint?",
+   "md": "One run of this rule on 12 months of 5-minute bars takes about 194 seconds, so the series of this block are the reduced ones of PLAN.md (heavy scripts). The rule was run on 50 histories cut at different bars (45 spread over the 12 months and 5 on entry bars) and its trades of the 12 months up to the cut were compared with the full run: 102,412 trade comparisons, 0 differences (run run_581f4895) — 0% changed after the fact, final at bar close. For example, the history cut at [[t:2026-07-09T23:25Z@1746.43]] holds the same trades as the full run. In the code every `request.security` uses `lookahead_on` together with a `[1]` offset (lines 143–147, 569–597) — the standard way to read the last closed higher-timeframe bar without looking ahead; pivots need 5 bars on the right (lines 563–567), so a level appears 5 bars late and is used only from then on; signals are taken on confirmed bars (line 32). No `varip` or `timenow`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% (50 cuts, heavy script) |\n| delay to final value | 0 bars |\n| code findings | lines 143–147, 569–597: `lookahead_on` with `[1]`, no look-ahead; lines 563–567: pivots with a 5-bar right side |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does it trade?",
+   "md": "On ETHUSDT 5m the rule entered 4,100 times in the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]], 341.7 per month (run run_7f3e33f5). For a timeframe finer than 1h the whole history of this project is the same 12 months (105,120 bars). That is enough data for a verdict.\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 5m (author: OANDA:ETHUSD 5m) |\n| signals per month | 341.7 |\n| last 12 months | 4,100 |\n| whole history | the same 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What does the author's tester show?",
+   "md": "The author's source run on ETHUSDT 5m with its own settings — $10,000 capital, $100 risk per trade, commission 0, slippage 0, longs and shorts (run run_150ca8ce). As published, PyneCore makes no trade at all: the declaration sets `currency = USD` on a USDT market and PyneCore has no USDT→USD rate for `strategy.convert_to_account`, so every size is 0 (docs/pynecore_vs_pine.md); with that one line commented out the strategy trades as TradingView would. Over the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]] the tester then shows +$5,445 on 8,207 trades (4,100 long, 4,107 short), maximum drawdown $4,074. What flatters it: zero commission and zero slippage on more than 300 trades a month — at the 0.13% per side of this project the costs alone would be about $26 a trade at $10,000; the size risks $100 per trade, so positions are large when the stop is close. The largest trade: [[t:2026-08-19T14:10Z]], +$1,062.\n\n| metric | the author's value | cause of the distortion |\n|---|---|---|\n| net, 12 months | +$5,445 | commission 0, slippage 0, shorts |\n| trades, 12 months | 8,207 (4,107 short) | shorts are not possible on a spot account |\n| max drawdown, 12 months | $4,074 | $100 risk per trade, not $10,000 notional |\n| commission / slippage | 0 / 0 | 0.13% per side in this project |\n| fills | next bar's open | none: `process_orders_on_close = false` |\n| as published | no trades in PyneCore | `currency = USD` on a USDT market (see docs) |"
+  },
+  {
+   "code": "B2",
+   "title": "What changes when it is traded through alerts?",
+   "md": "The gap between the author's +$5,445 and the rule's −$107,030 over the same 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]], with one condition changed per run on top of the previous one (run run_6238c19f; the author's code without the `currency` line, as in B1). Dropping the shorts: −$5,473; a fixed $10,000 per trade instead of $100 at risk: −$403; costs of 0.13% per side instead of zero: −$106,598; the fills were already at the next open. The last step gives −$107,030, the rule's −$107,030 exactly. For scale: [[trade:1]], the first trade of the window, lost $59, of which $26 were costs.\n\n| cause | contribution $ |\n|---|---|\n| the author's tester | +$5,445 |\n| no shorts | −$5,473 |\n| position size $10,000 | −$403 |\n| costs 0.13% per side | −$106,598 |\n| fills at the next open | $0 |\n| the rule through alerts | −$107,030 |"
+  },
+  {
+   "code": "B3",
+   "title": "What makes the money?",
+   "md": "Net over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]] with one element of the rule switched off at a time, trades in brackets (run run_b41b5df0; the random entry is the median of the 100 runs of C4, run run_a54c1742). Nothing here makes money: every variant loses tens of thousands of dollars, and the ones that lose less are the ones that trade less — switching off the RB re-entries removes 1,328 trades and saves about $35,000, which is roughly their costs. Random entries with the same exit lose $3,447 less than the rule's own entries, so the entry adds nothing. Switching off the higher-timeframe bias changes nothing at all on this data. The exit after 5 bars loses the most.\n\n| switched off | net $ (trades) | change $ |\n|---|---|---|\n| nothing (the rule) | −$107,030 (4,100) | — |\n| entry → random, same frequency (median of C4) | −$103,583 | +$3,447 |\n| exit → after 5 bars | −$134,595 (5,000) | −$27,565 |\n| ADX filter | −$118,267 (4,517) | −$11,237 |\n| choppiness filter | −$116,615 (4,454) | −$9,585 |\n| UT flip filter | −$108,774 (4,168) | −$1,744 |\n| higher-timeframe bias | −$107,030 (4,100) | $0 |\n| breakout requirement | −$114,151 (4,373) | −$7,121 |\n| RB re-entries | −$72,175 (2,772) | +$34,855 |\n| opposite-UT exit | −$106,528 (4,077) | +$502 |\n| trailing stop | −$104,660 (3,968) | +$2,370 |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "For 5m the whole history of this project is the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]] (ETHUSDT 5m): the rule closed 4,100 trades for −$107,030 after costs (run run_7f3e33f5). The most profitable trade — [[trade:2975]] 2026-08-19 17:50 → 2026-08-20 01:10, entry 2,089.36, exit 2,254.33, +$763; the worst — [[trade:815]] 2026-02-05 21:05 → 21:50, entry 1,900.84, exit 1,847.06, −$309. The cumulative result never rose above zero; maximum drawdown on closed trades $107,086.\n\n| metric | value |\n|---|---|\n| net $ | −$107,030 |\n| trades | 4,100 |\n| average trade | −$26 |\n| winners | 11.3% |\n| max drawdown | $107,086 |\n| period | 2025-11-28 → 2026-11-28 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the last 12 months",
+   "md": "Window [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]]: 4,100 trades, −$107,030 after costs (run run_7f3e33f5). The first trade of the window — [[trade:1]] 2025-11-28 00:35 → 00:45, entry 3,021.77, exit 3,011.78 at the stop, −$59. The average trade loses $26.10 — almost exactly the $26 of costs: before costs the 12 months come to −$432. The parameters are the script's defaults; nothing was fitted on these bars. On 5m this window is also the whole history, so the figures match C1.\n\n| metric | value |\n|---|---|\n| net $ | −$107,030 |\n| trades | 4,100 |\n| average trade | −$26 |\n| winners | 11.3% |\n| max drawdown | $107,086 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, last 12 months",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, with BTCUSDT in place of ETHUSDT, which is the main market here; 5m, same rule code, same costs, same 12 months as the window [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]] of C2, with 3 months of warm-up and each market's own 15m to monthly bars for the script's `request.security` (run run_8062e08a). 0 of 10 markets are positive after costs.\n\n| market | net $ 12m | trades |\n|---|---|---|\n| SOLUSDT | −$112,015 | 4,076 |\n| BNBUSDT | −$110,045 | 4,335 |\n| XRPUSDT | −$113,576 | 4,116 |\n| ADAUSDT | −$112,281 | 3,900 |\n| DOGEUSDT | −$111,120 | 4,063 |\n| AVAXUSDT | −$96,326 | 3,742 |\n| LINKUSDT | −$106,102 | 3,727 |\n| LTCUSDT | −$114,877 | 4,216 |\n| DOTUSDT | −$113,892 | 3,877 |\n| BTCUSDT | −$114,958 | 4,415 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "One run of this rule on 12 months of 5-minute bars takes about 194 seconds, so the series of this block are the reduced ones of PLAN.md (heavy scripts). 100 runs with entries placed at random on flat bars with probability p = 4,100 / 71,668 flat bars = 0.0572 per bar and the rule's exit — the author's stop, trail, break-even and opposite-signal exits — over the window [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]] (run run_a54c1742). The random runs made 4,112 trades on average against the rule's 4,100. The rule's −$107,030 is below 91 of the 100 random runs: percentile 9. The random median is −$103,583, the runs range from −$111,201 to −$94,960, and 0 of 100 are positive. Buy & hold on $10,000 over the same 12 months: −$4,486 (3,015.23 → 1,662.48).\n\n| metric | value |\n|---|---|\n| rule | −$107,030 |\n| random median | −$103,583 |\n| rule percentile | 9 (of 100 runs) |\n| buy & hold | −$4,486 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the last 12 months all 12 months were losing, each by $5,878 to $10,310 (run run_7f3e33f5); the first days of the window, 2025-11-28 to 2025-11-30, lost another $904 on 35 trades. Worst month 2026-02: −$10,310 over 319 trades [[range:2026-02-01T00:00Z..2026-02-28T23:55Z]] — it contains [[trade:815]] −$309, [[trade:817]] −$272 and [[trade:765]] −$244. The best month, 2026-03, still lost $5,878. The longest losing streak is 68 trades; the cumulative result never rose above zero, so the drawdown lasted the whole 365 days, from [[trade:1]] to the end of the window.\n\n| metric | value |\n|---|---|\n| losing months | 12 of 12 |\n| worst month | 2026-02 −$10,310 |\n| losing streak | 68 trades |\n| longest drawdown | 365 days |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "One run of this rule on 12 months of 5-minute bars takes about 194 seconds, so the series of this block are the reduced ones of PLAN.md (heavy scripts). 12-month net on ETHUSDT 5m over [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]] under changed conditions, trades in brackets (run run_3d49bc66; the 2-bar delay is recomputed from the fills of run run_7f3e33f5, and the same formula without the shift gives −$107,029.98 against PyneCore's −$107,030.06). The 26 numeric inputs that move a signal, a filter, the stop, the trail or the targets were shifted by −30% and +30%, one at a time and all together, integers rounded; left out are the inputs of the 1m and 2m parameter sets, the \"Custom\" filter values (the filter runs in \"Balanced\"), the sizing, level-storage and line-width inputs. No variant turns the result positive; the least bad is all inputs +30% with −$73,642 on 2,736 trades — fewer trades, fewer costs.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$107,030 (4,100) | — |\n| costs ×2 | −$213,628 (4,100) | yes |\n| M5 Key Value 2 → 1 | −$163,914 (6,325) | yes |\n| M5 Key Value 2 → 3 | −$76,113 (2,906) | yes |\n| M5 ATR 10 → 7 | −$105,287 (4,034) | yes |\n| M5 ATR 10 → 13 | −$108,484 (4,133) | yes |\n| M15 Key Value 3 → 2 | −$107,030 (4,100) | yes |\n| M15 Key Value 3 → 4 | −$107,030 (4,100) | yes |\n| M15 ATR 14 → 10 | −$107,030 (4,100) | yes |\n| M15 ATR 14 → 18 | −$107,030 (4,100) | yes |\n| ADX Length 14 → 10 | −$109,620 (4,198) | yes |\n| ADX Length 14 → 18 | −$104,970 (4,037) | yes |\n| ADX Smoothing 14 → 10 | −$106,769 (4,078) | yes |\n| ADX Smoothing 14 → 18 | −$107,425 (4,118) | yes |\n| Choppiness Length 14 → 10 | −$102,311 (3,970) | yes |\n| Choppiness Length 14 → 18 | −$110,929 (4,230) | yes |\n| UT Flip Lookback 20 → 14 | −$108,227 (4,149) | yes |\n| UT Flip Lookback 20 → 26 | −$103,665 (4,003) | yes |\n| Range Lookback 20 → 14 | −$111,121 (4,259) | yes |\n| Range Lookback 20 → 26 | −$104,786 (4,002) | yes |\n| Breakout Buffer ATR 0.15 → 0.105 | −$107,380 (4,114) | yes |\n| Breakout Buffer ATR 0.15 → 0.195 | −$106,652 (4,085) | yes |\n| Maximum Range Age 40 → 28 | −$108,258 (4,146) | yes |\n| Maximum Range Age 40 → 52 | −$106,641 (4,076) | yes |\n| Pullback EMA 20 → 14 | −$112,265 (4,274) | yes |\n| Pullback EMA 20 → 26 | −$102,737 (3,973) | yes |\n| Pullback Tolerance ATR 0.25 → 0.175 | −$105,625 (4,052) | yes |\n| Pullback Tolerance ATR 0.25 → 0.325 | −$108,437 (4,152) | yes |\n| Pullback Validity Bars 8 → 6 | −$105,660 (4,071) | yes |\n| Pullback Validity Bars 8 → 10 | −$106,869 (4,104) | yes |\n| RB / RS Cooldown 5 → 4 | −$108,355 (4,132) | yes |\n| RB / RS Cooldown 5 → 7 | −$104,209 (4,005) | yes |\n| Local Swing Length 5 → 4 | −$108,626 (4,137) | yes |\n| Local Swing Length 5 → 7 | −$107,335 (4,073) | yes |\n| Higher TF Swing Length 5 → 4 | −$106,538 (4,098) | yes |\n| Higher TF Swing Length 5 → 7 | −$107,002 (4,110) | yes |\n| Minimum Target Gap ATR 0.25 → 0.175 | −$110,146 (4,190) | yes |\n| Minimum Target Gap ATR 0.25 → 0.325 | −$105,256 (4,028) | yes |\n| Target Buffer ATR 0.05 → 0.035 | −$107,424 (4,108) | yes |\n| Target Buffer ATR 0.05 → 0.065 | −$107,404 (4,109) | yes |\n| Structure Buffer ATR 0.3 → 0.21 | −$107,246 (4,104) | yes |\n| Structure Buffer ATR 0.3 → 0.39 | −$107,034 (4,099) | yes |\n| Fixed ATR Multiplier 2 → 1.4 | −$107,030 (4,100) | yes |\n| Fixed ATR Multiplier 2 → 2.6 | −$107,030 (4,100) | yes |\n| Maximum Swing Age 50 → 35 | −$107,150 (4,103) | yes |\n| Maximum Swing Age 50 → 65 | −$107,064 (4,101) | yes |\n| Minimum Stop Distance ATR 0.5 → 0.35 | −$107,030 (4,100) | yes |\n| Minimum Stop Distance ATR 0.5 → 0.65 | −$107,030 (4,100) | yes |\n| Maximum Stop Distance ATR 5 → 3.5 | −$107,030 (4,100) | yes |\n| Maximum Stop Distance ATR 5 → 6.5 | −$107,030 (4,100) | yes |\n| Trailing Structure Buffer 0.3 → 0.21 | −$106,991 (4,100) | yes |\n| Trailing Structure Buffer 0.3 → 0.39 | −$106,898 (4,097) | yes |\n| Activate Trailing After R 0.5 → 0.35 | −$106,830 (4,102) | yes |\n| Activate Trailing After R 0.5 → 0.65 | −$106,893 (4,097) | yes |\n| all −30% | −$198,799 (7,682) | yes |\n| all +30% | −$73,642 (2,736) | yes |\n| 2-bar execution delay | −$108,495 (4,100) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]], with $10,000 per trade and $26 of costs per trade, the losses would add up to **−$107,030** — more than ten times a $10,000 account (run run_7f3e33f5). A real $10,000 account would have been used up by 2026-01-01, about five weeks in, at [[trade:385]].\n\n| metric | value |\n|---|---|\n| account | −$97,030 (exhausted on 2026-01-01) |\n| change | −$107,030 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO** — over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]] the rule lost $107,030 on ETHUSDT 5m, more than ten times the account, 0 of the 10 other markets are positive, and against random entries with the same exit it is at percentile 9 of 100 runs.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$107,030) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 9 (100 runs) |\n| C7 > $10,000 | no (−$97,030) |\n| C6 no sign flip | yes (negative in every variant) |\n| trades in 12m ≥ 30 | 4,100 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]] the middle of the distribution runs from −$9,716 to −$8,310 per month on $10,000 per trade (25th and 75th percentiles of the monthly results in C5; median −$8,992, run run_7f3e33f5); the ten markets of C3 agree in sign. With the rule at percentile 9 of 100 random-entry runs (random median −$103,583) there is no evidence that its entries are better than chance.\n\n| metric | value |\n|---|---|\n| expected per month | −$9,716 … −$8,310 |\n| evidence of an edge | none (percentile 9, 100 runs) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "Before costs the 12-month result is −$432 (run run_7f3e33f5): the strategy's 4,100 trades are a coin toss, and the $106,598 of costs — $26 on each — are the whole loss. It cannot work at 0.13% per side on 5-minute bars; doubled costs give −$213,628, a 2-bar delay −$108,495. The slower timeframes lose less because they trade less: 15m −$22,665, 1h −$2,576, 4h −$1,665 (A0). The author's tester hides this with zero commission and slippage (B1). The worst month is February 2026 [[range:2026-02-01T00:00Z..2026-02-28T23:55Z]], −$10,310 over 319 trades, for example [[trade:815]].\n\n| metric | value |\n|---|---|\n| flips the sign | nothing — negative in all variants |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$432 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]] the rule would have used up a $10,000 account in five weeks and lost $107,030 in total, in every month and on every market tested; before costs it is flat, so there is no edge for the costs to eat into — the costs are the result.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays NO if the paper result over the first 3 months (to 2027-02-28) is below −$24,930, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]] (−$8,310). It changes to YES only if the paper result over 6 months (to 2027-05-28) is above +$9,800 with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below −$24,930 (2027-02-28) |\n| condition for YES | 6 months above +$9,800, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-28) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-28 and the history ends with bar [[t:2026-11-27T23:55Z@1662.48]], so there are no new bars yet. No position is open: the last trade of the backtest, [[trade:4100]], was stopped on 2026-11-27 at 16:35 (+$41). The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-28: 0 trades, $0. The main number C7 is −$107,030 over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T23:55Z]], about −$8,919 per month; there is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$8,919 |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 92 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 92 |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  }
+ ]
+}

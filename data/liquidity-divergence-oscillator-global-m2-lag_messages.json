@@ -1,0 +1,31 @@
+{
+ "head": {
+  "id": "liquidity-divergence-oscillator-global-m2-lag",
+  "title": "Liquidity Divergence Oscillator (Global M2 Lag)",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-11-29",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "DOWNTREND_DETECTOR",
+  "tvUrl": "https://www.tradingview.com/script/75BOTpnE/",
+  "cycleStart": "2026-11-29",
+  "reason": "cannot be evaluated: every signal needs global M2 and FX series (ECONOMICS:*, FX_IDC:*) that the data source does not have"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on BINANCE:BTCUSDT, 1D. The chart here is that market over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T00:00Z]].\n\n**What it computes.** The script adds up \"global M2\": the money supply of the US, the Euro area, Japan and the UK, converted to USD (China is off by default). It reads each series weekly through `request.security`, shifted 8 weeks into the past (lines 47–55). The symbols are ECONOMICS:USM2, ECONOMICS:EUM2, ECONOMICS:JPM2 and ECONOMICS:GBM2, with the rates FX_IDC:EURUSD, FX_IDC:JPYUSD and FX_IDC:GBPUSD.\n\nThe score is the log of price minus the log of that liquidity, expressed as a z-score over 200 bars (lines 61–69). Four alerts fire when the score crosses ±2 (lines 108–111). The author meant \"Divergence easing from above\", the score falling back below +2, for the moment a pullback starts.\n\n**Why it cannot be evaluated.** The data source of this project carries Binance spot crypto pairs only, so none of the seven ECONOMICS and FX_IDC series exists in it. The script requests them with `ignore_invalid_symbol = true`, so they come back as na rather than an error. Then `valid` is false (line 58) and the score is na on every bar.\n\nThe generated Python was run on BTCUSDT 1D: 1,005 bars, the score na on all of them, and none of the four alerts fired. The last bar is [[t:2026-11-28T00:00Z@59373.3]]. The other input, \"External source\" (lines 22–26), takes the output of another indicator on the same TradingView chart, which is not available here either.\n\n**Why no substitute.** Public M2 data from the central banks differs from TradingView's ECONOMICS series in release dates, revisions and frequency. A score built from it would not be this script's score, so none was built. Without the script's own signals there is no rule, no trade and no money figure.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Divergence score (columns) | 76 | value | price against shifted global liquidity, in standard deviations |\n| alerts: Decoupling / Divergence easing from above / Price far behind liquidity / Divergence easing from below | 108–111 | event | crossings of ±2 |\n| liquidity fair value and bands on the price chart | 82–89 | line | the price implied by liquidity |\n| what is missing | 47–53 | data | ECONOMICS:*M2 and FX_IDC:* series: not in the data source, so the score is na |\n| category | indicator · oscillator |  |  |"
+  }
+ ]
+}

@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "ant-kim-adaptive-ohlc4-rsi-and-volume-dispersion",
+  "title": "Ant_KIM Adaptive OHLC4 RSI and Volume Dispersion",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "NO",
+  "main": -2358,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -604,
+   106
+  ],
+  "iterations": 1,
+  "updated": "2026-11-28",
+  "market": "BTCUSDT",
+  "timeframe": "4h",
+  "author": "Ant_KIM",
+  "tvUrl": "https://www.tradingview.com/script/uzbSkAV8/",
+  "cycleStart": "2026-11-28",
+  "percentile": 22,
+  "reason": "12 months −$2,358; loses before costs too (−$1,242); 2/10 markets positive; below 782 of 1,000 random-entry runs"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT, 4h, and every number below is computed on the same market, BTCUSDT on Binance spot. On 4h the rule closed 43 trades in the last 12 months. That is above the 30-trade minimum, so the author's 4h is the timeframe for every answer below (run run_88194d11). The other timeframes are for reference only; none of them is chosen as the \"best\".\n**Holding time.** The median trade lasts 22 bars (88 h, 3.7 days), and 80% of trades close within 37 bars (148 h, 6.2 days); 84% close within a week (run run_210a5d0c). The exit is the opposite exhaustion pivot, so the length of a trade is not fixed. Hold is **days**. A trade of typical length: [[trade:70]].\n**Frequency.** 3.7 entries per month over the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]]. The quietest month had 2 entries (2026-09) and the busiest had 5 (2026-03, 2026-07).\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$15,929 | 56.8 | 23 bars · 5 h 45 min |\n| 1h | −$7,195 | 13.8 | 23 bars · 23 h |\n| 4h (author) | −$2,358 | 3.7 | 22 bars · 3.7 days |\n| 1D | +$110 | 0.6 | 20.5 bars · 20.5 days |\n\n| metric | value |\n|---|---|\n| run on | 4h (author's timeframe), BTCUSDT (the author's market) |\n| expected hold | 3.7 days median, 6.2 days p80 → days |\n| expected signals per month | 3.7 |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script computes an RSI of length 12 on ohlc4, the average of the bar's four prices, instead of on the close (line 48). Around this RSI it draws an adaptive channel:\n\n- **Baseline:** the volume-weighted average of the RSI over 28 bars, smoothed by a 3-bar EMA (lines 51–54).\n- **Bands:** the baseline ± 1.65 standard deviations of the RSI over 28 bars. Each band is at least 4.5 points from the baseline and is clamped to 8…92 (lines 56–59).\n- **Relative volume (RVOL):** volume divided by its 20-bar average (lines 43–45).\n\nOn the RSI it finds pivots with 5 bars to the left and 3 to the right (lines 69–70):\n\n- A pivot low is a **lower exhaustion** if the RSI at the pivot is at or below the lower band, or at most 32 with the 3-bar peak of RVOL at least 1.3 (line 127).\n- A pivot high is an **upper exhaustion** under the mirrored test: at or above the upper band, or at least 68 with strong RVOL (line 102).\n- Two pivot lows or highs 5–85 bars apart give a **regular divergence** (lines 115, 140).\n\nA bounded RSI with overbought and oversold zones puts the script in the oscillator group.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| OHLC4 RSI (12) | 164 | line | momentum, coloured by its side of the baseline |\n| Dynamic Upper / Lower Dispersion, Volume-Weighted Baseline | 160–163 | line | adaptive overbought and oversold zones |\n| Lower Dispersion Exhaustion Pivot (alert) | 205 | event | a confirmed RSI low in the lower zone |\n| Upper Dispersion Exhaustion Pivot (alert) | 204 | event | a confirmed RSI high in the upper zone |\n| Confirmed Bullish / Bearish OHLC4 RSI Divergence (alert) | 202–203 | event | regular price–RSI divergence |\n| pivot diamonds and circles, divergence lines | 105–119, 130–144 | drawing | drawn on the pivot bar |\n| telemetry table | 168–200 | table | RSI, RVOL and zone on the last bar |\n| category | indicator · oscillator |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "All four alerts are set only inside `if barstate.isconfirmed` (line 98), from an RSI pivot that already has its 3 bars to the right. So they are final at bar close and go into an alert \"Once Per Bar Close\" without rewording.\n\nThe pivot itself lies 3 bars before the alert. The diamond on the chart is drawn on the pivot bar (`xloc.bar_time`, lines 109 and 134), but it appears there only when the alert fires, 3 bars (12 h on 4h) later. The author names this lag in the description.\n\nThe entry is \"Lower Dispersion Exhaustion Pivot\" (line 205) and the exit is \"Upper Dispersion Exhaustion Pivot\" (line 204).\n\nExample:\n\n- **Entry:** the RSI low of bar [[t:2026-07-23T16:00Z@64846.94]] was 34.84, below the lower band at 45.92. It was confirmed at the close of [[t:2026-07-24T04:00Z@65499.95]], and the alert opened [[trade:70]] at the next open, 65,499.94.\n- **Exit:** the RSI high of [[t:2026-07-27T04:00Z@65221.99]] was 65.54, above the upper band at 63.21. It was confirmed at the close of 2026-07-27 16:00, and the trade closed at 20:00 at 64,983.99, −$105.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: Lower Dispersion Exhaustion Pivot | `os_exh_sig` (lines 127–128): RSI pivot low ≤ lower band, or ≤ 32 with RVOL ≥ 1.3 | condition \"Lower Dispersion Exhaustion Pivot\", Once Per Bar Close |\n| exit: Upper Dispersion Exhaustion Pivot | `ob_exh_sig` (lines 102–103): RSI pivot high ≥ upper band, or ≥ 68 with RVOL ≥ 1.3 | condition \"Upper Dispersion Exhaustion Pivot\", Once Per Bar Close |\n| not used: divergences | `bull_div_sig` / `bear_div_sig` (lines 141, 116) | the alternative of B1, not computed |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories, each cut at a different bar, and its trades up to the cut were compared with the full run: 10,482 trade comparisons, 0 differences (run run_a66e81ab).\n\nThe two exhaustion alerts are not plotted, so they were exported through two `plot` lines added to a scratch copy of the rule. They were compared on all 200 cuts: 39,577 signal comparisons, 0 differences. So 0% of signals changed after the fact, and every signal is final at bar close. For example, the history cut at [[t:2026-06-01T12:00Z@71129.62]] holds the same signals and trades as the full run.\n\nIn the code:\n\n- **Lines 98–150:** the pivots are evaluated only on confirmed bars.\n- **Lines 69–70:** `ta.pivothigh` / `ta.pivotlow` with 3 bars to the right. The alert comes 3 bars after the pivot and does not change later; only the chart markers are back-dated to the pivot bar (lines 109, 134).\n- **Line 171:** `barstate.islast` only fills the table.\n- There is no `request.security`, `varip`, `timenow` or negative plot offset.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars after the alert; the pivot is 3 bars earlier by construction |\n| code findings | lines 109, 134: markers back-dated by 3 bars; the alert itself is not back-dated |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 4h the rule entered 44 times in the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]], 3.7 times per month: 43 closed trades and one position still open (run run_210a5d0c). Lower exhaustion pivots that came while a trade was open were ignored.\n\nOver the whole history of 2 years [[range:2024-11-28T00:00Z..2026-11-27T20:00Z]] the rule entered 84 times: 83 closed trades plus the same open position. That is enough data for a verdict.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 4h (the author's) |\n| signals per month | 3.7 |\n| last 12 months | 44 entries (43 closed) |\n| whole history | 84 entries (83 closed), 2 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** go long on the \"Lower Dispersion Exhaustion Pivot\" alert and exit on the \"Upper Dispersion Exhaustion Pivot\" alert, both filled at the next bar's open. The script has no stop or target, and the author's description names no exit. The script does have an opposite signal, so the exit is that signal.\n\n**Long only:** the account is a spot account, so an upper exhaustion with no position open does nothing, and lower exhaustions while a trade is open are ignored.\n\n**Alternative (not computed):** entry on \"Confirmed Bullish OHLC4 RSI Divergence\", exit on the bearish divergence.\n\nThe rule is the author's code with the declaration changed to `strategy()` and two orders appended. Its trades are the markers on the chart, for example [[trade:70]].\n\n| metric | value |\n|---|---|\n| rule | long on Lower Dispersion Exhaustion Pivot, exit on Upper Dispersion Exhaustion Pivot |\n| entry | `os_exh_sig` on a closed bar → next bar's open |\n| exit | `ob_exh_sig` on a closed bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]] costs came to −$1,116 on 43 closed trades (run run_210a5d0c). Before costs the rule already lost $1,242, so the costs deepen the loss but do not cause it.\n\nThe median trade moved $204 before costs, so the $26 of costs are about 13% of a typical move; 5 of the 43 trades moved less than $26. For scale, [[trade:70]] lost $79 in price and $105 after costs.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$1,116 (43 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. The rule has no stop, so the variant that risks $100 per trade does not apply. Over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]] the size was the same $10,000 on all 43 trades (run run_210a5d0c).\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 4h the whole history is 2 years, [[range:2024-11-28T00:00Z..2026-11-27T20:00Z]], on BTCUSDT 4h. Over it the rule closed 83 trades for −$3,044 after costs (run run_210a5d0c).\n\n- **Best trade:** [[trade:16]], 2025-05-05 16:00 → 2025-05-10 00:00, entry 93,770.32, exit 102,971.99, +$954.\n- **Worst trade:** [[trade:47]], 2026-01-30 20:00 → 2026-02-03 20:00, entry 84,243.00, exit 74,935.00, −$1,129.\n\nThe cumulative result peaked at +$2,524 and ended at −$3,044; the maximum drawdown on closed trades was $5,719. Buy & hold over the same 2 years lost $3,749. The open position [[trade:84]] is not counted.\n\n| metric | value |\n|---|---|\n| net $ | −$3,044 |\n| trades | 83 |\n| average trade | −$37 |\n| winners | 55.4% |\n| max drawdown | $5,719 |\n| period | 2024-11-28 → 2026-11-28 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the last 12 months",
+   "md": "Over the window [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]] the rule closed 43 trades for −$2,358 after costs (run run_210a5d0c). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe first trade of the window was also its best: [[trade:41]], 2025-12-02 08:00 → 2025-12-10 08:00, entry 87,012.64, exit 92,782.91, +$636. After it the cumulative result never came back to that level. The worst trade of the window is the worst of the whole history, [[trade:47]] (−$1,129). Half the trades win (22 of 43), but the average trade still loses $55.\n\n| metric | value |\n|---|---|\n| net $ | −$2,358 |\n| trades | 43 |\n| average trade | −$55 |\n| winners | 51.2% |\n| max drawdown | $3,145 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, last 12 months",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 4h with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]] of C2, with at least 3 months of warm-up (run run_350e51ea). 2 of 10 markets are positive after costs: LINK (+$5,125) and BNB (+$931). The other eight lose between $60 (ETH) and $5,725 (ADA).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$60 | 45 |\n| SOLUSDT | −$255 | 45 |\n| BNBUSDT | +$931 | 46 |\n| XRPUSDT | −$5,207 | 43 |\n| ADAUSDT | −$5,725 | 42 |\n| DOGEUSDT | −$3,195 | 43 |\n| AVAXUSDT | −$476 | 39 |\n| LINKUSDT | +$5,125 | 43 |\n| LTCUSDT | −$3,156 | 43 |\n| DOTUSDT | −$2,409 | 43 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]] (run run_9ff4504d):\n\n- **Entries:** on flat bars, with probability p = 43 / 1,144 flat bars = 0.0376 per bar.\n- **Exit:** the same as the rule's, the Upper Dispersion Exhaustion Pivot.\n- **Trades:** 44.7 per random run on average, against the rule's 43.\n\nThe rule's −$2,358 is below 782 of 1,000 random runs: percentile 22. The random median is −$922, and the middle 90% of random runs lies between −$3,842 and +$2,054; 307 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $3,439 (91,333.94 → 59,923.10). The rule lost less than holding the coin, but more than a typical random entry with the same exit.\n\n| metric | value |\n|---|---|\n| rule | −$2,358 |\n| random median | −$922 |\n| rule percentile | 22 |\n| buy & hold | −$3,439 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the last 12 months 5 of 12 months were losing; months are counted by exit date (run run_210a5d0c). The first three days of the window, 2025-11-28 to 2025-11-30, closed no trade.\n\nThe worst month was 2026-06, −$1,252 over 3 trades [[range:2026-06-01T00:00Z..2026-06-30T20:00Z]]:\n\n- [[trade:64]] −$811;\n- [[trade:66]] −$429;\n- [[trade:65]] −$12.\n\nThe best month, 2026-03, made +$739. The longest losing streak was 5 trades. After the first trade the cumulative result never rose above its +$636. The drawdown therefore lasted 353 days, from the exit of [[trade:41]] on 2025-12-10 to the end of the window, and had not recovered.\n\n| metric | value |\n|---|---|\n| losing months | 5 of 12 |\n| worst month | 2026-06 −$1,252 |\n| losing streak | 5 trades |\n| longest drawdown | 353 days, not recovered |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 4h over [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]] under changed conditions, with the number of trades in brackets (run run_b60f62e8).\n\n- **Inputs:** each of the seven numeric inputs was shifted by −30% and by +30%, one at a time and all together. Integers were rounded, and values were kept within each input's limits. The switches, the table position and the colours do not touch the two exhaustion signals, so they were not shifted.\n- **2-bar delay:** recomputed from the fills of run run_210a5d0c. The same formula without the shift gives −$2,357.96, PyneCore's figure to the cent.\n\nNo variant turns the result positive. The best one, OHLC4 RSI Length 12 → 8, still loses $1,031 on 49 trades. Pivot Left Bars 5 → 7 gives exactly the base trades. The 2-bar delay loses less than the base, −$1,773: fills one 4h bar later than the rule's were, on balance, more favourable.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$2,358 (43) | — |\n| costs ×2 | −$3,474 (43) | yes |\n| OHLC4 RSI Length 12 → 8 | −$1,031 (49) | yes |\n| OHLC4 RSI Length 12 → 16 | −$3,415 (38) | yes |\n| Baseline & Stdev Length 28 → 20 | −$3,682 (44) | yes |\n| Baseline & Stdev Length 28 → 36 | −$2,516 (37) | yes |\n| Dispersion Band Multiplier 1.65 → 1.155 | −$2,090 (51) | yes |\n| Dispersion Band Multiplier 1.65 → 2.145 | −$3,291 (32) | yes |\n| RVOL Lookback 20 → 14 | −$2,717 (45) | yes |\n| RVOL Lookback 20 → 26 | −$2,867 (43) | yes |\n| Strong Volume Backing Threshold 1.3 → 1.05 (−30% is 0.91, below the input's minimum) | −$3,021 (46) | yes |\n| Strong Volume Backing Threshold 1.3 → 1.69 | −$2,692 (41) | yes |\n| Pivot Left Bars 5 → 4 | −$2,450 (44) | yes |\n| Pivot Left Bars 5 → 7 | −$2,358 (43) | yes |\n| Pivot Right Confirmation Bars 3 → 2 | −$3,438 (44) | yes |\n| Pivot Right Confirmation Bars 3 → 4 | −$3,106 (43) | yes |\n| all −30% | −$4,091 (77) | yes |\n| all +30% | −$4,009 (20) | yes |\n| 2-bar execution delay | −$1,773 (43) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$7,642** in closed trades (−$2,358, run run_210a5d0c). The open position [[trade:84]] adds −$154 unrealized at the last close.\n\n| metric | value |\n|---|---|\n| account | $7,642 |\n| change | −$2,358 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]] the rule lost $2,358 of $10,000 on BTCUSDT 4h, only 2 of the 10 other markets are positive, and against random entries with the same exit it is at percentile 22.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$2,358) |\n| C3 ≥ 6/10 | 2/10 |\n| C4 ≥ 95 | 22 |\n| C7 > $10,000 | no ($7,642) |\n| C6 no sign flip | yes (negative in every variant) |\n| trades in 12m ≥ 30 | 43 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]] the middle of the distribution runs from −$604 to +$106 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is +$30 (run run_210a5d0c). The typical month is close to zero, and the losing months are deeper than the winning ones: the worst is −$1,252, the best +$739.\n\nAt percentile 22 against random entries there is no evidence that the lower exhaustion pivot picks better entries than chance. Random entries with the same exit lost less in the median (−$922 against −$2,358), and 8 of the ten markets of C3 are negative.\n\n| metric | value |\n|---|---|\n| expected per month | −$604 … +$106 |\n| evidence of an edge | none (percentile 22) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is negative before costs, −$1,242 (run run_210a5d0c). The $1,116 of costs add about the same amount again, and doubled costs give −$3,474.\n\n- **Markets:** LINK (+$5,125) and BNB (+$931) are positive and the other eight are negative.\n- **Timeframes:** the shorter ones lose more, 15m −$15,929 and 1h −$7,195. 1D shows +$110 on 6 trades, too few to judge (A0).\n- **Parameters:** no variant of C6 changes the sign.\n\nThe worst period is June 2026 [[range:2026-06-01T00:00Z..2026-06-30T20:00Z]], −$1,252 from 3 trades. The deepest single loss shows how the exit works. In [[trade:47]] the lower exhaustion of 2026-01-30 (RSI 14.5) was followed by more selling, and the trade closed 11% below its entry. By the time the RSI made an upper pivot, the upper band itself had dropped to 35.5, so the \"upper exhaustion\" that closed the trade was an RSI of 39. The exit on the opposite signal has no stop.\n\n| metric | value |\n|---|---|\n| flips the sign | nothing — negative in all variants |\n| negative markets | 8 of 10 |\n| result before costs, 12m | −$1,242 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]] the rule lost $2,358 of $10,000 on BTCUSDT 4h, and it lost even before costs. It is worse than 78% of random entries with the same exit. The two positive markets, LINK and BNB, could not have been picked in advance from anything in the script.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$318, which is three months at the upper quartile of the monthly results of C5 over [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]] (+$106).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-28) is above +$636, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\nAt the backtest pace of 3.7 entries a month, 6 months give about 22 trades, fewer than the 30 required. So at that pace the YES condition cannot be met on 2027-05-28.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$318 (2027-02-28) |\n| condition for YES | 6 months above +$636, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-28) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-28 and the history ends with bar [[t:2026-11-27T20:00Z@59923.1]], so there are no new bars yet.\n\nOne position from the backtest is still open: [[trade:84]], long since 2026-11-26 04:00 at 60,779.98, −$154 at the last close. Its signal was the RSI low of 28.39 on 2026-11-25 12:00, which was at most 32 with strong volume. It was entered before the cycle start, so it is not part of the paper journal.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes, from the backtest |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-28: 0 trades, $0. The main number C7 is −$2,358 over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]], about −$196 per month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$196 |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 92 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 92 |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  }
+ ]
+}

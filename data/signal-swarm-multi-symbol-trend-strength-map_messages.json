@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "signal-swarm-multi-symbol-trend-strength-map",
+  "title": "Signal Swarm | Multi-Symbol Trend & Strength Map",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-28",
+  "market": "BTCUSDT",
+  "timeframe": "4h",
+  "license": "MPL-2.0",
+  "author": "mm_mitsuya",
+  "tvUrl": "https://www.tradingview.com/script/wAHzK5eJ/",
+  "cycleStart": "2026-11-28",
+  "reason": "not tradeable: no plot, alertcondition or alert(); the trend map is a drawing that a TradingView alert cannot watch"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P (the BTC perpetual), 4h; the chart here is the same coin on Binance spot, BTCUSDT 4h, over the last 12 months [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]]. The map does not depend on the chart's own symbol: it shows five symbols of its own, by default the Binance perpetuals SOL (2h), SUI (4h), AVAX (8h), BTC (8h) and 1000PEPE (2h) (lines 9–18). Nothing in the script can be turned into an alert (A2), so there is no rule, no trade and nothing to compare across timeframes.\n**Holding time** and **frequency**: none — the script produces no trades.\n\n| metric | value |\n|---|---|\n| run on | 4h, BTCUSDT (the author's BTCUSDT.P on Binance spot); the map's own symbols are inputs |\n| expected hold | no trades |\n| expected signals per month | none that an alert can watch |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A trend map of up to five symbols in one pane. For each symbol, on its own timeframe through `request.security` (lines 71–75), the script computes the distance of the close from EMA(50) in ATR(14) units and ADX(14), both smoothed by a 5-bar EMA, and keeps the last 16 closed values as a tail (lines 57–69). On the last bar it draws each symbol as a point at (distance, ADX) with its tail, the strong-trend zones in the upper corners — |distance| ≥ 1.5 ATR and ADX ≥ 25 — and a guide plate (lines 177–240); a symbol inside a zone glows gold (lines 168–175). Every output is a label, line or box; the script has no `plot`, no `alertcondition` and no `alert()`. Direction and strength of the trend put it in the trend group.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| symbol points with tails | 145–175 | level (drawing) | where each symbol stands: up / down, strong / weak |\n| symbol in a strong-trend zone (gold) | 168–175 | state (drawing) | \"strong uptrend\" / \"strong downtrend\" |\n| zone boxes, axes, guide plate | 177–240 | drawing | how to read the map |\n| count of symbols in a zone | 218 | text | how many trend strongly now |\n| category | indicator · trend |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert on an indicator can only watch its plots, its `alertcondition` calls or its `alert()` calls, and this script has none of them; the map is made of labels, lines and boxes, which an alert cannot watch. The positions and the zone test use closed bars of each symbol's own timeframe (lines 66–68, 146), so \"a symbol entered the strong-uptrend zone\" would be final at the close of that symbol's bar — but it exists only as a gold label. No rewording helps: \"distance ≥ 1.5 ATR and ADX ≥ 25\" is not exposed as a plot. Using it means changing the author's code, which this audit does not do, so the script is not tradeable through alerts. For example, on the last bar [[t:2026-11-27T20:00Z@59923.1]] the whole map is drawn anew.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| symbol enters the strong-uptrend zone | `math.abs(cx) >= zoneX and cy >= zoneY` (line 168), drawn as a label | not possible: no plot, alertcondition or alert() |\n| symbol position / tail | drawn on the last bar (line 177) | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal and no plot, so the comparison of cut histories has nothing to compare and was not run. From the code: the points and tails come from closed bars of each symbol's timeframe — the author takes values from `[1]` back (lines 66–68) and shows the forming bar separately as a dotted ring (lines 146–147) — and `request.security` is called without `lookahead` (lines 71–75), so a closed position does not change afterwards. The map itself is drawn only on the last bar (line 177), so it shows the present, not the past: on an old bar of the chart there is nothing to see. No `varip`, no `timenow`. pine2pyne notes that the smoothing EMAs are called inside a condition (lines 62–63), which keeps their history as on TradingView. The last bar of the chart: [[t:2026-11-27T20:00Z@59923.1]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no plot and no alertable output |\n| delay to final value | the zone test uses closed bars of each symbol's own timeframe |\n| code findings | line 177: everything drawn on the last bar; lines 71–75: `request.security` without lookahead |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no output an alert can watch, so there is nothing to trade over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]] or any other window. Without at least 30 trades over 12 months there is no basis for money figures, which is why blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 4h (author: BINANCE:BTCUSDT.P 4h) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO** — not through its alerts: the script has no plot, `alertcondition` or `alert()`, so nothing it shows can trigger an order, and there is nothing to test over the 12 months [[range:2025-11-28T00:00Z..2026-11-27T20:00Z]]. It is a dashboard of five symbols read by eye.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (no plot / alertcondition / alert()) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. There is no signal to put money behind: the map says which symbols trend and how strongly, and what to do with that is left to the trader. The audit cannot measure a decision that is made by eye.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version in which a signal — for example \"symbol enters the strong-uptrend zone\" — is exposed as an `alertcondition`, an `alert()` or a plot and is final at bar close; that version then gets a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable signal final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-28 and the chart ends with bar [[t:2026-11-27T20:00Z@59923.1]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with an alertable signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-28"
+  }
+ ]
+}
