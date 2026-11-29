@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "ca-liquidity-sweep-reclaim-strategy-v1",
+  "title": "CA Liquidity Sweep & Reclaim Strategy v1",
+  "kind": "strategy",
+  "subcategory": "mean-reversion",
+  "verdict": "NO",
+  "main": 2523,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -300,
+   818
+  ],
+  "iterations": 1,
+  "updated": "2026-11-29",
+  "market": "ZECUSDT",
+  "timeframe": "4h",
+  "author": "Crypto_Andy_",
+  "tvUrl": "https://www.tradingview.com/script/Zkis1pTq-CA-Liquidity-Sweep-Reclaim-Strategy-v1/",
+  "cycleStart": "2026-11-29",
+  "percentile": 74,
+  "reason": "2 years (the evaluation window; 23 positions in 12 months) +$2,523 on 37 positions while ZEC rose 13-fold; 1/10 markets positive; percentile 74; 6 parameter variants flip the sign"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Tester → alerts"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the strategy on WHITEBIT:ZECUSDT, 4h; the same pair on Binance spot is ZECUSDT, and every number below is computed there on **4h**. In the last 12 months the rule opened only 23 positions, fewer than 30. The evaluation window therefore grows back to the last **2 years** [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]], which hold 37 positions (run run_1eb924b0).\n\nA trade here is one position. The strategy splits every position into two exit orders, half at TP1 and half at TP2, and both halves are counted together. Before the owner's review of 2026-11-29 this audit used 1h instead of the author's 4h; the table gives the other timeframes over 12 months for reference.\n\n**Holding time.** Over the 2 years the median position lasts 7 bars (28 h), and 80% close within 17 bars (2.8 days). 46% close within a day and all within a week. Hold is **about a day**. A trade of typical length: [[trade:24]].\n\n**Frequency.** 1.9 entries a month over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T20:00Z]]: the quietest months (2026-06, 2026-08) had none and the busiest had 3. Over the 2 years it is 1.5 a month, and 5 of the 24 months had none.\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$8,246 | 29.3 | 7 bars · 1.75 h |\n| 1h | −$4,351 | 7.4 | 5 bars · 5 h |\n| 4h (author) | −$3,056 (23 positions) | 1.9 | 7 bars · 28 h |\n| 1D | +$916 (2 positions) | 0.2 | 4 bars · 4 days |\n\n| metric | value |\n|---|---|\n| run on | 4h, ZECUSDT (the author's WhiteBIT pair on Binance spot) |\n| evaluation window | the last 2 years: 37 positions (12 months: 23) |\n| expected hold | 28 h median, 2.8 days p80 → about a day |\n| expected signals per month | 1.5 |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A strategy that trades failed breaks of swing levels.\n\n- **Levels:** the last confirmed swing high and swing low (pivots of 5 bars each side), at least 2 ATR apart (lines 116–137).\n- **Sweep:** price trades below the swing low by 0.1–2 ATR after approaching from above (lines 153–163). For a short, it trades above the swing high.\n- **Reclaim:** within 3 bars a green candle closes back above the swept level (line 179).\n- **Filters on the entry:** RSI(14) between 25 and 65, a rising MACD histogram, a close no more than 2.5 ATR past the level, and a 6-bar cooldown after the last exit (lines 185–232).\n\n**Orders.** On entry the stop goes 0.3 ATR below the sweep low, at least 0.5 ATR away. Half the position targets 1R and half 2R; after TP1 the stop moves to break-even, and a close below the sweep low closes the trade (lines 260–348). The brackets are re-anchored to the actual fill at the next open (lines 299–315). The author runs it long and short, with 10% of equity per trade, 0.1% commission and 2 ticks of slippage (line 18).\n\nFading a failed break of a level puts it in the mean-reversion group.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| long / short entry with stop, TP1, TP2 | 260–292 | order | the sweep-and-reclaim trade |\n| alert() \"LONG / SHORT sweep-reclaim … SL … TP1 … TP2\" | 275, 292 | event | the entry with its bracket |\n| break-even after TP1, invalidation close | 317–348 | order | trade management |\n| swing levels, MA lines, sweep triangles | 366–377 | line / mark | context |\n| category | strategy · mean-reversion |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The entry is decided only on a confirmed bar: `barstate.isconfirmed` is part of both the reclaim and `canTrade` (lines 179 and 190). The strategy then sends `alert(\"LONG sweep-reclaim … SL … TP1 … TP2\", alert.freq_once_per_bar_close)` with the bracket prices (line 275), so the entry and its bracket are final at bar close.\n\nThe later exits are strategy orders. The stop and both targets sit at the exchange, while the break-even move and the invalidation close are new orders on a bar close. A TradingView strategy alert on \"order fills\" relays all of them, so the whole strategy can be traded through alerts as it is, long only.\n\nExample:\n\n- **Swing low:** 209.09.\n- **Sweep:** bar [[t:2026-03-29T20:00Z@215.04]] traded down to 207.88 and closed back at 215.04.\n- **Reclaim:** the next bar [[t:2026-03-30T00:00Z@221.95]] closed green at 221.95, with RSI 52.7, the MACD histogram at +0.66 and rising, and ATR 6.25.\n- **Order:** the stop was set at 207.88 − 0.3 × 6.25 = 206.01. [[trade:24]] filled at 221.97, so 1R = 15.96, TP1 = 237.93 and TP2 = 253.90.\n- **Result:** both targets were hit on 2026-03-31 at 08:00, +$1,051.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: LONG sweep-reclaim | `sigL` (line 229): reclaim of a swept swing low with the RSI, MACD and chase filters | strategy alert \"alert() function calls only\" or \"order fills\", Once Per Bar Close |\n| stop / TP1 / TP2 | `strategy.exit` brackets (lines 272–273, 333–335) | placed at the exchange from the alert's SL / TP prices |\n| break-even, invalidation | lines 324–332 | strategy alert on order fills |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of ZECUSDT 4h, each cut at a different bar of the 2 years. Its closed trade parts and open positions up to each cut were compared with the full run: 8,095 comparisons, 0 differences (run run_5b865f00).\n\nThe entry signal was also exported through a `plot` added to a scratch copy of the rule and compared on all 200 cuts: 4,813 signal comparisons, 0 differences. So 0% of signals changed after the fact, and every signal is final at bar close. For example, the history cut at [[t:2026-06-06T12:00Z@359]] holds the same signals and trades as the full run.\n\nIn the code:\n\n- **Lines 116–117:** the swing levels come from `ta.pivothigh` / `ta.pivotlow` and are used only from their confirmation bar, 5 bars after the pivot.\n- **Lines 179, 190:** the reclaim and the entry require `barstate.isconfirmed`.\n- There is no `request.security`, `varip`, `calc_on_every_tick` or `process_orders_on_close`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars; the swing level itself is known 5 bars after its pivot |\n| code findings | lines 116–137: pivots used from confirmation; lines 179, 190: confirmed bars only |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On ZECUSDT 4h the rule opened 23 positions in the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T20:00Z]] (run run_1eb924b0). That is fewer than 30, so the window was extended to the last 2 years [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]]. In them the script saw 108 sweeps of a swing low and 61 reclaims, and after the filters, the cooldown and one position at a time the rule entered 37 times, 1.5 a month. No position is open, and 2 years is also the whole history on 4h.\n\n| metric | value |\n|---|---|\n| market / timeframe | ZECUSDT 4h (the author's WHITEBIT:ZECUSDT 4h) |\n| signals per month | 1.5 entries (2 years), 1.9 (12 months) |\n| last 12 months | 23 positions |\n| evaluation window | 2 years: 37 positions |"
+  },
+  {
+   "code": "B1",
+   "title": "What does the author's tester show?",
+   "md": "The author's source was run unchanged on ZECUSDT 4h with its own settings (run run_70ed4abd):\n\n- $10,000 of capital and 10% of equity per trade, about $1,000 per position and compounding;\n- 0.1% commission and 2 ticks of slippage;\n- longs and shorts;\n- fills at the next bar's open.\n\nOver the 2 years [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]] the tester shows **+$151** on 56 positions (32 long, 24 short), with a maximum drawdown of $674.\n\nNothing in the settings flatters the result: the costs are close to this project's, and the fills are at the next open. The small dollar figures come from the small size, about $1,000 a position. The largest trade made +$204, on the position opened at [[t:2025-10-08T04:00Z]].\n\n| metric | the author's value | cause of the distortion |\n|---|---|---|\n| net, 2 years | +$151 | size ~$1,000 per position, not $10,000 |\n| positions, 2 years | 56 (24 short) | shorts are not possible on a spot account |\n| max drawdown, 2 years | $674 | the same small size |\n| commission / slippage | 0.1% / 2 ticks | close to the 0.13% per side of this project |\n| fills | next bar's open | none: no `process_orders_on_close` |"
+  },
+  {
+   "code": "B2",
+   "title": "What changes when it is traded through alerts?",
+   "md": "The gap between the author's +$151 and the rule's +$2,523 over the same 2 years [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]] was taken apart by changing one condition per run on top of the previous one (run run_70ed4abd):\n\n- **Dropping the shorts:** +$116; the 24 shorts lost a little while ZEC rose.\n- **A fixed $10,000 per position instead of 10% of equity:** +$2,505. The same longs, ten times larger.\n- **Costs of 0.13% per side instead of 0.1% plus 2 ticks:** −$249.\n- **Fills:** already at the next open, so nothing changes.\n\nThe last step gives +$2,523, the rule's figure exactly.\n\n| cause | contribution $ |\n|---|---|\n| the author's tester | +$151 |\n| no shorts | +$116 |\n| position size $10,000 | +$2,505 |\n| costs 0.13% per side | −$249 |\n| fills at the next open | $0 |\n| the rule through alerts | +$2,523 |"
+  },
+  {
+   "code": "B3",
+   "title": "What makes the money?",
+   "md": "The table gives the net over the 2 years [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]] with one element of the rule switched off at a time, trades in brackets (run run_70ed4abd; the random entry is the median of the 1,000 runs of C4, run run_e3f668e6).\n\n- **Entry:** random entries with the same stop and targets make a median of +$211, $2,312 less than the rule's own entries. The sweep-and-reclaim entry adds something, but not enough to stand out from chance (C4).\n- **Exit:** replacing the brackets with an exit after 103 bars gives +$40,897 on 19 trades. ZEC rose thirteen-fold in these 2 years, and a 17-day hold rode the rise that the 1R / 2R targets cut short; one trade from 49.02 made +$22,864. That is the market, not the strategy.\n- **Filters that change nothing:** the RSI band and the chase limit never block an entry on this data.\n- **Filters that help:** without the MACD turn or the green reclaim candle the rule turns negative. The cooldown, the break-even move and the invalidation close each add to it, from $254 to $1,457.\n\n| switched off | net $ (trades) | change $ |\n|---|---|---|\n| nothing (the rule) | +$2,523 (37) | — |\n| entry → random, same frequency (median of C4) | +$211 | −$2,312 |\n| exit → after 103 bars (median distance between entries) | +$40,897 (19) | +$38,374 |\n| RSI band | +$2,523 (37) | $0 |\n| MACD histogram turn | −$268 (55) | −$2,791 |\n| green reclaim candle | −$1,996 (22) | −$4,519 |\n| 6-bar cooldown | +$1,802 (38) | −$721 |\n| break-even after TP1 | +$1,066 (35) | −$1,457 |\n| invalidation close | +$2,269 (37) | −$254 |\n| chase limit 2.5 ATR | +$2,523 (37) | $0 |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 4h the whole history is 2 years, the same span as the evaluation window, [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]]. Over it the rule closed 37 positions for +$2,523 after costs (run run_1eb924b0); before costs it made $3,489.\n\n- **Best trade:** [[trade:13]], 2025-10-08 04:00 → 16:00, entry 134.42, both targets hit (average exit 161.14), +$1,959.\n- **Worst trade:** [[trade:36]], 2026-11-15 04:00 → 2026-11-20 12:00, entry 912.30, stopped at 786.95, −$1,399.\n\nThe cumulative result peaked at +$7,644 on 2026-07-07 and has since given back $5,121, the maximum drawdown. Over the same 2 years ZEC rose from 55.71 to 719.73, so $10,000 held in the coin would have gained $119,192.\n\n| metric | value |\n|---|---|\n| net $ | +$2,523 |\n| trades | 37 |\n| average trade | +$68 |\n| winners | 51.4% |\n| max drawdown | $5,121 |\n| period | 2024-11-29 → 2026-11-29 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 2 years",
+   "md": "Over the window [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]] the rule closed 37 positions for +$2,523 after costs (run run_1eb924b0). The parameters are the script's defaults, long only; nothing was fitted on these bars.\n\nThe first trade of the window, [[trade:1]], 2025-01-10 → 2025-01-12, took TP1 and closed the rest at break-even, +$164. Of the 37 positions:\n\n- 15 reached both targets;\n- 14 were stopped in full;\n- 4 took TP1 and then went back to break-even;\n- 4 were closed by the invalidation rule.\n\nThe first year made the money (+$4,899 by exit date in 2025). Over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T20:00Z]] the rule lost $3,056 on 23 positions, while ZEC gained 59%.\n\n| metric | 2 years | last 12 months |\n|---|---|---|\n| net $ | +$2,523 | −$3,056 |\n| trades | 37 | 23 |\n| average trade | +$68 | −$133 |\n| winners | 51.4% | 39.1% |\n| max drawdown | $5,121 | $5,121 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 4h with the same rule code and the same costs over the same 2 years as the window [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]] of C2, with 3 months of warm-up; trades are positions (run run_5e5c0203).\n\n1 of 10 markets is positive after costs: ETH, +$949. The other nine lose, from $1,000 (AVAX) to $7,111 (ADA). The author calls the logic symbol-agnostic, but outside ZEC's rise it loses almost everywhere.\n\n| market | net $ 2 years | trades |\n|---|---|---|\n| ETHUSDT | +$949 | 41 |\n| SOLUSDT | −$4,994 | 48 |\n| BNBUSDT | −$2,360 | 24 |\n| XRPUSDT | −$2,915 | 39 |\n| ADAUSDT | −$7,111 | 45 |\n| DOGEUSDT | −$2,034 | 43 |\n| AVAXUSDT | −$1,000 | 38 |\n| LINKUSDT | −$3,618 | 34 |\n| LTCUSDT | −$1,064 | 30 |\n| DOTUSDT | −$4,845 | 43 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]] (run run_e3f668e6):\n\n- **Entries:** on flat bars, with probability p = 37 / 3,991 flat bars = 0.0093 per bar.\n- **Exits:** the rule's own. A random entry has no sweep, so its stop is anchored to the lowest low of the last 4 bars instead of the sweep low, again 0.3 ATR below it and at least 0.5 ATR away, with the same 1R / 2R targets, break-even move and invalidation close.\n- **Trades:** 35.2 positions per random run on average, against the rule's 37.\n\nThe rule's +$2,523 is above 735 of 1,000 random runs: percentile 74. The random median is +$211, and the middle 90% of random runs lies between −$4,996 and +$5,811; 522 of the 1,000 runs are positive. Buy & hold on $10,000 over the 2 years gained $119,192 (55.71 → 719.73).\n\n| metric | value |\n|---|---|\n| rule | +$2,523 |\n| random median | +$211 |\n| rule percentile | 74 |\n| buy & hold | +$119,192 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 2 years [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]] 10 of 24 months were losing, 10 positive and 4 closed no trade; months are counted by exit date (run run_1eb924b0).\n\nThe worst month was 2026-11, −$2,581 over 2 trades [[range:2026-11-01T00:00Z..2026-11-28T20:00Z]], both stopped in full as ZEC fell from about 910 to 660:\n\n- [[trade:36]] −$1,399;\n- [[trade:37]] −$1,182.\n\nThe best month, 2025-10, made +$1,959 from [[trade:13]] alone. By exit year the rule made +$4,899 in 2025 and lost $2,376 in 2026. The longest losing streak was 5 trades, and the longest drawdown lasted 174 days, from 2025-10-08 to 2026-03-31. 16 of the 19 six-month spans were positive.\n\n| metric | value |\n|---|---|\n| losing months | 10 of 24 (4 with no exit) |\n| worst month | 2026-11 −$2,581 |\n| losing streak | 5 trades |\n| longest drawdown | 174 days |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the net over the 2 years [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]] on ZECUSDT 4h under changed conditions, with the number of trades in brackets (run run_c2fa7f59).\n\n- **Inputs:** each of the 22 numeric inputs that can move a long entry or exit was shifted by −30% and by +30%, one at a time and all together. Integers were rounded and values were kept within each input's limits.\n- **Inputs not shifted:** the inputs of the short side, the volume filter, the trend filter, the ATR and percent stop methods and the trail are switched off by default. Their values cannot change a long trade.\n- **2-bar delay:** recomputed from the fills of every half of every position in run run_1eb924b0. The same formula without the shift gives +$2,522.99, PyneCore's figure to the cent.\n\nSix variants turn the result negative:\n\n- swing pivot length 4 or 7;\n- minimum swing 2.6 ATR;\n- RSI max 45.5;\n- TP1 at 0.7R;\n- all inputs −30%.\n\nThe result depends on the exact settings: a 30% change in one of several inputs removes the profit.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$2,523 (37) | — |\n| costs ×2 | +$1,557 (37) | yes |\n| Cooldown after exit (bars) 6 → 4 | +$2,523 (37) | yes |\n| Cooldown after exit (bars) 6 → 8 | +$1,201 (36) | yes |\n| Swing pivot length 5 → 4 | −$1,309 (44) | **no** |\n| Swing pivot length 5 → 7 | −$1,632 (27) | **no** |\n| Minimum swing size (ATR) 2 → 1.4 | +$1,124 (39) | yes |\n| Minimum swing size (ATR) 2 → 2.6 | −$1,291 (34) | **no** |\n| Min sweep depth (ATR) 0.1 → 0.07 | +$1,815 (38) | yes |\n| Min sweep depth (ATR) 0.1 → 0.13 | +$2,509 (35) | yes |\n| Max sweep depth (ATR) 2 → 1.4 | +$1,598 (34) | yes |\n| Max sweep depth (ATR) 2 → 2.6 | +$2,523 (37) | yes |\n| Reclaim window (bars) 3 → 2 | +$4,515 (32) | yes |\n| Reclaim window (bars) 3 → 4 | +$4,242 (39) | yes |\n| Approach window (bars) 8 → 6 | +$2,523 (37) | yes |\n| Approach window (bars) 8 → 10 | +$2,523 (37) | yes |\n| ATR length 14 → 10 | +$2,436 (37) | yes |\n| ATR length 14 → 18 | +$1,851 (36) | yes |\n| RSI length 14 → 10 | +$2,523 (37) | yes |\n| RSI length 14 → 18 | +$2,246 (37) | yes |\n| Long: RSI min 25 → 17.5 | +$2,523 (37) | yes |\n| Long: RSI min 25 → 32.5 | +$1,347 (35) | yes |\n| Long: RSI max 65 → 45.5 | −$691 (22) | **no** |\n| Long: RSI max 65 → 84.5 | +$2,523 (37) | yes |\n| MACD fast 12 → 8 | +$2,727 (39) | yes |\n| MACD fast 12 → 16 | +$2,113 (35) | yes |\n| MACD slow 26 → 18 | +$2,523 (37) | yes |\n| MACD slow 26 → 34 | +$2,113 (35) | yes |\n| MACD signal 9 → 6 | +$2,380 (40) | yes |\n| MACD signal 9 → 12 | +$2,113 (35) | yes |\n| Max close beyond swept level (ATR) 2.5 → 1.75 | +$3,272 (34) | yes |\n| Max close beyond swept level (ATR) 2.5 → 3.25 | +$2,523 (37) | yes |\n| Structure stop buffer (ATR) 0.3 → 0.21 | +$564 (37) | yes |\n| Structure stop buffer (ATR) 0.3 → 0.39 | +$4,508 (36) | yes |\n| Minimum stop distance (ATR) 0.5 → 0.35 | +$2,523 (37) | yes |\n| Minimum stop distance (ATR) 0.5 → 0.65 | +$2,523 (37) | yes |\n| Maximum stop distance (%) 15 → 10.5 | +$2,787 (32) | yes |\n| Maximum stop distance (%) 15 → 19.5 | +$4,867 (38) | yes |\n| TP1 (R) 1 → 0.7 | −$1,827 (37) | **no** |\n| TP1 (R) 1 → 1.3 | +$2,211 (36) | yes |\n| TP2 (R) 2 → 1.4 | +$101 (37) | yes |\n| TP2 (R) 2 → 2.6 | +$4,707 (35) | yes |\n| TP1 size (%) 50 → 35 | +$3,622 (37) | yes |\n| TP1 size (%) 50 → 65 | +$1,424 (37) | yes |\n| Break-even offset (ticks) 2 → 1 | +$2,522 (37) | yes |\n| Break-even offset (ticks) 2 → 3 | +$2,524 (37) | yes |\n| all −30% | −$2,933 (32) | **no** |\n| all +30% | +$5,809 (18) | yes |\n| 2-bar execution delay | +$3,036 (37) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 2 years [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]] and executed at the next bar's open with the author's brackets and $26 of costs per trade, a $10,000 account would now hold **$12,523** (+$2,523, run run_1eb924b0). No position is open. Holding ZEC over the same 2 years would have left $129,192.\n\n| metric | value |\n|---|---|\n| account | $12,523 |\n| change | +$2,523 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 2-year evaluation window [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]] the rule made +$2,523 on ZECUSDT 4h, a small part of the coin's thirteen-fold rise, and the last 12 months lost $3,056. Only 1 of the 10 other markets is positive, the result is at percentile 74 against random entries with the same exits, and six parameter shifts turn it negative.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | yes (+$2,523) |\n| C3 ≥ 6/10 | 1/10 |\n| C4 ≥ 95 | 74 |\n| C7 > $10,000 | yes ($12,523) |\n| C6 no sign flip | no (6 variants negative) |\n| trades in the window ≥ 30 | 37 in 2 years |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 2 years [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]] the middle of the distribution runs from −$300 to +$818 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is $0 and the average month +$105 (run run_1eb924b0). Nine of the ten markets of C3 lose.\n\nAgainst random entries with the same exits the rule is at percentile 74 (random median +$211), below the 95 needed, so there is no evidence that the sweep-and-reclaim entry is better than chance.\n\n| metric | value |\n|---|---|\n| expected per month | −$300 … +$818 (average month +$105) |\n| evidence of an edge | none (percentile 74) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "Before costs the 2 years made +$3,489 (run run_1eb924b0). The $966 of costs take a quarter of that, and doubled costs leave +$1,557.\n\n- **Markets:** 9 of the 10 other markets lose; only ZEC's rise carried it.\n- **Parameters:** six shifts of 30% turn it negative, among them the pivot length either way and TP1 at 0.7R.\n- **Time:** the last 12 months lost $3,056 on ZEC itself.\n- **Timeframes:** over 12 months 15m and 1h lose more (A0).\n- **Delay:** two bars of delay give +$3,036, slightly more than the base.\n\nThe worst period is November 2026 [[range:2026-11-01T00:00Z..2026-11-28T20:00Z]]: two full stops for −$2,581 as ZEC fell back from its high.\n\n| metric | value |\n|---|---|\n| flips the sign | 6 parameter shifts (C6); the last 12 months |\n| negative markets | 9 of 10 |\n| result before costs, 2 years | +$3,489 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The 2-year profit came in a year when ZEC multiplied many times, and the strategy kept a small share of it. It loses on 9 of 10 other markets, lost $3,056 over the last 12 months, and a 30% change in one of several inputs turns it negative.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$2,454, three months at the upper quartile of the monthly results of C5 over [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]] (+$818).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-29) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the evaluation window ending then.\n\nAt the pace of 1.5 entries a month, 6 months give about 9 positions. So the YES condition cannot be met on 2027-05-29.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$2,454 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-29) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration, redone on 2026-11-29 as a re-audit on the author's 4h; the earlier audit of the same day had moved the strategy to 1h. The history ends with bar [[t:2026-11-28T20:00Z@719.73]], so there are no new bars yet. No position is open. The last trade of the backtest, [[trade:37]], was stopped on 2026-11-26 at 12:00 for −$1,182. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-29: 0 trades, $0. The main number C7 is +$2,523 over the 2 years [[range:2024-11-29T00:00Z..2026-11-28T20:00Z]], about +$105 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | +$105 |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The re-audit on the author's 4h keeps NO, although the 2-year window is positive: the checks of other markets, chance and parameters fail. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 91 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 91 |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  }
+ ]
+}

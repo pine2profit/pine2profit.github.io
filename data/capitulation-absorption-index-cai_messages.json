@@ -4,167 +4,27 @@
   "title": "Capitulation & Absorption Index (CAI)",
   "kind": "indicator",
   "subcategory": "signals",
-  "verdict": "NO",
-  "main": -520,
-  "paper": 0,
-  "paperTrades": 0,
-  "expected": [
-   -1218,
-   777
-  ],
+  "verdict": "UNKNOWN",
   "iterations": 1,
   "updated": "2026-11-29",
   "market": "PUMPUSDT",
-  "timeframe": "15m",
+  "timeframe": "12h",
   "author": "tyler.guerrieri.5",
   "tvUrl": "https://www.tradingview.com/script/f7ouaeqF-Capitulation-Absorption-Index-CAI/",
   "cycleStart": "2026-11-29",
-  "percentile": 47,
-  "reason": "12 months −$520 on 35 trades; 1/10 markets positive; 12 parameter variants flip the sign; below 532 of 1,000 random-entry runs"
+  "reason": "cannot be evaluated: on the author's PUMPUSDT 12h the Confirmed Reversal alert never fired in the pair's whole history (887 bars since 2025-09-11)"
  },
  "groups": [
   {
    "code": "A",
    "title": "What it is"
-  },
-  {
-   "code": "B",
-   "title": "Signal → trade"
-  },
-  {
-   "code": "C",
-   "title": "Money"
-  },
-  {
-   "code": "D",
-   "title": "Verdict"
-  },
-  {
-   "code": "E",
-   "title": "Iterations"
   }
  ],
  "messages": [
   {
-   "code": "A0",
-   "title": "How to run it: timeframe, holding time, signal frequency",
-   "md": "**Timeframe.** The author published the indicator on BINANCE:PUMPUSDT, 12h, a pair Binance spot trades directly; PUMPUSDT has traded since 2025-09-11. On 12h the \"CAI Confirmed Reversal\" alert did not fire once in that history, so the rule has no trade there. The nearest finer timeframes with at least 30 trades in 12 months were then tried in order: 4h has 1 closed trade, 1h has 9, and 15m has 35. So **15m** is the timeframe for every answer below (run run_80c28692).\n\nThe exit after N bars (B1) uses each timeframe's own N, the median distance between its Confirmed Reversal signals. The rows for the other timeframes are for reference; none of them is chosen as the \"best\".\n\n**Holding time.** Every trade lasts exactly 254 bars (63.5 h, 2.6 days), so all trades close within a week and none within a day. Hold is **days**. A typical trade: [[trade:1]].\n\n**Frequency.** 2.9 entries per month over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]]. The quietest full month had 1 entry (2026-04) and the busiest had 6 (2026-10).\n\n| timeframe | net $ 12m | entries/month | hold (N) |\n|---|---|---|---|\n| 15m | −$520 | 2.9 | 254 bars · 63.5 h |\n| 1h | +$6,672 (9 trades) | 0.8 | 333 bars · 13.9 days |\n| 4h | +$3,080 (1 trade) | 0.2 | 450 bars · 75 days |\n| 12h (author) | no signal | 0 | — |\n| 1D | no signal | 0 | — |\n\n| metric | value |\n|---|---|\n| run on | 15m, PUMPUSDT (the author's market; the author's 12h has no signal) |\n| expected hold | 63.5 h, fixed → days |\n| expected signals per month | 2.9 entries (5.3 Confirmed Reversal alerts) |"
-  },
-  {
    "code": "A1",
    "title": "What does the script compute and which signals does it emit?",
-   "md": "The script scores every bar twice, from 0 to 5 each time.\n\n**Selling pressure** (line 103) gets one point for each of these:\n\n- a 30-bar low;\n- a range of at least 1.8 ATR(14);\n- volume at least 2× its 30-bar average;\n- RSI(14) ≤ 30;\n- the Williams Vix Fix above its 90th percentile over 200 bars.\n\n**Exhaustion** (line 105) gets one point for each of these:\n\n- a lower wick of at least 35% of the range;\n- a close in the top 40% of the range;\n- an \"effort versus result\" volume proxy above its 85th percentile;\n- volume falling while the RSI rises;\n- a close above the highest high of the previous 5 bars.\n\nA bar with pressure ≥ 4 and exhaustion ≥ 1 is a \"flush\". Its low is remembered for 30 bars, or until a close 0.25 ATR below it (lines 124–133).\n\nThe script then grades bars in tiers (lines 136–139):\n\n- **Watch:** pressure ≥ 3.\n- **Flush:** pressure ≥ 4 and exhaustion ≥ 1.\n- **Absorption:** exhaustion ≥ 3 while a flush low is remembered.\n- **Confirmed:** exhaustion ≥ 4, plus the close above the 5-bar high, while a flush low is remembered.\n\nThe thresholds marked \"(1D)\" are used on every timeframe except weekly (lines 49–57). The \"(1W)\" ones change nothing on 15m, and the \"Absorption Window\" feeds a value that is never used (line 92). The script grades capitulation events rather than a trend or a level, so it is in the signals group.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| CAI Flush (alert) | 176 | event | the selling climax |\n| CAI Absorption (alert) | 177 | event | supply being absorbed after a flush |\n| CAI Confirmed Reversal (alert) | 178 | event | the highest tier: a possible local bottom |\n| tier labels and background | 142–152 | event (drawing) | the same tiers on the chart |\n| Pressure / Exhaustion Score, WVF | 181–183 | value (data window) | inspection of past bars |\n| info table | 155–173 | table | the scores of the last bar |\n| category | indicator · signals |  |  |"
-  },
-  {
-   "code": "A2",
-   "title": "Which signal is known at bar close and can be placed in an alert?",
-   "md": "\"CAI Confirmed Reversal\" (`tier4_confirmed`, line 178) is computed from the closed bar: the exhaustion score, the close above the high of the previous 5 bars and the remembered flush low. The flush low is set only on a confirmed bar (`barstate.isconfirmed`, line 124). On a forming bar the tier can appear and disappear with the price, so the alert has to be \"Once Per Bar Close\"; with that setting it is final at the close.\n\nThe author calls the tiers \"areas of interest for potential local bottoms rather than automatic buy signals\". The highest tier is the one an alert can trade.\n\nExample:\n\n- **Flush:** bar [[t:2025-12-07T14:15Z@0.002866]] scored pressure 5/5 and exhaustion 1/5, and its low of 0.002838 became the flush low.\n- **Signal:** six bars later, the bar [[t:2025-12-07T15:45Z@0.003003]] scored exhaustion 4/5 and closed at 0.003003, above the previous 5-bar high of 0.002968. That is Tier 4.\n- **Trade:** the alert opened [[trade:1]] at the next open, 0.003003. It closed 254 bars later, on 2025-12-10 at 07:30, at 0.003043: +$107.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: CAI Confirmed Reversal | `not na(flush_low) and exhaustion_score >= 4 and structure_reclaim` (line 139) | condition \"CAI Confirmed Reversal\", Once Per Bar Close |\n| exit | none in the script | after N = 254 bars (B1): a timed close |\n| not used: CAI Absorption, CAI Flush | lines 137–138 | the alternative of B1, not computed |"
-  },
-  {
-   "code": "A3",
-   "title": "Does the tradeable signal repaint?",
-   "md": "The rule was run on 200 histories, each cut at a different bar, and its trades up to the cut were compared with the full run: 4,670 trade comparisons, 0 differences (run run_b3218fcd).\n\nThe Confirmed Reversal alert is not plotted, so it was exported through a `plot` added to a scratch copy of the rule. It was compared on all 200 cuts: 8,984 signal comparisons, 0 differences. So 0% of signals changed after the fact, and every signal is final at bar close. For example, the history cut at [[t:2026-09-04T04:15Z@0.004338]] holds the same signals and trades as the full run.\n\nIn the code:\n\n- **Line 124:** the flush is recorded only on confirmed bars.\n- **Line 144:** labels are drawn on confirmed bars.\n- **Line 155:** `barstate.islast` only fills the table.\n- The percentiles look back only (lines 71, 93).\n- There is no `request.security`, `varip`, `timenow`, pivot or negative plot offset.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars |\n| code findings | line 124: flush on confirmed bars; on a forming bar the tiers can flicker until the close |"
-  },
-  {
-   "code": "A4",
-   "title": "How often does the tradeable signal fire?",
-   "md": "On PUMPUSDT 15m the Confirmed Reversal alert fired 63 times in the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]]. The rule entered 35 times, 2.9 per month (run run_af7d1ca5); the other 28 alerts came while a trade was open and were ignored. The lower tiers fire far more often: Flush 324 times and Absorption 876 times.\n\nFor a timeframe finer than 1h the whole history of this project is the same 12 months (35,040 bars). That is enough data for a verdict.\n\n| metric | value |\n|---|---|\n| market / timeframe | PUMPUSDT 15m (author: PUMPUSDT 12h, no signal) |\n| signals per month | 5.3 alerts, 2.9 entries |\n| last 12 months | 35 trades |\n| whole history | the same 12 months |"
-  },
-  {
-   "code": "B1",
-   "title": "What is the simplest honest trade rule for this signal?",
-   "md": "**Main rule:** go long on the \"CAI Confirmed Reversal\" alert at the next bar's open and close the trade after N = 254 bars (63.5 h).\n\nThe script has no opposite signal, and the author names no exit. So the exit is after N bars, where N is the median distance between Confirmed Reversal signals on 15m over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]]. While a trade is open, new alerts are ignored.\n\n**Long only:** the account is a spot account.\n\n**Alternative (not computed):** the same rule on the \"CAI Absorption\" alert, which comes earlier and far more often.\n\nThe rule is the author's code with the declaration changed to `strategy()`, plus the entry and a timed close. Its trades are the markers on the chart, for example [[trade:1]].\n\n| metric | value |\n|---|---|\n| rule | long on CAI Confirmed Reversal, exit after 254 bars |\n| entry | `tier4_confirmed` on a closed bar → next bar's open |\n| exit | close at the open of the 254th bar after the entry |\n| direction | long only |"
-  },
-  {
-   "code": "B2",
-   "title": "Which costs are included?",
-   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]] costs came to −$911 on 35 trades (run run_af7d1ca5). Before costs the rule made +$390, so the costs turn a small gain into a loss. The median trade moved 6.1%, about $613 before costs, so $26 is about 4% of a typical move.\n\nThe cost class is likely optimistic for this market. At 0.0025 one tick of PUMPUSDT is 0.04% of the price, so the spread is at least 0.04% and half of it at least 0.02%, against the 0.01% assumed.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side (one tick is 0.04%) |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$911 (35 trades) |"
-  },
-  {
-   "code": "B3",
-   "title": "What position size?",
-   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. The order size is fixed at the close of the signal bar: for [[trade:1]], 3,330,003 PUMP at 0.003003. The rule has no stop, so the variant that risks $100 per trade does not apply; over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]] all 35 trades were $10,000 (run run_af7d1ca5).\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop |"
-  },
-  {
-   "code": "C1",
-   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
-   "md": "For 15m the whole history of this project is the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]], on PUMPUSDT 15m. Over it the rule closed 35 trades for −$520 after costs (run run_af7d1ca5).\n\n- **Best trade:** [[trade:20]], 2026-07-17 08:30 → 2026-07-20 00:00, entry 0.001647, exit 0.001997 (+21.3%), +$2,096.\n- **Worst trade:** [[trade:27]], 2026-10-07 05:30 → 2026-10-09 21:00, entry 0.006397, exit 0.005358 (−16.2%), −$1,648.\n\nThe cumulative result ranged from −$2,399 to +$3,619, and the maximum drawdown on closed trades was $4,139. The three best trades together made +$5,358; the median trade lost $26.\n\n| metric | value |\n|---|---|\n| net $ | −$520 |\n| trades | 35 |\n| average trade | −$15 |\n| winners | 48.6% |\n| max drawdown | $4,139 |\n| period | 2025-11-29 → 2026-11-29 |"
-  },
-  {
-   "code": "C2",
-   "title": "The same for the last 12 months",
-   "md": "Over the window [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]] the rule closed 35 trades for −$520 after costs (run run_af7d1ca5). The parameters are the script's defaults, including the \"L1 / DeFi\" asset preset; nothing was fitted on these bars except N, the median signal distance of B1.\n\nThe first trade of the window was [[trade:1]], 2025-12-07 16:00 → 2025-12-10 07:30, entry 0.003003, exit 0.003043, +$107. The last was [[trade:35]], closed on 2026-11-26 for −$402. On 15m this window is also the whole history, so the figures match C1.\n\n| metric | value |\n|---|---|\n| net $ | −$520 |\n| trades | 35 |\n| average trade | −$15 |\n| winners | 48.6% |\n| max drawdown | $4,139 |"
-  },
-  {
-   "code": "C3",
-   "title": "The same on 10 other markets of the same class, last 12 months",
-   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 15m with the same rule code, the same N = 254 and the same costs, over the same 12 months as the window [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]] of C2, with 3 months of warm-up (run run_ee51707b). 1 of 10 markets are positive after costs: BNB (+$486). The other nine lose between $282 (ETH) and $8,787 (DOT), on 25–39 trades each.\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$282 | 29 |\n| SOLUSDT | −$5,213 | 34 |\n| BNBUSDT | +$486 | 35 |\n| XRPUSDT | −$2,245 | 28 |\n| ADAUSDT | −$2,398 | 25 |\n| DOGEUSDT | −$3,572 | 39 |\n| AVAXUSDT | −$2,161 | 35 |\n| LINKUSDT | −$1,689 | 34 |\n| LTCUSDT | −$3,350 | 27 |\n| DOTUSDT | −$8,787 | 30 |"
-  },
-  {
-   "code": "C4",
-   "title": "Is it better than chance?",
-   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]] (run run_bb7420b7):\n\n- **Entries:** on flat bars, with probability p = 35 / 26,150 flat bars = 0.00134 per bar.\n- **Exit:** the same as the rule's, after 254 bars.\n- **Trades:** 34.7 per random run on average, against the rule's 35.\n\nThe rule's −$520 is below 532 of 1,000 random runs: percentile 47. The random median is −$46, and the middle 90% of random runs lies between −$8,015 and +$9,293; 494 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $1,290 (0.002922 → 0.002545).\n\n| metric | value |\n|---|---|\n| rule | −$520 |\n| random median | −$46 |\n| rule percentile | 47 |\n| buy & hold | −$1,290 |"
-  },
-  {
-   "code": "C5",
-   "title": "What is it like to sit through?",
-   "md": "Over the last 12 months 6 of 12 months were losing; months are counted by exit date (run run_af7d1ca5). The first two days of the window, 2025-11-29 and 2025-11-30, closed no trade.\n\nThe worst month was 2026-09, −$2,653 from just 2 trades [[range:2026-09-01T00:00Z..2026-09-30T23:45Z]]: [[trade:25]] −$1,509 and [[trade:24]] −$1,144. The best month, 2026-07, made +$3,445 from 4 trades, among them [[trade:20]] +$2,096.\n\nThe longest losing streak was 4 trades. The longest drawdown lasted 203 days: it began on 2025-12-28 and ended on 2026-07-20, with the exit of [[trade:20]].\n\n| metric | value |\n|---|---|\n| losing months | 6 of 12 |\n| worst month | 2026-09 −$2,653 (2 trades) |\n| losing streak | 4 trades |\n| longest drawdown | 203 days |"
-  },
-  {
-   "code": "C6",
-   "title": "What breaks it?",
-   "md": "The table gives the 12-month net on PUMPUSDT 15m over [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]] under changed conditions, with the number of trades in brackets (run run_c29e88f5).\n\n- **Inputs:** each numeric input was shifted by −30% and by +30%, one at a time and all together. Integers were rounded and values were kept within each input's limits. N, the rule's own exit, was shifted the same way. The string and boolean inputs, such as the asset preset, were not touched.\n- **2-bar delay:** recomputed from the fills of run run_af7d1ca5, with the order size fixed at the signal bar's close as in the engine. The same formula without the shift gives −$520.49, PyneCore's figure to the cent.\n\nThe sign flips in 12 variants, in both directions of the same input:\n\n- the Range/ATR multiplier 1.8 → 1.26 gives +$4,292 on 40 trades, and 1.8 → 2.34 gives +$376 on 29;\n- the Reclaim Lookback 5 → 4 gives +$440, and 5 → 7 gives +$2,014;\n- all inputs +30% give +$18 on 12 trades.\n\nMoving N loses more either way: 254 → 178 gives −$5,339 and 254 → 330 gives −$1,730. A result that swings from −$5,339 to +$4,292 on ±30% shifts is noise around zero, not an edge that a parameter breaks.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$520 (35) | — |\n| costs ×2 | −$1,431 (35) | yes |\n| ATR Length 14 → 10 | −$1,818 (35) | yes |\n| ATR Length 14 → 18 | −$520 (35) | yes |\n| Range/ATR Mult (1D) 1.8 → 1.26 | +$4,292 (40) | **no** |\n| Range/ATR Mult (1D) 1.8 → 2.34 | +$376 (29) | **no** |\n| New Low Lookback (1D) 30 → 21 | +$1,740 (36) | **no** |\n| New Low Lookback (1D) 30 → 39 | −$520 (35) | yes |\n| Volume Avg Lookback (1D) 30 → 21 | −$222 (33) | yes |\n| Volume Avg Lookback (1D) 30 → 39 | +$617 (34) | **no** |\n| Volume Climax Mult 2 → 1.4 | −$49 (38) | yes |\n| Volume Climax Mult 2 → 2.6 | +$1,528 (33) | **no** |\n| RSI Length 14 → 10 | −$750 (35) | yes |\n| RSI Length 14 → 18 | −$270 (33) | yes |\n| RSI Extreme (1D) 30 → 21 | −$2,252 (29) | yes |\n| RSI Extreme (1D) 30 → 39 | +$1,909 (43) | **no** |\n| WVF Lookback 22 → 15 | −$2,009 (35) | yes |\n| WVF Lookback 22 → 29 | −$1,530 (35) | yes |\n| WVF Percentile Threshold 90 → 70 (−30% is 63, below the minimum) | +$486 (41) | **no** |\n| WVF Percentile Threshold 90 → 99 (+30% is 117, above the maximum) | −$2,412 (28) | yes |\n| Lower Wick Min % (1D) 0.35 → 0.245 | −$1,967 (47) | yes |\n| Lower Wick Min % (1D) 0.35 → 0.455 | +$1,210 (26) | **no** |\n| Close Location Min (1D) 0.6 → 0.42 | −$1,790 (37) | yes |\n| Close Location Min (1D) 0.6 → 0.78 | +$715 (29) | **no** |\n| Reclaim Lookback (1D) 5 → 4 | +$440 (38) | **no** |\n| Reclaim Lookback (1D) 5 → 7 | +$2,014 (33) | **no** |\n| Signal Expiry Bars (1D) 30 → 21 | −$1,754 (31) | yes |\n| Signal Expiry Bars (1D) 30 → 39 | −$583 (36) | yes |\n| N, the rule's exit (bars) 254 → 178 | −$5,339 (37) | yes |\n| N, the rule's exit (bars) 254 → 330 | −$1,730 (31) | yes |\n| Absorption Window (1D) and all nine (1W) inputs ±30% | −$520 (35) | yes (no effect on 15m) |\n| all −30% | −$7,986 (70) | yes |\n| all +30% | +$18 (12) | **no** |\n| 2-bar execution delay | −$873 (35) | yes |"
-  },
-  {
-   "code": "C7",
-   "title": "The main number",
-   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]] and executed at the next bar's open, with a timed close after 254 bars and $26 of costs per trade, a $10,000 account would now hold **$9,480** (−$520, run run_af7d1ca5). No position is open.\n\n| metric | value |\n|---|---|\n| account | $9,480 |\n| change | −$520 |"
-  },
-  {
-   "code": "D1",
-   "title": "Can money be made on this?",
-   "md": "**NO.** Over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]] the rule lost $520 on PUMPUSDT 15m and only 1 of the 10 other markets is positive. It is at percentile 47 against random entries with the same exit, and 12 of the ±30% parameter variants flip its sign.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$520) |\n| C3 ≥ 6/10 | 1/10 |\n| C4 ≥ 95 | 47 |\n| C7 > $10,000 | no ($9,480) |\n| C6 no sign flip | no (12 variants flip) |\n| trades in 12m ≥ 30 | 35 |"
-  },
-  {
-   "code": "D2",
-   "title": "How much",
-   "md": "By calendar month over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]] the middle of the distribution runs from −$1,218 to +$777 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$80 (run run_af7d1ca5).\n\nThe range is wide because PUMP moves about 6% in a typical 63-hour hold, and the year is decided by a few trades: the three best made +$5,358. At percentile 47 against random entries with the same exit (random median −$46), there is no evidence that the Confirmed Reversal picks better entries than chance.\n\n| metric | value |\n|---|---|\n| expected per month | −$1,218 … +$777 |\n| evidence of an edge | none (percentile 47) |"
-  },
-  {
-   "code": "D3",
-   "title": "Under what conditions does it stop working?",
-   "md": "Before costs the 12-month result is +$390 (run run_af7d1ca5). The $911 of costs turn it negative, and doubled costs give −$1,431.\n\n- **Markets:** BNB is the only other positive market of the ten (C3).\n- **Timeframes:** 1h made +$6,672, but on 9 trades, and 4h has one closed trade. On the author's 12h and on 1D the alert never fired on PUMPUSDT (A0).\n- **Parameters:** the sign depends on single inputs in both directions (C6), so nothing in the parameters makes the result reliable.\n- **Delay:** two bars of delay give −$873.\n\nThe worst period is September 2026 [[range:2026-09-01T00:00Z..2026-09-30T23:45Z]]: two consecutive Confirmed Reversals, [[trade:24]] and [[trade:25]], bought into a fall of 11–15% each and lost $2,653.\n\n| metric | value |\n|---|---|\n| flips the sign | 12 parameter variants of C6, in both directions |\n| negative markets | 9 of 10 |\n| result before costs, 12m | +$390 |"
-  },
-  {
-   "code": "D4",
-   "title": "Would the agent put its own $10,000 on this for 6 months?",
-   "md": "No. Over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]] the rule lost $520 on PUMPUSDT 15m. Its sign depends on single parameters, nine of ten other markets lose, and the year rests on three trades. The author's own timeframe, 12h, produced no alert at all on this market.\n\n| metric | value |\n|---|---|\n| bet | no |"
-  },
-  {
-   "code": "D5",
-   "title": "What must happen in the forward test for the verdict to change?",
-   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$2,331, which is three months at the upper quartile of the monthly results of C5 over [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]] (+$777).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-29) is above +$4,662, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\nAt the backtest pace of 2.9 entries a month, 6 months give about 17 trades, fewer than the 30 required. So at that pace the YES condition cannot be met on 2027-05-29.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$2,331 (2027-02-28) |\n| condition for YES | 6 months above +$4,662, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-29) |"
-  },
-  {
-   "code": "E1",
-   "title": "What happened since the previous iteration?",
-   "md": "This is the first iteration: the cycle starts at 2026-11-29 and the history ends with bar [[t:2026-11-28T23:45Z@0.002545]], so there are no new bars yet. No position is open. The last trade of the backtest, [[trade:35]], closed on 2026-11-26 at 05:45 for −$402. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
-   "iteration": 1,
-   "date": "2026-11-29"
-  },
-  {
-   "code": "E2",
-   "title": "Paper result since the first iteration on $10,000",
-   "md": "Since 2026-11-29: 0 trades, $0. The main number C7 is −$520 over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:45Z]], about −$43 per month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$43 |",
-   "iteration": 1,
-   "date": "2026-11-29"
-  },
-  {
-   "code": "E3",
-   "title": "Did the verdict change?",
-   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 91 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 91 |",
-   "iteration": 1,
-   "date": "2026-11-29"
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on BINANCE:PUMPUSDT, 12h, the same pair as on Binance spot. PUMPUSDT has traded only since 2025-09-11, so the chart here is its whole history, 887 twelve-hour bars [[range:2025-09-11T12:00Z..2026-11-28T12:00Z]].\n\n**What it computes.** The script scores every bar twice (lines 103–105), each score from 0 to 5:\n\n- **Capitulation pressure:** a new 30-bar low, a range of at least 1.8 ATR, a volume climax, RSI at or below 30, and the Williams Vix Fix above its 90th percentile (lines 63–80).\n- **Exhaustion and absorption:** a long lower wick, a close in the upper part of the range, high volume with little downside, falling volume with rising RSI, and a close above the recent swing high (lines 83–100).\n\nThe scores give four tiers (lines 136–139): 1 Watch (pressure ≥ 3), 2 Flush (pressure ≥ 4 and exhaustion ≥ 1), 3 Absorption (exhaustion ≥ 3 within 30 bars of a flush) and 4 Confirmed (exhaustion ≥ 4 and a structure reclaim within 30 bars of a flush). Tiers 2–4 have alerts (lines 176–178). The tradeable one is \"CAI Confirmed Reversal\", the strongest tier and the only one that requires a reclaim. The parameters are set for 1D and 1W; on 12h the script uses the 1D set (lines 45–57).\n\n**Why it cannot be evaluated.** On PUMPUSDT 12h the Confirmed Reversal never fired in the pair's whole history. There were 20 Watch bars and 1 Flush, on [[t:2025-10-10T12:00Z@0.00402]], when a wick reached 0.000411. Then came 5 Absorption bars up to 2025-10-22 [[range:2025-10-10T12:00Z..2025-10-22T00:00Z]], but no bar reached an exhaustion of 4 with a reclaim. The author's \"Solana DeFi / Micro\" preset, which fits PUMP, gives the same 0. The method extends the window to as much as 5 years when signals are rare, but PUMP has 14.5 months of history. Without a signal there is no trade and no money figure. The last bar is [[t:2026-11-28T12:00Z@0.002545]].\n\n**The edited copy.** Before leaving UNKNOWN, the audit looked in the author's words for an entry and an exit to add to a copy of the source (PLAN section 6). The author describes the tiers as the signals and adds: \"Treat higher tiers as areas of interest for potential local bottoms rather than automatic buy signals. Confirmation via price structure and higher-timeframe context is still recommended.\" That names no exit and no entry beyond the existing alerts, so nothing was added.\n\n**For reference.** The author writes that the script is \"optimized for Bitcoin, Layer-1 assets, and Solana DeFi/utility tokens on the 1D and 1W timeframes\". On BTCUSDT 1D the Confirmed Reversal fired 3 times in the last 5 years (2022-03-01, 2024-07-16, 2025-12-03), also far from the 30 trades a verdict needs. The earlier audit of 2026-11-29 measured PUMPUSDT 15m, a timeframe the author did not publish, and is withdrawn.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| CAI Confirmed Reversal (alert) | 139, 178 | event | tier 4: absorption confirmed by a structure reclaim |\n| CAI Absorption / CAI Flush (alerts) | 137–138, 176–177 | event | tiers 3 and 2: areas of interest, not buy signals |\n| background shading and tier labels | 142–152 | colour / text | the tier of each bar |\n| Pressure Score, Exhaustion Score, WVF | 181–183 | value | data window only |\n| on PUMPUSDT 12h, whole history | — | count | Watch 20, Flush 1, Absorption 5, Confirmed 0 |\n| category | indicator · signals |  |  |"
   }
  ]
 }
