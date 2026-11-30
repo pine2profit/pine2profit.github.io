@@ -1,0 +1,30 @@
+{
+ "head": {
+  "id": "beauchamp-trend-state-usdt-d-v1-6",
+  "title": "Beauchamp Trend State (USDT.D) v1.6",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "4h",
+  "author": "TB202587",
+  "tvUrl": "https://www.tradingview.com/script/VtaJwyDV-Beauchamp-Trend-State-USDT-D-v1-6/",
+  "cycleStart": "2026-11-30",
+  "reason": "cannot be evaluated: the line and all four alerts come from USDT dominance (CRYPTOCAP:USDT.D), which the data source does not have"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on BLOFIN:BTCUSDT.P at 4 hours, a perpetual contract; the same coin on Binance spot is BTCUSDT, shown here as its 4-hour bars of the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]].\n\n**What it computes.** In its own pane, the script compares where BTC sits in its recent range with where USDT dominance sits in its own:\n\n- **Trend State:** the 100-bar percent rank of BTC (`BINANCE:BTCUSDT` by default) minus that of `CRYPTOCAP:USDT.D`, from −100 to +100; above +25 bullish, below −25 bearish (lines 44–57, 93).\n- **Type:** \"continuation\" when the line has moved further with the trend over 3 bars, \"possible exhaustion\" when it moved back.\n- **Higher timeframe:** the same difference on the next timeframe up (4h → 1D), from its last closed bar, which marks a cross as with or against the higher trend (lines 59–75).\n- **Crosses:** triangles where the line crosses zero, on confirmed bars (lines 136–147), and a panel on the last bar.\n\nThe alerts are four `alertcondition`s: \"Trend State: bullish cross\", \"bearish cross\", and the same two \"with HTF trend\" (lines 207–210). The author: \"It confirms a trend. It does not predict one, and it turns after price\", and \"No line is drawn where USDT.D history is missing.\"\n\n**Why it cannot be evaluated.** The line needs `usdt_d = request.security(\"CRYPTOCAP:USDT.D\", timeframe.period, close)` (line 45): `osc = hasData ? btc_norm - usdt_norm : na` (line 55), and every cross and alert is built on `osc`. USDT dominance is an index of the stablecoin's share of the crypto market cap, not a pair on Binance spot, and the data source of this audit has no such series.\n\n**The run.** The generated Python was run on BTCUSDT 4h from 2025-08-30 to [[t:2026-11-29T20:00Z@60013.02]]. The call has no `ignore_invalid_symbol`, so PyneCore stopped at once: \"`request.security` needs the data of CRYPTOCAP:USDT.D on the 240 timeframe, and none was given.\" On TradingView the line would be drawn from that series; here it cannot be computed at all.\n\n**Why no substitute and no edited copy.** The BTC half alone would be a different indicator: the author's point is the relation between the two. The edited copy of the method may add an entry and an exit where the author's words put them, not replace the data the signal is made of. So there is no rule, no trade and no money figure.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Trend State: bullish / bearish cross | 137–147, 207–208 | `alertcondition` | the line crosses zero |\n| … with HTF trend | 209–210 | `alertcondition` | a cross in the direction of the higher timeframe |\n| Trend State | 93 | plot | BTC rank minus USDT.D rank |\n| panel | 249–256 | table, last bar | state, type, higher-timeframe trend |\n| category | indicator · trend (market state from USDT dominance) |  |  |"
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "head": {
+  "id": "liquidation-flow-intelligence",
+  "title": "Liquidation Flow Intelligence",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "8h",
+  "author": "TheScalpingAnt",
+  "tvUrl": "https://www.tradingview.com/script/3YX3H1PZ-Liquidation-Flow-Intelligence/",
+  "cycleStart": "2026-11-30",
+  "reason": "cannot be evaluated: the flow classes are scored with open interest from the Binance perpetual (BTCUSDT.P_OI), which the data source does not have; without it the script switches to a degraded mode the author's chart never uses"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on BINANCE:BTCUSDT.P at 8 hours, a perpetual contract; the same coin on Binance spot is BTCUSDT, shown here as its 8-hour bars of the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T16:00Z]].\n\n**What it computes.** In its own pane, the script names what is behind an unusual volume bar:\n\n- **Open interest:** the change of open interest on the bar, from `<ticker>_OI` through `request.security`, or on a spot chart from the perpetual's `<coin>USDT.P_OI` (lines 176–205).\n- **Scores:** for each of six classes, forced selling (long liquidations), forced buying (short liquidations), new longs, new shorts, long exits and short exits, a weighted score of the volume spike, the move in ATRs, the close location, a break of a pivot level, acceleration and, where it is usable, the open-interest change (lines 216–296).\n- **Class:** on a volume event, the best score wins if it clears 60 and beats the next by a margin; the volume column takes its colour, and \"exhaustion\" marks fading liquidations (lines 298–330).\n\nThe alerts are seven `alertcondition`s, one per class plus \"Liquidation Exhaustion\", and an `alert()` with the class and score (lines 535–543). The author: \"Everything it produces is an estimate derived from public price, volume and Open Interest data. It is not exchange liquidation data, and it never claims to be.\"\n\n**Why it cannot be evaluated.** Open interest is, in the author's words, \"the backbone of this model\". The data source of this audit has no open-interest series, so `oiRaw` is na (lines 186–190) and `oiUsable` is false (line 202). The script then falls back to a degraded mode of its own: the four classes that need open interest score 0 (lines 273–274, 285–286), forced selling and buying lose their open-interest term, are scaled by 0.85 and need 69 instead of 60 (lines 247–248, 261–262, 290). On TradingView the author's chart, and a spot chart through the perpetual fallback, reads open interest, so the degraded mode is not the indicator its users see.\n\n**The run.** The generated Python was run on BTCUSDT 8h from 2025-08-30 to [[t:2026-11-29T16:00Z@60013.02]] (1,371 bars, 3.0 s); with no open-interest data it ran in the degraded mode throughout.\n\n**Why no substitute and no edited copy.** Testing the degraded mode would test a weaker model with two of its six classes; replacing open interest by anything else would be an approximation of missing data. The edited copy of the method may add an entry and an exit where the author's words put them, not replace the data the signal is made of. So there is no rule, no trade and no money figure.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Forced Selling / Forced Buying Pressure | 535–536 | `alertcondition` | long / short liquidations (estimate) |\n| New Positioning, Long Exits, Short Exits, Mixed Flow | 537–540 | `alertcondition` | the other flow classes |\n| Liquidation Exhaustion | 541 | `alertcondition` | liquidations fading |\n| class and score | 543 | `alert()` | the same as text |\n| volume columns by class | plots | pane | the flow picture |\n| category | indicator · volume (flow from open interest) |  |  |"
+  }
+ ]
+}

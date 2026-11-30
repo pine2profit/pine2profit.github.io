@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "non-repainting-fvg-alerts-hommaquant",
+  "title": "Non-Repainting FVG + Alerts [HommaQuant]",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "NO",
+  "main": -22143,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -2297,
+   -1495
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "15m",
+  "license": "MPL-2.0",
+  "author": "HommaQuant",
+  "tvUrl": "https://www.tradingview.com/script/i8Y5wzmd-Non-Repainting-FVG-Alerts-HommaQuant/",
+  "cycleStart": "2026-11-30",
+  "percentile": 92,
+  "reason": "12 months −$22,143 on 841 fifteen-minute trades: $21,865 of costs on a median move of 0.36%, and −$278 before costs; 0/10 markets positive; percentile 92"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 15 minutes, the same Binance spot pair used here, and every number below is computed on **15m**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the rule made 841 trades, so the evaluation window is the last 12 months (run run_314869ac). On a timeframe under 1 hour the whole history is the same 12 months.\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 15 bars (3.75 hours), and 80% close within 32 bars (8 hours). 834 of the 841 close within a day and all within a week. Hold is **hours**. A trade of typical length: [[trade:809]].\n\n**Frequency.** 70 entries a month over the last 12 months. The busiest months had 82 (2026-08, 2026-10) and the quietest 53 (2026-02).\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m (author) | −$22,143 | 70.1 | 15 bars · 3.75 h |\n| 1h | −$8,120 | 14.7 | 18 bars · 18 h |\n| 4h | −$2,856 (45 trades) | 3.8 | 17 bars · 2.8 days |\n| 1D | +$2,969 (4 trades) | 0.33 | 30 bars · 30 days |\n\n| metric | value |\n|---|---|\n| run on | 15m, BTCUSDT (the author's market and timeframe) |\n| evaluation window | the last 12 months: 841 closed trades, none open |\n| expected hold | 3.75 h median, 8 h p80 → hours |\n| expected signals per month | 70 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script finds fair value gaps, three-candle price gaps, and confirms them only at the close of the third candle:\n\n- **Bullish gap:** the low of the closed bar is above the high two bars back, by at least 0.3 × ATR(14) (line 232). A bearish gap is the mirror (line 233). An optional displacement filter, off by default, also requires a strong middle candle (line 231).\n- **Boxes:** each gap becomes a box with a dotted 50% line, extended right until it is mitigated: by default when price reaches the 50% line (inputs at lines 21–24, logic at lines 174–183, 259–281). At most 5 open gaps per side are shown (line 19).\n- **Higher timeframes:** up to three, read through `request.security` with closed candles only (lines 241–249, 301–322). All three are off by default.\n- **Touch statistics:** a table of how often gaps \"held\" on the 1st, 2nd and 3rd+ touch: price moved 1 × the gap height away before a close through the far side, within 100 bars (lines 185–228, 327–365).\n\nThe alerts are four `alertcondition`s, \"New bullish FVG\", \"New bearish FVG\", \"Price entered FVG\" and \"FVG mitigated\" (lines 368–371), and one `alert()` with the levels (line 325). The author: \"The stats describe the past on your chart, not what happens next.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| New bullish FVG / New bearish FVG | 232–233, 297–298, 368–369 | event at the third candle's close | \"drawn only after the third candle closes\" |\n| Price entered FVG / FVG mitigated | 267–273, 370–371 | event, either direction | touch and mitigation |\n| gap boxes and 50% lines | 104–183 | boxes, lines | the zones |\n| touch statistics | 185–228, 327–365 | table | how often gaps held |\n| category | indicator · structure |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "\"New bullish FVG\" is set only when `barstate.isconfirmed` (line 232), so the alertcondition, Once Per Bar Close, fires at the close of the third candle and does not change afterwards. \"New bearish FVG\" is the same on the other side. \"Price entered FVG\" and \"FVG mitigated\" cover both directions in one alert, so they cannot say whether to buy.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] on 15m, \"New bullish FVG\" fired 1,920 times and \"New bearish FVG\" 1,938 times. The median bullish gap was 107 dollars, 0.57 × ATR or 0.15% of the price.\n\nExample, [[trade:596]]:\n\n- **Entry:** the bar of [[t:2026-08-20T08:15Z@71349.73]] had a low of 71,019.67, above the high two bars back, 69,816.45: a gap of 1,203.22, 3.6 × ATR(14). The trade opened at the next open, 71,349.73.\n- **Exit:** the bar of [[t:2026-08-21T11:45Z@76722.32]] had a high of 77,024.00, under the low two bars back, 77,240.00: a bearish gap. The trade closed at the next open, 76,722.31, for +$726.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: New bullish FVG | `barstate.isconfirmed and low > high[2]`, gap ≥ 0.3 × ATR(14) (line 232) | \"New bullish FVG\", Once Per Bar Close |\n| exit: New bearish FVG | `barstate.isconfirmed and high < low[2]`, gap ≥ 0.3 × ATR(14) (line 233) | \"New bearish FVG\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 15m, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 121,254 trade comparisons, 0 differences (run run_c72a1aa2).\n\nThe two alerts were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 411,312 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-01T06:30Z@78878]] holds the same signals and trades as the full run.\n\nIn the code, a gap is confirmed only on a closed bar from that bar and the two before it (lines 232–233), so the name is accurate. The higher-timeframe gaps, off by default, read `[1]` values with `lookahead_on` (lines 247–249), the usual way to get closed higher-timeframe candles without the future.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the third candle's close |\n| code findings | lines 232–233: confirmed bars only; lines 247–249: `lookahead_on` with `[1]`, higher timeframes off by default |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 15m \"New bullish FVG\" fired 1,920 times in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]]. The rule entered 841 times, 70 a month, because a signal that comes while a position is open is not a new entry (run run_314869ac). All 841 trades are closed. On 15m the whole history is these 12 months.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 15m (the author's market and timeframe) |\n| signals per month | 160 New bullish FVG, 70 entries |\n| last 12 months | 841 closed trades |\n| whole history | the same 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** go long on \"New bullish FVG\" and exit on \"New bearish FVG\", both filled at the next bar's open. The author names no entry, exit or stop, and the script has an opposite alert, so the exit is that alert. The inputs are the script's defaults.\n\n**Long only:** the account is a spot account.\n\n**Alternative:** with the script's own displacement filter switched on, a gap counts only if the middle candle's body is at least 1.5 × ATR. Over the 12 months that made 228 trades for −$7,188, −$1,261 before costs (run run_0f3568d8). The author's touch statistics suggest another trade, buying the first touch of a bullish gap, but the \"Price entered FVG\" alert does not say which side was touched, so it was not computed.\n\nThe rule is the author's code with the declaration changed to `strategy()` and two orders appended. Its trades are the markers on the chart, for example [[trade:596]].\n\n| metric | value |\n|---|---|\n| rule | long on New bullish FVG, exit on New bearish FVG |\n| entry | bullish gap confirmed on a closed bar → next bar's open |\n| exit | bearish gap confirmed on a closed bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] costs came to −$21,865 on 841 trades (run run_314869ac), more than twice the account. Before costs the rule lost $278, close to zero, so the costs make nearly all of the loss. The median trade moved 0.36% before costs, about $36, and the round trip costs $26 of it.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$21,865 (841 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses, which matters here: a real $10,000 account would have been empty by 2026-06-02 (C7). Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] all 841 entries were $10,000 (run run_314869ac). The rule has no stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 15m the whole history is 1 year, the same 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] as the evaluation window. Over it the rule closed 841 trades on BTCUSDT 15m for −$22,143 after costs (run run_314869ac). Before costs it lost $278.\n\n- **Best trade:** [[trade:596]], 2026-08-20 08:30 → 2026-08-21 12:00, entry 71,349.73, exit 76,722.31, +$726.\n- **Worst trade:** [[trade:837]], 2026-11-27 02:30 → 15:00, entry 61,526.33, exit 59,217.02, −$401.\n\nThe cumulative result peaked at +$231 on 2025-12-03 and fell from there; the maximum drawdown on closed trades was $22,618. Buy & hold over the same 12 months lost $3,391 (90,802.44 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | −$22,143 |\n| trades | 841 |\n| average trade | −$26 |\n| winners | 23.1% |\n| max drawdown | $22,618 |\n| period | 2025-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "Over the window [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the rule closed 841 trades for −$22,143 after costs (run run_314869ac). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe first trade of the window was [[trade:1]], 2025-11-30 04:00 → 17:30, entry 90,909.35, exit 91,386.27, +$26. 194 of the 841 trades won and the median trade lost $39. The average win, $96, is larger than the average loss, $63, but three trades in four lose.\n\n| metric | value |\n|---|---|\n| net $ | −$22,143 |\n| trades | 841 |\n| average trade | −$26 |\n| winners | 23.1% |\n| max drawdown | $22,618 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 15m with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] of C2, with 3 months of warm-up (run run_08659605).\n\nNone of the 10 markets is positive after costs. The results range from −$32,511 (DOT) to −$16,686 (LINK), on 702 to 861 trades each.\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$18,874 | 768 |\n| SOLUSDT | −$19,583 | 756 |\n| BNBUSDT | −$22,000 | 861 |\n| XRPUSDT | −$19,373 | 768 |\n| ADAUSDT | −$23,019 | 744 |\n| DOGEUSDT | −$22,683 | 736 |\n| AVAXUSDT | −$19,897 | 757 |\n| LINKUSDT | −$16,686 | 702 |\n| LTCUSDT | −$27,494 | 797 |\n| DOTUSDT | −$32,511 | 810 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] (run run_cec106b5):\n\n- **Entries:** on flat bars, with probability p = 841 / 17,928 flat bars = 0.0469 per bar.\n- **Exit:** the same as the rule's, the next \"New bearish FVG\".\n- **Trades:** 854.0 per random run on average, against the rule's 841.\n\nThe rule's −$22,143 is above 917 of the 1,000 random runs: percentile 92. The random median is −$24,800, and the middle 90% of random runs lies between −$27,902 and −$21,738; 0 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $3,391.\n\n| metric | value |\n|---|---|\n| rule | −$22,143 |\n| random median | −$24,800 |\n| rule percentile | 92 |\n| buy & hold | −$3,391 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "All 12 months of the last 12 were losing; months are counted by exit date (run run_314869ac).\n\nThe worst month was 2026-11, −$2,932 [[range:2026-11-01T00:00Z..2026-11-29T23:45Z]], as BTC fell under 60,000: 68 trades, among them [[trade:837]], −$401. Even the best month, 2026-02, lost $429.\n\nThe longest losing streak was 23 trades. The cumulative result peaked at +$231 on 2025-12-03 and stayed below that for the remaining 362 days. None of the seven six-month spans was positive.\n\n| metric | value |\n|---|---|\n| losing months | 12 of 12 |\n| worst month | 2026-11 −$2,932 |\n| losing streak | 23 trades |\n| longest drawdown | 362 days |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 15m over [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] under changed conditions, with the number of trades in brackets (run run_fbc602e7).\n\n- **Inputs:** only one numeric input decides the signal, the minimum gap size, 0.3 × ATR(14); it was moved by −30% and +30%. The displacement filter is a switch, so it was turned on. The mitigation rule, the box count, the statistics and the display inputs do not change the two alerts. The higher timeframes stay off, as by default.\n- **2-bar delay:** recomputed from the fills of run run_314869ac, with the order size fixed at the signal bar's close. The same formula without the shift gives −$22,143.06, PyneCore's figure to the cent.\n\nNo variant turns the result positive. Fewer trades lose less, because the costs scale with the count.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$22,143 (841) | — |\n| costs ×2 | −$44,008 (841) | yes |\n| minimum gap 0.3 → 0.21 × ATR | −$28,896 (1058) | yes |\n| minimum gap 0.3 → 0.39 × ATR | −$17,317 (656) | yes |\n| displacement filter on | −$7,188 (228) | yes |\n| 2-bar execution delay | −$23,807 (841) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would hold **−$12,143** (−$22,143 on closed trades, run run_314869ac). It would have been empty after trade [[trade:394]] on 2026-06-02, six months in. No position is open.\n\n| metric | value |\n|---|---|\n| account | −$12,143 (empty on 2026-06-02) |\n| change | −$22,143 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the rule lost $22,143 on BTCUSDT 15m, more than twice the $10,000 account. Before costs it was about flat (−$278), so it is the $26 round trip on 841 trades that empties the account. None of the 10 other markets is positive, and against random entries with the same exit it sits at percentile 92.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$22,143) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 92 |\n| C7 > $10,000 | no (−$12,143) |\n| C6 no sign flip | yes (negative in every variant) |\n| trades in 12m ≥ 30 | 841 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the middle of the distribution runs from −$2,297 to −$1,495 per month on $10,000; every month lost. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$1,904 (run run_314869ac).\n\nAt percentile 92 against random entries with the same exit (random median −$24,800), a new bullish gap picks somewhat better bars than chance, short of the 95th percentile, and both lose: not one of the 1,000 random runs is positive either.\n\n| metric | value |\n|---|---|\n| expected per month | −$2,297 … −$1,495 |\n| evidence of an edge | not enough (percentile 92) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "It does not work under the tested conditions. The 12-month result is −$278 before costs and −$22,143 after $21,865 of costs (run run_314869ac); doubled costs give −$44,008.\n\n- **Costs on 15-minute moves:** a new gap appears about five times a day on 15m, and the round trip of 0.26% is most of the median move of a trade, 0.36%.\n- **Fewer, larger gaps:** the displacement filter cuts the trades to 228 and the loss to −$7,188, still negative before costs too.\n- **Timeframes:** 1h −$8,120 on 176 trades and 4h −$2,856 on 45; 1D made +$2,969 on only 4 trades over 12 months (A0).\n- **Markets:** all 10 other markets lose more than $16,000.\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tried |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$278 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The gaps are found honestly and never repaint, but buying every new bullish gap and selling on the next bearish one is a coin flip that pays $26 a time. Through alerts on a spot account the rule spent the $10,000 in six months.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is at or below $0. The upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] is −$1,495, a loss, so three months at that pace would still lose.\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\nAt the backtest pace of 70 entries a month the trade count is no obstacle; the costs are.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading at or below $0 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:45Z@60013.02]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:841]], closed on 2026-11-29 at 19:45 for +$245. \"New bullish FVG\" fired again on the last bar of the history, 23:45, so the rule buys at the next open, 2026-11-30 00:00: that will be the first trade of the paper journal.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no (an entry is due at the first new bar) |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$22,143 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]], about −$1,845 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$1,845 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

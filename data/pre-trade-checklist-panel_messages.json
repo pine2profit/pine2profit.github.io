@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "pre-trade-checklist-panel",
+  "title": "Pre-Trade Checklist Panel",
+  "kind": "indicator",
+  "subcategory": "risk",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "ETHUSDT",
+  "timeframe": "1D",
+  "author": "Team-StructureX",
+  "tvUrl": "https://www.tradingview.com/script/wA3xyFi2-Pre-Trade-Checklist-Panel/",
+  "cycleStart": "2026-11-30",
+  "reason": "not tradeable: a checklist the user ticks by hand and a position-size panel on the last bar; no plot, alertcondition or alert()"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on COINBASE:ETHUSD at 1 day; the same coin on Binance spot is ETHUSDT, shown here at 1D over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]]. The script is a panel for the user's own rules and position size; it reads nothing from the market except the last close (A2), so there is no rule to audit, no trade and nothing to compare across timeframes.\n\n**Holding time** and **frequency**: none, because the script produces no alertable signal.\n\n| metric | value |\n|---|---|\n| run on | 1D, ETHUSDT (the author's ETHUSD on Binance spot) |\n| expected hold | no alertable trades |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script puts the user's trading plan on the chart:\n\n- **Rules:** up to five rules the user writes into the inputs, each with a tick box the user sets by hand; the panel counts the ticks and turns green when all are ticked (lines 6–17, 60–88).\n- **Size:** from the account size, the risk per trade (1%), the stop price the user types and the entry (the last close by default), the money at risk, the stop distance and the number of units that fit (lines 19–26, 89–115).\n- **Lines:** entry, stop and a target at 2 R, drawn on the last bar (lines 116–127).\n\nThere is no `plot`, `alertcondition` or `alert()`. The author: \"A rule you can't tick is a reason to wait.\" The script measures position risk, as Position Size & Risk Alert Helper does, so it gets the key `risk`.\n\nA run of the generated Python on ETHUSDT 1D from 2025-03-02 to [[t:2026-11-29T00:00Z@1656.21]] (638 bars, 1.9 s) finished with no plot output and an empty checklist, since every box is unticked by default.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| checklist and status | 60–88 | table, last bar | the user's own rules, ticked by hand |\n| money at risk, units | 89–115 | table, last bar | position size from the stop |\n| entry, stop, target lines | 116–127 | lines, last bar | the planned trade |\n| category | indicator · risk (a trading-plan panel) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert on an indicator can only watch its plots, its `alertcondition` calls or its `alert()` calls, and this script has none of them. Its only inputs from the market are the last close and the user's own prices; the checks are tick boxes in the settings, which change only when the user changes them. The script is therefore not tradeable through its alerts. On the last bar [[t:2026-11-29T00:00Z@1656.21]] the panel is drawn anew.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| \"All 5 rules met\" | the user's tick boxes (lines 8–17) | not possible: settings, not market data |\n| position size, lines | lines 89–127, on the last bar | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal and no plot, so the comparison of cut histories had nothing to compare and was not run. From the code: the panel and the lines are drawn on the last bar only (line 60). There is no `request.security`, `varip` or `timenow`. The last bar of the chart is [[t:2026-11-29T00:00Z@1656.21]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no alertable signal |\n| delay to final value | none |\n| code findings | line 60: everything on the last bar |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never. With no trades there is no basis for money figures over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 1D (the author's ETHUSD on Binance spot) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script is a discipline tool: the user decides, the panel checks the plan and sizes the trade. There is no signal to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a hand-ticked checklist) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is nothing to bet on, only a reminder to follow one's own plan.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version that computes a signal from the bars and exposes it as a plot, an `alertcondition` or an `alert()`; that version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable signal final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the chart ends with bar [[t:2026-11-29T00:00Z@1656.21]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with an alertable signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "pa-true-xces-source-code-made-public",
+  "title": "PA True XCES Source Code Made PUBLIC",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "NO",
+  "main": -11888,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -2073,
+   169
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "ADAUSDT",
+  "timeframe": "4h",
+  "license": "MPL-2.0",
+  "author": "WyckoffMode",
+  "tvUrl": "https://www.tradingview.com/script/5cVwbh6n-PA-True-XCES-Source-Code-Made-PUBLIC/",
+  "cycleStart": "2026-11-30",
+  "percentile": 39,
+  "reason": "12 months −$11,888 on 276 ADAUSDT 4h trades, −$4,717 before costs: PA Green crossing PA Red, the one signal the plots give, both ways; 0/10 markets positive; percentile 39"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on COINBASE:ADAUSDC at 4 hours; the same coin on Binance spot is ADAUSDT, and every number below is computed there on **4h**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] the rule made 276 closed trades and has one open, so the evaluation window is the last 12 months (run run_6f5acc48). On 4h the whole history is 2 years [[range:2024-11-30T00:00Z..2026-11-29T20:00Z]] (C1, run run_cc47967c); the chart shows all of it, so the trades of the 12 months are [[trade:268]] to [[trade:544]].\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 4 bars (16 hours), and 80% close within 6 bars (a day). 88% close within a day and all within a week. Hold is **hours**. A trade of typical length: [[trade:540]].\n\n**Frequency.** 23 entries a month over the last 12 months. The busiest month had 27 (2026-07) and the quietest 21 (2026-06).\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$122,773 (4,376 trades) | 365 | 4 bars · 1 h |\n| 1h | −$31,453 (1,101 trades) | 92 | 4 bars · 4 h |\n| 4h (author) | −$11,888 | 23 | 4 bars · 16 h |\n| 1D | −$4,324 (43 trades) | 3.6 | 3 bars · 3 days |\n\n| metric | value |\n|---|---|\n| run on | 4h, ADAUSDT (the author's ADAUSDC on Binance spot) |\n| evaluation window | the last 12 months: 276 closed trades + 1 open |\n| expected hold | 16 h median, 24 h p80 → hours |\n| expected signals per month | 23 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a group of oscillators in one pane, \"Phoenix Ascending\", a wave-trend oscillator credited to LazyBear, with three stochastic RSIs:\n\n- **PA Green:** the average of a wave-trend channel index (channel 9, average 6), a 3-period money flow index and a 3-period RSI of hlc3 (lines 49–60).\n- **PA Red:** a 6-bar SMA of PA Green; **PA Blue:** a 25-bar linear regression of it; **PA Energy:** an EMA of 2 × (Green − Red) + 50 (lines 61–68).\n- **Stochastic RSIs:** green (RSI 50, stochastic 8), magenta (50, 13) and yellow (14, 13, smoothed 3) (lines 70–81).\n- **Display:** all of them as plots, with horizontal levels from −20 to 120 (lines 84–118).\n\nThere is no `alertcondition` or `alert()`, and the author names no entry or exit: he reads the Red Line's level against his separate \"Bad Ass B-Bands\" indicator and says \"NEVER use PA True XCES indicator without Bad Ass B-Bands\", with his own settings in setup videos. The Red Line, he writes, \"lets us know WHERE the Current Relative Strength is LOCATED\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| PA Green / PA Red | 92–93 | plots | relative strength and its signal line |\n| PA Blue, PA Energy | 94–95 | plots | slope and momentum of the green line |\n| Magenta / Green / Yellow stochastic RSI | 86–88 | plots | the XCES group |\n| levels −20 … 120 | 89–118 | `hline` | colour-coded to the B-Bands |\n| category | indicator · oscillator |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The plots can be alerted: TradingView's \"PA Green Crossing Up PA Red\", Once Per Bar Close, is final at the bar's close. The script itself defines no event, so the audit takes the crossing of the main line with its own signal line, the one event both plots give; the levels the author reads depend on another indicator that this script does not contain.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] PA Green crossed above PA Red 277 times and below it 277 times.\n\nExample, [[trade:540]]:\n\n- **Signal:** on [[t:2026-11-23T04:00Z@0.1462]] ADA closed at 0.1462; PA Green rose from 32.58 to 59.71 and crossed PA Red, which went from 50.51 to 56.28.\n- **Result:** the trade opened at the next open, 0.1463. On 2026-11-23 at 20:00 PA Green (67.72) fell under PA Red (69.37), and the trade closed at the next open, 0.1486, for +$131.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `ta.crossover(pa_green, pa_red)` (plots of lines 92–93) | \"PA Green\" Crossing Up \"PA Red\", Once Per Bar Close |\n| exit | `ta.crossunder(pa_green, pa_red)` | \"PA Green\" Crossing Down \"PA Red\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of ADAUSDT 4h, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 39,321 trade comparisons, 0 differences (run run_d04fca51).\n\nThe crosses up and down were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 78,781 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-01T04:00Z@0.2006]] holds the same signals and trades as the full run.\n\nIn the code every line is an EMA, SMA, RSI, money flow or regression of the chart's own bars (lines 49–81). There is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 4h close |\n| code findings | none: chart bars only |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On ADAUSDT 4h PA Green crossed above PA Red 277 times in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]], and the rule entered every time (run run_6f5acc48): each cross up comes after the cross down that closed the previous trade. Over the whole history, 2 years [[range:2024-11-30T00:00Z..2026-11-29T20:00Z]], the rule made 543 trades and has one open.\n\n| metric | value |\n|---|---|\n| market / timeframe | ADAUSDT 4h (the author's ADAUSDC on Binance spot) |\n| signals per month | 23 crosses up, 23 trades |\n| last 12 months | 276 closed trades + 1 open |\n| whole history | 543 closed trades + 1 open, 2 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** go long at the next bar's open when PA Green crosses above PA Red, and close at the next bar's open when it crosses back below. The author names no entry, exit or stop, and the script has no alert; the method then takes the script's main line crossing its signal line, with the opposite cross as the exit.\n\n**Long only:** the account is a spot account.\n\n**What is left out:** the Bad Ass B-Bands, which the author says must always go with this indicator, are a separate script, and his own settings are not in the publication; neither can be tested from this code.\n\nThe rule is the author's code with the declaration changed to `strategy()` and two orders appended. Its trades are the markers on the chart, for example [[trade:540]].\n\n| metric | value |\n|---|---|\n| rule | long when PA Green crosses above PA Red, exit on the cross back |\n| entry | cross up on a closed bar → next bar's open |\n| exit | cross down on a closed bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] costs came to −$7,170 on 276 trades (run run_6f5acc48). Before costs the rule lost $4,717. The median trade moved 1.46%, about $146, so $26 is a sixth of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$7,170 (276 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. All 277 entries of the 12 months were $10,000 (run run_6f5acc48). The exit is a signal, not a stop order, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop order |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 4h the whole history is 2 years, [[range:2024-11-30T00:00Z..2026-11-29T20:00Z]], on ADAUSDT 4h. Over it the rule closed 543 trades for −$25,062 after costs (run run_cc47967c); before costs it lost $10,958.\n\n- **Best trade:** [[trade:75]], 2025-03-02 16:00 → 2025-03-03 08:00, entry 0.8662, exit 1.0141, +$1,680.\n- **Worst trade:** [[trade:17]], 2024-12-20 04:00 → 12:00, entry 0.9049, exit 0.7624, −$1,599.\n\nThe maximum drawdown on closed trades was $25,229. Buy & hold over the same 2 years lost $8,658 (1.0754 → 0.1443).\n\n| metric | value |\n|---|---|\n| net $ | −$25,062 |\n| trades | 543 |\n| average trade | −$46 |\n| winners | 31.7% |\n| max drawdown | $25,229 |\n| period | 2024-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "Over the window [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] the rule closed 276 trades for −$11,888 after costs (run run_6f5acc48). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe first trade of the window, [[trade:268]], made $1,305: it bought ADA at 0.3856 on 2025-12-02 and sold at 0.4370 the next day. The account never rose much higher: it peaked at +$1,323 on 2025-12-07. The rule is in the market more than half the time, flipping on every cross of two fast lines, and ADA fell from 0.4147 to 0.1443 over the 12 months. 80 trades won; the best, [[trade:488]], made $1,393 in the September rally. The other 196 lost, and before costs the rule already lost $4,717.\n\n| metric | value |\n|---|---|\n| net $ | −$11,888 |\n| trades | 276 |\n| average trade | −$43 |\n| winners | 29.0% |\n| max drawdown | $13,210 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list with BTC in place of ADA, the author's own coin. Each was run on 4h with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] of C2, with 3 months of warm-up (run run_2dc43f0f).\n\nNone of the 10 markets is positive after costs. The results range from −$13,916 (DOT) to −$6,062 (LINK).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$8,253 | 270 |\n| SOLUSDT | −$8,666 | 265 |\n| BNBUSDT | −$7,372 | 269 |\n| XRPUSDT | −$6,555 | 255 |\n| BTCUSDT | −$9,080 | 263 |\n| DOGEUSDT | −$12,119 | 266 |\n| AVAXUSDT | −$10,805 | 267 |\n| LINKUSDT | −$6,062 | 266 |\n| LTCUSDT | −$10,758 | 259 |\n| DOTUSDT | −$13,916 | 269 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] (run run_b18c88ea):\n\n- **Entries:** on flat bars, with probability p = 277 / 1,117 flat bars = 0.248 per bar.\n- **Exit:** the same as the rule's, the next cross of PA Green under PA Red.\n- **Trades:** 219.3 per random run on average, against the rule's 276.\n\nThe rule's −$11,888 is above 387 of the 1,000 random runs: percentile 39. The random median is −$11,112, and the middle 90% of random runs lies between −$15,562 and −$6,308; 0 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $6,520.\n\n| metric | value |\n|---|---|\n| rule | −$11,888 |\n| random median | −$11,112 |\n| rule percentile | 39 |\n| buy & hold | −$6,520 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 12 months 8 months were losing and 4 positive; months are counted by exit date (run run_6f5acc48).\n\nThe worst month was 2026-06, −$3,405 [[range:2026-06-01T00:00Z..2026-06-30T20:00Z]]: 21 trades, 4 of them winners, the worst [[trade:407]] (−$596), [[trade:416]] (−$393) and [[trade:419]] (−$383). The best, 2026-09, made +$1,404, with [[trade:488]] (+$1,393).\n\nThe account peaked at +$1,323 on 2025-12-07, four days after [[trade:268]], and the drawdown since has lasted 358 days. The longest losing streak was 11 trades. None of the seven six-month spans was positive.\n\n| metric | value |\n|---|---|\n| losing months | 8 of 12 |\n| worst month | 2026-06 −$3,405 |\n| losing streak | 11 trades |\n| longest drawdown | 358 days |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on ADAUSDT 4h over [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] under changed conditions, with the number of trades in brackets (run run_852ec46f). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** every numeric input was moved by −30% and +30% (rounded to whole numbers), one at a time and all together. Only the five that build PA Green and PA Red change the trades; the stochastic RSIs, the energy and the blue line do not enter the rule, and their twenty variants all gave the base result, so the table leaves them out.\n- **2-bar delay:** recomputed from the fills of run run_6f5acc48, with the order size fixed at the signal bar's close and ADA's lot of 0.1. The same formula without the shift gives −$11,887.77, PyneCore's figure to the cent.\n\nNo variant turns the result positive.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$11,888 (276) | — |\n| costs ×2 | −$19,058 (276) | yes |\n| wave-trend channel 9 → 6 | −$11,449 (269) | yes |\n| wave-trend channel 9 → 12 | −$11,007 (273) | yes |\n| wave-trend average 6 → 4 | −$11,927 (268) | yes |\n| wave-trend average 6 → 8 | −$12,531 (277) | yes |\n| money flow period 3 → 2 | −$12,188 (314) | yes |\n| money flow period 3 → 4 | −$9,359 (245) | yes |\n| RSI length 3 → 2 | −$12,772 (293) | yes |\n| RSI length 3 → 4 | −$10,606 (265) | yes |\n| PA Red length 6 → 4 | −$12,807 (305) | yes |\n| PA Red length 6 → 8 | −$12,508 (254) | yes |\n| all inputs −30% | −$14,876 (354) | yes |\n| all inputs +30% | −$10,645 (217) | yes |\n| 2-bar execution delay | −$11,587 (276) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **−$1,888** (−$11,888 on closed trades, run run_6f5acc48): it would have been empty after [[trade:523]] on 2026-11-01. One position is open and is not counted (E1).\n\n| metric | value |\n|---|---|\n| account | −$1,888 |\n| change | −$11,888 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] trading every cross of PA Green over PA Red lost $11,888 on ADAUSDT 4h, $4,717 of it before costs. None of the 10 markets is positive after costs, and against random entries with the same exit it sits at percentile 39. The author's own method needs a second indicator and settings he has not published, so this is a test of the script's own lines, not of his reading.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$11,888) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 39 |\n| C7 > $10,000 | no (−$1,888) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in 12m ≥ 30 | 276 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] the middle of the distribution runs from −$2,073 to +$169 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$978 (run run_6f5acc48).\n\nAt percentile 39 against random entries with the same exit (random median −$11,112), the cross shows no edge over entering at random.\n\n| metric | value |\n|---|---|\n| expected per month | −$2,073 … +$169 |\n| evidence of an edge | none (percentile 39) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$4,717 before costs and −$11,888 after $7,170 of costs (run run_6f5acc48); doubled costs give −$19,058.\n\n- **Fast lines:** the signal line is a 6-bar average of a line built from 3- to 9-period parts, so the two cross 23 times a month.\n- **A falling coin:** ADA lost 65% over the 12 months, and a long-only rule that is in the market half the time pays for it.\n- **Faster charts:** on 1h the rule lost $31,453 and on 15m $122,773 over 12 months (A0); on 1D $4,324.\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tried |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$4,717 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Read on its own, the script's main line against its average is a coin flip that trades five times a week, and the author himself says not to use it alone.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$507, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] (+$169).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$507 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T20:00Z@0.1443]], so there are no new bars yet.\n\nOne position is open: [[trade:544]], bought on 2026-11-29 at 16:00 at 0.1452 after PA Green (36.40) crossed above PA Red (18.19) on the bar of 12:00. At the last close, 0.1443, it stands at −$88 including costs. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes: [[trade:544]], −$88 at the last close |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$11,888 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]], about −$991 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$991 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

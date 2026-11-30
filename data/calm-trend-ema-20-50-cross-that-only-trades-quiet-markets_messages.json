@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "calm-trend-ema-20-50-cross-that-only-trades-quiet-markets",
+  "title": "Calm Trend: EMA 20/50 Cross That Only Trades Quiet Markets",
+  "kind": "strategy",
+  "subcategory": "trend-following",
+  "verdict": "NO",
+  "main": -640,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -542,
+   171
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "ETHUSDT",
+  "timeframe": "1h",
+  "author": "Algonney",
+  "tvUrl": "https://www.tradingview.com/script/ZPHcPX3V-Calm-Trend-EMA-20-50-Cross-That-Only-Trades-Quiet-Markets/",
+  "cycleStart": "2026-11-30",
+  "percentile": 86,
+  "reason": "12 months −$640 on 44 ETHUSDT trades, +$505 before costs; 8 winners +$4,825, one of them +$2,880; 4/10 markets positive; percentile 86; 3 C6 variants flip the sign"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the strategy on BINANCE:ETHUSDT at 1 hour. Every number below is computed on the same pair, ETHUSDT spot, at **1h**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] the rule made 44 trades, so the evaluation window is the last 12 months (run run_b0bf4f5d). On 1h the whole history is 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]] (C1, run run_0be30d11); the chart shows all of it, so the trades of the 12 months are [[trade:24]] to [[trade:67]].\n\nThe table gives the other timeframes over 12 months for reference. On 4h and 1D the strategy never enters: ETH's ATR(14) was at most 0.7% of the price on 9 of 2,190 four-hour bars and on no daily bar, and no cross came on those.\n\n**Holding time.** The median trade lasts 31.5 bars (31.5 hours), and 80% close within 71 bars (3 days). 45% close within a day and 95% within a week. Hold is **about a day**. A trade of typical length: [[trade:65]].\n\n**Frequency.** 3.7 entries a month over the last 12 months. The busiest month had 8 (2026-08); 2026-02 had none.\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$9,262 (337 trades) | 28 | 29 bars · 7.25 h |\n| 1h (author) | −$640 | 3.7 | 31.5 bars · 31.5 h |\n| 4h | no trade | 0 | — |\n| 1D | no trade | 0 | — |\n\n| metric | value |\n|---|---|\n| run on | 1h, ETHUSDT (the author's market and timeframe) |\n| evaluation window | the last 12 months: 44 closed trades, none open |\n| expected hold | 31.5 h median, 3 days p80 → about a day |\n| expected signals per month | 3.7 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a strategy with its own orders, \"the classic EMA 20/50 cross\" with \"one simple rule: only enter when the market is calm\":\n\n- **Entry:** EMA 20 crosses above EMA 50 on a closed bar while ATR(14) is at most 0.7% of the close; long only, one position at a time; the order fills at the next bar's open (lines 28–41).\n- **Exit:** EMA 20 crosses below EMA 50, at the next bar's open (lines 37, 43–44).\n- **Stop:** 5% below the entry price, a resting order from the bar after the entry (lines 46–47).\n- **Display:** the EMA ribbon, an orange background and a cross where a signal was skipped as \"too volatile\", entry and stop lines, trade labels and a dashboard on the last bar (lines 49–113).\n\nThe author's own settings are 20% of equity per trade on $10,000, 0.11% commission per side, no slippage (lines 2–4). The author: \"Win rate is only about 25%. Expect long losing streaks\", and \"Its strength is smaller drops, not bigger profits.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Long entry | 34–41 | `strategy.entry` at the next open | the EMA 20/50 cross up in a calm market |\n| EMA cross down | 37, 43–44 | `strategy.close` at the next open | the exit |\n| Stop | 46–47 | `strategy.exit(stop=)` | 5% below the entry |\n| Skipped signal | 36, 56 | `plotshape` | a cross while the market is \"too volatile\" |\n| Fast / Slow EMA, background | 50–55 | plots | the trend ribbon and the volatile zones |\n| category | strategy · trend-following |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "A strategy sends its orders as alerts: an alert on the strategy with \"Order fills\" fires on each fill, and the entry and the EMA exit are decided on the bar's close and filled at the next open. The stop is placed after the entry and can go to the broker as a stop order. The crosses themselves are not exposed as `alertcondition`s; the strategy alert carries them.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] EMA 20 crossed above EMA 50 90 times: 44 times in a calm market, each with no position open, and 46 times skipped as too volatile. It crossed back down 90 times.\n\nExample, [[trade:54]]:\n\n- **Signal:** on [[t:2026-08-17T02:00Z@1902.36]] ETH closed at 1,902.36; EMA 20 (1,884.08) crossed above EMA 50 (1,883.10), and ATR(14) was 0.36% of the price.\n- **Result:** the trade opened at the next open, 1,902.35. On 2026-08-26 at 01:00 EMA 20 (2,463.17) crossed below EMA 50 (2,463.23), and the trade closed at the next open, 2,455.98, for +$2,880.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `ta.crossover(emaFast, emaSlow)` and `atrPct <= 0.7`, flat (lines 28–41) | strategy alert on order fills |\n| stop | `strategy.position_avg_price × 0.95` (line 47) | a stop order placed after the entry |\n| exit | `ta.crossunder(emaFast, emaSlow)` (lines 37, 43–44) | strategy alert on order fills |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of ETHUSDT 1h, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 5,332 trade comparisons, 0 differences (run run_d250c2bc).\n\nThe entry condition and the cross down were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 18,037 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-03T07:00Z@2398.68]] holds the same signals and trades as the full run.\n\nIn the code everything is computed on the chart's own closed bars: two EMAs and an ATR, with the default `calc_on_every_tick = false` and `process_orders_on_close = false`. There is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 1h close |\n| code findings | none: chart bars only, orders at the next open |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On ETHUSDT 1h the entry condition held 44 times in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]], and the rule entered every time (run run_b0bf4f5d). Over the whole history, 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]], it made 67 trades. All are closed.\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 1h (the author's) |\n| signals per month | 7.5 crosses up, 3.7 of them in a calm market |\n| last 12 months | 44 closed trades |\n| whole history | 67 closed trades, 2 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** the author's strategy as written: long at the next open when EMA 20 crosses above EMA 50 while ATR(14) is at most 0.7% of the price, out at the next open when EMA 20 crosses back below, and a stop 5% below the entry. Only the size and the costs are changed to this audit's: $10,000 per trade and 0.13% per side instead of 20% of equity and 0.11%.\n\n**Long only:** the strategy is long only already.\n\n**The author's own settings (computed):** 20% of equity on $10,000 and 0.11% per side. Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] they made −$114 on 44 trades (run run_d8fb14ff). From 2023-01-01 to the last bar they give 141 trades, +18.4%, profit factor 1.59 and 24.8% winners (run run_abc172fe), close to the author's own ETH figures, 130 trades, +17.4% and profit factor 1.57, which he says also include funding. The same 141 trades at $10,000 each with this audit's costs made +$8,391.\n\nThe rule's trades are the markers on the chart, for example [[trade:54]].\n\n| metric | value |\n|---|---|\n| rule | the author's strategy; $10,000 per trade, 0.13% per side |\n| entry | EMA 20 crosses above EMA 50 with ATR ≤ 0.7% of price, on a closed bar → next bar's open |\n| exit | EMA 20 crosses below EMA 50 → next bar's open; stop 5% below the entry |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] costs came to −$1,145 on 44 trades (run run_b0bf4f5d). Before costs the rule made +$505. The median trade moved 1.29%, about $129, so $26 is a fifth of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$1,145 (44 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. All 44 entries of the 12 months were $10,000 (run run_b0bf4f5d).\n\nThe stop is always 5% below the entry, so the variant that risks $100 per trade is the rule at $2,000 per trade: every figure divided by five, about −$128 over the 12 months. The author sizes for the same idea, 20% of equity so that \"a stop loss costs about 1% of the account\". The stop closed only 1 of the 44 trades.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | $2,000 per trade: one fifth of every figure, about −$128 |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 1h the whole history is 2 years, [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]], on ETHUSDT 1h. Over it the rule closed 67 trades for +$1,213 after costs (run run_0be30d11); before costs it made $2,958.\n\n- **Best trade:** [[trade:54]], 2026-08-17 03:00 → 2026-08-26 02:00, entry 1,902.35, exit 2,455.98, +$2,880.\n- **Worst trade:** [[trade:24]], 2025-11-30 15:00 → 2025-12-01 00:00, entry 3,037.83, stopped at 2,885.93, −$525.\n\nThe maximum drawdown on closed trades was $2,086. Buy & hold over the same 2 years lost $5,389 (3,592.22 → 1,656.21).\n\n| metric | value |\n|---|---|\n| net $ | +$1,213 |\n| trades | 67 |\n| average trade | +$18 |\n| winners | 20.9% |\n| max drawdown | $2,086 |\n| period | 2024-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "Over the window [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] the rule closed 44 trades for −$640 after costs (run run_b0bf4f5d). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe first trade of the window, [[trade:24]], was the only one stopped: bought on 2025-11-30 at 3,037.83, it fell 5% within nine hours, −$525. The other 43 ended on the cross down. 8 trades won, +$4,825, and 36 lost, −$5,465. [[trade:54]], the August 2026 rally, made $2,880 alone; without it the 12 months lost $3,520. This is the shape the author describes: \"Win rate is only about 25%\", with a few trends paying for many small losses, and here one trend was not enough.\n\n| metric | value |\n|---|---|\n| net $ | −$640 |\n| trades | 44 |\n| average trade | −$15 |\n| winners | 18.2% |\n| max drawdown | $2,086 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list with BTC in place of ETH, the author's own market. Each was run on 1h with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] of C2, with 3 months of warm-up (run run_33535991).\n\n4 of the 10 markets are positive after costs: XRP +$2,976, LINK +$2,797, SOL +$2,141, DOGE +$844. The results range from −$2,392 (AVAX) to +$2,976 (XRP). The filter lets few trades through on the more volatile coins: ADA made 5 trades and DOT 7.\n\n| market | net $ 12m | trades |\n|---|---|---|\n| BTCUSDT | −$427 | 57 |\n| SOLUSDT | +$2,141 | 30 |\n| BNBUSDT | −$1,132 | 61 |\n| XRPUSDT | +$2,976 | 37 |\n| ADAUSDT | −$233 | 5 |\n| DOGEUSDT | +$844 | 22 |\n| AVAXUSDT | −$2,392 | 13 |\n| LINKUSDT | +$2,797 | 20 |\n| LTCUSDT | −$2,009 | 39 |\n| DOTUSDT | −$449 | 7 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] (run run_ee1cb8ed):\n\n- **Entries:** on flat bars, with probability p = 44 / 6,815 flat bars = 0.0065 per bar, without the cross or the ATR filter.\n- **Exit:** the same as the rule's, the EMA 20 cross below EMA 50 or the 5% stop.\n- **Trades:** 41.7 per random run on average, against the rule's 44.\n\nThe rule's −$640 is above 855 of the 1,000 random runs: percentile 86. The random median is −$3,190, and the middle 90% of random runs lies between −$6,610 and +$533; 88 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $4,459 (2,989.17 → 1,656.21).\n\n| metric | value |\n|---|---|\n| rule | −$640 |\n| random median | −$3,190 |\n| rule percentile | 86 |\n| buy & hold | −$4,459 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 12 months 7 months were losing, 4 positive and 2026-02 had no trade; months are counted by exit date (run run_b0bf4f5d).\n\nThe worst month was 2026-10, −$845 [[range:2026-10-01T00:00Z..2026-10-31T23:00Z]]: 5 trades, all losing, the worst [[trade:63]] (−$298), [[trade:65]] (−$192) and [[trade:64]] (−$161). The best, 2026-08, made +$2,067, all of it from [[trade:54]].\n\nThe longest losing streak was 13 trades. The longest drawdown lasted 160 days, from 2026-03-18 to the August trade, and since 2026-08-26 the account has given back $2,086 again. 3 of the seven six-month spans were positive.\n\n| metric | value |\n|---|---|\n| losing months | 7 of 12 |\n| worst month | 2026-10 −$845 |\n| losing streak | 13 trades |\n| longest drawdown | 160 days |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on ETHUSDT 1h over [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] under changed conditions, with the number of trades in brackets (run run_ef2deb87). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the two EMA lengths, the ATR length, the ATR limit and the stop were moved by −30% and +30% (lengths rounded to whole numbers), one at a time and all together; the filter was also switched off. The display inputs do not change the orders.\n- **2-bar delay:** recomputed from the fills of run run_b0bf4f5d, with the order size fixed at the signal bar's close. The same formula without the shift gives −$639.76, PyneCore's figure to the cent.\n\n3 variants turn the result positive: all inputs −30%, max ATR 0.49%, slow EMA 35. The tighter ATR limit keeps 18 trades and makes +$941; the looser one, 0.91%, lets in 66 and loses $2,243. Without the filter the 90 crosses lose $6,365, so the filter does what the author says, but at its default it still loses.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$640 (44) | — |\n| costs ×2 | −$1,784 (44) | yes |\n| fast EMA 20 → 14 | −$139 (45) | yes |\n| fast EMA 20 → 26 | −$959 (40) | yes |\n| slow EMA 50 → 35 | +$330 (49) | no |\n| slow EMA 50 → 65 | −$716 (39) | yes |\n| ATR length 14 → 10 | −$1,071 (43) | yes |\n| ATR length 14 → 18 | −$816 (45) | yes |\n| max ATR 0.7% → 0.49 | +$941 (18) | no |\n| max ATR 0.7% → 0.91 | −$2,243 (66) | yes |\n| stop 5% → 3.5 | −$618 (44) | yes |\n| stop 5% → 6.5 | −$790 (44) | yes |\n| all inputs −30% | +$861 (25) | no |\n| all inputs +30% | −$2,721 (50) | yes |\n| ATR filter off (every cross) | −$6,365 (90) | yes |\n| 2-bar execution delay | −$626 (44) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$9,360** (−$640 on closed trades, run run_b0bf4f5d). No position is open.\n\n| metric | value |\n|---|---|\n| account | $9,360 |\n| change | −$640 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] the strategy lost $640 on ETHUSDT 1h with $10,000 per trade and $26 of costs, after making $505 before costs. 4 of the 10 markets are positive after costs: XRP +$2,976, LINK +$2,797, SOL +$2,141, DOGE +$844, against random entries with the same exits it sits at percentile 86, and three of the C6 variants turn it positive, so the result depends on the settings. Over the 2 years of the whole history it made $1,213, and since 2023 the author's figures hold up; the last 12 months, in a market that halved, did not.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$640) |\n| C3 ≥ 6/10 | 4/10 |\n| C4 ≥ 95 | 86 |\n| C7 > $10,000 | no ($9,360) |\n| C6 no sign flip | no (all inputs −30%, max ATR 0.49%, slow EMA 35) |\n| trades in 12m ≥ 30 | 44 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] the middle of the distribution runs from −$542 to +$171 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$202 (run run_b0bf4f5d).\n\nAt percentile 86 against random entries with the same exits (random median −$3,190), the calm cross picks better bars than random entries, short of the 95th percentile.\n\n| metric | value |\n|---|---|\n| expected per month | −$542 … +$171 |\n| evidence of an edge | not enough (percentile 86) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is +$505 before costs and −$640 after $1,145 of costs (run run_b0bf4f5d); doubled costs give −$1,784.\n\n- **No trend:** the strategy lives on a few long trends. In the 12 months one trade, [[trade:54]], made $2,880 and the other 43 lost $3,520.\n- **A falling market:** ETH fell from 2,989.17 to 1,656.21 over the 12 months; most crosses up were short rallies that crossed back within a day or two.\n- **The filter setting:** at 0.49% the result is +$941, at 0.91% −$2,243; with no filter −$6,365.\n- **Faster charts:** on 15m the rule lost $9,262 on 337 trades (A0); on 4h and 1D the filter never lets a trade through.\n\n| metric | value |\n|---|---|\n| flips the sign | all inputs −30%, max ATR 0.49%, slow EMA 35 |\n| negative markets | 6 of 10 |\n| result before costs, 12m | +$505 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. It is an honest, simple strategy, and the author is open about its weak points. But over the last 12 months its edge was one trend, the result changes sign with the ATR limit, and in six months it may not catch a trend at all.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$513, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] (+$171).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$513 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:00Z@1656.21]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:67]], bought on 2026-11-03 at 15:00 at 2,287.46 and closed on 2026-11-05 at 20:00 at 2,262.04 on the cross down, −$137. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$640 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]], about −$53 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$53 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

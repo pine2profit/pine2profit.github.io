@@ -1,0 +1,30 @@
+{
+ "head": {
+  "id": "tide-trader-ims-screener-mtf-market-structure-watchlist-engine",
+  "title": "Tide Trader-IMS Screener [MTF Market Structure Watchlist Engine]",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-11-29",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "author": "Coastal_Capital",
+  "tvUrl": "https://www.tradingview.com/script/XG3GIBr8-Tide-Trader-IMS-Screener-MTF-Market-Structure-Watchlist-Engine/",
+  "cycleStart": "2026-11-29",
+  "reason": "cannot be evaluated: its setups are graded and alerted only on the live bar (barstate.islast, barstate.isrealtime), so there is no signal history; 8 of its 10 watchlist assets are not crypto"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on BITSTAMP:BTCUSD, 1h; the same coin on Binance spot is BTCUSDT. The chart here is that market over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]].\n\n**What it computes.** The script is a screener of 1,839 lines. It watches a list of up to 10 instruments through `request.security` (lines 448–466, 1224–1255). By default those are ES, NQ and RTY futures, BTCUSD and ETHUSD on Bitstamp, gold, silver, EURUSD, USDJPY and 10-year Treasury futures. For each it grades a setup from a three-timeframe bias, an SMT divergence against a paired asset, a change in state of delivery, the Power-of-3 cycle, PD-array taps and killzones. The result is a tier: L2, half risk, or L3, a full setup (lines 1764–1812). A table shows every asset's row. The alerts \"Any Watchlist Asset → L3 Setup\" and \"→ L2 Setup\" (lines 1816–1839) carry a message naming the asset and its direction.\n\n**Why it cannot be evaluated.** The grading and the alerts run only inside `if i_scrEnable and barstate.islast` (line 1764). They fire only when `barstate.isrealtime` (line 1794), and only after a first live bar has primed them (lines 1734, 1813–1814). On history neither is true, so the script produces no signal on any past bar. Its alerts can be traded live, but no backtest can see them.\n\n**The run.** The generated Python ran on BTCUSDT 1h for the 12 months with 3 months of warm-up, 10,968 bars, in 99 s. BTCUSD and ETHUSD were mapped to their Binance pairs; the eight other watchlist assets have no data in this source. The L3 and L2 triggers stayed false on every bar. The last bar is [[t:2026-11-28T23:00Z@59373.3]].\n\n**The edited copy.** Before leaving UNKNOWN, the audit looked for an entry and an exit in the author's words to add to a copy of the source (PLAN section 6). The author names the L3 and L2 transitions as the alerts but names no exit. Giving them a history would mean running the grading on every bar instead of the last, a change to the script's logic rather than an added entry and exit. So nothing was added.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| alerts: any watchlist asset → L3 / L2 setup | 1816–1839 | event, live bars only | a graded setup with asset and direction |\n| screener table: bias, CISD, SMT, checklist, grade | 1646–1719 | table, last bar only | the state of the whole watchlist |\n| what blocks the evaluation | 1764, 1794 | code | `barstate.islast` and `barstate.isrealtime`: no signal on history |\n| category | indicator · structure |  |  |"
+  }
+ ]
+}

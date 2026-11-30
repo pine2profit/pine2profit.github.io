@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "monthly-auction-levels-vortex",
+  "title": "Monthly Auction Levels | VORTEX",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "NO",
+  "main": 4159,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -284,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "jvpeixoto",
+  "tvUrl": "https://www.tradingview.com/script/PP06kHwY/",
+  "cycleStart": "2026-11-30",
+  "percentile": 31,
+  "reason": "3 years +$4,159 on 37 trades (12 months −$958 on 16), carried by 4 trends; 3/10 markets positive (4 make no trade: the default bin of 25 price units is for BTC); percentile 31, below the random median of +$5,605"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P at 1 day, a perpetual contract; the same coin on Binance spot is BTCUSDT, and every number below is computed there on **1D**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] the rule made 16 trades and in 2 years 25, so the evaluation window grew to the last 3 years [[range:2023-11-30T00:00Z..2026-11-29T00:00Z]]: 37 trades (run run_8e1412fa). A window longer than 2 years is also the whole history.\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 3 days, and 80% close within 17 days; 30% close within a day and 57% within a week. Hold is **days**. A trade of typical length: [[trade:33]].\n\n**Frequency.** About one entry a month over the 3 years; 2026-03, 2026-07, 2026-08 and 2026-09 had 3 each, and 14 of the 36 months had none.\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 1h | −$3,645 (76 trades) | 6.3 | 3.5 bars · 3.5 h |\n| 4h | −$2,169 (43 trades) | 3.6 | 5 bars · 20 h |\n| 1D (author) | −$958 (16 trades) | 1.3 | 3 bars · 3 days |\n| 1W | −$974 (6 trades) | 0.5 | 2.5 bars · 2.5 weeks |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| evaluation window | the last 3 years: 37 closed trades, none open (16 in the last 12 months) |\n| expected hold | 3 days median, 17 days p80 → days |\n| expected signals per month | 1 entry |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws monthly auction levels from an approximate volume profile:\n\n- **Profile:** each bar's volume is put into the 25-unit price bin of its typical price (hlc3); the bins are cleared at the start of every month (lines 99–153).\n- **Value area:** from the bin with the most volume, neighbouring bins are added, the larger side first, until 70% of the month's volume is in; its top is the VAH and its bottom the VAL (lines 36–93, 155–159).\n- **VWAP:** the month's volume-weighted average of hlc3 (lines 128–137).\n- **Previous month:** at the first bar of a month the finished month's VAH, VAL and VWAP are kept as pmVAH, pmVAL and pmVWAP (lines 113–125).\n- **Display:** mVAH, mVWAP, pmVAH, pmVWAP (and pmVAL, off by default) as plots, with price labels on the last bar (lines 161–200).\n\nThere is no `alertcondition` or `alert()`. The author lists the uses: \"Identify monthly value acceptance and rejection\", \"Analyze potential breakouts and failed auctions\". The tooltip of the bin size says \"For BTC, test 10, 25 or 50\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| mVAH / mVWAP | 165–166 | plots | this month's value |\n| pmVAH / pmVAL / pmVWAP | 167–169 | plots | last month's value, fixed for the month |\n| price labels | 182–200 | labels, last bar | exact levels |\n| category | indicator · volume (volume profile) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The plots can be alerted: TradingView's \"Crossing Up\" on \"pmVAH\", Once Per Bar Close, is final at the daily close. The previous month's VAH is fixed for the whole month, so a close above it is a clean event; the current month's levels move with every bar.\n\nOver the 3 years [[range:2023-11-30T00:00Z..2026-11-29T00:00Z]] the close crossed above pmVAH 37 times, and every cross became a trade: the previous trade had always closed on a cross back below.\n\nExample, [[trade:34]]:\n\n- **Signal:** on [[t:2026-08-17T00:00Z@64532.1]] BTC closed at 64,532.10, just above July's VAH of 64,525.00.\n- **Result:** the trade opened at the next open, 64,532.11, and rode the August rally. On 2026-09-01 the month changed, the previous-month VAH jumped to August's 79,900.00, and the close of 77,439.00 sat below it: the trade closed at the next open, 77,439.01, for +$1,971.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `ta.crossover(close, previousVAH)` (plot of line 167) | \"Crossing Up\" on \"pmVAH\", Once Per Bar Close |\n| exit | `ta.crossunder(close, previousVAH)` | \"Crossing Down\" on \"pmVAH\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1D, each cut at a different bar of the 3 years. Its trades up to each cut were compared with the full run: 4,426 trade comparisons, 0 differences (run run_1e3c6fb9).\n\nThe crosses above pmVAH on flat bars and the crosses below were exported through `plot` lines added to a scratch copy of the rule: 8,976 signal comparisons, 0 differences. For example, the history cut at [[t:2026-03-17T00:00Z@73909.4]] holds the same signals and trades as the full run.\n\nIn the code the previous month's levels are taken from the last bar of that month (`monthlyVAH[1]` at `timeframe.change(\"1M\")`, lines 113–119), so they are fixed once the month ends. There is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the daily close |\n| code findings | lines 113–119: previous month's levels fixed at the month change |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the rule entered 16 times in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] and 37 times in the 3 years [[range:2023-11-30T00:00Z..2026-11-29T00:00Z]] (run run_8e1412fa). All 37 trades are closed.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D (the author's BTCUSDT.P on Binance spot) |\n| signals per month | 1.0 cross above pmVAH = 1.0 trade (1.3 in the last 12 months) |\n| last 12 months | 16 closed trades |\n| whole history | 37 closed trades, 3 years (= the evaluation window) |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** go long at the next bar's open when the close crosses above the previous month's VAH, and close at the next bar's open when it crosses back below. The author names no trade; \"acceptance\" above last month's value area and a \"failed auction\" back into it are the readings he lists, and pmVAH is the default level that stays put for the month. C6 tries the monthly VWAP and the previous month's VWAP.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and two orders appended. Its trades are the markers on the chart, for example [[trade:34]].\n\n| metric | value |\n|---|---|\n| rule | long on a close above pmVAH, exit on a close below it |\n| entry | cross up on a closed daily bar → next bar's open |\n| exit | cross down on a closed daily bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 3 years [[range:2023-11-30T00:00Z..2026-11-29T00:00Z]] costs came to −$969 on 37 trades (run run_8e1412fa). Before costs the rule made $5,128. The median trade moved 2.18%, about $218, so $26 is about an eighth of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 3 years | −$969 (37 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. All 37 entries were $10,000 (run run_8e1412fa). The exit is a signal, not a stop order, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop order |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 3 years, so the whole history is the same 3 years [[range:2023-11-30T00:00Z..2026-11-29T00:00Z]], on BTCUSDT 1D. Over it the rule closed 37 trades for +$4,159 after costs (run run_8e1412fa); before costs it made $5,128.\n\n- **Best trade:** [[trade:2]], 2024-02-10 → 2024-04-03, entry 47,132.78, exit 65,463.99, +$3,858.\n- **Worst trade:** [[trade:23]], 2026-03-05 → 2026-03-07, entry 72,666.77, exit 68,114.02, −$652.\n\nThe maximum drawdown on closed trades was $3,574. Buy & hold over the same 3 years made $5,854 (37,854.65 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | +$4,159 |\n| trades | 37 |\n| average trade | +$112 |\n| winners | 24.3% |\n| max drawdown | $3,574 |\n| period | 2023-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 3 years",
+   "md": "The evaluation window is the same 3 years [[range:2023-11-30T00:00Z..2026-11-29T00:00Z]]: 37 trades, +$4,159 (run run_8e1412fa). The parameters are the script's defaults; nothing was fitted on these bars.\n\n9 trades won, +$11,361, and 28 lost, −$7,202. Four trends made the money: [[trade:2]] in early 2024 (+$3,858), [[trade:12]] after the 2024 election (+$2,449), [[trade:34]] in August 2026 (+$1,971) and [[trade:16]] in spring 2025 (+$1,278). Most other crosses above last month's VAH failed within days. The account peaked at +$5,889 on 2025-08-02 and has lost $1,730 since. In the last 12 months the rule made 16 trades, −$958, while buy & hold lost $3,391.\n\n| metric | 3 years | last 12 months |\n|---|---|---|\n| net $ | +$4,159 | −$958 |\n| trades | 37 | 16 |\n| average trade | +$112 | −$60 |\n| winners | 24.3% | 18.8% |\n| max drawdown | $3,574 | $2,802 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1D with the same rule code and the same costs, over the same 3 years as the window [[range:2023-11-30T00:00Z..2026-11-29T00:00Z]] of C2, with the warm-up their daily bars allow (run run_a26aa398).\n\n3 of the 10 markets are positive after costs: ETH +$6,804, BNB +$6,990 and SOL +$5,329. Four make no trade at all: XRP, ADA, DOGE and DOT trade below $25, so with the default bin of 25 price units their whole month falls into one bin and the value area never moves; the author's tooltip says the bin size is for BTC. The other three lose, LINK the most, −$7,948.\n\n| market | net $ 3y | trades |\n|---|---|---|\n| ETHUSDT | +$6,804 | 38 |\n| SOLUSDT | +$5,329 | 25 |\n| BNBUSDT | +$6,990 | 33 |\n| XRPUSDT | no trade | 0 |\n| ADAUSDT | no trade | 0 |\n| DOGEUSDT | no trade | 0 |\n| AVAXUSDT | −$1,341 | 17 |\n| LINKUSDT | −$7,948 | 10 |\n| LTCUSDT | −$5,736 | 24 |\n| DOTUSDT | no trade | 0 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2023-11-30T00:00Z..2026-11-29T00:00Z]] (run run_46039ddb):\n\n- **Entries:** on flat bars, with probability p = 37 / 660 flat bars = 0.0561 per bar.\n- **Exit:** the same as the rule's, the next close below the previous month's VAH.\n- **Trades:** 20.6 per random run on average, against the rule's 37.\n\nThe rule's +$4,159 is above 306 of the 1,000 random runs: percentile 31. The random median is +$5,605, and the middle 90% of random runs lies between +$62 and +$11,192; 952 of the 1,000 runs are positive. BTC rose over the 3 years, and entering at random with the same exit did better than entering on the cross. Buy & hold on $10,000 made $5,854.\n\n| metric | value |\n|---|---|\n| rule | +$4,159 |\n| random median | +$5,605 |\n| rule percentile | 31 |\n| buy & hold | +$5,854 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 36 months 14 were losing, 7 positive and 15 had no closed trade (run run_8e1412fa). The worst month was 2026-03, −$1,145 [[range:2026-03-01T00:00Z..2026-03-31T00:00Z]], with [[trade:23]]; the best, 2024-04, +$3,278, with [[trade:2]].\n\nThe longest losing streak was 8 trades. The drawdown since the peak of 2025-08-02 has lasted 485 days. 21 of the 31 six-month spans were positive, most of them in 2024.\n\n| metric | value |\n|---|---|\n| losing months | 14 of 36 |\n| worst month | 2026-03 −$1,145 |\n| losing streak | 8 trades |\n| longest drawdown | 485 days (since 2025-08-02) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 3-year net on BTCUSDT 1D over [[range:2023-11-30T00:00Z..2026-11-29T00:00Z]] under changed conditions, with the number of trades in brackets (run run_edee4de3). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the price bin and the value-area percentage were moved by −30% and +30% (the percentage capped at 99), one at a time and together; the rule was also run on the monthly VWAP and on the previous month's VWAP.\n- **2-bar delay:** recomputed from the fills of run run_8e1412fa, with the order size fixed at the signal bar's close. The same formula without the shift gives +$4,159.05, PyneCore's figure to the cent.\n\nNo variant turns the result negative; all of them, like the base, owe it to the same few trends of 2024 and 2025.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$4,159 (37) | — |\n| costs ×2 | +$3,190 (37) | yes |\n| price bin 25 → 17.5 | +$3,354 (37) | yes |\n| price bin 25 → 32.5 | +$3,753 (37) | yes |\n| value area 70% → 50% | +$4,468 (36) | yes |\n| value area 70% → 91% | +$6,197 (29) | yes |\n| all inputs −30% | +$4,980 (33) | yes |\n| all inputs +30% | +$6,197 (29) | yes |\n| the monthly VWAP instead of pmVAH | +$5,628 (84) | yes |\n| the previous month's VWAP instead of pmVAH | +$3,546 (40) | yes |\n| 2-bar execution delay | +$3,414 (37) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 3 years [[range:2023-11-30T00:00Z..2026-11-29T00:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$14,159** (+$4,159 on 37 closed trades, run run_8e1412fa). No position is open.\n\n| metric | value |\n|---|---|\n| account | $14,159 |\n| change | +$4,159 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 3 years [[range:2023-11-30T00:00Z..2026-11-29T00:00Z]] the rule made $4,159 on BTCUSDT 1D, less than buy & hold ($5,854) and below the median of random entries with the same exit (+$5,605, percentile 31). Only 3 of the 10 other markets are positive, and four cannot trade at all with the default bin. In the last 12 months it lost $958.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | yes (+$4,159) |\n| C3 ≥ 6/10 | 3/10 |\n| C4 ≥ 95 | 31 |\n| C7 > $10,000 | yes ($14,159) |\n| C6 no sign flip | yes: every variant is positive |\n| trades in 3 years ≥ 30 | 37 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 3 years [[range:2023-11-30T00:00Z..2026-11-29T00:00Z]] the middle of the distribution runs from −$284 to $0 per month on $10,000; 15 of the 36 months had no closed trade. These are the 25th and 75th percentiles of the monthly results in C5; the median month is $0 (run run_8e1412fa).\n\nAt percentile 31 against random entries with the same exit (random median +$5,605), the cross above last month's value picks worse moments than chance.\n\n| metric | value |\n|---|---|\n| expected per month | −$284 … $0 |\n| evidence of an edge | none (percentile 31) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 3-year result is +$5,128 before costs and +$4,159 after $969 of costs (run run_8e1412fa).\n\n- **No trend:** most breakouts above last month's value fail within days; the four trends made all of the profit.\n- **A falling market:** since August 2025 the rule has lost $1,730, and in the last 12 months $958.\n- **Other coins:** a fixed bin of 25 price units only works near BTC's price; on coins under $25 there is no trade.\n- **Faster charts:** on 1h the rule lost $3,645 and on 4h $2,169 over 12 months (A0).\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tried |\n| negative markets | 3 of 10 (4 with no trade) |\n| result before costs, 3 years | +$5,128 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over three years the rule kept up with neither holding BTC nor entering at random, and over the last year it lost money.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$300, a hundred dollars a month: the upper quartile of the monthly results of C5 over [[range:2023-11-30T00:00Z..2026-11-29T00:00Z]] is $0, so the threshold is set just above it.\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades in the evaluation window, and the checks of D1 pass when recomputed then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$300 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T00:00Z@60013.02]], so there are no new bars yet.\n\nNo position is open: BTC closed below last month's VAH. The last trade, [[trade:37]], closed on the cross back below it. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is +$4,159 over the 3 years [[range:2023-11-30T00:00Z..2026-11-29T00:00Z]], about +$116 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | +$116 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

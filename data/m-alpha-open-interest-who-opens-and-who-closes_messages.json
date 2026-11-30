@@ -1,0 +1,31 @@
+{
+ "head": {
+  "id": "m-alpha-open-interest-who-opens-and-who-closes",
+  "title": "M-Alpha-Open Interest: who opens and who closes",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "MAlphaCore",
+  "tvUrl": "https://www.tradingview.com/script/SoO4nMiH-M-Alpha-Open-Interest-who-opens-and-who-closes/",
+  "cycleStart": "2026-11-30",
+  "reason": "cannot be evaluated: both alerts, OI flush and OI build-up, are computed from the open interest of the Binance perpetual (BINANCE:BTCUSDT.P_OI), which the data source does not have, so they never fire"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on BINANCE:BTCUSDT.P at 30 minutes, a perpetual contract; the same coin on Binance spot is BTCUSDT, shown here as its 30-minute bars of the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]].\n\n**What it computes.** In its own pane, the script reads the open interest of the Binance USDT perpetual of the chart's coin and its change in USD on every bar:\n\n- **Four states:** price up with open interest up is \"new longs\", price down with it up \"new shorts\", price up with it down \"shorts closing\", price down with it down \"longs closing\"; the columns of the change carry those four shades (lines 38–55).\n- **Two events:** a \"Flush\" when open interest falls by more than 3 × its 200-bar standard deviation in one closed bar, with the claim that price turns against that bar; a \"Build-up\" when it rises by more than 3 × with the claim that price goes on. The same event repeats only after 5 bars (lines 57–68, 97–105).\n- **Judging:** each event is \"right\" when price moves 1.5 ATR(14) in the claimed direction before it moves as far against, within 30 bars; a table shows the share right, the open interest in USD and its 24-hour change (lines 70–95, 107–138).\n\nThe alerts are two `alertcondition`s, \"OI flush\" and \"OI build-up\" (lines 140–141); neither says which way the claim points, the label on the bar does. The author: \"Some coins and timeframes react clearly, others not at all.\"\n\n**Why it cannot be evaluated.** Everything comes from `oiRaw = request.security(\"BINANCE:\" + syminfo.basecurrency + \"USDT.P_OI\", timeframe.period, close, ignore_invalid_symbol = true)` (lines 39–40), and both events need it: `if barstate.isconfirmed and hasOi and normal > 0 and bar_index >= lookback` (line 62), with `hasOi = not na(oiRaw)` (line 41). The data source of this audit carries Binance spot candles only and no open-interest series, so `oiRaw` is na; for that case the script's own table reads \"No open interest for BTC. Works on coins with a Binance USDT perpetual.\" (lines 123–126).\n\n**The run.** The generated Python was run on BTCUSDT 30m from 2025-08-30 to [[t:2026-11-29T23:30Z@60013.02]] (21,936 bars, 3.7 s). Both plots, \"OI change (USD)\" and \"Open interest (USD)\", were na on every bar, so no Flush and no Build-up fired.\n\n**Why no substitute and no edited copy.** Unlike the same author's Liquidation Levels, this script has no volume fallback, and volume is not open interest: a substitute would be a different indicator. The edited copy of the method may add an entry and an exit where the author's words put them, not replace the data the signal is made of. So there is no rule, no trade and no money figure.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| OI flush | 62–65, 98–101, 140 | `alertcondition`, label | forced closing; price should turn against the bar |\n| OI build-up | 66–68, 102–105, 141 | `alertcondition`, label | many new positions; price should go on |\n| OI change (USD) / Open interest (USD) | 53–54 | plots, pane | the four states per bar |\n| table | 107–138 | table, last bar | the share of events judged right, open interest |\n| category | indicator · volume (open-interest flow) |  |  |"
+  }
+ ]
+}

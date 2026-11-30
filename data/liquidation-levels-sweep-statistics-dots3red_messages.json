@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "liquidation-levels-sweep-statistics-dots3red",
+  "title": "Liquidation Levels - Sweep Statistics [Dots3Red]",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "NO",
+  "main": -4246,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -758,
+   236
+  ],
+  "iterations": 1,
+  "updated": "2026-11-29",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "author": "Dots3Red",
+  "tvUrl": "https://www.tradingview.com/script/5mmljcI5-Liquidation-Levels-Sweep-Statistics-Dots3Red/",
+  "cycleStart": "2026-11-29",
+  "percentile": 27,
+  "reason": "12 months −$4,246 on 57 trades, −$2,768 before costs; 0/10 markets positive; percentile 27: random entries with the same exit do better"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD, 30m, TradingView's composite bitcoin price; the same coin on Binance spot is BTCUSDT, and every number below is computed there on **30m**. In the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]] the rule made 57 trades, so the evaluation window is the last 12 months (run run_5b0aaae8).\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 119 bars (59.5 h, 2.5 days), and 80% close within 239 bars (5 days). 14% close within a day and 93% within a week. Hold is **days**. A trade of typical length: [[trade:7]].\n\n**Frequency.** 4.8 entries a month over the last 12 months. The busiest month had 8 (2026-07) and the quietest 3 (2026-09).\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$4,774 | 7.5 | 165 bars · 41 h |\n| 30m (author) | −$4,246 | 4.8 | 119 bars · 2.5 days |\n| 1h | −$2,126 | 3.3 | 81 bars · 3.4 days |\n| 4h | −$3,713 (10 trades) | 0.8 | 100 bars · 17 days |\n| 1D | −$599 (2 trades) | 0.2 | 43 bars · 43 days |\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (the author's CRYPTO:BTCUSD on Binance spot) |\n| evaluation window | the last 12 months: 57 closed trades + 1 open |\n| expected hold | 2.5 days median, 5 days p80 → days |\n| expected signals per month | 4.8 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script estimates where leveraged positions opened at a swing would be liquidated and counts how often price reaches those prices:\n\n- **Swings:** `ta.pivothigh` / `ta.pivotlow` with 10 bars on the left and 5 on the right, kept only when the swing bar's volume is at least its 20-bar average (lines 67–70).\n- **Levels:** from each swing low, long-liquidation levels at `low × (1 − 1/leverage)` for 100x, 50x and 25x, i.e. 1%, 2% and 4% below it; from each swing high, short-liquidation levels at `high × (1 + 1/leverage)` above it (lines 104–116).\n- **Sweeps:** on every closed bar a long level counts as swept when the low reaches it, a short level when the high reaches it; a level not reached within 200 bars expires (lines 77–102).\n- **Statistics and picture:** the swept share and average bars per tier and side in a table, tags on the nearest levels, all built on the last bar (lines 118–217).\n\nTwo `plotshape` markers and two `alertcondition`s carry the sweeps: \"Long Liquidation Level Swept\" and \"Short Liquidation Level Swept\" (lines 220–225). The author writes: \"Use it as context, not a trigger\" and \"It does not generate trade signals\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Long Liquidation Level Swept | 74–92, 220, 224 | event at bar close | price reached estimated long liquidations below a swing low |\n| Short Liquidation Level Swept | 74–92, 221, 225 | event at bar close | price reached estimated short liquidations above a swing high |\n| liquidation levels for 100x / 50x / 25x | 104–116 | lines | \"clusters of forced liquidations act like magnets\" |\n| sweep rate and average bars per tier | 118–217 | table, last bar | how often levels on this chart were reached |\n| category | indicator · structure |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "Both sweep events are set only inside `if barstate.isconfirmed` (line 77), so they are final at the bar's close, and an alert on either `alertcondition` set to Once Per Bar Close fires then. A sweep of long liquidations below a swing low is a flush of the longs; the mirror event above a swing high is a flush of the shorts. The levels themselves are lines, not events.\n\nOver the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]] on 30m the long event fired on 383 bars and the short event on 328, about 32 and 27 a month, because three tiers and many swings give many levels.\n\nExample:\n\n- **Entry:** on [[t:2025-12-26T14:30Z@87380.43]] the low of 87,345.88 reached the 100x long-liquidation level at 87,463.98, 1% below a swing low of 88,347.45, and the bar closed at 87,380.43. [[trade:7]] opened at the next open, 87,380.44.\n- **Exit:** on [[t:2025-12-29T02:00Z@89145.39]] the high of 89,383.74 reached the 100x short-liquidation level at 88,969.64, 1% above a swing high of 88,088.75. The trade closed at the next open, 89,145.39, for +$176.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: long liquidations swept | `swept_long` (lines 82, 89–90) | \"Long Liquidation Level Swept\", Once Per Bar Close |\n| exit: short liquidations swept | `swept_short` (lines 82, 91–92) | \"Short Liquidation Level Swept\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 30m, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 8,165 trade comparisons, 0 differences (run run_42cd1d33).\n\nThe two sweep events were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 111,890 signal comparisons, 0 differences. For example, the history cut at [[t:2026-08-29T05:30Z@77632.5]] holds the same signals and trades as the full run.\n\nIn the code, a level is created on the bar that confirms its swing, 5 bars after it; its line is drawn back to the swing bar (line 108), but it is checked for sweeps only from the next bar on. Sweeps use the closed bar's high and low (lines 77–82). The table and tags are built on the last bar only (line 149) and do not feed the events. There is no `request.security`, `varip` or `timenow`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: the sweep is final at the bar's close |\n| code findings | lines 67–68: pivots confirmed 5 bars later; line 77: events only on confirmed bars; line 108: line drawn back to the swing |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 30m the long-liquidation sweep fired on 383 bars in the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]]. The rule entered 58 times, 4.8 a month, because a sweep that comes while a position is open is not a new entry (run run_5b0aaae8): 57 trades closed and one is still open. On 30m the whole history is these same 12 months.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m (the author's CRYPTO:BTCUSD 30m) |\n| signals per month | 32 long sweeps, 4.8 entries |\n| last 12 months | 57 closed trades + 1 open |\n| whole history | the same 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** go long when a long-liquidation level is swept, and exit when a short-liquidation level is swept, both filled at the next bar's open. The author names no entry, exit or stop, and the script has an opposite event, so the exit is that event.\n\n**Long only:** the account is a spot account.\n\n**Alternative (not computed):** the same entry with a stop at the next tier's level below.\n\nThe rule is the author's code with the declaration changed to `strategy()` and two orders appended. Its trades are the markers on the chart, for example [[trade:7]].\n\n| metric | value |\n|---|---|\n| rule | long on a long-liquidation sweep, exit on a short-liquidation sweep |\n| entry | `swept_long` on a closed bar → next bar's open |\n| exit | `swept_short` on a closed bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]] costs came to −$1,478 on 57 trades (run run_5b0aaae8). Before costs the rule already lost $2,768, so the costs deepen the loss but do not cause it. The median trade moved 1.24% before costs, about $124, so $26 is about a fifth of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$1,478 (57 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. The rule has no stop, so the variant that risks $100 per trade does not apply. Over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]] all 58 entries were $10,000 (run run_5b0aaae8).\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 30m the whole history is 1 year, the same 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]] as the evaluation window, on BTCUSDT 30m. Over it the rule closed 57 trades for −$4,246 after costs (run run_5b0aaae8); before costs it lost $2,768.\n\n- **Best trade:** [[trade:15]], 2026-02-27 13:00 → 2026-03-02 15:30, entry 65,928.01, exit 68,555.99, +$372.\n- **Worst trade:** [[trade:11]], 2026-01-29 03:00 → 2026-02-08 09:00, entry 87,907.05, exit 70,665.59, −$1,985.\n\nThe maximum drawdown on closed trades was $4,777. Buy & hold over the same 12 months lost $3,468 (90,890.71 → 59,373.34).\n\n| metric | value |\n|---|---|\n| net $ | −$4,246 |\n| trades | 57 |\n| average trade | −$74 |\n| winners | 57.9% |\n| max drawdown | $4,777 |\n| period | 2025-11-29 → 2026-11-29 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "Over the window [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]] the rule closed 57 trades for −$4,246 after costs (run run_5b0aaae8). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe first trade of the window was [[trade:1]], 2025-12-01 00:30 → 2025-12-02 14:30, entry 88,375.55, exit 88,676.00, +$8. 33 of the 57 trades won and the median trade made +$20, but the average loss, $366, is more than twice the average win, $137. Three longs bought into falling markets, [[trade:11]], [[trade:30]] and [[trade:56]], lost $5,329 together; the other 54 trades made +$1,083.\n\n| metric | value |\n|---|---|\n| net $ | −$4,246 |\n| trades | 57 |\n| average trade | −$74 |\n| winners | 57.9% |\n| max drawdown | $4,777 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 30m with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]] of C2, with 3 months of warm-up (run run_2b85ef49).\n\nNone of the 10 markets is positive after costs. The losses range from $1,789 (LINK) to $9,212 (ADA).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$5,144 | 72 |\n| SOLUSDT | −$4,854 | 76 |\n| BNBUSDT | −$3,282 | 64 |\n| XRPUSDT | −$7,543 | 66 |\n| ADAUSDT | −$9,212 | 78 |\n| DOGEUSDT | −$5,145 | 79 |\n| AVAXUSDT | −$4,490 | 79 |\n| LINKUSDT | −$1,789 | 76 |\n| LTCUSDT | −$2,259 | 67 |\n| DOTUSDT | −$6,544 | 77 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]] (run run_b73ad377):\n\n- **Entries:** on flat bars, with probability p = 58 / 7,923 flat bars = 0.0073 per bar.\n- **Exit:** the same as the rule's, the next short-liquidation sweep.\n- **Trades:** 69.6 per random run on average, against the rule's 57.\n\nThe rule's −$4,246 is above only 267 of the 1,000 random runs: percentile 27. The random median is −$3,417, and the middle 90% of random runs lies between −$5,557 and −$917; 12 of the 1,000 runs are positive. Buying a flush of the longs did worse than buying at a random flat bar with the same exit. Buy & hold on $10,000 over the same 12 months lost $3,468.\n\n| metric | value |\n|---|---|\n| rule | −$4,246 |\n| random median | −$3,417 |\n| rule percentile | 27 |\n| buy & hold | −$3,468 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the last 12 months 5 of 12 months were losing and 7 positive; months are counted by exit date (run run_5b0aaae8).\n\nThe worst month was 2026-02, −$2,206 [[range:2026-02-01T00:00Z..2026-02-28T23:30Z]]. Most of it is [[trade:11]], bought on 2026-01-29 at 87,907.05 and held for 10 days while BTC fell as low as 60,000; it sold at 70,665.59 when shorts were finally swept. 2026-06 lost $2,165 the same way, mostly [[trade:30]]. The best month, 2026-07, made +$1,113 on 8 trades, 7 of them winners, among them [[trade:35]].\n\nThe longest losing streak was 6 trades. The cumulative result peaked at +$171 on 2025-12-29 and stayed below that peak for the remaining 335 days of the window. Of the seven six-month spans only one was positive, by $172.\n\n| metric | value |\n|---|---|\n| losing months | 5 of 12 |\n| worst month | 2026-02 −$2,206 |\n| losing streak | 6 trades |\n| longest drawdown | 335 days |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 30m over [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]] under changed conditions, with the number of trades in brackets (run run_0dfd49d4).\n\n- **Inputs:** the eight numeric inputs that shape the swings, the volume filter, the three leverage tiers and the tracking horizon were shifted by −30% and by +30%, one at a time and all together. The display inputs were left out.\n- **2-bar delay:** recomputed from the fills of run run_5b0aaae8, with the order size fixed at the signal bar's close. The same formula without the shift gives −$4,246.43, PyneCore's figure to the cent.\n\nNo variant turns the result positive. The 100x tier drives almost every event: moving it to 70x, 1.4% from the swing, loses least, $2,118; the 50x and 25x tiers barely change the result.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$4,246 (57) | — |\n| costs ×2 | −$5,725 (57) | yes |\n| Swing lookback left 10 → 7 | −$4,831 (61) | yes |\n| Swing lookback left 10 → 13 | −$3,987 (54) | yes |\n| Swing lookback right 5 → 4 | −$3,177 (63) | yes |\n| Swing lookback right 5 → 7 | −$3,764 (54) | yes |\n| Volume average 20 → 14 | −$5,090 (60) | yes |\n| Volume average 20 → 26 | −$3,851 (59) | yes |\n| Volume threshold 1.0 → 0.7 | −$5,364 (66) | yes |\n| Volume threshold 1.0 → 1.3 | −$3,336 (52) | yes |\n| Tier 1 leverage 100 → 70 | −$2,118 (49) | yes |\n| Tier 1 leverage 100 → 130 | −$4,820 (66) | yes |\n| Tier 2 leverage 50 → 35 | −$4,246 (57) | yes |\n| Tier 2 leverage 50 → 65 | −$4,300 (57) | yes |\n| Tier 3 leverage 25 → 18 | −$4,087 (57) | yes |\n| Tier 3 leverage 25 → 33 | −$4,087 (57) | yes |\n| Tracking 200 → 140 bars | −$4,204 (57) | yes |\n| Tracking 200 → 260 bars | −$4,272 (57) | yes |\n| all inputs −30% | −$2,620 (63) | yes |\n| all inputs +30% | −$3,737 (49) | yes |\n| 2-bar execution delay | −$3,815 (57) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$5,754** (−$4,246 on closed trades, run run_5b0aaae8). One position is open and is not counted (E1).\n\n| metric | value |\n|---|---|\n| account | $5,754 |\n| change | −$4,246 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]] the rule lost $4,246 of $10,000 on BTCUSDT 30m and lost before costs too. None of the 10 other markets is positive, and random entries with the same exit did better: percentile 27.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$4,246) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 27 |\n| C7 > $10,000 | no ($5,754) |\n| C6 no sign flip | yes (negative in every variant) |\n| trades in 12m ≥ 30 | 57 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]] the middle of the distribution runs from −$758 to +$236 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is +$54, but the losing months are deep (run run_5b0aaae8). The ten markets of C3 agree in sign.\n\nAt percentile 27 against random entries with the same exit (random median −$3,417), there is no evidence that a sweep of long liquidations is a better entry than any other bar.\n\n| metric | value |\n|---|---|\n| expected per month | −$758 … +$236 |\n| evidence of an edge | none (percentile 27) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is negative before costs, −$2,768 (run run_5b0aaae8). The $1,478 of costs add to that, and doubled costs give −$5,725.\n\n- **Falling markets:** a long-liquidation sweep in a falling market is often the start of a cascade, not its end. Without a stop the long waits for the next short sweep: [[trade:11]], [[trade:30]] and [[trade:56]] lost $5,329 together.\n- **Losses larger than wins:** the rule wins 58% of the time, but the average loss is $366 and the average win $137.\n- **Timeframes:** every other timeframe loses too: 15m −$4,774, 1h −$2,126, 4h −$3,713, 1D −$599 on 2 trades (A0).\n- **Markets:** all ten other markets lose.\n\nThe worst period is February 2026 [[range:2026-02-01T00:00Z..2026-02-28T23:30Z]].\n\n| metric | value |\n|---|---|\n| flips the sign | nothing — negative in all variants |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$2,768 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. \"Price hunts liquidations\" may well be true, but buying right after the longs are flushed did worse than buying at random with the same exit. The rule lost $4,246 of $10,000 over 12 months on BTCUSDT 30m and lost on all ten other markets.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$708, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]] (+$236).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-29) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\nThe backtest pace of 4.8 entries a month gives about 29 trades in 6 months, just under the 30 required.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$708 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-29) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-29 and the history ends with bar [[t:2026-11-28T23:30Z@59373.34]], so there are no new bars yet.\n\nOne position is open: [[trade:58]], bought on 2026-11-27 at 15:00 at 59,217.02 after a long-liquidation sweep. At the last close, 59,373.34, it stands at +$0.36 including costs; it closes at the next short-liquidation sweep. The last closed trade, [[trade:57]], made +$1. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes: [[trade:58]], +$0.36 at the last close |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-29: 0 trades, $0. The main number C7 is −$4,246 over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]], about −$354 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$354 |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 91 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 91 |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  }
+ ]
+}

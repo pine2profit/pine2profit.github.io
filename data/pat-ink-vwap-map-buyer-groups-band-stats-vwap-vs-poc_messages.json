@@ -1,0 +1,30 @@
+{
+ "head": {
+  "id": "pat-ink-vwap-map-buyer-groups-band-stats-vwap-vs-poc",
+  "title": "Pat Ink VWAP Map - Buyer Groups, Band Stats, VWAP vs POC",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-11-29",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "patricknicht64",
+  "tvUrl": "https://www.tradingview.com/script/gG3JGjaa-Pat-Ink-VWAP-Map-Buyer-Groups-Band-Stats-VWAP-vs-POC/",
+  "cycleStart": "2026-11-29",
+  "reason": "cannot be evaluated: its one measured event, a close slipping below −1 SD of the yearly VWAP and the return to the VWAP, gives 14 closed trades in 5 years on 1D, short of 30"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on BITSTAMP:BTCUSD, 1D; the same coin on Binance spot is BTCUSDT. The chart here is BTCUSDT 1D over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T00:00Z]].\n\n**What it computes.** The script draws seven \"buyer groups\" as anchored VWAPs of `hlc3`: year, quarter, month, week, the 2024 halving, the all-time high of the loaded chart and the low since that high (lines 114–180). Around the yearly VWAP it plots a volume-weighted band at ±1, ±2 and ±3 SD (lines 249–258), plus the point of control of the year's volume profile (lines 224–244, 265). A table on the last bar counts how many groups are underwater and gives the return rate: how often price touched the yearly VWAP again within 30 candles after it slipped into the same zone of the band (lines 182–222). The author writes: \"No buy or sell marks.\"\n\n**The signal tested.** The script has no `alertcondition` or `alert()`, but its plots can carry alerts, and the author's own statistic names an event and its outcome: \"A case starts only when price slips further away from the VWAP into a zone (−1 to −2 SD, below −2 SD…). It counts as a return if price touches the yearly VWAP within x candles (default 30).\" So the rule buys a new lower case on the closed bar, which an alert on the \"Year −1 SD\" or \"Year −2 SD\" plot can watch, and sells after the high touches the yearly VWAP or after 30 candles. The edited copy `content/pat_ink_vwap_map__author.pine` adds exactly these two conditions as `alertcondition`s, quoting the words above (its last lines); it fires on the same bars as the rule.\n\n**Why it cannot be evaluated.** On BTCUSDT 1D the lower case fired 17 times in the last 12 months and 41 times in 5 years, but most cases come while a trade is still waiting for the VWAP. The rule made 4 closed trades in 12 months and 14 closed trades plus 1 open in 5 years (2021-11-29 → 2026-11-29), short of the 30 the method needs. The cases cluster in falling years: 6 trades in 2022, none in 2023–2024, 5 in 2025 and 3 in 2026. 10 of the 14 trades ran the full 30 candles without reaching the VWAP. For reference only, on 4h, which the author also allows, the rule made 15 trades in 12 months and 26 in 2 years.\n\n**The run.** The generated Python ran on the whole BTCUSDT 1D history, 3,391 bars from 2017-08-17, in 1.1 s, so every yearly VWAP starts on 1 January. On the last bar [[t:2026-11-28T00:00Z@59373.3]] the yearly VWAP is 72,546.43 with an SD of 8,728.80, and the close of 59,373.34 sits at −1.5 SD, in the zone −1 to −2 SD. The rule's open trade was bought on 2026-11-15 at 64,150.01, after the close of 64,150.00 on 2026-11-14 slipped to −1.07 SD.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| yearly VWAP and ±1 / ±2 / ±3 SD band | 173–174, 249–258 | plots | position of price in the year, \"how extreme\" |\n| lower case and return to the VWAP | 182–222 | event inside the statistic, no plot | the return rate in the table |\n| six other buyer groups, POC of the year | 175–180, 224–265 | plots | \"who is underwater\" |\n| table: underwater count, zone, return rate | 278–361 | table, last bar | the map read by eye |\n| what blocks the evaluation | — | count | 14 closed trades in 5 years on 1D |\n| category | indicator · volume |  |  |"
+  }
+ ]
+}

@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "beauchamp-ema-stack-v1-0",
+  "title": "Beauchamp EMA Stack v1.0",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "NO",
+  "main": -11143,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -1370,
+   -710
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "author": "TB202587",
+  "tvUrl": "https://www.tradingview.com/script/DXvMhZrM-Beauchamp-EMA-Stack-v1-0/",
+  "cycleStart": "2026-11-30",
+  "percentile": 30,
+  "reason": "12 months −$11,143 on 340 trades of the EMA 5 / EMA 50 cloud cross: 61 winners +$11,933, 279 losers −$23,076; −$2,306 before costs; 0/10 markets positive; percentile 30"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BLOFIN:BTCUSDT.P at 30 minutes, a perpetual contract; the same coin on Binance spot is BTCUSDT, and every number below is computed there on **30m**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] the rule made 340 trades, so the evaluation window is the last 12 months (run run_04d4f397); on a timeframe under 1 hour the whole history is the same 12 months.\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 11 bars (5.5 hours), and 80% close within 42 bars (21 hours). 82% close within a day and all within a week. Hold is **hours**. A trade of typical length: [[trade:335]].\n\n**Frequency.** 28 entries a month over the last 12 months. The busiest month had 37 (2026-04) and the quietest 22 (2025-12, 2026-11).\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$18,698 (680 trades) | 57 | 12 bars · 3 h |\n| 30m (author) | −$11,143 | 28 | 11 bars · 5.5 h |\n| 1h | −$6,372 (161 trades) | 13.4 | 13 bars · 13 h |\n| 4h | −$3,093 (49 trades) | 4.1 | 6 bars · 24 h |\n| 1D | −$238 (7 trades) | 0.6 | 3 bars · 3 days |\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| evaluation window | the last 12 months: 340 closed trades, none open |\n| expected hold | 5.5 h median, 21 h p80 → hours |\n| expected signals per month | 28 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is \"a simple EMA stack\", inspired by the way the trader Dbloc reads EMAs:\n\n- **Lines:** EMA 5, 13, 50, 200 and 800 of the close, with fixed lengths (lines 42–47, 55–60).\n- **Cloud:** a shaded band between EMA 5 and EMA 50 (lines 49–53).\n- **Labels:** the length of each line at its right end, on the last bar (lines 62–80).\n\nThere is no `alertcondition` or `alert()`, and no rule: the author describes a reading, \"Lines in order with the fastest on top: price has been rising on every horizon the stack covers\", and warns, \"EMAs describe what price has already done. They lag.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| EMA 5 / 13 / 50 / 200 / 800 | 56–60 | plots | the stack |\n| cloud between EMA 5 and EMA 50 | 51–53 | plots and fill | the fast against the medium trend |\n| line labels | 75–80 | labels, last bar | which line is which |\n| category | indicator · trend |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The plots can be alerted: TradingView's \"EMA 5 Crossing Up EMA 50\", Once Per Bar Close, is final at the bar's close. The full stack in order is five conditions at once, which one alert cannot watch; the cloud's edges are the pair the script itself marks, so the rule uses them (C6 tries the other pairs and the full stack).\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] EMA 5 crossed above EMA 50 340 times and back below as often.\n\nExample, [[trade:335]]:\n\n- **Signal:** on [[t:2026-11-18T05:00Z@64719.59]] BTC closed at 64,719.59; EMA 5 rose from 64,480.39 to 64,560.13 and crossed EMA 50, which moved from 64,517.68 to 64,525.60.\n- **Result:** the trade opened at the next open, 64,720.01. At 10:30 EMA 5 (64,509.75) fell back under EMA 50 (64,564.30), and the trade closed at the next open, 64,373.17, for −$80.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `ta.crossover(ema5, ema50)` (plots of lines 56, 58) | \"EMA 5\" Crossing Up \"EMA 50\", Once Per Bar Close |\n| exit | `ta.crossunder(ema5, ema50)` | \"EMA 5\" Crossing Down \"EMA 50\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 30m, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 50,334 trade comparisons, 0 differences (run run_a9c4a776).\n\nThe crosses up on flat bars and the crosses down were exported through `plot` lines added to a scratch copy of the rule: 100,766 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-01T06:30Z@78745.4]] holds the same signals and trades as the full run.\n\nIn the code every line is an EMA of the chart's own closes (lines 43–47). There is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 30m close |\n| code findings | none: EMAs of closed bars |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 30m EMA 5 crossed above EMA 50 340 times in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]], and the rule entered every time (run run_04d4f397). All 340 trades are closed.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m (the author's BTCUSDT.P on Binance spot) |\n| signals per month | 28 crosses up, 28 trades |\n| last 12 months | 340 closed trades |\n| whole history | the same 12 months on 30m |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** go long at the next bar's open when EMA 5 crosses above EMA 50, and close at the next bar's open when it crosses back below. The author names no entry or exit, and the script has no alert; the method then takes the plotted pair the script marks with its cloud, with the opposite cross as the exit.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and two orders appended. Its trades are the markers on the chart, for example [[trade:335]].\n\n| metric | value |\n|---|---|\n| rule | long when EMA 5 crosses above EMA 50, exit on the cross back |\n| entry | cross up on a closed bar → next bar's open |\n| exit | cross down on a closed bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] costs came to −$8,837 on 340 trades (run run_04d4f397). Before costs the rule lost $2,306. The median trade moved 0.54%, about $54, so $26 is half a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$8,837 (340 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. All 340 entries were $10,000 (run run_04d4f397). The exit is a signal, not a stop order, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop order |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 30m the whole history is the same 12 months as the evaluation window, [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]], on BTCUSDT 30m. Over it the rule closed 340 trades for −$11,143 after costs (run run_04d4f397); before costs it lost $2,306.\n\n- **Best trade:** [[trade:250]], 2026-08-19 11:00 → 2026-08-22 11:00, entry 64,456.71, exit 76,976.01, +$1,914.\n- **Worst trade:** [[trade:42]], 2026-01-21 16:00 → 17:00, entry 90,288.04, exit 87,602.39, −$323.\n\nThe maximum drawdown on closed trades was $11,577. Buy & hold over the same 12 months lost $3,391 (90,802.44 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | −$11,143 |\n| trades | 340 |\n| average trade | −$33 |\n| winners | 17.9% |\n| max drawdown | $11,577 |\n| period | 2025-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "Over the window [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] the rule closed 340 trades for −$11,143 after costs (run run_04d4f397). The parameters are the script's defaults; nothing was fitted on these bars.\n\n61 trades won, +$11,933, and 279 lost, −$23,076. A 5-bar EMA against a 50-bar one crosses back and forth in every sideways stretch: 48 trades ended within two bars and lost $3,862. The trends paid for some of it, the August rally above all, [[trade:250]] +$1,914, but not for the $26 a round trip on 340 trades. The first trade of the window, [[trade:1]], is followed by a peak of +$420 on 2025-12-04; the account never came back to it.\n\n| metric | value |\n|---|---|\n| net $ | −$11,143 |\n| trades | 340 |\n| average trade | −$33 |\n| winners | 17.9% |\n| max drawdown | $11,577 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 30m with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] of C2, with 3 months of warm-up (run run_75f53b99).\n\nNone of the 10 markets is positive after costs. The results range from −$16,461 (LTC) to −$8,026 (ETH).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$8,026 | 343 |\n| SOLUSDT | −$8,287 | 333 |\n| BNBUSDT | −$9,532 | 343 |\n| XRPUSDT | −$10,075 | 354 |\n| ADAUSDT | −$12,400 | 350 |\n| DOGEUSDT | −$12,510 | 342 |\n| AVAXUSDT | −$14,401 | 352 |\n| LINKUSDT | −$11,780 | 341 |\n| LTCUSDT | −$16,461 | 360 |\n| DOTUSDT | −$14,489 | 344 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] (run run_999c54b5):\n\n- **Entries:** on flat bars, with probability p = 340 / 9,049 flat bars = 0.0376 per bar.\n- **Exit:** the same as the rule's, the next cross of EMA 5 under EMA 50.\n- **Trades:** 227.8 per random run on average, against the rule's 340.\n\nThe rule's −$11,143 is above 299 of the 1,000 random runs: percentile 30. The random median is −$10,270, and the middle 90% of random runs lies between −$13,080 and −$7,674; 0 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $3,391.\n\n| metric | value |\n|---|---|\n| rule | −$11,143 |\n| random median | −$10,270 |\n| rule percentile | 30 |\n| buy & hold | −$3,391 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 12 months 11 months were losing and one positive; months are counted by exit date (run run_04d4f397).\n\nThe worst month was 2026-10, −$1,474 [[range:2026-10-01T00:00Z..2026-10-31T23:30Z]]. The only positive month, 2026-08, made +$853, with [[trade:250]].\n\nThe drawdown has lasted 360 days, since the peak of +$420 on 2025-12-04. The longest losing streak was 18 trades. None of the seven six-month spans was positive.\n\n| metric | value |\n|---|---|\n| losing months | 11 of 12 |\n| worst month | 2026-10 −$1,474 |\n| losing streak | 18 trades |\n| longest drawdown | 360 days |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 30m over [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] under changed conditions, with the number of trades in brackets (run run_8d2da995). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the EMA lengths are fixed in the code, so there is no numeric input to shift by 30%. Instead the rule was run on the other neighbouring pairs of the stack and on the full stack in order (entry when all five line up, exit when the order breaks).\n- **2-bar delay:** recomputed from the fills of run run_04d4f397, with the order size fixed at the signal bar's close. The same formula without the shift gives −$11,142.61, PyneCore's figure to the cent.\n\nNo variant turns the result positive. The slower the pair, the fewer the trades and the smaller the loss: EMA 50 × 200 trades 59 times and loses $3,425; the full stack loses $4,059 on 173.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base (EMA 5 × EMA 50) | −$11,143 (340) | — |\n| costs ×2 | −$19,979 (340) | yes |\n| EMA 5 × EMA 13 | −$20,299 (693) | yes |\n| EMA 13 × EMA 50 | −$8,068 (223) | yes |\n| EMA 50 × EMA 200 | −$3,425 (59) | yes |\n| full stack in order, 5 > 13 > 50 > 200 > 800 | −$4,059 (173) | yes |\n| 2-bar execution delay | −$10,675 (340) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would hold **−$1,143** (−$11,143 on closed trades, run run_04d4f397). No position is open.\n\n| metric | value |\n|---|---|\n| account | −$1,143 |\n| change | −$11,143 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] trading the cloud's edge, EMA 5 over EMA 50, lost $11,143 on BTCUSDT 30m, $2,306 of it before costs. None of the 10 other markets is positive, no pair of the stack and not the full stack in order is positive either, and against random entries with the same exit it sits at percentile 30.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$11,143) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 30 |\n| C7 > $10,000 | no (−$1,143) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in 12m ≥ 30 | 340 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] the middle of the distribution runs from −$1,370 to −$710 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$997 (run run_04d4f397).\n\nAt percentile 30 against random entries with the same exit (random median −$10,270), the cross shows no edge over entering at random.\n\n| metric | value |\n|---|---|\n| expected per month | −$1,370 … −$710 |\n| evidence of an edge | none (percentile 30) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$2,306 before costs and −$11,143 after $8,837 of costs (run run_04d4f397); doubled costs give −$19,979.\n\n- **Sideways markets:** a 5-bar EMA crosses a 50-bar one dozens of times a month in a range; 48 trades lasted two bars or less.\n- **Costs:** $26 is half of a median move of 0.54%.\n- **Other timeframes:** 15m −$18,698, 1h −$6,372, 4h −$3,093, 1D −$238 over 12 months (A0).\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tried |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$2,306 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The stack is an honest picture of trend, and the author says it lags; traded as a cross, its fast edge whipsaws all year and pays costs every time.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below −$2,130, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] (−$710).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below −$2,130 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:30Z@60013.02]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:340]], closed on the cross down; the paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$11,143 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]], about −$929 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$929 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

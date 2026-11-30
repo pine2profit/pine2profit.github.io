@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "btc-1h-signals",
+  "title": "BTC 1H Signals",
+  "kind": "indicator",
+  "subcategory": "signals",
+  "verdict": "NO",
+  "main": -74253,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -6691,
+   -5522
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "5m",
+  "author": "atistheog",
+  "tvUrl": "https://www.tradingview.com/script/icSDSPYa-BTC-1H-Signals/",
+  "cycleStart": "2026-11-30",
+  "percentile": 2,
+  "reason": "12 months −$74,253 on 2,702 five-minute trades: the UP signal's hour did close up 83% of the time, as the author says, but from the next open to the hour's close BTC moved a median −0.02%; −$4,008 before costs, $70,244 of costs; 0/10 markets positive; percentile 2"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 5 minutes and writes that 5m is \"the exact timeframe the 83%–87% signals were tuned on\". Every number below is computed on the same pair at **5m**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] the rule made 2,702 trades, so the evaluation window is the last 12 months (run run_628e9244); on a timeframe under 1 hour the whole history is the same 12 months.\n\nThe table gives the other timeframes over 12 months for reference; on 1h and above the script gives no signal (it needs bars of 15 minutes or less, line 73).\n\n**Holding time.** The median trade lasts 7 bars (35 minutes), and 80% close within 9 bars (45 minutes): every trade ends with its clock hour. Hold is **minutes**. A trade of typical length: [[trade:2701]].\n\n**Frequency.** 224 entries a month over the last 12 months. The busiest month had 252 (2026-05) and the quietest 179 (2026-11).\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 1m | −$85,597 (3,179 trades) | 265 | 39 bars · 39 min |\n| 5m (author) | −$74,253 | 224 | 7 bars · 35 min |\n| 15m | −$67,022 (2,503 trades) | 209 | 2 bars · 30 min |\n| 1h | no signal | 0 | — |\n\n| metric | value |\n|---|---|\n| run on | 5m, BTCUSDT (the author's market and timeframe) |\n| evaluation window | the last 12 months: 2,702 closed trades |\n| expected hold | 35 min median, 45 min p80 → minutes |\n| expected signals per month | 224 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is built for Polymarket's hourly \"Bitcoin up or down\" markets, which pay when the 1-hour candle closes at or above its open:\n\n- **The hour:** its open (the \"price to beat\"), the hour's VWAP, the previous hour's high and low, a 15-minute opening range, pivots, fair value gaps and EMA 9 / 21 / 50 (lines 66–380).\n- **Probability:** the chance that the hour closes above its open, from the distance to the open and a blend of fast, medium and slow volatility under a Student-t (df 6) model, with the slow volatility from completed 1h bars through `request.security` (lines 398–432).\n- **Signals:** three tiers between minutes 10 and 45 of the hour, at most one per hour: \"Sniper\" (probability ≥ 80%, calm volatility, above the hour's VWAP, a dip), \"FVG\" (a reclaim of a fair value gap) and \"S/R-ORB\" (a break of a level with buying pressure); each label shows the probability and the most to pay for a Polymarket share (lines 443–510).\n- **HUD:** a table with the probability, the volatility regime and a scoreboard that grades past signals by the hour's close (lines 512–590).\n\nThe alerts are seven `alertcondition`s, among them \"1. Polymarket UP Entry Signal (Any Tier)\" and \"2. Polymarket DOWN Entry Signal (Any Tier)\" (lines 594–606). The author quotes win rates of 83–87% per tier and tells the user to buy the share only below the printed maximum price.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Polymarket UP / DOWN Entry Signal | 485–486, 594–596 | `alertcondition`, label | buy the UP / DOWN share of the hour |\n| Tier 1 / 2 / 3 signals | 449–483, 598–602 | `alertcondition` | the same, per tier |\n| Crosses above / below the price to beat | 604–606 | `alertcondition` | price against the hour's open |\n| EMAs, 1H VWAP | 283–286 | plots | context |\n| HUD and scoreboard | 534–590 | table, last bar | probability, max price, graded history |\n| category | indicator · signals |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The tiers are computed on every tick without `barstate.isconfirmed`, so \"1. Polymarket UP Entry Signal\" is set Once Per Bar Close; at the close of a 5-minute bar it is final, and the levels it uses come from that bar and the bars before it.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] the UP signal fired on 2,732 bars and the DOWN signal on 2,838. The author's claim holds on this chart: after 2,274 of the UP signals (83.2%) the clock hour did close at or above its open, and after 2,353 of the DOWN signals (82.9%) below it.\n\nExample, [[trade:2702]]:\n\n- **Signal:** on [[t:2026-11-29T18:15Z@60429.74]], 15 minutes into the hour, BTC closed at 60,429.74, above the hour's open of 60,066.54, and the Sniper tier fired.\n- **Result:** the trade opened at the next open, 60,429.74, and closed at the end of the hour at 60,635.26, for +$8 after costs.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: Polymarket UP Entry Signal | `sigUp = t1Up or t2Up or t3Up` (line 485) | \"1. Polymarket UP Entry Signal (Any Tier)\", Once Per Bar Close |\n| exit: the hour's close | the last 5-minute bar of the clock hour (`minsLeft = 0`, lines 77–79) | a time-based close at the top of the hour |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The script is heavy: one run of the rule on the 12 months with warm-up takes about 79 s. So the check uses 50 cut points instead of 200 (45 spread over the window and 5 on entry bars). On each cut the rule was run on the bars up to it, and its trades were compared with the full run: 102,600 trade comparisons, 0 differences (run run_6fb8cedf).\n\nThe UP signals on flat bars and the hour-end bars were exported through `plot` lines added to a scratch copy of the rule: 417,980 signal comparisons, 0 differences. For example, the history cut at [[t:2026-08-30T17:55Z@79021]] holds the same signals and trades as the full run.\n\nIn the code the slow volatility comes from completed 1h bars (`[1]` with `lookahead_on`, lines 398–399), and the minutes left in the hour use `time_close` on history and `timenow` only on the live bar (line 77), so a live alert can fire a few seconds earlier than the backtest says, never later.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 5m close |\n| code findings | line 77: `timenow` on the live bar only; lines 398–399: 1h volatility from closed bars |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 5m the UP signal fired on 2,732 bars in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]]; 30 of them came while a trade was still open, so the rule entered 2,702 times (run run_628e9244). All 2,702 trades are closed.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 5m (the author's market and timeframe) |\n| signals per month | 228 UP signals, 225 trades |\n| last 12 months | 2,702 closed trades |\n| whole history | the same 12 months: on 5m the history is the evaluation window |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** go long at the next bar's open when \"1. Polymarket UP Entry Signal (Any Tier)\" fires, and close at the end of that clock hour. The signal is a bet that the hour closes at or above its open, so the trade is held for exactly that hour, which is the horizon the author grades.\n\n**Long only:** the account is a spot account, so the DOWN signal opens nothing.\n\n**What is not tested:** the author's own trade is a Polymarket share bought below a maximum price, which pays $1 if the hour closes up. That market's prices are not in the data, so the audit cannot test it; it tests the same signal as a $10,000 spot trade, as the method does for every script.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the two orders appended. Its trades are the markers on the chart, for example [[trade:2702]].\n\n| metric | value |\n|---|---|\n| rule | long on Polymarket UP, out at the end of the hour |\n| entry | UP signal on a closed 5m bar → next bar's open |\n| exit | the hour's last 5m bar closes → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] costs came to −$70,244 on 2,702 trades (run run_628e9244). Before costs the rule lost $4,008. The median trade moved 0.12%, about $12, so $26 is twice a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$70,244 (2,702 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. All 2,702 entries were $10,000 (run run_628e9244). The exit is the end of the hour, not a stop order, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop order |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 5m the whole history is the same 12 months as the evaluation window, [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]], on BTCUSDT 5m. Over it the rule closed 2,702 trades for −$74,253 after costs (run run_628e9244); before costs it lost $4,008.\n\n- **Best trade:** [[trade:2202]], 2026-09-18 13:30 → 14:00, entry 78,178.01, exit 80,073.09, +$216.\n- **Worst trade:** [[trade:2096]], 2026-09-04 12:30 → 13:00, entry 81,340.00, exit 79,453.95, −$258.\n\nThe cumulative result never rose above zero, so the maximum drawdown is nearly the whole loss, $74,297. Buy & hold over the same 12 months lost $3,391 (90,802.44 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | −$74,253 |\n| trades | 2,702 |\n| average trade | −$27 |\n| winners | 10.5% |\n| max drawdown | $74,297 |\n| period | 2025-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "Over the window [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] the rule closed 2,702 trades for −$74,253 after costs (run run_628e9244). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe signal is right about the hour, and that is the problem for a spot trade. It fires when BTC is already above the hour's open, and it is right that the hour will close above it 83% of the time; but from the signal's next open to the hour's close BTC moved a median −0.02%, and only 1,214 of the 2,702 trades gained anything before costs. The rule lost $4,008 before costs; $26 a round trip on 2,702 trades cost $70,244 more. The first trade of the window, [[trade:1]], lost $45. The account would have been empty after [[trade:332]] on 2026-01-11.\n\n| metric | value |\n|---|---|\n| net $ | −$74,253 |\n| trades | 2,702 |\n| average trade | −$27 |\n| winners | 10.5% |\n| max drawdown | $74,297 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 5m with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] of C2, with 3 months of warm-up (run run_265b0f7a). The script computes the same tiers on any coin; the author tuned them on BTC.\n\nNone of the 10 markets is positive after costs. The results range from −$79,727 (LTC) to −$67,273 (AVAX).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$75,781 | 2,677 |\n| SOLUSDT | −$73,580 | 2,731 |\n| BNBUSDT | −$70,012 | 2,735 |\n| XRPUSDT | −$76,354 | 2,676 |\n| ADAUSDT | −$74,313 | 2,608 |\n| DOGEUSDT | −$72,300 | 2,642 |\n| AVAXUSDT | −$67,273 | 2,589 |\n| LINKUSDT | −$70,256 | 2,559 |\n| LTCUSDT | −$79,727 | 2,815 |\n| DOTUSDT | −$70,159 | 2,541 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] (run run_9c48b071):\n\n- **Entries:** on flat bars, with probability p = 2,702 / 86,038 flat bars = 0.0314 per bar.\n- **Exit:** the same as the rule's, the end of the clock hour.\n- **How:** the script is heavy (79 s a run) and its exit does not depend on the position, so the 1,000 runs replay the hour-end signal of one run with 1,000 random entry series. The replay reproduces the rule's own trades to the cent.\n- **Trades:** 2690.4 per random run on average, against the rule's 2,702.\n\nThe rule's −$74,253 is above 19 of the 1,000 random runs: percentile 2. The random median is −$70,173, and the middle 90% of random runs lies between −$73,560 and −$67,035; 0 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $3,391.\n\n| metric | value |\n|---|---|\n| rule | −$74,253 |\n| random median | −$70,173 |\n| rule percentile | 2 |\n| buy & hold | −$3,391 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "All 12 months lost; months are counted by exit date (run run_628e9244). The worst was 2025-12, −$7,174 [[range:2025-12-01T00:00Z..2025-12-31T23:55Z]], the first month; the best, 2026-02, still lost $5,053.\n\nThe cumulative result never rose above zero. The longest losing streak was 71 trades. None of the seven six-month spans was positive: each lost between $35,525 and $38,480.\n\n| metric | value |\n|---|---|\n| losing months | 12 of 12 |\n| worst month | 2025-12 −$7,174 |\n| losing streak | 71 trades |\n| longest drawdown | 365 days (the whole window) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 5m over [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] under changed conditions, with the number of trades in brackets (run run_e9128cff). The script is heavy (79 s a run), so the set is reduced. \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the inputs that move the signals were shifted by −30% and +30% (integers rounded), one at a time and all together: the Tier 1 probability floor, the three EMAs, the FVG box count, the pivot length and the slow-volatility lookback; each tier was also run alone, and the one-signal-per-hour limit was switched off. Left out: the Polymarket fee and safety margin (they change only the printed maximum price) and the display inputs.\n- **2-bar delay:** recomputed from the fills of run run_628e9244, with the order size fixed at the signal bar's close. The same formula without the shift gives −$74,252.61, PyneCore's figure to the cent.\n\nNo variant turns the result positive. The fewest trades lose least: Tier 2 alone makes 809 trades and loses $20,917.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$74,253 (2,702) | — |\n| costs ×2 | −$144,497 (2,702) | yes |\n| Tier 1 minimum probability 0.80 → 0.65 | −$84,941 (3,061) | yes |\n| Tier 1 minimum probability 0.80 → 0.95 | −$67,128 (2,427) | yes |\n| EMA fast 9 → 6 | −$75,639 (2,748) | yes |\n| EMA fast 9 → 12 | −$73,468 (2,673) | yes |\n| EMA mid 21 → 15 | −$75,227 (2,741) | yes |\n| EMA mid 21 → 27 | −$73,361 (2,671) | yes |\n| EMA slow 50 → 35 | −$74,155 (2,701) | yes |\n| EMA slow 50 → 65 | −$73,967 (2,696) | yes |\n| FVG boxes 6 → 4 | −$74,253 (2,702) | yes |\n| FVG boxes 6 → 8 | −$74,253 (2,702) | yes |\n| pivot length 5 → 4 | −$74,389 (2,707) | yes |\n| pivot length 5 → 7 | −$74,445 (2,700) | yes |\n| slow volatility 168 bars → 118 | −$73,100 (2,666) | yes |\n| slow volatility 168 bars → 218 | −$74,610 (2,705) | yes |\n| all inputs −30% | −$86,811 (3,138) | yes |\n| all inputs +30% | −$65,953 (2,380) | yes |\n| Tier 1 (Sniper) only | −$53,221 (1,989) | yes |\n| Tier 2 (FVG) only | −$20,917 (809) | yes |\n| Tier 3 (S/R-ORB) only | −$55,473 (2,005) | yes |\n| more than one signal per hour | −$75,656 (2,761) | yes |\n| 2-bar execution delay | −$75,325 (2,702) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would hold **−$64,253** (−$74,253 on closed trades, run run_628e9244): it would have been empty after [[trade:332]] on 2026-01-11. No position is open.\n\n| metric | value |\n|---|---|\n| account | −$64,253 (empty on 2026-01-11) |\n| change | −$74,253 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not as a spot trade. Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] the rule lost $74,253 on BTCUSDT 5m, $4,008 of it before costs: the signal predicts the hour's colour well, 83% right, but it fires after most of the move, and what is left to the hour's close is about zero. None of the 10 other markets is positive, and against random entries with the same hourly exit it sits at percentile 2. Whether the Polymarket shares the author buys were priced below the odds is a different question, which these data cannot answer.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$74,253) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 2 |\n| C7 > $10,000 | no (−$64,253) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in 12m ≥ 30 | 2,702 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] the middle of the distribution runs from −$6,691 to −$5,522 per month on $10,000; every month lost. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$6,333 (run run_628e9244).\n\nAt percentile 2 against random entries held to the same hour's end (random median −$70,173), the UP signal picks worse moments than chance for a spot buyer.\n\n| metric | value |\n|---|---|\n| expected per month | −$6,691 … −$5,522 |\n| evidence of an edge | none (percentile 2) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$4,008 before costs and −$74,253 after $70,244 of costs (run run_628e9244); doubled costs give −$144,497.\n\n- **Costs on a 35-minute trade:** the median trade moves 0.12%, half of the $26 round trip.\n- **A late signal:** the tiers require price already above the hour's open and its VWAP, so the hour's direction is mostly decided before the entry.\n- **Faster and slower charts:** on 1m the rule lost $85,597, on 15m $67,022 (A0); on 1h it gives no signal.\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tried |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$4,008 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No, not on spot. The script is careful work on a binary market, and its hit rate is real; but a buyer of BTC at the signal pays $26 to collect what is left of an hour that has mostly happened.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below −$16,566, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] (−$5,522).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below −$16,566 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:55Z@60013.02]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:2702]], bought on 2026-11-29 at 18:20 at 60,429.74 and closed at 19:00 at 60,635.26, +$8. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$74,253 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]], about −$6,188 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$6,188 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "head": {
+  "id": "babson-fork",
+  "title": "Babson Fork",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-11-29",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "BY_Tse",
+  "tvUrl": "https://www.tradingview.com/script/qdGYRyrs-Babson-Fork/",
+  "cycleStart": "2026-11-29",
+  "reason": "cannot be evaluated: its lines and alerts come from three points the user places by hand; with the default inputs nothing is drawn"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on CRYPTO:BTCUSD, 1D; the same coin on Binance spot is BTCUSDT. The chart here is that market over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T00:00Z]].\n\n**What it computes.** The script is a drawing tool. The user places three points, A, B and C, on the chart (`input.time` / `input.price` with `confirm = true`, lines 32–37). The script fits a least-squares line to the two-leg path A → B → C, each leg weighted by its duration, and draws it as the center line. Two outer lines run parallel to it through the placed point farthest from it on each side; optional level lines and bands come from the same fit (lines 99–264). From point C on it reports the three lines' values in the Data Window (lines 265–278) and offers three alerts: \"Close crosses the center line\", \"… the upper line\" and \"… the lower line\" (lines 280–282).\n\n**Why it cannot be evaluated.** The alerts are final at bar close, but the lines they watch exist only after a person has chosen the three points. With the default inputs (time 0, price 0) nothing is drawn: in a run on BTCUSDT 1D (638 bars, 12 months with 9 months of warm-up) every plotted value was na on every bar, so no alert can fire. With three test points the lines appeared from point C on. Which three pivots to pick is the trader's decision, and any choice made by the audit would test the audit's own idea, not the script. The last bar is [[t:2026-11-28T00:00Z@59373.3]].\n\n**The edited copy.** Before leaving UNKNOWN, the audit looked for an entry and an exit in the author's words to add to a copy of the source (PLAN section 6). The script already has alerts for crosses of all three lines; what is missing is not an entry or an exit but the three points, and the author's words give no rule for placing them. So nothing was added.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Close crosses the center / upper / lower line (alertconditions) | 280–282 | event, after the points are placed | a touch of the fork's balance line or its edges |\n| center, upper and lower lines, levels, bands | 99–264 | line / colour (drawing) | the balance line of a three-pivot swing |\n| what blocks the evaluation | 32–37 | input | three points placed by hand; none by default |\n| category | indicator · structure |  |  |"
+  }
+ ]
+}

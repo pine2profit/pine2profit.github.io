@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "smc-pro-v6-albert",
+  "title": "SMC PRO V6 - ALBERT",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "NO",
+  "main": -2839,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -450,
+   28
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "AskAlbert",
+  "tvUrl": "https://www.tradingview.com/script/N8cD4QJJ-SMC-PRO-V6-ALBERT/",
+  "cycleStart": "2026-11-30",
+  "percentile": 93,
+  "reason": "12 months −$2,839 on 137 trades, +$724 before costs: the ATR targets cap a win near +$245, while 30 trades that never reached TP1 waited for SELL and lost $5,270; 0/10 markets positive; percentile 93"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BITSTAMP:BTCUSD at 30 minutes. Every number below is computed on the Binance spot pair BTCUSDT at **30m**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] the rule made 137 trades, so the evaluation window is the last 12 months (run run_3f649cd9). On a timeframe under 1 hour the whole history is the same 12 months.\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 27 bars (13.5 hours), and 80% close within 65 bars (32.5 hours). 66% close within a day and all within a week. Hold is **hours to a day**. A trade of typical length: [[trade:123]].\n\n**Frequency.** 11.4 entries a month over the last 12 months. The busiest month had 19 (2026-04) and the quietest 6 (2026-11).\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$9,648 | 24.8 | 28 bars · 7 h |\n| 30m (author) | −$2,839 | 11.4 | 27 bars · 13.5 h |\n| 1h | −$3,537 | 6.2 | 26 bars · 26 h |\n| 4h | +$63 (15 trades) | 1.25 | 37 bars · 6.2 days |\n| 1D | −$1,240 (1 trade) | 0.08 | 45 bars · 45 days |\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (author: BITSTAMP:BTCUSD) |\n| evaluation window | the last 12 months: 137 closed trades, none open |\n| expected hold | 13.5 h median, 32.5 h p80 → hours to a day |\n| expected signals per month | 11.4 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script puts several Smart Money Concepts on one chart:\n\n- **Structure:** the last 5-bar swing high and swing low (lines 41–52). A close crossing above the swing high is a bullish break, and below the swing low a bearish one (lines 54–55). A break against the current trend is marked CHOCH and one with it BOS (lines 57–75).\n- **Trend:** EMA 200 (lines 30–36).\n- **Important FVG:** a three-candle gap of at least 0.6 × ATR after a strong middle candle, in the direction of the trend and the structure; at most two boxes per side (lines 80–120).\n- **Order blocks:** the last opposite candle before a break (lines 125–136).\n- **BUY / SELL:** a bullish break on a green candle above EMA 200 is BUY; a bearish break on a red candle below it is SELL (lines 141–142).\n- **Targets:** on each signal the script draws the entry at the close and three targets at 1, 2 and 3 × \"risk\", where risk is 1.5 × ATR(14) (lines 167–195). The author: \"This version does not display or calculate a Stop Loss.\"\n- **Dashboard:** trend, structure, status and the latest levels on the last bar (lines 200–228).\n\nSix `alertcondition`s carry BUY, SELL, the two CHOCH and the two important FVGs (lines 233–238).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| BUY / SELL | 141–146, 233–234 | `alertcondition`, `plotshape` | \"BUY and SELL signals when market structure breaks align with the EMA 200 trend\" |\n| entry, TP1, TP2, TP3 | 167–195 | lines, labels | \"Automatic Entry & Target Levels\" |\n| CHOCH / BOS | 57–75, 235–236 | `plotshape`, `alertcondition` | structure |\n| important FVG, order blocks | 80–136, 237–238 | boxes, `alertcondition` | zones |\n| EMA 200, dashboard | 30–31, 200–228 | plot, table | trend context |\n| category | indicator · structure |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "BUY reads only the bar's own close and open, the EMA and a swing high confirmed 5 bars earlier (lines 41–54, 141). So \"BUY Alert\" set to Once Per Bar Close fires at the close and does not change afterwards; the same holds for SELL. Inside the bar the close moves, so an alert set to fire on every tick could fire and then not be there at the close. The three targets come from the same close and ATR, so they can go in as limit orders at entry.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] on 30m, BUY fired 325 times and SELL 401 times.\n\nExample, [[trade:33]]:\n\n- **Signal:** the bar of [[t:2026-03-03T16:00Z@68828.97]] opened at 67,725.82 and closed at 68,828.97, above the last swing high, 67,973.20, and above EMA 200 at 67,012.74. With ATR 621.54 the targets were 69,761.29, 70,693.60 and 71,625.92.\n- **Result:** the trade opened at the next open, 68,828.96. TP1 and TP2 filled on 2026-03-04 at 08:30 and TP3 at 09:30, for +$245.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: BUY | `bullBreak and bullTrend and close > open` (lines 54, 35, 141) | \"BUY Alert\", Once Per Bar Close |\n| targets | close + 1.5 × ATR(14) × 1 / 2 / 3 (lines 178–185) | limit orders placed with the entry |\n| exit of the rest: SELL | `bearBreak and bearTrend and close < open` (line 142) | \"SELL Alert\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 30m, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run, closed parts by entry bar, exit bar and size: 47,132 comparisons, 0 differences (run run_e38832a3).\n\nThe two alerts, BUY and SELL, were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 79,521 signal comparisons, 0 differences. For example, the history cut at [[t:2026-08-30T12:30Z@78785.1]] holds the same signals and trades as the full run.\n\nIn the code, the swing levels come from `ta.pivothigh` and `ta.pivotlow` with 5 bars on each side, so a swing is known 5 bars after it forms, and the break uses it only from then on (lines 41–55). There is no `request.security` and no `barstate.isconfirmed`: on the live bar BUY can appear and vanish before the close, which the Once Per Bar Close setting handles.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars at the close; swings 5 bars after they form |\n| code findings | lines 41–55: pivots confirmed 5 bars late; no `barstate.isconfirmed`, so use Once Per Bar Close |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 30m BUY fired 325 times in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]]. The rule entered 137 times, 11.4 a month (run run_3f649cd9). The other BUYs came while a position was still open, since the rule holds at most one. All 137 trades are closed. On 30m the whole history is these 12 months.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m (author: BITSTAMP:BTCUSD 30m) |\n| signals per month | 27 BUY alerts, 11.4 entries |\n| last 12 months | 137 closed trades |\n| whole history | the same 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** go long on BUY at the next bar's open and take a third of the position at each of the author's targets, TP1, TP2 and TP3: 1.5, 3.0 and 4.5 × ATR(14) above the signal close. The author names the targets but no split, so the split is equal. The script has no stop. The part still open closes on the opposite alert, SELL, at the next bar's open.\n\n**Long only:** the account is a spot account.\n\n**Alternative (computed):** the same entry with the whole position closed on SELL, without the targets. Over the 12 months it made 83 trades for −$2,229, −$71 before costs (run run_3a395012).\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders appended. Its trades are the markers on the chart, for example [[trade:33]].\n\n| metric | value |\n|---|---|\n| rule | long on BUY; a third at TP1, TP2, TP3; the rest on SELL |\n| entry | BUY on a closed bar → next bar's open |\n| exit | limit orders at close + 1.5 / 3.0 / 4.5 × ATR(14); the rest on SELL → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional, however many parts the exit takes. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] costs came to −$3,563 on 137 trades (run run_3f649cd9). Before costs the rule made +$724, so the costs turn a small gain into a loss five times its size. The median trade moved 0.94% before costs, about $94, so $26 is more than a quarter of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$3,563 (137 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, split into three equal parts for the targets. There is no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. The rule has no stop, so the variant that risks $100 per trade does not apply. Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] all 137 entries were $10,000 (run run_3f649cd9).\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade, three parts |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 30m the whole history is 1 year, the same 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] as the evaluation window. Over it the rule closed 137 trades on BTCUSDT 30m for −$2,839 after costs (run run_3f649cd9). Before costs it made $724.\n\n- **Best trade:** [[trade:33]], 2026-03-03 16:30 → 2026-03-04 09:30, entry 68,828.96, all three targets, +$245.\n- **Worst trade:** [[trade:107]], 2026-08-25 02:30 → 2026-08-28 16:00, entry 81,010.00, exit 78,331.13 on SELL, −$356.\n\nThe maximum drawdown on closed trades was $2,852. Buy & hold over the same 12 months lost $3,391 (90,802.44 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | −$2,839 |\n| trades | 137 |\n| average trade | −$21 |\n| winners | 48.9% |\n| max drawdown | $2,852 |\n| period | 2025-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "Over the window [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] the rule closed 137 trades for −$2,839 after costs (run run_3f649cd9). The parameters are the script's defaults; nothing was fitted on these bars.\n\n67 of the 137 trades won, but the median trade lost $15. The exits explain it:\n\n- **All three targets:** 62 trades, +$5,862. A win is capped at the targets, so the largest is +$245.\n- **No target reached:** 30 trades never touched TP1 and waited, without a stop, for SELL: −$5,270.\n- **TP1, then SELL:** 29 trades, −$3,245; **TP1 and TP2, then SELL:** 16 trades, −$186.\n\nThe first trade of the window, [[trade:1]], took TP1 and closed the rest on SELL: −$99.\n\n| metric | value |\n|---|---|\n| net $ | −$2,839 |\n| trades | 137 |\n| average trade | −$21 |\n| winners | 48.9% |\n| max drawdown | $2,852 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 30m with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] of C2, with 3 months of warm-up (run run_c0863583).\n\nNone of the 10 markets is positive after costs. The results range from −$7,087 (DOGE) to −$4,095 (XRP).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$4,294 | 152 |\n| SOLUSDT | −$5,348 | 148 |\n| BNBUSDT | −$4,384 | 150 |\n| XRPUSDT | −$4,095 | 137 |\n| ADAUSDT | −$4,714 | 124 |\n| DOGEUSDT | −$7,087 | 139 |\n| AVAXUSDT | −$4,673 | 139 |\n| LINKUSDT | −$5,958 | 157 |\n| LTCUSDT | −$5,245 | 138 |\n| DOTUSDT | −$6,149 | 120 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] (run run_85d20fd5):\n\n- **Entries:** on flat bars, with probability p = 137 / 11,594 flat bars = 0.0118 per bar.\n- **Exit:** the same as the rule's: a third at each of 1.5, 3.0 and 4.5 × ATR(14) above the entry bar's close, and the rest on SELL.\n- **Trades:** 148.8 per random run on average, against the rule's 137.\n\nThe rule's −$2,839 is above 934 of the 1,000 random runs: percentile 93. The random median is −$4,822, and the middle 90% of random runs lies between −$7,426 and −$2,723; 0 of the 1,000 runs are positive. So BUY picks better bars than most random entries, but the exits lose with any entry: the best random run still lost money. Buy & hold on $10,000 over the same 12 months lost $3,391.\n\n| metric | value |\n|---|---|\n| rule | −$2,839 |\n| random median | −$4,822 |\n| rule percentile | 93 |\n| buy & hold | −$3,391 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 12 months 8 months were losing and 4 positive; months are counted by exit date (run run_3f649cd9).\n\nThe worst month was 2026-04, −$846 [[range:2026-04-01T00:00Z..2026-04-30T23:30Z]], the busiest month with 19 entries. The best month, 2026-08, made +$555.\n\nThe longest losing streak was 5 trades. The cumulative result peaked at +$13 on 2025-12-09 and stayed below that for the remaining 355 days. None of the seven six-month spans was positive.\n\n| metric | value |\n|---|---|\n| losing months | 8 of 12 |\n| worst month | 2026-04 −$846 |\n| losing streak | 5 trades |\n| longest drawdown | 355 days |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 30m over [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] under changed conditions, with the number of trades in brackets (run run_3aab2e34). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the six numeric inputs that feed BUY, SELL and the targets were moved by −30% and +30% (lengths rounded to whole bars), then all together. The minimum FVG size and the displacement strength shape only the FVG zones and their alerts, not BUY or SELL, so they were left as they are.\n- **2-bar delay:** recomputed from the fills of run run_3f649cd9 part by part, with the order size fixed at the signal bar's close. The same formula without the shift gives −$2,839.11, PyneCore's figure to the cent.\n\nNo variant turns the result positive. The best is TP3 at 2.1 × risk, −$2,358.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$2,839 (137) | — |\n| costs ×2 | −$6,402 (137) | yes |\n| Structure Length 5 → 4 | −$2,479 (145) | yes |\n| Structure Length 5 → 7 | −$2,368 (131) | yes |\n| EMA Length 200 → 140 | −$3,428 (165) | yes |\n| EMA Length 200 → 260 | −$3,780 (123) | yes |\n| ATR Length 14 → 10 | −$3,271 (135) | yes |\n| ATR Length 14 → 18 | −$3,548 (138) | yes |\n| TP1 RR 1.0 → 0.7 | −$2,934 (137) | yes |\n| TP1 RR 1.0 → 1.3 | −$3,320 (137) | yes |\n| TP2 RR 2.0 → 1.4 | −$2,371 (137) | yes |\n| TP2 RR 2.0 → 2.6 | −$2,734 (137) | yes |\n| TP3 RR 3.0 → 2.1 | −$2,358 (153) | yes |\n| TP3 RR 3.0 → 3.9 | −$3,065 (119) | yes |\n| all inputs -30% | −$3,410 (197) | yes |\n| all inputs +30% | −$3,080 (105) | yes |\n| 2-bar execution delay | −$2,963 (137) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$7,161** (−$2,839 on closed trades, run run_3f649cd9). No position is open.\n\n| metric | value |\n|---|---|\n| account | $7,161 |\n| change | −$2,839 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] the rule lost $2,839 on BTCUSDT 30m. Before costs it made $724, less than the $3,563 the 137 trades cost. A win is capped by the author's targets, while a trade that misses TP1 has no stop and waits for SELL. None of the 10 other markets is positive. Against random entries with the same exits it sits at percentile 93: better than most, but all of them lose.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$2,839) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 93 |\n| C7 > $10,000 | no ($7,161) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in 12m ≥ 30 | 137 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] the middle of the distribution runs from −$450 to +$28 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$289 (run run_3f649cd9). All ten markets of C3 lose.\n\nAt percentile 93 against random entries with the same exits (random median −$4,822), BUY does better than most random bars, just short of the 95th percentile that would count as evidence. It still loses: with these targets and no stop, every one of the 1,000 random runs lost too.\n\n| metric | value |\n|---|---|\n| expected per month | −$450 … +$28 |\n| evidence of an edge | not enough (percentile 93), and no profit |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "It loses in every variant tried. The 12-month result is +$724 before costs and −$2,839 after $3,563 of costs (run run_3f649cd9).\n\n- **Costs:** $26 a trade on a median move of 0.94%. The thin gross edge does not cover them.\n- **A break that fails:** with no stop, a trade that misses TP1 stays open until a SELL. [[trade:107]] waited three days and lost $356; the 30 such trades lost $5,270.\n- **Timeframes:** 15m −$9,648 on 297 trades and 1h −$3,537 on 75; 4h made +$63 on only 15 trades over 12 months (A0).\n- **Markets:** all ten other markets lose, from $4,095 to $7,087.\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tried |\n| negative markets | 10 of 10 |\n| result before costs, 12m | +$724 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The targets cut the winners, the missing stop lets the losers run to the opposite signal, and what is left before costs is smaller than the costs. The rule lost on BTCUSDT and on all ten other markets.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$84, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] (+$28).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\nAt the backtest pace of 11.4 entries a month, 6 months give about 68 trades, enough for the count.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$84 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:30Z@60013.02]], so there are no new bars yet.\n\nNo position is open. The last BUY, on 2026-11-27 at 02:00, opened [[trade:137]]; it took TP1 and closed the rest on SELL at 15:00 at 59,217.02, −$251 in all. On the last bar the close, 60,013.02, is just above EMA 200 at 59,930.99. The last swing high is 61,000.00, so the next BUY needs a green close above it. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$2,839 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]], about −$237 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$237 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

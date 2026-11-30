@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "wyckoff-cause-and-effect-count-fibalgo",
+  "title": "Wyckoff Cause and Effect Count - FibAlgo",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "NO",
+  "main": -1898,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -232,
+   57
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "license": "MPL-2.0",
+  "author": "FibAlgo",
+  "tvUrl": "https://www.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/",
+  "cycleStart": "2026-11-30",
+  "percentile": 36,
+  "reason": "2 years −$1,898 on 36 trades (window grown from 15 trades in 12 months): 15 bands reached their near target (+$3,536) and 20 failed back below the range's middle (−$5,569); 1/10 markets positive; percentile 36"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 1h. Every number below is computed on the same pair, BTCUSDT spot, at **1h**.\n\nIn the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] the rule made 15 trades, fewer than 30, so the evaluation window grew to the last 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]]: 36 trades (run run_e6d6d78e). On 1h the 2 years are also the whole history. The table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 23.5 bars (about a day), and 80% close within 87 bars (3.6 days). Half close within a day and 35 of 36 within a week. Hold is **hours to days**. A trade of typical length: [[trade:30]].\n\n**Frequency.** 1.5 entries a month over the 2 years. The busiest months had 3, and 6 months had none, among them the last two (2026-10, 2026-11).\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$1,251 | 6.2 | 22 bars · 5.5 h |\n| 1h (author) | −$1,610 (15 trades) | 1.3 | 15 bars · 15 h |\n| 4h | −$1,429 (7 trades) | 0.6 | 41 bars · 6.8 days |\n| 1D | +$1,700 (1 trade) | 0.08 | 8 bars · 8 days |\n\n| metric | value |\n|---|---|\n| run on | 1h, BTCUSDT (author: BINANCE:BTCUSDT 1h) |\n| evaluation window | the last 2 years: 36 closed trades, none open (15 in the last 12 months) |\n| expected hold | 23.5 h median, 3.6 days p80 → hours to days |\n| expected signals per month | 1.5 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script sizes Wyckoff's \"cause\" with a horizontal point-and-figure count and projects the \"effect\" from the side price left. On every closed bar it works in five steps:\n\n- **Range:** it keeps a window of the newest bars whose highest high and lowest low stay within 6 × the larger of ATR(14) and the 100-bar average true range, at most 300 bars (lines 447–469).\n- **Exit:** the range is finished when it holds at least 20 bars and a bar closes more than 0.25 × ATR above its high or below its low (lines 370–373). That bar sets the side.\n- **Cause test:** the range's closes must visit its upper and its lower third in turn, at least twice each (`edgeTests`, lines 83–94).\n- **Count:** the range's highs and lows are redrawn as point-and-figure columns with a box of 0.25 × the ATR of the range's last bar and a 3-box reversal. The count line is the price row that most columns cross; at least 5 columns must cross it (`pfCount`, lines 101–157; lines 386–389).\n- **Effect band:** projection = columns × box × 3. Near target = the range's opposite extreme + projection; far target = the count line + projection (lines 390–393). The band must still lie beyond the exit close (line 395).\n\nFrom the bar after the exit, a band ends as \"reached\" when a wick touches the near target, as \"failed\" when a bar closes back past the range's middle, or as \"expired\" after 3 × the range's bars, at most 300 (lines 319–341). Each count also gets an undrawn \"mirror\" target of the same size on the other side of the exit close. The panel compares how often bands and mirrors were reached (lines 343–361, 611–660). On the author's published chart it read 58 of 114 against 53 of 114, \"gap could be chance\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Effect band counted above / below | 479–480 | `alertcondition` | \"A finished range was counted; its effect band sits above (below) price\" |\n| Effect band reached | 481 | `alertcondition` | \"Price reached a live effect band\" |\n| Count failed | 482 | `alertcondition` | \"A bar closed back past the middle of a counted range\" |\n| Zone Top / Bottom / Direction / Invalidation / Expiry Bars | 472–476 | hidden plots | the band, the range's middle and the window, on the count bar |\n| range box, count line, band, labels | 216–259, 484–595 | boxes, lines, labels | the drawing, 3 newest counts |\n| record panel | 611–660 | table, last bar | bands reached against mirrors |\n| category | indicator · structure (Wyckoff count) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "All four alert conditions are set inside `if barstate.isconfirmed` blocks (lines 320, 364), so each is final at the bar's close; the description says to use Once Per Bar Close. A range, its count and its band are fixed on the exit bar and never change afterwards. The near target and the range's middle are known with the alert, so the target can go in as a limit order at entry.\n\nOver the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]] on 1h, \"Effect band counted above\" fired 37 times and \"Effect band counted below\" 45 times.\n\nExample, [[trade:27]]:\n\n- **Range:** 47 bars from 2026-02-28 16:00 to 2026-03-02 14:00, high 68,199.99, low 64,681.81, middle 66,440.90.\n- **Exit:** the bar of [[t:2026-03-02T15:00Z@69130.2]] closed at 69,130.20, above the high plus 0.25 × ATR (886.21): 68,421.54.\n- **Count:** box 187.78 (0.25 × the range's last ATR, 751.11); 15 columns cross the count line at 66,473.53. Projection 15 × 187.78 × 3 = 8,450.03 (11.25 ATR).\n- **Band:** near target 64,681.81 + 8,450.03 = 73,131.84, far target 66,473.53 + 8,450.03 = 74,923.56, window 141 bars (3 × 47).\n- **Result:** the trade opened at the next open, 69,130.20. A low of 66,158.00 dipped under the middle, but no hourly close did. On 2026-03-04 at 15:00 the high reached 73,479.75 and the limit at 73,131.84 filled, for +$552.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: Effect band counted above | a range of ≥ 20 bars, both edges tested twice, ≥ 5 columns, close > high + 0.25 ATR, near target above the close (lines 364–440) | \"Effect band counted above\", Once Per Bar Close |\n| target | the near target, Zone Bottom of the band (lines 392, 436) | a limit order placed with the entry |\n| exit: Count failed | a close back below the range's middle, Zone Invalidation (lines 324, 438, 482) | \"Count failed\", Once Per Bar Close |\n| exit: expired | 3 × the range's bars, at most 300, Zone Expiry Bars (lines 325, 439) | no alert: a time limit counted from the entry |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1h, each cut at a different bar of the 2 years. Its trades up to each cut were compared with the full run by entry bar, exit bar and size: 4,839 comparisons, 0 differences (run run_08ec6bd4).\n\nThe two count alerts, \"counted above\" and \"counted below\", were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 10,419 signal comparisons, 0 differences. For example, the history cut at [[t:2026-05-22T07:00Z@77408.1]] holds the same signals and trades as the full run.\n\nIn the code, every count uses only the range's closed bars and the closed exit bar, and there is no `request.security`. The \"range building now\" is redrawn on each bar (lines 496–595), but it enters neither the alerts nor the zones, as the author says.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 1h close |\n| code findings | none: closed bars only; the provisional range is drawing only |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1h \"Effect band counted above\" fired 15 times in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] and 37 times in the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]]. The rule entered on 15 and 36 of them (run run_e6d6d78e). The other one came while a position was still open, since the rule holds at most one. All 36 trades are closed.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1h (the author's) |\n| signals per month | 1.5 \"counted above\" alerts, 1.5 entries |\n| last 12 months | 15 closed trades |\n| whole history | 36 closed trades, 2 years (= the evaluation window) |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** go long on \"Effect band counted above\" at the next bar's open, and end the trade the way the author ends the band:\n\n- **Reached:** a limit order at the near target, the lower edge of the band, placed with the entry.\n- **Failed:** a close back below the range's middle (the alert \"Count failed\") → out at the next bar's open.\n- **Expired:** the band's window of 3 × the range's bars, at most 300, runs out → out at the next bar's open.\n\nReached is checked first, as in the script. The far target is the band's other edge; the author counts a touch of the near edge as reached, so the rule takes profit there.\n\n**Long only:** the account is a spot account. \"Effect band counted below\" opens nothing.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders appended. The near target, the middle and the window are the script's own Zone Bottom, Zone Invalidation and Zone Expiry Bars of the count bar. Its trades are the markers on the chart, for example [[trade:27]].\n\n| metric | value |\n|---|---|\n| rule | long on Effect band counted above; out at the near target, on a close below the range's middle, or at expiry |\n| entry | Effect band counted above on a closed bar → next bar's open |\n| exit | limit at the near target; Count failed or expiry → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]] costs came to −$935 on 36 trades (run run_e6d6d78e). Before costs the rule already lost $963. The median trade moved 2.37% before costs, about $237, so $26 is about a ninth of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 2 years | −$935 (36 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional. There is no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. Over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]] all 36 entries were $10,000 (run run_e6d6d78e).\n\nThe failure level is not a stop order: the trade closes at the next open after a close below the range's middle, so the loss is not known at entry. The variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop order |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 1h the whole history is 2 years, [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]], the same as the evaluation window. Over it the rule closed 36 trades on BTCUSDT 1h for −$1,898 after costs (run run_e6d6d78e). Before costs it lost $963.\n\n- **Best trade:** [[trade:1]], 2024-12-04 20:00 → 2024-12-05 03:00, entry 97,209.64, near target 103,408.61, +$611.\n- **Worst trade:** [[trade:5]], 2025-03-14 16:00 → 2025-03-18 14:00, entry 84,724.58, out at 81,365.78 after a close below the middle, −$422.\n\nThe maximum drawdown on closed trades was $2,858. Buy & hold over the same 2 years lost $3,842 (97,460.00 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | −$1,898 |\n| trades | 36 |\n| average trade | −$53 |\n| winners | 41.7% |\n| max drawdown | $2,858 |\n| period | 2024-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 2 years",
+   "md": "Over the window [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]] the rule closed 36 trades for −$1,898 after costs (run run_e6d6d78e). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe three ways a band ends split the result:\n\n- **Reached:** 15 trades took the near target, +$3,536, +$236 on average. Across all 36 trades the median near target sat 2.98% above the entry.\n- **Failed:** 20 trades closed back below the range's middle, −$5,569, −$278 on average. The median middle sat 2.08% below the entry, but the exit comes at the next open after the close.\n- **Expired:** 1 trade, [[trade:33]], ran out its 129-bar window for +$135.\n\nThe bands were reached less often than they failed, and a win was smaller than a loss after costs. Over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] it was worse: 4 reached, 10 failed and 1 expired, for −$1,610 on 15 trades, while buy & hold lost $3,391.\n\n| metric | 2 years | last 12 months |\n|---|---|---|\n| net $ | −$1,898 | −$1,610 |\n| trades | 36 | 15 |\n| average trade | −$53 | −$107 |\n| winners | 41.7% | 33.3% |\n| max drawdown | $2,858 | $1,610 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1h with the same rule code and the same costs, over the same 2 years as the window [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]] of C2, with 3 months of warm-up (run run_1986feb5).\n\n1 of the 10 markets is positive after costs: LINK, +$74. The other nine lose, from $1,217 (BNB) to $8,267 (SOL).\n\n| market | net $ 2y | trades |\n|---|---|---|\n| ETHUSDT | −$2,041 | 39 |\n| SOLUSDT | −$8,267 | 38 |\n| BNBUSDT | −$1,217 | 47 |\n| XRPUSDT | −$1,881 | 33 |\n| ADAUSDT | −$1,677 | 37 |\n| DOGEUSDT | −$1,930 | 28 |\n| AVAXUSDT | −$5,166 | 49 |\n| LINKUSDT | +$74 | 41 |\n| LTCUSDT | −$6,635 | 44 |\n| DOTUSDT | −$4,554 | 39 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]] (run run_d097e15a):\n\n- **Entries:** on flat bars, with probability p = 36 / 15,905 flat bars = 0.0023 per bar.\n- **Exit:** a random bar has no counted range, so the rule's exits are put at its median distances from the signal close in ATR(14): a limit 4.86 ATR above, out on a close 3.31 ATR below, or after 188 bars.\n- **Trades:** 35.7 per random run on average, against the rule's 36.\n\nThe rule's −$1,898 is above 362 of the 1,000 random runs: percentile 36. The random median is −$1,288, and the middle 90% of random runs lies between −$4,065 and +$1,463; 205 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 2 years lost $3,842.\n\n| metric | value |\n|---|---|\n| rule | −$1,898 |\n| random median | −$1,288 |\n| rule percentile | 36 |\n| buy & hold | −$3,842 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 2 years 12 of 24 months were losing, 7 positive and 5 without a closed trade; months are counted by exit date (run run_e6d6d78e).\n\nThe worst month was 2025-12, −$880 [[range:2025-12-01T00:00Z..2025-12-31T23:00Z]]: [[trade:21]], [[trade:22]] and [[trade:23]] each closed back below their range's middle, −$341, −$310 and −$230. The best month was the first, 2024-12: [[trade:1]] alone made +$611.\n\nThe account peaked at +$960 on 2025-01-06 and has not been back since: the longest drawdown is 693 days and still running at the end of the window. The longest losing streak was 4 trades. 3 of the 19 six-month spans were positive.\n\n| metric | value |\n|---|---|\n| losing months | 12 of 24 |\n| worst month | 2025-12 −$880 |\n| losing streak | 4 trades |\n| longest drawdown | 693 days (from 2025-01-06, still running) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 2-year net on BTCUSDT 1h over [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]] under changed conditions, with the number of trades in brackets (run run_b222df0b). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** each of the 9 numeric inputs of the range, the count and the exit was moved by −30% and +30% (bars, tests, boxes and columns rounded to whole numbers), then all of them together. The point-and-figure source was switched from high/low to closes. The other inputs only draw.\n- **2-bar delay:** recomputed from the fills of run run_e6d6d78e with the order size fixed at the signal bar's close. The same formula without the shift gives −$1,898.05, PyneCore's figure to the cent.\n\nNo variant turns the result positive. The best is three tests of each edge, −$227 on only 7 trades; the worst is a range up to 7.8 ATR tall, −$5,217 on 33 trades.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$1,898 (36) | — |\n| costs ×2 | −$2,833 (36) | yes |\n| ATR length 14 → 10 | −$861 (33) | yes |\n| ATR length 14 → 18 | −$1,663 (34) | yes |\n| min range bars 20 → 14 | −$1,898 (36) | yes |\n| min range bars 20 → 26 | −$1,973 (35) | yes |\n| max range height 6 ATR → 4.2 | −$1,979 (35) | yes |\n| max range height 6 ATR → 7.8 | −$5,217 (33) | yes |\n| max range bars 300 → 210 | −$1,898 (36) | yes |\n| max range bars 300 → 380 | −$1,898 (36) | yes |\n| min tests of each edge 2 → 1 | −$3,123 (99) | yes |\n| min tests of each edge 2 → 3 | −$227 (7) | yes |\n| exit buffer 0.25 ATR → 0.175 | −$2,444 (43) | yes |\n| exit buffer 0.25 ATR → 0.325 | −$1,272 (34) | yes |\n| box size 0.25 ATR → 0.175 | −$842 (32) | yes |\n| box size 0.25 ATR → 0.325 | −$4,446 (35) | yes |\n| reversal 3 boxes → 2 | −$990 (32) | yes |\n| reversal 3 boxes → 4 | −$3,744 (36) | yes |\n| min columns on the count line 5 → 4 | −$1,898 (36) | yes |\n| min columns on the count line 5 → 7 | −$1,898 (36) | yes |\n| point-and-figure on closes | −$794 (16) | yes |\n| all inputs −30% | −$799 (43) | yes |\n| all inputs +30% | −$1,596 (7) | yes |\n| 2-bar execution delay | −$2,410 (36) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$8,102** (−$1,898 on closed trades, run run_e6d6d78e). No position is open.\n\n| metric | value |\n|---|---|\n| account | $8,102 |\n| change | −$1,898 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]] the rule lost $1,898 on BTCUSDT 1h, and it already lost before costs. The effect bands failed more often (20) than they were reached (15), and a failed band cost more than a reached one paid. Nine of the ten other markets lose too, and no change of the inputs makes it positive. Against random entries with the same distances it sits at percentile 36.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$1,898) |\n| C3 ≥ 6/10 | 1/10 |\n| C4 ≥ 95 | 36 |\n| C7 > $10,000 | no ($8,102) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in the window ≥ 30 | 36 (2 years) |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]] the middle of the distribution runs from −$232 to +$57 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$1 (run run_e6d6d78e). The ten markets of C3 agree with the sign: nine lose.\n\nAt percentile 36 against random entries with the same distances (random median −$1,288), the count shows no edge over entering at random.\n\n| metric | value |\n|---|---|\n| expected per month | −$232 … +$57 |\n| evidence of an edge | none (percentile 36) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 2-year result is −$963 before costs and −$1,898 after $935 of costs (run run_e6d6d78e). It loses in every variant tried, so the question is where the losses come from.\n\n- **A breakout that falls back:** 20 of 36 exits closed back below the range's middle. The middle sat a median 2.08% under the entry, and these trades lost $278 each on average. In December 2025 three of them in a row cost $880.\n- **Falling markets:** BTC lost 38% over the 2 years and 34% over the last 12 months, when the rule had 4 reached against 10 failed, −$1,610.\n- **Faster or slower charts:** 15m −$1,251 on 75 trades and 4h −$1,429 on 7 over 12 months; 1D made +$1,700 on a single trade (A0).\n- **Markets:** nine of the ten other markets lose; SOL, LTC and AVAX lose more than $5,000.\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tried |\n| negative markets | 9 of 10 |\n| result before costs, 2 years | −$963 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Buying the exit from a counted range and waiting for the effect band lost money on BTCUSDT 1h over 2 years, before costs as well as after, and on nine of ten other markets. The author's own panel on this chart found the bands reached about as often as the mirror targets on the other side.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$171, three months at the upper quartile of the monthly results of C5 over [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]] (+$57).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the window ending then.\n\nThe backtest pace of 1.5 entries a month gives about 9 trades in 6 months, far below the 30 required.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$171 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:00Z@60013.02]], so there are no new bars yet.\n\nNo position is open and no band is live. The candidate range on the last bar holds 13 bars, between 58,495.82 and 61,000.00, short of the 20 bars a count needs. The last \"Effect band counted above\" fired on 2026-09-30 at 12:00 and opened [[trade:36]], which closed back below its range's middle on 2026-10-01 at 01:00, at 83,509.03, for −$235. The last \"counted below\" fired on 2026-11-19. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$1,898 over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]], about −$79 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$79 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "pat-ink-bottom-radar-halving-production-cost-hash-ribbons",
+  "title": "Pat Ink Bottom Radar - Halving, Production Cost, Hash Ribbons",
+  "kind": "indicator",
+  "subcategory": "cycle",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1W",
+  "author": "patricknicht64",
+  "tvUrl": "https://www.tradingview.com/script/WHq8pv9D-Pat-Ink-Bottom-Radar-Halving-Production-Cost-Hash-Ribbons/",
+  "cycleStart": "2026-11-30",
+  "reason": "not tradeable: a cycle map with no alertcondition or alert(); its count of bottom conditions is in a table, and its cost line needs BCHAIN hashrate data"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD, 1W; the chart here is the same coin on Binance spot, BTCUSDT 1W, over the last 12 months [[range:2025-12-01T00:00Z..2026-11-16T00:00Z]]. The author: \"It is a map, not a signal. There are no buy or sell marks.\" Nothing in it can be turned into an alert (A2), so there is no rule, no trade and nothing to compare across timeframes.\n\n**Holding time** and **frequency**: none, because the script produces no trades.\n\n| metric | value |\n|---|---|\n| run on | 1W, BTCUSDT (the author's BTCUSD on Binance spot) |\n| expected hold | no trades |\n| expected signals per month | none that an alert can watch |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script counts how many of three conditions seen near earlier Bitcoin cycle bottoms are met now:\n\n- **Price:** the miners' production cost per coin, from the network hashrate (`BCHAIN:HRATE` through `request.security`, smoothed over 14 days), a built-in fleet efficiency, $0.05 per kWh and an all-in factor of 1.3, over the coins mined per day. Met while the close is below it (lines 36, 95–123).\n- **Miners:** hash ribbons, the 30-day against the 60-day average of the hashrate; met while the 30 is below and for 30 days after it crosses back up (lines 125–128).\n- **Time:** days since the last halving, met inside day 880 to 1000, with a halving seasonality value from 0 to 100 (lines 130–146).\n- **Count:** 0, 1, 2 or 3 of 3, shown in a table with the day in the cycle, the distance to cost, the ribbons and the assumptions (lines 148–192).\n\nNone of the subcategory keys fits a halving-cycle map, so it gets the new key `cycle`.\n\nA run of the generated Python on BTCUSDT 1W from 2017-08-14 to [[t:2026-11-16T00:00Z@61271.08]] (484 bars, 3.1 s) gave \"Production cost\" and \"Upper edge of zone\" na on every bar: the hashrate symbol is not in the data of this audit, so the cost line and the ribbons are empty; only the halving window is computed.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| production cost, cost zone | 120–123 | plots, fill, background | \"price falling below the production cost of miners\" |\n| bottom window | 146 | background | \"the time in the halving cycle\" |\n| count 0–3 of 3 and figures | 148–192 | table, last bar | \"counts how many are met right now\" |\n| category | indicator · cycle |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script has no `alertcondition` or `alert()`, and the count of conditions is printed in a table, which no alert can watch. An alert could watch the \"Production cost\" plot, but the author offers the line as one of three conditions on a map, not as a signal, and here the line is empty for want of hashrate data. The script is therefore not tradeable through its alerts. On the last bar [[t:2026-11-16T00:00Z@61271.08]] the table is drawn anew.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| count 0–3 of 3 | `erfuellt` (line 152), printed in the table | not possible |\n| price below cost | `close < kosten` (line 117), a background | possible on the plot, but not a signal of the script; na here without `BCHAIN:HRATE` |\n| bottom window | days since the halving (lines 131–137), a background | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories had nothing to compare and was not run. From the code: the hashrate is read daily through `request.security` (line 107); on the last bar the day in the cycle is counted from `timenow` (line 135), so on a weekly chart the table's day changes inside the week. The last bar of the chart is [[t:2026-11-16T00:00Z@61271.08]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no alertable signal |\n| delay to final value | none |\n| code findings | line 107: `BCHAIN:HRATE` daily; line 135: `timenow` on the last bar; no alertcondition or alert() |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never. The script has no output an alert can use as a signal, so there is nothing to trade over the 12 months [[range:2025-12-01T00:00Z..2026-11-16T00:00Z]] or any other window. With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1W (the author's BTCUSD on Binance spot) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script is a map of three cycle conditions with no `alertcondition` or `alert()`; its count lives in a table, and its cost line needs hashrate data this audit does not have. So there is nothing to test over the 12 months [[range:2025-12-01T00:00Z..2026-11-16T00:00Z]].\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a map; the count is in a table) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The script is a way to look at the cycle, not a way to trade it. Buying when all three conditions meet would be a rule of the trader's own, and on a weekly chart it would come once a cycle.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with an alert, for example when the count reaches 3 of 3, final at bar close. That version would then get a full first iteration, if its data can be read. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable signal final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the chart ends with bar [[t:2026-11-16T00:00Z@61271.08]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with an alertable signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

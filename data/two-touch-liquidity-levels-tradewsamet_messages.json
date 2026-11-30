@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "two-touch-liquidity-levels-tradewsamet",
+  "title": "Two-Touch Liquidity Levels [tradewsamet]",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "NO",
+  "main": -3783,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -811,
+   349
+  ],
+  "iterations": 1,
+  "updated": "2026-11-29",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "author": "tradewsamet",
+  "tvUrl": "https://www.tradingview.com/script/J6F8NgpC-Two-Touch-Liquidity-Levels-tradewsamet/",
+  "cycleStart": "2026-11-29",
+  "percentile": 55,
+  "reason": "12 months −$3,783 on 30 trades, −$3,007 before costs; 3/10 markets positive; percentile 55 against random entries with the same exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P, 1h, a perpetual contract; the same coin on Binance spot is BTCUSDT, and every number below is computed there on **1h**. In the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] the rule made 30 trades, so the evaluation window is the last 12 months (run run_887d7174).\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 89.5 bars (3.7 days), and 80% close within 189 bars (7.9 days). 10% close within a day and 77% within a week. Hold is **days**. A trade of typical length: [[trade:47]].\n\n**Frequency.** 2.5 entries a month over the last 12 months. The busiest months had 4 (2026-04, 2026-05, 2026-06, 2026-09); 2026-11 had none.\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$4,413 | 9.6 | 126 bars · 31.5 h |\n| 1h (author) | −$3,783 | 2.5 | 89.5 bars · 3.7 days |\n| 4h | −$2,997 (8 trades) | 0.7 | 104 bars · 17 days |\n| 1D | +$513 (1 trade) | 0.1 | 90 bars · 90 days |\n\n| metric | value |\n|---|---|\n| run on | 1h, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| evaluation window | the last 12 months: 30 closed trades, none open |\n| expected hold | 3.7 days median, 7.9 days p80 → days |\n| expected signals per month | 2.5 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script marks buy-side (BSL) and sell-side (SSL) liquidity pools, but only after a level has been defended twice:\n\n- **Levels:** a swing high or low with 5 bars on each side (`ta.pivothigh` / `ta.pivotlow`, lines 100–101) becomes the first touch of a level, with a touch band of ±0.15 ATR fixed at birth (ATR(100), line 99).\n- **Pools:** price has to move away by at least 1.5 ATR and 5 bars, come back into the band and close back on the near side. With 2 such touches the level becomes a pool (lines 368–392).\n- **Approach:** a close within 0.75 ATR of a pool (lines 397–406).\n- **Take:** a high above a BSL band or a low below an SSL band takes the pool. The close of that bar decides **swept** (back inside the band) or **broken** (beyond it) (lines 347–367).\n- **Picture and dashboard:** glows, touch dots and arcs for the nearest pools, rebuilt on the last bar, and a table with the swept-back share per side (lines 191–316, 420–476, 490–581).\n\nThe events go out three ways: `alertcondition`s \"Pool Formed\", \"Pool Approached\" and \"Pool Taken\" without a side (lines 486–488); one `alert()` per event with a JSON message that names the side and the outcome (lines 477–484); and hidden plots with the same codes (lines 583–590). The author adds: \"Alerts describe a change in the script's state. They are not trade instructions.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| pool taken: SSL / BSL, swept / broken | 347–367, 484, 585 | event at bar close, with side | \"watch how the bar that takes it closes\" |\n| pool formed | 384–392, 480, 583 | event at bar close, with side | a level defended twice |\n| pool approached | 397–406, 482, 584 | event at bar close, with side | price at a pool |\n| pools, glow, dots, arcs, dashboard | 191–316, 420–476, 490–581 | drawings, table | context and swept-back statistics |\n| category | indicator · structure |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "All three events are computed on the closed bar, and the `alert()` calls use \"once per bar close\" (lines 479–484). The one that says which way price turned is the take. When the low runs through a sell-side pool and the bar closes back inside the band, the script reports `\"event\":\"pool_taken\",\"side\":\"ssl\",\"outcome\":\"swept\"`: the stops under the lows were taken and price came back. The mirror event on a buy-side pool says the same above the highs. The `alertcondition` \"Pool Taken\" has no side, so the rule reads the side from the `alert()` message, as the hidden plot \"TWS Pool Taken\" does (−1 SSL swept, +1 BSL swept).\n\nOver the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] on 1h there were 55 SSL sweeps, 73 SSL breaks, 60 BSL sweeps and 52 BSL breaks.\n\nExample:\n\n- **Entry:** on [[t:2026-07-16T01:00Z@64730.01]] the low of 64,392.01 ran through a two-touch SSL pool at 64,485.00 and the bar closed back above it at 64,730.01. [[trade:47]] opened at the next open, 64,730.00.\n- **Exit:** on [[t:2026-07-20T00:00Z@64553.84]] the high of 65,107.99 ran through a BSL pool at 64,997.52 and the bar closed back inside at 64,553.84. The trade closed at the next open, 64,553.85, for −$53.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: SSL pool swept | `evTake and evSide == -1 and evOut == \"swept\"` (lines 347–362) | \"Any alert() function call\", message with `\"side\":\"ssl\",\"outcome\":\"swept\"` |\n| exit: BSL pool swept | `evTake and evSide == 1 and evOut == \"swept\"` | the same alert, `\"side\":\"bsl\",\"outcome\":\"swept\"` |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1h, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 4,200 trade comparisons, 0 differences (run run_27267db1).\n\nThe two sweep events were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 16,294 signal comparisons, 0 differences. For example, the history cut at [[t:2026-08-31T06:00Z@78093.9]] holds the same signals and trades as the full run.\n\nIn the code, a level is born from a pivot with 5 bars on each side, so it appears 5 bars after the swing (lines 100–101, 336–339), but the take itself is read from the high, low and close of the closed bar (lines 347–350). The drawing is rebuilt on the last bar only (`barstate.islast`, lines 428 and 533) and does not feed the events. There is no `request.security`, `varip` or `timenow`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: the take is final at the bar's close |\n| code findings | lines 100–101: levels from pivots confirmed 5 bars later; lines 428, 533: drawing on the last bar only |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1h an SSL pool was swept 55 times in the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]]. The rule entered 30 times, 2.5 a month, because a sweep that comes while a position is open is not a new entry (run run_887d7174). All 30 trades are closed. Over the whole history of 2 years [[range:2024-11-29T00:00Z..2026-11-28T23:00Z]] the rule closed 56 trades.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1h (the author's BINANCE:BTCUSDT.P 1h) |\n| signals per month | 4.6 SSL sweeps, 2.5 entries |\n| last 12 months | 30 closed trades |\n| whole history | 56 closed trades, 2 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** go long when a sell-side pool is swept, and exit when a buy-side pool is swept, both filled at the next bar's open. The author names no entry, exit or stop, and the script has an opposite event, so the exit is that event.\n\n**Long only:** the account is a spot account.\n\n**Alternative (not computed):** the same entry with a stop below the swept low.\n\nThe rule is the author's code with the declaration changed to `strategy()` and two orders appended. Its trades are the markers on the chart, for example [[trade:47]].\n\n| metric | value |\n|---|---|\n| rule | long on SSL swept, exit on BSL swept |\n| entry | `evTake`, side SSL, outcome swept on a closed bar → next bar's open |\n| exit | `evTake`, side BSL, outcome swept on a closed bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] costs came to −$776 on 30 trades (run run_887d7174). Before costs the rule already lost $3,007, so the costs deepen the loss but do not cause it. The median trade moved 1.85% before costs, about $185, so $26 is about a seventh of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$776 (30 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. The rule has no stop, so the variant that risks $100 per trade does not apply. Over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] all 30 entries were $10,000 (run run_887d7174).\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 1h the whole history is 2 years, [[range:2024-11-29T00:00Z..2026-11-28T23:00Z]], on BTCUSDT 1h. Over it the rule closed 56 trades for −$6,559 after costs (run run_c7e5a27d); before costs it lost $5,109.\n\n- **Best trade:** [[trade:33]], 2026-03-01 17:00 → 2026-03-13 15:00, entry 66,135.45, exit 72,382.72, +$917.\n- **Worst trade:** [[trade:56]], 2026-10-22 17:00 → 2026-11-27 03:00, entry 81,284.01, exit 61,319.45, −$2,479.\n\nThe maximum drawdown on closed trades was $7,051. Buy & hold over the same 2 years lost $3,792 (95,643.99 → 59,373.34).\n\n| metric | value |\n|---|---|\n| net $ | −$6,559 |\n| trades | 56 |\n| average trade | −$117 |\n| winners | 55.4% |\n| max drawdown | $7,051 |\n| period | 2024-11-29 → 2026-11-29 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "Over the window [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] the rule closed 30 trades for −$3,783 after costs (run run_887d7174). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe first trade of the window was [[trade:27]], 2025-12-04 20:00 → 2025-12-08 08:00, entry 91,975.43, exit 91,565.46, −$71. 16 of the 30 trades won and the median trade made +$59, but the average loss, $516, is more than twice the average win, $215. The last trade alone, [[trade:56]], lost $2,479; without it the 12 months would still be −$1,304.\n\n| metric | value |\n|---|---|\n| net $ | −$3,783 |\n| trades | 30 |\n| average trade | −$126 |\n| winners | 53.3% |\n| max drawdown | $4,462 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1h with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] of C2, with 3 months of warm-up (run run_d7aa9339).\n\n3 of the 10 markets are positive after costs: LINK +$4,158, XRP +$1,924 and AVAX +$896. The other seven lose, from $265 (SOL) to $7,024 (DOT).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$3,766 | 28 |\n| SOLUSDT | −$265 | 32 |\n| BNBUSDT | −$2,489 | 30 |\n| XRPUSDT | +$1,924 | 32 |\n| ADAUSDT | −$2,269 | 26 |\n| DOGEUSDT | −$6,036 | 34 |\n| AVAXUSDT | +$896 | 37 |\n| LINKUSDT | +$4,158 | 41 |\n| LTCUSDT | −$1,414 | 40 |\n| DOTUSDT | −$7,024 | 37 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] (run run_0518e7e1):\n\n- **Entries:** on flat bars, with probability p = 30 / 4,831 flat bars = 0.00621 per bar.\n- **Exit:** the same as the rule's, the next BSL sweep.\n- **Trades:** 29.3 per random run on average, against the rule's 30.\n\nThe rule's −$3,783 is above 548 of the 1,000 random runs: percentile 55. The random median is −$4,009, and the middle 90% of random runs lies between −$7,065 and −$648; 21 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $3,468.\n\n| metric | value |\n|---|---|\n| rule | −$3,783 |\n| random median | −$4,009 |\n| rule percentile | 55 |\n| buy & hold | −$3,468 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the last 12 months 6 of 12 months were losing and 6 positive; months are counted by exit date (run run_887d7174).\n\nThe worst month was 2026-11, −$2,479 [[range:2026-11-01T00:00Z..2026-11-28T23:00Z]]: all of it is [[trade:56]], bought after an SSL sweep at 81,284.01 on 2026-10-22 and held for 35 days while BTC fell as low as 55,130, because no BSL pool was swept until 2026-11-27, when it sold at 61,319.45. The second worst, 2026-06, lost $1,934. The best month, 2026-03, made +$917, all of it [[trade:33]].\n\nThe longest losing streak was 4 trades. The cumulative result peaked at +$678 on 2026-04-26 and has stayed below that peak for the last 216 days of the window. Of the seven six-month spans only one was positive, by $50.\n\n| metric | value |\n|---|---|\n| losing months | 6 of 12 |\n| worst month | 2026-11 −$2,479 |\n| losing streak | 4 trades |\n| longest drawdown | 216 days |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 1h over [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] under changed conditions, with the number of trades in brackets (run run_22b3fca8).\n\n- **Inputs:** the seven numeric inputs that decide when a pool forms and is taken were shifted by −30% and by +30%, one at a time and all together. \"Touches to form a pool\" cannot go below 2, so its −30% run is the base. The approach distance does not touch the rule's events and was left out.\n- **2-bar delay:** recomputed from the fills of run run_887d7174, with the order size fixed at the signal bar's close. The same formula without the shift gives −$3,783.33, PyneCore's figure to the cent.\n\nNo variant turns the result positive. The smallest losses come from the settings that leave almost no trades: 3 touches gives 1 trade, all inputs +30% give 2.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$3,783 (30) | — |\n| costs ×2 | −$4,559 (30) | yes |\n| Swing strength 5 → 4 | −$4,456 (35) | yes |\n| Swing strength 5 → 7 | −$1,763 (24) | yes |\n| Touches to form a pool 2 → 3 | −$936 (1) | yes |\n| Touch tolerance 0.15 → 0.105 ATR | −$4,376 (22) | yes |\n| Touch tolerance 0.15 → 0.195 ATR | −$2,707 (37) | yes |\n| Departure 1.5 → 1.05 ATR | −$4,406 (33) | yes |\n| Departure 1.5 → 1.95 ATR | −$4,647 (28) | yes |\n| Min bars between touches 5 → 4 | −$3,783 (30) | yes |\n| Min bars between touches 5 → 7 | −$3,781 (29) | yes |\n| Second touch window 300 → 210 | −$3,793 (30) | yes |\n| Second touch window 300 → 390 | −$3,783 (30) | yes |\n| Max pool age 1500 → 1050 | −$3,783 (30) | yes |\n| Max pool age 1500 → 1950 | −$3,783 (30) | yes |\n| all inputs −30% | −$6,314 (28) | yes |\n| all inputs +30% | −$958 (2) | yes |\n| 2-bar execution delay | −$3,477 (30) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$6,217** (−$3,783 on closed trades, run run_887d7174). No position is open.\n\n| metric | value |\n|---|---|\n| account | $6,217 |\n| change | −$3,783 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] the rule lost $3,783 of $10,000 on BTCUSDT 1h and lost before costs too. Only 3 of the 10 other markets are positive, and random entries with the same exit do about as well: percentile 55.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$3,783) |\n| C3 ≥ 6/10 | 3/10 |\n| C4 ≥ 95 | 55 |\n| C7 > $10,000 | no ($6,217) |\n| C6 no sign flip | yes (negative in every variant) |\n| trades in 12m ≥ 30 | 30 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] the middle of the distribution runs from −$811 to +$349 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$19 (run run_887d7174). Seven of the ten markets of C3 agree in sign.\n\nAt percentile 55 against random entries with the same exit (random median −$4,009), there is no evidence that a swept sell-side pool is a better entry than any other bar.\n\n| metric | value |\n|---|---|\n| expected per month | −$811 … +$349 |\n| evidence of an edge | none (percentile 55) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is negative before costs, −$3,007 (run run_887d7174). The $776 of costs add to that, and doubled costs give −$4,559.\n\n- **Falling markets:** the rule has no stop, so a long waits for the next BSL sweep. [[trade:56]] waited 35 days through a fall to 55,130, 32% below its entry, and lost $2,479, more than half of the year's loss.\n- **Losses larger than wins:** the rule wins 16 of 30 times, but the average loss is $516 and the average win $215.\n- **Timeframes:** 15m loses more, −$4,413 on 115 trades; 4h and 1D give 8 and 1 trades, too few to judge (A0).\n- **Markets:** seven of the ten other markets lose; LINK, XRP and AVAX gain.\n\nThe worst period is November 2026 [[range:2026-11-01T00:00Z..2026-11-28T23:00Z]].\n\n| metric | value |\n|---|---|\n| flips the sign | nothing — negative in all variants |\n| negative markets | 7 of 10 |\n| result before costs, 12m | −$3,007 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. A swept sell-side pool is a sensible place to look for a turn, and the rule wins a little more often than it loses. But without a stop one long through a falling market wipes out months of small wins. It lost $3,783 of $10,000 over 12 months on BTCUSDT 1h, lost on seven of ten other markets and did no better than random entries with the same exit.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$1,047, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] (+$349).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-29) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\nThe backtest pace of 2.5 entries a month gives about 15 trades in 6 months, half the 30 required, so the YES condition needs the signal to fire twice as often as it did.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$1,047 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-29) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-29 and the history ends with bar [[t:2026-11-28T23:00Z@59373.34]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:56]], closed on 2026-11-27 at 03:00 at 61,319.45 for −$2,479. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-29: 0 trades, $0. The main number C7 is −$3,783 over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]], about −$315 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$315 |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 91 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 91 |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  }
+ ]
+}

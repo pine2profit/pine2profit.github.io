@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "pat-ink-key-levels-setups-with-stars-and-hit-rate",
+  "title": "Pat Ink Key Levels - Setups with Stars and Hit Rate",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-29",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "author": "patricknicht64",
+  "tvUrl": "https://www.tradingview.com/script/soPLBRIL-Pat-Ink-Key-Levels-Setups-with-Stars-and-Hit-Rate/",
+  "cycleStart": "2026-11-29",
+  "reason": "not tradeable: levels and setups are drawings; its only alerts fire inside a live bar on any level cross, with no direction"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT, 30m, the same market as here; the chart is BTCUSDT 30m over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]].\n\nNone of the script's outputs is both alertable and final at bar close (A2), so there is no rule, no trade and nothing to compare across timeframes or windows. The author says as much: \"No buy or sell marks, you trade yourself.\"\n\n**Holding time** and **frequency**: none, because the script produces no trades.\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (the author's market and timeframe) |\n| expected hold | no trades |\n| expected signals per month | none final at bar close that an alert can watch |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws key levels and rates them. It takes the open and the previous high, low and close of the day, week, month, quarter and year (lines 143–151), the Monday range and session levels (lines 154 onward), and CME weekend gaps from the matching future (lines 396–465). It also takes the user's own levels from a text line. Then:\n\n- **Hit rate:** for each level, how often a past day ran from its open to that distance, in daily ATR, given the move so far today;\n- **Report card:** on past days that touched the level, how often it held;\n- **Stars:** levels closer than a share of the daily ATR are merged into one zone;\n- **Setup:** the best zone above and below the price with at least two levels and a hit rate of 50% or more gets an orange label (lines 700–714).\n\nEverything is drawn as lines, labels and boxes; the script has no `plot` and no `alertcondition`. It sends `alert()` on a level cross and on a filled gap (lines 464–465, 717–721). Its header says \"No signals.\" Levels and zones put it in the structure group.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| key levels with stars, hit rate, report card | 143–714 | level / text (drawing) | which levels matter today |\n| SETUP label above and below price | 706–714 | text (drawing) | the best confluence with a high hit rate |\n| alert(): price crosses a level / gap filled | 464–465, 717–721 | event, live bars only, inside the bar | a notification, not a direction |\n| category | indicator · structure |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The levels, stars and setups are drawings, and a TradingView alert cannot watch a drawing. The script has no `plot` or `alertcondition`.\n\nThe only alerts are the `alert()` calls of lines 464–465 and 717–721. They fire only when `barstate.isrealtime`, with `alert.freq_once_per_bar`, at the first tick of a bar where the price crosses a level in either direction. So they come inside a forming bar, not at its close. They name the level crossed but not a side to trade, and on history they never fire. The author's own words leave the trade to the trader: \"No buy or sell marks, you trade yourself.\" The script is therefore not tradeable through alerts. For example, on the last bar [[t:2026-11-28T23:30Z@59373.3]] the chart shows whichever levels and setups are nearest; nothing marks an entry.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| SETUP above / below price | label colour (lines 706–714) | not possible: a drawing |\n| price crosses a level | `alert()` on live bars, `alert.freq_once_per_bar` (lines 717–721) | fires inside the bar, either direction; not final at close |\n| gap filled | `alert()` on live bars (lines 464–465) | the same |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories had nothing to compare and was not run.\n\nFrom the code: the period levels are read with `lookahead_on` from the previous completed period (lines 143–151), as the header says: \"No repainting of levels.\" The alerts, however, fire only on live bars and inside the bar (lines 464, 717). The generated Python was converted but not run: it needs 1-minute intrabars on a 30m chart (lines 229–234) and quarterly and yearly bars (lines 149–150), which the project's data does not hold. Without an alertable signal, a run would not change the verdict. The last bar of the chart is [[t:2026-11-28T23:30Z@59373.3]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no signal final at bar close |\n| delay to final value | the levels come from completed periods; the alerts fire inside the live bar |\n| code findings | lines 717–721: `barstate.isrealtime` and `alert.freq_once_per_bar`; no plot or alertcondition |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never as a signal that is final at bar close and alertable, so there is nothing to trade over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]] or any other window. With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m (the author's market and timeframe) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The levels and setups are drawings, and the only alerts fire inside live bars on any level cross with no side, so there is no closed-bar signal to test over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]].\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings; live-bar alert() without a side) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The script ranks levels by how often the price reached and respected them before, which can help a trader decide where to look. It gives no entry or exit, and any trade built on it rests on the trader's own reading, which the audit cannot measure from this script.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a signal that has a side and is exposed as an `alertcondition`, an `alert()` with `alert.freq_once_per_bar_close`, or a plot. An example would be \"a close back above a SETUP zone below the price\". That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a closed-bar alert that has a side |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-29 and the chart ends with bar [[t:2026-11-28T23:30Z@59373.3]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a closed-bar alert.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  }
+ ]
+}

@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "measured-move-fibonacci-extension-zones-fibalgo",
+  "title": "Measured Move & Fibonacci Extension Zones - FibAlgo",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "UNKNOWN",
+  "main": -773,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "license": "MPL-2.0",
+  "author": "FibAlgo",
+  "tvUrl": "https://www.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/",
+  "cycleStart": "2026-11-30",
+  "percentile": 47,
+  "reason": "29 trades in 5 years on BTCUSDT 1h, −$773 (−$19 before costs): a close inside a downward zone reached the author's 1 ATR turn 14 times and the 1 ATR run-on 15 times; 0/10 markets positive; percentile 47; one trade short of 30"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BITSTAMP:BTCUSD at 1 hour; the same coin on Binance spot is BTCUSDT, and every number below is computed there on **1h**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] the rule made 4 trades; 2 years gave 9, 3 years 12, 4 years 16, so the evaluation window grew to the longest allowed, 5 years [[range:2021-11-30T00:00Z..2026-11-29T23:00Z]]: 29 trades (run run_845963c6), one short of the 30 a verdict needs, so the verdict is UNKNOWN (D1). The 5 years are also the whole history.\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade ends on its entry bar, and 80% within 2 bars: the target and the stop are 1 ATR away on an hourly chart. Hold is **hours**. A trade of typical length: [[trade:28]].\n\n**Frequency.** 29 entries in 60 months; 37 months had none.\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$1,043 (32 trades) | 2.7 | 0.5 bars |\n| 1h (author) | +$73 (4 trades) | 0.3 | 1 bar · 1 h |\n| 4h | −$73 (2 trades) | 0.17 | — |\n| 1D | no trade | 0 | — |\n\n| metric | value |\n|---|---|\n| run on | 1h, BTCUSDT (author: BITSTAMP:BTCUSD) |\n| evaluation window | the last 5 years: 29 closed trades, none open (4 in the last 12 months) |\n| expected hold | under 1 h median, 2 h p80 → hours |\n| expected signals per month | 0.5 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script shades a zone only where two hand-drawn projections land on the same price at an older swing:\n\n- **Swings:** pivots with 10 bars on the left and 5 on the right, a pivot of the other kind at least 1.5 ATR(14) away; the newest three are A, B and C, with C a pullback inside A-B (lines 349–1040, 1041–1150).\n- **Projections:** from C, the AB=CD price (C + (B − A)) and the BC extensions 1.272, 1.618, 2.0 and 2.618. When one extension lands within 0.5 ATR of the AB=CD price they agree, and the zone is those prices ± 0.3 ATR; by default an older swing that no later bar has traded through must sit inside it (lines 1150–1246).\n- **Life of a zone:** a close beyond C voids it; it is missed if not reached within 2 × the A-B duration; a touching bar that closes beyond the far edge \"ran on\"; otherwise, from that close, it \"turned\" if price moves 1 ATR back before it moves 1 ATR on through (lines 37–39, 627–670, 1296–1306).\n- **Random bands and figures:** every zone gets a random band of the same width, tested the same way, and a strip compares their turn rates (lines 1723–1834).\n\nThe hidden plots export the newest zone's top, bottom, direction, invalidation and expiry (lines 1838–1842). Two `alertcondition`s: \"Projection zone drawn\" and \"Close inside a projection zone\" (lines 1844–1845). The author: \"The tool does not tell you to trade. It gives no entry, no stop and no exit.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Projection zone drawn | 1241, 1844 | `alertcondition` | a new zone ahead of price |\n| Close inside a projection zone | 1308–1311, 1845 | `alertcondition` | a closed bar inside a live zone |\n| Zone Top / Bottom / Direction / Invalidation / Expiry | 1838–1842 | hidden plots | the newest zone, on the bar it is drawn |\n| zones, swing letters, lines | 1041–1722 | boxes, labels, lines | the projections |\n| turn-rate strip | 1723–1834 | table, last bar | zones against random bands |\n| category | indicator · structure (harmonic projections) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "Both alerts are set on confirmed bars only (line 1078), so \"Close inside a projection zone\" is final at the bar's close; a zone's levels are fixed when it is drawn. The alert does not say whether the zone was projected up or down; the rule looks up the live zone the close sits in.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T23:00Z]] on 1h the script drew 415 zones; a bar closed inside a zone projected down on 38 bars and inside one projected up on 41.\n\nExample, [[trade:28]]:\n\n- **Signal:** the bar of [[t:2026-06-05T06:00Z@61946.57]] closed at 61,946.57 inside a zone projected down, where the C-D leg was expected to end. ATR(14) was 860.10, so the author's turn test put the target at 62,806.67 and the run-on level at 61,086.47.\n- **Result:** the trade opened at the next open, 61,946.57. The same hour traded up to 63,116.00 and the limit filled at 62,806.67, for +$113.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: Close inside a projection zone, zone projected down | `close >= p.bot and close <= p.top` for a live zone with `dir == -1` (lines 1308–1311) | \"Close inside a projection zone\", Once Per Bar Close |\n| exit: turned | 1 × ATR(14) above the signal close (input \"Touch test distance\") | a limit order placed with the entry |\n| exit: ran on | 1 × ATR(14) below the signal close | a stop order placed with the entry |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1h, each cut at a different bar of the 5 years. Its trades up to each cut were compared with the full run: 3,796 trade comparisons, 0 differences (run run_521f5df0).\n\nThe closes inside downward and upward zones were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 10,580 signal comparisons, 0 differences. For example, the history cut at [[t:2025-08-17T17:00Z@117900]] holds the same signals and trades as the full run.\n\nIn the code a swing needs 5 bars on its right, and the zone is drawn only when C is confirmed; a zone reached before C confirmed is skipped (lines 34–36). Everything changes on closed bars only (line 1078). There is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 1h close |\n| code findings | line 1078: closed bars only; zones reached before C confirmed are skipped |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1h a bar closed inside a zone projected down 6 times in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] and 38 times in the 5 years [[range:2021-11-30T00:00Z..2026-11-29T23:00Z]]. The rule entered on 4 and 29 of them (run run_845963c6); the others came while a trade was open. All 29 trades are closed.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1h (author: BITSTAMP:BTCUSD 1h) |\n| signals per month | 0.6 closes inside a downward zone, 0.5 entries |\n| last 12 months | 4 closed trades |\n| whole history | 29 closed trades, 5 years (= the evaluation window) |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** go long at the next bar's open when a bar closes inside a zone projected down, where the falling C-D leg is expected to end, and end the trade with the author's own touch test: a limit 1 × ATR(14) above the signal close (\"turned\") and a stop 1 × ATR below it (\"ran on\"), both placed with the entry. The author says the tool gives \"no entry, no stop and no exit\"; the touch test is the one place he says what a good zone does next, so the rule uses it.\n\n**Long only:** the account is a spot account, so a close inside a zone projected up opens nothing.\n\n**Edited copy:** none. With fewer than 30 trades in 5 years, the method asks for a copy with an entry and an exit where the author's words put them; the rule already takes them from his touch test, and his words name nothing else.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders appended. Its trades are the markers on the chart, for example [[trade:28]].\n\n| metric | value |\n|---|---|\n| rule | long on a close inside a downward zone; ±1 ATR touch test |\n| entry | Close inside a projection zone (down) on a closed bar → next bar's open |\n| exit | limit +1 ATR, stop −1 ATR from the signal close |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T23:00Z]] costs came to −$754 on 29 trades (run run_845963c6). Before costs the rule lost $19, about nothing. The median trade moved 0.68%, about $68, so $26 is more than a third of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$754 (29 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. All 29 entries were $10,000 (run run_845963c6). The stop sits 1 ATR below the signal close, so a variant that risks $100 per trade could be computed; with targets and stops of the same distance it would scale the result without changing its sign, and with 29 trades it was not run.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not computed: symmetric 1 ATR target and stop, 29 trades |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 5 years, so the whole history is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T23:00Z]], on BTCUSDT 1h. Over it the rule closed 29 trades for −$773 after costs (run run_845963c6); before costs it lost $19.\n\n- **Best trade:** [[trade:28]], 2026-06-05 07:00, entry 61,946.57, exit 62,806.67 at the target, +$113.\n- **Worst trade:** [[trade:26]], 2026-02-11 05:00 → 06:00, entry 67,584.47, exit 66,899.93 at the stop, −$127.\n\nThe maximum drawdown on closed trades was $973. Buy & hold over the same 5 years made $387 (57,776.25 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | −$773 |\n| trades | 29 |\n| average trade | −$27 |\n| winners | 48.3% |\n| max drawdown | $973 |\n| period | 2021-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T23:00Z]]: 29 trades, −$773 (run run_845963c6). The parameters are the script's defaults; nothing was fitted on these bars.\n\n14 trades reached the 1 ATR target, +$612, and 15 the 1 ATR stop, −$1,385. With the target and the stop at the same distance, a coin flip before costs is what the zones delivered: the rule lost $19 before costs, and the $26 round trip on a move of about $68 decided the rest. Every year but 2026 lost, and the losses were small: from −$63 in 2021 to −$428 in 2022. In the last 12 months the rule made 4 trades, +$73, while buy & hold lost $3,391.\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | −$773 | +$73 |\n| trades | 29 | 4 |\n| average trade | −$27 | +$18 |\n| winners | 48.3% | 75.0% |\n| max drawdown | $973 | $127 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1h with the same rule code and the same costs, over the same 5 years as the window [[range:2021-11-30T00:00Z..2026-11-29T23:00Z]] of C2, with 3 months of warm-up (run run_3af71549).\n\nNone of the 10 markets is positive after costs. The results range from −$2,323 (AVAX) to −$493 (SOL).\n\n| market | net $ 5y | trades |\n|---|---|---|\n| ETHUSDT | −$1,013 | 24 |\n| SOLUSDT | −$493 | 23 |\n| BNBUSDT | −$1,276 | 31 |\n| XRPUSDT | −$1,639 | 43 |\n| ADAUSDT | −$1,597 | 50 |\n| DOGEUSDT | −$587 | 22 |\n| AVAXUSDT | −$2,323 | 45 |\n| LINKUSDT | −$2,000 | 32 |\n| LTCUSDT | −$831 | 25 |\n| DOTUSDT | −$1,893 | 32 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-11-30T00:00Z..2026-11-29T23:00Z]] (run run_852d1908):\n\n- **Entries:** on flat bars, with probability p = 29 / 43,800 flat bars = 0.0007 per bar.\n- **Exit:** the same as the rule's: a limit 1 ATR above and a stop 1 ATR below the signal close.\n- **Trades:** 28.7 per random run on average, against the rule's 29.\n\nThe random runs used a copy of the random script without the zone drawing: the random entries and their exits read only ATR(14), and on seed 3 over 12 months the copy gave the same 112 trades as the full script.\n\nThe rule's −$773 is above 468 of the 1,000 random runs: percentile 47. The random median is −$736, and the middle 90% of random runs lies between −$1,473 and −$49; 41 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 5 years made $387.\n\n| metric | value |\n|---|---|\n| rule | −$773 |\n| random median | −$736 |\n| rule percentile | 47 |\n| buy & hold | +$387 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 60 months most had no closed trade: 37 had no entry at all (run run_845963c6). The worst month was 2022-02, −$210 from two stops; the best, 2026-06, +$171 from [[trade:28]] and [[trade:29]].\n\nThe first trade lost $123, and the cumulative result never rose above zero in the 5 years. The longest losing streak was 4 trades. 16 of the 55 six-month spans were positive.\n\n| metric | value |\n|---|---|\n| months without an entry | 37 of 60 |\n| worst month | 2022-02 −$210 |\n| losing streak | 4 trades |\n| longest drawdown | the whole window: never above zero |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 1h over [[range:2021-11-30T00:00Z..2026-11-29T23:00Z]] under changed conditions, with the number of trades in brackets (run run_398bd8d0). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the eight numeric inputs of the swings, the projections, the zone's life and the touch test were moved by −30% and +30% (bars rounded to whole numbers), one at a time and all together; the older-swing filter was switched off and the AB=CD ratio set to 1.272.\n- **2-bar delay:** recomputed from the fills of run run_845963c6, with the order size fixed at the signal bar's close. The same formula without the shift gives −$773.20, PyneCore's figure to the cent.\n\nNo variant turns the result positive. Without the older-swing filter the rule trades 103 times and loses $2,006.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$773 (29) | — |\n| costs ×2 | −$1,527 (29) | yes |\n| pivot left bars 10 → 7 | −$871 (31) | yes |\n| pivot left bars 10 → 13 | −$773 (29) | yes |\n| pivot right bars 5 → 4 | −$555 (33) | yes |\n| pivot right bars 5 → 7 | −$593 (22) | yes |\n| minimum swing 1.5 ATR → 1.05 | −$671 (29) | yes |\n| minimum swing 1.5 ATR → 1.95 | −$462 (21) | yes |\n| agreement tolerance 0.5 ATR → 0.35 | −$261 (13) | yes |\n| agreement tolerance 0.5 ATR → 0.65 | −$769 (37) | yes |\n| zone padding 0.3 ATR → 0.21 | −$868 (23) | yes |\n| zone padding 0.3 ATR → 0.39 | −$453 (35) | yes |\n| ATR length 14 → 10 | −$536 (30) | yes |\n| ATR length 14 → 18 | −$695 (26) | yes |\n| expiry 2 × A-B → 1.4 | −$773 (29) | yes |\n| expiry 2 × A-B → 2.6 | −$747 (30) | yes |\n| touch test distance 1 ATR → 0.7 | −$794 (27) | yes |\n| touch test distance 1 ATR → 1.3 | −$999 (30) | yes |\n| older swing filter off (the author's switch) | −$2,006 (103) | yes |\n| AB=CD ratio 1.272 (the author's option) | −$373 (25) | yes |\n| all inputs −30% | −$519 (13) | yes |\n| all inputs +30% | −$1,148 (32) | yes |\n| 2-bar execution delay | −$874 (29) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-11-30T00:00Z..2026-11-29T23:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$9,227** (−$773 on 29 closed trades, run run_845963c6). No position is open.\n\n| metric | value |\n|---|---|\n| account | $9,227 |\n| change | −$773 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** The rule made only 29 trades in 5 years on BTCUSDT 1h, one short of the 30 a verdict needs. Every other check points the same way: −$773 after costs and about zero before, none of the 10 other markets positive, no variant positive, and percentile 47 against random entries with the same 1 ATR exits.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | no (−$773) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 47 |\n| C7 > $10,000 | no ($9,227) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in 5 years ≥ 30 | 29 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T23:00Z]] the middle of the distribution is $0 to $0: most months had no closed trade (run run_845963c6). The 29 trades averaged −$27.\n\nAt percentile 47 against random entries with the same exits (random median −$736), the zones pick no better places than chance, as the author's own strip warns can happen: \"On many charts the two come out about even\".\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | none (percentile 47, 29 trades) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is −$19 before costs and −$773 after $754 of costs (run run_845963c6).\n\n- **Costs on a 1 ATR move:** a target and a stop of one hourly ATR mean a move of about $68 on $10,000, and the $26 round trip is more than a third of it.\n- **More zones, more losses:** without the older-swing filter the rule trades 103 times and loses $2,006.\n- **Faster charts:** on 15m the rule lost $1,043 on 32 trades over 12 months (A0).\n- **Markets:** all ten other markets lose; AVAX and LINK lose $2,000 or more.\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tried |\n| negative markets | 10 of 10 |\n| result before costs, 5 years | −$19 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The zones are careful arithmetic, and the author is honest about it: on this chart they turn about as often as a random band. A trade taken there is a coin flip with costs, and at about three trades a year it would not even be tested in six months.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window; one more trade will bring it there, and the verdict will then be recomputed.\n\n**Becomes NO:** at 30 or more trades in the 5-year window, the checks of D1 fail, as they do now on every count but the trades.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades in 5 years and D1 checks fail |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:00Z@60013.02]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:29]], bought on 2026-06-18 at 16:00 at 62,369.43 and reached its target two hours later, +$59. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$773 over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T23:00Z]], from 29 trades. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$13 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The verdict is UNKNOWN; the weekly follow-up records any new trade, and the thirtieth decides it.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

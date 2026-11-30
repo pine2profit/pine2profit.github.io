@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "trend-filter-macd-cross-template",
+  "title": "Trend Filter + MACD Cross Template",
+  "kind": "strategy",
+  "subcategory": "trend-following",
+  "verdict": "NO",
+  "main": 2729,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -339,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "aleksandr0x",
+  "tvUrl": "https://www.tradingview.com/script/rcDe2xKU-Trend-Filter-MACD-Cross-Template/",
+  "cycleStart": "2026-11-30",
+  "percentile": 60,
+  "reason": "4 years +$2,729 on 37 trades (12 months: 2 trades), 7/10 markets positive and no C6 flip, but random entries with the same stop and MACD exit sit at a median of +$1,564: percentile 60; all of the gain came in 2023–2024, the last 2 years lost $4,078"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the strategy on BINANCE:BTCUSDT at 1D and says it is \"made for daily candles\". Every number below is computed on the same pair, BTCUSDT spot, at **1D**.\n\nIn the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] the rule made only 2 trades: BTC closed above its 200-day EMA on few days. The evaluation window grew until it held 30 trades: 2 years gave 16, 3 years 26, and **4 years [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]]** 37 (run run_ee57b7c2). A window longer than 2 years is also the whole history. The table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 7 days, and 80% close within 18 days. 5 of the 37 closed within a day and 19 within a week. Hold is **days to weeks**. A trade of typical length: [[trade:1]].\n\n**Frequency.** 0.8 entries a month over the 4 years, at most 2 in a month; 21 of the 48 months had none.\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$18,275 (660 trades) | 55 | 8 bars · 2 h |\n| 1h | −$2,372 (139 trades) | 11.6 | 7 bars · 7 h |\n| 4h | −$1,364 (35 trades) | 2.9 | 9 bars · 1.5 days |\n| 1D (author) | −$591 (2 trades) | 0.2 | 4.5 bars · 4.5 days |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's market and timeframe) |\n| evaluation window | the last 4 years: 37 closed trades, none open (2 in the last 12 months) |\n| expected hold | 7 days median, 18 days p80 → days to weeks |\n| expected signals per month | 0.8 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a strategy with its own orders, written as \"clear rules you can read, test and change\":\n\n- **Trend filter:** the close is above a 200-period EMA (lines 24, 28).\n- **Entry:** the MACD line (12, 26, 9) crosses above its signal line while the filter holds and no position is open; an optional switch also requires MACD below zero, off by default (lines 25, 29, 31, 33, 39–41). The order fills at the next bar's open.\n- **Stop:** 2.5 × ATR(14) below the signal bar's close, fixed at entry (lines 26, 40, 47).\n- **Exit:** the MACD line crosses back below its signal line, at the next bar's open; an optional time exit after 30 bars is off by default (lines 30, 48–52).\n- **Display:** the EMA, the active stop and a triangle on entry bars (lines 58–60).\n\nThe author's own settings are 10% of equity per trade, 0.06% commission per side and 2 ticks of slippage on $10,000, long only, one position at a time (lines 2–5). The table on the last bar counts closed trades (lines 62–67).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Long entry | 33–41 | `strategy.entry` at the next open | \"enter on a MACD cross up\" above the 200 EMA |\n| Stop | 40, 47 | `strategy.exit(stop=)` | \"An ATR stop limits every trade\" |\n| MACD cross down | 49–50 | `strategy.close` at the next open | \"step out on a MACD cross down\" |\n| Entry signal | 60 | `plotshape` | \"bars where the entry condition is met\" |\n| Trend EMA, Stop | 58–59 | plots | the filter and the active stop |\n| category | strategy · trend-following |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "A strategy sends its orders as alerts: an alert on the strategy with \"Order fills\" fires on each fill, and the entry and the MACD exit are decided on the bar's close and filled at the next open. The stop is a resting order placed with the entry, so it can go to the broker as a stop order at once. The \"Entry signal\" triangle can also be alerted on its own, Once Per Bar Close.\n\nOver the 4 years [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]] on 1D the entry condition was met 37 times, each time with no position open, and the MACD crossed down 55 times.\n\nExample, [[trade:9]]:\n\n- **Signal:** on [[t:2023-10-16T00:00Z@28500.78]] BTC closed at 28,500.78, above its 200-day EMA at 27,056.01, and the MACD line (174.04) crossed above its signal line (167.38). ATR(14) was 754.01, so the stop was 28,500.78 − 2.5 × 754.01 = 26,615.76.\n- **Result:** the trade opened at the next open, 28,500.77. The MACD crossed back down on 2023-11-06 (1,746.44 against 1,784.96), and the trade closed at the next open, 35,046.09, for +$2,268.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `close > ta.ema(close, 200)` and `ta.crossover(macdLine, sigLine)`, flat (lines 24–33) | strategy alert on order fills, or \"Entry signal\" Once Per Bar Close |\n| stop | `close − 2.5 × ATR(14)` at the signal (line 40) | a stop order placed with the entry |\n| exit | `ta.crossunder(macdLine, sigLine)` (lines 30, 49–50) | strategy alert on order fills |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1D, each cut at a different bar of the 4 years. Its trades up to each cut were compared with the full run: 4,142 trade comparisons, 0 differences (run run_23571e8c).\n\nThe entry condition and the MACD cross down were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 11,080 signal comparisons, 0 differences. For example, the history cut at [[t:2025-11-02T00:00Z@110541]] holds the same signals and trades as the full run.\n\nIn the code everything is computed on the chart's own closed bars: an EMA, MACD and ATR, with `calc_on_every_tick = false` and `process_orders_on_close = false` (line 5). There is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the daily close |\n| code findings | none: chart bars only, orders at the next open |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the entry condition was met 2 times in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] and 37 times in the 4 years [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]]; the rule entered on all of them (run run_ee57b7c2). All 37 trades are closed.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D (the author's) |\n| signals per month | 0.8 entries |\n| last 12 months | 2 closed trades |\n| whole history | 37 closed trades, 4 years (= the evaluation window) |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** the author's strategy as written: long at the next open when the MACD crosses up above the 200-day EMA, a stop at 2.5 × ATR(14) below the signal close, and out at the next open on the MACD cross down. Only the size and the costs are changed to this audit's: $10,000 per trade and 0.13% per side, without the extra 2 ticks.\n\n**Long only:** the strategy is long only already.\n\n**The author's own settings (computed):** 10% of equity, 0.06% per side and 2 ticks of slippage on $10,000. Over the 4 years [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]] they made +$317 on 37 trades (run run_da44f80f). Since 2018 they give 61 trades, 36.1% profitable, profit factor 2.04 (run run_53cf75e0), exactly the author's figures for BTCUSDT. The same 61 trades at $10,000 each with this audit's costs made +$20,200.\n\nThe rule's trades are the markers on the chart, for example [[trade:9]].\n\n| metric | value |\n|---|---|\n| rule | the author's strategy; $10,000 per trade, 0.13% per side |\n| entry | MACD cross up above EMA 200 on a closed bar → next bar's open |\n| exit | stop at 2.5 × ATR(14); MACD cross down → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 4 years [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]] costs came to −$967 on 37 trades (run run_ee57b7c2). Before costs the rule made +$3,696. The median trade moved 4.19%, about $419, so $26 is about a sixteenth of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 4 years | −$967 (37 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional. There is no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. Over the 4 years [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]] all 37 entries were $10,000 (run run_ee57b7c2).\n\nThe stop is 2.5 × ATR(14) below the signal close, so a variant that risks $100 per trade could be computed; the stop closed only 3 of the 37 trades, and the MACD exit decides the rest, so it is left out.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not computed: the MACD exit, not the stop, ends 34 of 37 trades |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 4 years, so the whole history is the same 4 years [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]], on BTCUSDT 1D. Over it the rule closed 37 trades for +$2,729 after costs (run run_ee57b7c2); before costs it made $3,696.\n\n- **Best trade:** [[trade:9]], 2023-10-17 → 2023-11-07, entry 28,500.77, exit 35,046.09 on the MACD cross down, +$2,268.\n- **Worst trade:** [[trade:12]], 2024-01-09 → 2024-01-12, entry 46,951.04, stopped at 42,420.46, −$990.\n\nThe maximum drawdown on closed trades was $4,078. Buy & hold over the same 4 years made $26,498 (16,442.91 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | +$2,729 |\n| trades | 37 |\n| average trade | +$74 |\n| winners | 32.4% |\n| max drawdown | $4,078 |\n| period | 2022-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 4 years",
+   "md": "Over the window [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]] the rule closed 37 trades for +$2,729 after costs (run run_ee57b7c2). The parameters are the script's defaults; nothing was fitted on these bars.\n\n12 of the 37 trades won. 34 trades ended on the MACD cross down, +$4,976, and 3 on the stop, −$2,247. As the author says, \"most trades are small wins or small losses; the result comes from a few longer trends\": the three best, [[trade:9]], [[trade:21]] and [[trade:13]], made +$6,098 together, more than the whole result.\n\nAll of the gain came in 2023 and 2024: +$2,404 and +$3,825 by exit year. 2025 lost $2,910 and 2026 $591, so the last 2 years [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]] lost $4,078 on 16 trades. Over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] the rule made 2 trades, both losers, −$591, while buy & hold lost $3,391.\n\n| metric | 4 years | last 12 months |\n|---|---|---|\n| net $ | +$2,729 | −$591 |\n| trades | 37 | 2 |\n| average trade | +$74 | −$295 |\n| winners | 32.4% | 0% |\n| max drawdown | $4,078 | $591 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1D with the same rule code and the same costs, over the same 4 years as the window [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]] of C2, with 9 months of warm-up (run run_2f76369d).\n\n7 of the 10 markets are positive after costs. SOL made +$15,458 and DOGE +$14,520; ETH, AVAX, LINK, LTC and DOT made from +$288 to +$6,753. BNB lost $242, XRP $3,836 and ADA $4,704.\n\n| market | net $ 4y | trades |\n|---|---|---|\n| ETHUSDT | +$2,827 | 34 |\n| SOLUSDT | +$15,458 | 24 |\n| BNBUSDT | −$242 | 33 |\n| XRPUSDT | −$3,836 | 22 |\n| ADAUSDT | −$4,704 | 15 |\n| DOGEUSDT | +$14,520 | 16 |\n| AVAXUSDT | +$6,753 | 11 |\n| LINKUSDT | +$6,125 | 24 |\n| LTCUSDT | +$4,141 | 26 |\n| DOTUSDT | +$288 | 8 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]] (run run_c4d6c4df):\n\n- **Entries:** on flat bars, with probability p = 37 / 1,130 flat bars = 0.0327 per bar, without the EMA filter.\n- **Exit:** the author's: a stop 2.5 × ATR(14) below the entry bar's close, and the MACD cross down.\n- **Trades:** 31.7 per random run on average, against the rule's 37.\n\nThe rule's +$2,729 is above 597 of the 1,000 random runs: percentile 60. The random median is +$1,564, and the middle 90% of random runs lies between −$5,645 and +$8,577; 637 of the 1,000 runs are positive. Over these 4 years BTC rose 3.6 times, and the MACD exit with an ATR stop made money from random entries too. The entry signal added little to that: the rule is only a little better than the median random run, far from the 95th percentile. Buy & hold on $10,000 over the same 4 years made +$26,498.\n\n| metric | value |\n|---|---|\n| rule | +$2,729 |\n| random median | +$1,564 |\n| rule percentile | 60 |\n| buy & hold | +$26,498 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 4 years 16 of 48 months were losing, 11 positive and 21 without a closed trade; months are counted by exit date (run run_ee57b7c2).\n\nThe worst month was 2023-08, −$1,075 [[range:2023-08-01T00:00Z..2023-08-31T00:00Z]]: [[trade:7]] lost $375 and [[trade:8]] $700 on the stop. The best, 2023-11, made +$2,017, almost all from [[trade:9]].\n\nThe cumulative result peaked at +$6,806 on 2024-11-27, after [[trade:21]]. Since then it has lost $4,078 and set no new high for 733 days, to the end of the window. The longest losing streak was 5 trades. 21 of the 43 six-month spans were positive.\n\n| metric | value |\n|---|---|\n| losing months | 16 of 48 (21 without a trade) |\n| worst month | 2023-08 −$1,075 |\n| losing streak | 5 trades |\n| longest drawdown | 733 days (from 2024-11-27, still running) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 4-year net on BTCUSDT 1D over [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]] under changed conditions, with the number of trades in brackets (run run_02de403a). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** each of the 6 numeric inputs was moved by −30% and +30% (lengths rounded to whole bars), then all of them together. The author's two optional switches were also tried: MACD below zero, and the time exit.\n- **2-bar delay:** recomputed from the fills of run run_ee57b7c2, with the order size fixed at the signal bar's close. The same formula without the shift gives +$2,728.76, PyneCore's figure to the cent. Entering and leaving a day later made more here, +$3,300.\n\nNo variant turns the result negative. The weakest is a fast MACD of 8, +$377 on 48 trades; the strongest is all inputs +30%, +$10,701 on 27. The time exit changes nothing: no trade lasted 30 days.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$2,729 (37) | — |\n| costs ×2 | +$1,762 (37) | yes |\n| Trend EMA 200 → 140 | +$4,000 (35) | yes |\n| Trend EMA 200 → 260 | +$5,905 (41) | yes |\n| MACD fast 12 → 8 | +$377 (48) | yes |\n| MACD fast 12 → 16 | +$7,015 (29) | yes |\n| MACD slow 26 → 18 | +$2,313 (42) | yes |\n| MACD slow 26 → 34 | +$6,050 (32) | yes |\n| MACD signal 9 → 6 | +$2,096 (44) | yes |\n| MACD signal 9 → 12 | +$9,224 (31) | yes |\n| ATR length 14 → 10 | +$2,644 (37) | yes |\n| ATR length 14 → 18 | +$2,776 (37) | yes |\n| Stop 2.5 ATR → 1.75 | +$3,391 (37) | yes |\n| Stop 2.5 ATR → 3.25 | +$2,444 (37) | yes |\n| MACD below zero (the author's option) | +$1,268 (15) | yes |\n| time exit after 30 bars (the author's option) | +$2,729 (37) | yes |\n| all inputs −30% | +$6,723 (45) | yes |\n| all inputs +30% | +$10,701 (27) | yes |\n| 2-bar execution delay | +$3,300 (37) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 4 years [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$12,729** (+$2,729 on closed trades, run run_ee57b7c2). No position is open.\n\n| metric | value |\n|---|---|\n| account | $12,729 |\n| change | +$2,729 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 4 years [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]] the rule made $2,729 on BTCUSDT 1D, 7 of 10 other markets are positive, and no change of its inputs turns it negative. It fails the test against chance: random entries with the same stop and MACD exit made a median of +$1,564, and the rule sits at percentile 60, not 95. The money came from being long in a rising market with a sensible exit, not from the entry signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | yes (+$2,729) |\n| C3 ≥ 6/10 | yes (7/10) |\n| C4 ≥ 95 | no (60) |\n| C7 > $10,000 | yes ($12,729) |\n| C6 no sign flip | yes: every variant is positive |\n| trades in the window ≥ 30 | 37 (4 years) |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 4 years [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]] the 25th and 75th percentiles of the monthly results are −$339 and $0 on $10,000. They sit at zero because 21 of the 48 months closed no trade; the average month made +$57 (run run_ee57b7c2). Over any 6 months the middle half of results lies between −$591 and +$1,181.\n\nAt percentile 60 against random entries with the same exits (random median +$1,564), there is no evidence that the MACD cross picks better days to buy than chance.\n\n| metric | value |\n|---|---|\n| expected per month | −$339 … $0 (average month +$57) |\n| 6 months, middle half | −$591 … +$1,181 |\n| evidence of an edge | none in the entry (percentile 60) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 4-year result is +$3,696 before costs and +$2,729 after $967 of costs (run run_ee57b7c2); doubled costs give +$1,762.\n\n- **A market without a long trend:** 2025 and 2026 lost $3,501 together. Crosses above the EMA were followed by short moves, and [[trade:34]] and [[trade:35]] in October 2025 lost $1,279.\n- **A sharp drop after entry:** [[trade:12]] hit its stop three days after entry, −$990, the worst trade.\n- **Faster charts:** on 4h, 1h and 15m the same rules lost money over 12 months: −$1,364, −$2,372 and −$18,275 (A0), as the author warns for 4h.\n- **Markets:** XRP and ADA lost more than $3,500.\n- **A bear market:** with BTC under its 200-day EMA the rule does not trade at all; it made 2 trades in the last 12 months.\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tried |\n| negative markets | 3 of 10 |\n| result before costs, 4 years | +$3,696 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The rule is an honest, simple trend filter, and the author's own figures reproduce exactly. But its entries did no better than random entries with the same exit, its gains all came in the 2023–2024 rise, and it has lost money for the 2 years since. With BTC under its 200-day EMA it would most likely sit in cash for the next months.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is not above $0, three months at the upper quartile of the monthly results of C5 over [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]] ($0: most months had no trade).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the window ending then, the test against chance included.\n\nAt 0.8 entries a month 6 months give about 5 trades, far below 30, and none while BTC stays under its 200-day EMA.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading not above $0 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T00:00Z@60013.02]], so there are no new bars yet.\n\nNo position is open. BTC closed at 60,013.02, under its 200-day EMA at 74,137.50; it last closed above it on 2026-11-04. So no entry can come until a daily close above the EMA. The last trade, [[trade:37]], bought on 2026-09-22 at 86,620.01 and closed on the MACD cross down on 2026-09-30 at 83,663.66, for −$367. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is +$2,729 over the 4 years [[range:2022-11-30T00:00Z..2026-11-29T00:00Z]], about +$57 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | +$57 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "mist-volatility-glow",
+  "title": "MIST · Volatility Glow",
+  "kind": "indicator",
+  "subcategory": "theme",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "author": "ORIGIN",
+  "tvUrl": "https://www.tradingview.com/script/jvKHp7bg-MIST-Volatility-Glow/",
+  "cycleStart": "2026-11-30",
+  "reason": "not tradeable: a chart theme; its levels are plotted on the last bar only, the liquidity-grab candle is a bar colour no alert can watch, and there is no alertcondition or alert()"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 1h, the same Binance spot pair used here. The chart is BTCUSDT 1h over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]].\n\nThe script is a chart theme by the author of \"MATRIX - Volume Rain\" and \"THERMAL - Volume Heat Map\": \"a complete chart theme plus one overlay that turns the chart into a calm, readable instrument panel\". The author says it \"does not generate buy or sell signals\", and none of its outputs is an event an alert can use as a signal (A2). So there is no rule, no trade, and nothing to compare across timeframes or windows.\n\n**Holding time** and **frequency**: none, because the script produces no trades.\n\n| metric | value |\n|---|---|\n| run on | 1h, BTCUSDT (the author's market and timeframe) |\n| expected hold | no trades |\n| expected signals per month | none that an alert can watch |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws a calm theme over the candles:\n\n- **Mist:** a band around an EMA 10 of the bar's midpoint, its width 1.8 to 3.4 × a smoothed ATR(14) depending on where ATR ranks over the lookback, and its colour following how far the close is from the axis (lines 62–91).\n- **Swing levels:** each 3-bar swing high or low draws a hairline until price takes it. A candle that wicks through a swing at least 5 bars old and closes back is a \"liquidity grab\" (lines 98–218).\n- **Previous day, week and month:** highs and lows from `request.security` with `[1]` and `lookahead_on` (lines 219–258).\n- **Last bar:** names for the nearest untaken levels, an expected-move cone (ATR × √bars) and a readout card of volatility, trend, levels, distance from the average and session (lines 259–474).\n\nThe only outputs with a history are the three mist plots. The six level plots are set only inside `if barstate.islast` and shown on the price scale (lines 318–435). The grab candle is a `barcolor` (line 427). There is no `alertcondition` or `alert()`.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| mist axis, top, bottom | 71–91 | plots and fills on every bar | \"how much is the market moving, where is price relative to its average\" |\n| swing hairlines, liquidity grab candle | 98–218, 427 | lines, `barcolor` | \"untaken levels\"; the grab \"painted in the accent colour\" |\n| levels above and below | 318–435 | plots set on the last bar, labels | \"the nearest untaken levels above and below price\" |\n| expected move cone, readout card | 400–474 | lines, linefills, table on the last bar | \"how far price typically travels\" |\n| category | indicator · theme |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None that the author offers as a signal. An alert can watch a plot or an `alertcondition`, and the script has no `alertcondition` or `alert()`:\n\n- **Levels above and below:** the six plots get their value only on the last bar (lines 318–397). A run of the generated Python over the 12 months with warm-up gave each of them a value on 1 of 10,968 bars, the last.\n- **Liquidity grab:** the accent candle marked 915 bars over the 12 months, highs and lows together, but it is a bar colour (line 427). TradingView cannot set an alert on a bar colour, and the script does not say which side was grabbed.\n- **Mist:** the axis, an EMA 10 of the midpoint, has a value on every bar. A trade on a cross of that line would be a moving-average rule of the trader's own; the author calls the band a reading of volatility and stretch, not a signal.\n\nThe script is therefore not tradeable through its alerts. On the last bar [[t:2026-11-29T23:00Z@60013.02]] the mist axis was at 59,758.93, the nearest level above at 61,000.00 and below at 58,237.00.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| levels above / below | set only on `barstate.islast` (lines 327–397) | not possible: na on every closed bar |\n| liquidity grab | `barcolor` (lines 141, 155, 427) | not possible: a bar colour cannot be alerted |\n| mist axis | `ta.ema(hl2, 10)` (line 72) | possible, but not a signal of the script |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories had nothing to compare and was not run.\n\nFrom the code: the names, the cone and the card are deleted and redrawn on the last bar (lines 327–436). On a live bar the cone \"breathes\" with a `varip` counter of updates (lines 314–316, 409). The day, week and month levels use `[1]` with `lookahead_on`, the usual way to get closed periods without the future (lines 220–222). The swings are confirmed 3 bars late (lines 99–100).\n\nA run of the generated Python on BTCUSDT 1h, 10,968 bars (the 12 months with 3 months of warm-up), finished in 23.7 s while other runs shared the machine. The last bar of the chart is [[t:2026-11-29T23:00Z@60013.02]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no alertable signal |\n| delay to final value | none |\n| code findings | lines 327–436: levels, cone and card on the last bar; lines 314–316: `varip` motion on live bars; no alertcondition or alert() |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never. The script has no output an alert can use as a signal, so there is nothing to trade over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] or any other window. With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1h (the author's market and timeframe) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws a volatility band, swing levels and a card; its levels exist on the last bar only, the grab candle is a colour, and there is no `alertcondition` or `alert()`. So there is nothing to test over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]].\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (levels on the last bar, grab as a bar colour) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The script is a way to look at the chart, not a way to trade it. A trade at a grab candle or an untaken level would be a rule of the trader's own that this script does not signal.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a signal, for example an `alertcondition` on a bullish or bearish liquidity grab computed on every bar. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable signal final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the chart ends with bar [[t:2026-11-29T23:00Z@60013.02]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with an alertable signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "ema-bounce-odds-zen",
+  "title": "EMA Bounce Odds [Zen]",
+  "kind": "indicator",
+  "subcategory": "statistics",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "license": "MPL-2.0",
+  "author": "ChartZenFX",
+  "tvUrl": "https://www.tradingview.com/script/OtljBdx2-EMA-Bounce-Odds-Zen/",
+  "cycleStart": "2026-11-30",
+  "reason": "not tradeable: the EMA touches and their bounce odds are labels and a board; only the three EMA lines are plotted, and no alertcondition or alert() exposes a touch"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BITGET:BTCUSDT at 1 hour; the same pair on Binance spot is BTCUSDT, shown here at 1h over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]]. The script marks EMA touches with how often past touches of the same line bounced. The touches and the odds are labels and a board; no output an alert can watch exposes them (A2), so there is no rule to audit, no trade and nothing to compare across timeframes.\n\n**Holding time** and **frequency**: none, because the script produces no alertable signal.\n\n| metric | value |\n|---|---|\n| run on | 1h, BTCUSDT (the author's BITGET:BTCUSDT on Binance spot) |\n| expected hold | no alertable trades |\n| expected signals per month | none that an alert can watch |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script measures how often an EMA holds when price comes back to it:\n\n- **Lines:** EMA 20, 50 and 200 of the close, plotted (lines 59–66).\n- **Touch:** on a closed bar, the low comes within 0.1 ATR(14) of the EMA from above (support) or the high from below (resistance), and the next touch from the same side counts only after a bar has closed 0.5 ATR away (lines 130–202).\n- **Outcome:** with the EMA and the ATR frozen at the touch, a \"bounce\" if price reaches 1 ATR away on its side within 10 bars, a \"cut\" if a bar first closes more than 0.1 ATR through, otherwise \"expired\" (lines 103–129, 131–146).\n- **Odds:** each touch gets a label with the share of bounces among the last 100 decided touches of the same line and side, after at least 20; a readout at each line and a board, \"shown vs happened\", on the last bar (lines 204–266).\n\nEvery touch, outcome and rate is a label or a table cell; the only plots are the three EMAs, and there is no `alertcondition` or `alert()`. The author: \"It is not a forecast for this particular touch. It tells you how this EMA has behaved here recently, measured with fixed rules.\" The script is a frequency count on its own lines, like Largest Trade's Share, so it gets the key `statistics`.\n\nA run of the generated Python on BTCUSDT 1h from 2025-08-30 to [[t:2026-11-29T23:00Z@60013.02]] (10,968 bars, 5.3 s) gave the script's own board. The rates shown at the touches matched what then happened to within a few points, all near 55–60%:\n\n| line, side | checked | shown | bounced | cut on the touch bar |\n|---|---|---|---|---|\n| EMA 20, from above | 248 | 57% | 60% | 73 |\n| EMA 20, from below | 228 | 53% | 56% | 70 |\n| EMA 50, from above | 156 | 60% | 61% | 81 |\n| EMA 50, from below | 152 | 59% | 57% | 66 |\n| EMA 200, from above | 57 | 60% | 58% | 41 |\n| EMA 200, from below | 65 | 59% | 58% | 36 |\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| EMA 1 / 2 / 3 | 64–66 | plots | the lines the touches are measured on |\n| touch marks with the rate, ✓ / ✗ / – | 130–202 | labels | the odds at each touch and its outcome |\n| readouts and board | 204–266 | labels and table, last bar | current rates; shown vs happened |\n| category | indicator · statistics (bounce frequencies of EMA touches) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None that is the script's signal. A TradingView alert on an indicator can only watch its plots, its `alertcondition` calls or its `alert()` calls. The touch, its side and its rate exist only as labels (lines 130–202), and labels cannot be watched. The plots are the three EMAs themselves: an alert \"crossing\" one of them at bar close fires when the close crosses the line, which by the author's rules is a cut, not a touch, and without the touch zone, the re-arm rule or the rate. A trader could watch the labels by eye, but that is not an alert of the script. The script is therefore not tradeable through its alerts. On the last bar [[t:2026-11-29T23:00Z@60013.02]] the board is drawn anew.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| touch from above / below with its rate | lines 130–202, drawn as a label at the touch bar's close | not possible: no plot, alertcondition or alert() |\n| EMA 20 / 50 / 200 | plots of lines 64–66 | possible as a line crossing, which is a cut, not the script's touch |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories had nothing to compare and was not run. From the code: touches are judged on closed bars only (line 217), the rate is written once at the touch bar's close and only the outcome mark is added later; the readouts and the board exist only on the last bar (lines 225, 250). There is no `request.security`, `varip` or `timenow`. The last bar of the chart is [[t:2026-11-29T23:00Z@60013.02]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no alertable signal |\n| delay to final value | none |\n| code findings | line 217: closed bars only; lines 225, 250: readouts and board on the last bar |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never as an alert. With no trades there is no basis for money figures over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1h (the author's BITGET:BTCUSDT on Binance spot) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script counts how often its EMAs held and draws the count at each touch, but it exposes no touch an alert can watch. Its own board on BTCUSDT 1h puts every line and side near 55–60% bounces with a target of 1 ATR against a close 0.1 ATR through.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (labels and a board) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The odds are honest and the author says they are not a forecast; without an alert there is no trade to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version that exposes a touch as a plot, an `alertcondition` or an `alert()`; that version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable signal final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the chart ends with bar [[t:2026-11-29T23:00Z@60013.02]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with an alertable signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

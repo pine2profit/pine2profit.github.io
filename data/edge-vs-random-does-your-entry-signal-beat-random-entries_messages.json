@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "edge-vs-random-does-your-entry-signal-beat-random-entries",
+  "title": "Edge vs Random: Does Your Entry Signal Beat Random Entries?",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "NO",
+  "main": -4484,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -611,
+   -51
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "license": "MPL-2.0",
+  "author": "SignalCheckerHQ",
+  "tvUrl": "https://www.tradingview.com/script/0X6DIdf6-Edge-vs-Random-Does-Your-Entry-Signal-Beat-Random-Entries/",
+  "cycleStart": "2026-11-30",
+  "percentile": 16,
+  "reason": "12 months −$4,484 on 102 trades: RSI 14 crossing back above 30, held 10 hours, lost $1,835 before costs and $2,650 in costs; 1/10 markets positive; percentile 16"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on COINBASE:BTCUSD at 1 hour; the same coin on Binance spot is BTCUSDT, and every number below is computed there at **1h**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] the rule made 102 trades, so the evaluation window is the last 12 months (run run_1d1a0d49). On 1h the whole history is 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]] (C1, run run_aa7f5f63); the chart shows all of it, so the trades of the 12 months are [[trade:89]] to [[trade:190]].\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** Every trade lasts 10 bars, the author's default \"Hold each trade for N bars\": 10 hours on 1h. Hold is **hours**. A trade of typical length: [[trade:190]].\n\n**Frequency.** 8.5 entries a month over the last 12 months. The busiest months had 12 (2026-06, 2026-11) and the quietest 5 (2026-04, 2026-08).\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$8,818 (324 trades) | 27 | 10 bars · 2.5 h |\n| 1h (author) | −$4,484 | 8.5 | 10 bars · 10 h |\n| 4h | +$719 (19 trades) | 1.6 | 10 bars · 40 h |\n| 1D | −$340 (2 trades) | 0.17 | 10 bars · 10 days |\n\n| metric | value |\n|---|---|\n| run on | 1h, BTCUSDT (author: COINBASE:BTCUSD) |\n| evaluation window | the last 12 months: 102 closed trades, none open |\n| expected hold | 10 h, fixed → hours |\n| expected signals per month | 8.5 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script asks whether an entry signal beats random entries. It does what this audit's C4 does, inside TradingView:\n\n- **Entry rule:** one of RSI crossing back over a level (default: RSI 14 above 30, long), a moving average crossover, a breakout of the last N bars, or a plot of another indicator crossing a threshold (lines 6–21, 43–54).\n- **Trade:** every signal is scored as a trade that enters at the next bar's open and exits at the close 10 bars later, minus 0.1% per side (lines 22–25, 64–67).\n- **Random sets:** on the last bar, over the last 3,000 closed bars, it draws 500 random sets with as many entries as the signal had, with Park–Miller random numbers from a fixed seed, and counts the share of sets the signal beat (lines 74–124).\n- **Table:** the signal's average trade and win rate, the typical random set, the middle 90%, every bar as an entry, buy & hold, and a verdict: \"Beat 95%+ of random sets\" down to worse than random (lines 126–164).\n\nThe author's own example: \"RSI 14 crossing back above 30 gave 48 signals in 3,000 bars ... The signal beat 29% of random sets: no better than random entries.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Signal | 56–58 | `plotshape`, `alertcondition` on confirmed bars | \"entry signal\" of the chosen rule |\n| table | 74–164 | table on the last bar | \"the share of random sets your signal beat\" |\n| category | indicator · oscillator (RSI entry by default) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The `alertcondition` \"Signal\" is `sig and barstate.isconfirmed` (line 58), so it is final at the bar's close. With the defaults it fires when RSI(14) crosses back above 30. The author's trade exits at the close 10 bars after the entry; a trader holds 10 bars and sells at the next open, which is the same price up to the gap between a close and the next open.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] on 1h \"Signal\" fired 150 times; the rule entered on 102 of them, the rest came while a trade was open.\n\nExample, [[trade:150]]:\n\n- **Signal:** on the bar of [[t:2026-07-06T14:00Z@62052]] RSI(14) rose from 28.87 to 36.20, back above 30, and the bar closed at 62,052.00.\n- **Result:** the trade opened at the next open, 62,052.00, and after 10 bars closed at 64,203.99 on 2026-07-07 at 01:00, for +$320, the best trade of the 12 months.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: Signal | `ta.crossover(ta.rsi(close, 14), 30)` on a confirmed bar (lines 43, 49–53, 58) | \"Signal\", Once Per Bar Close |\n| exit | 10 bars after the entry (line 22) | a time exit: sell at the next open after the 10th bar |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1h, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 15,345 trade comparisons, 0 differences (run run_0f6f21b4).\n\nThe Signal events were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 15,346 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-03T07:00Z@77663.1]] holds the same signals and trades as the full run.\n\nIn the code the signal is an RSI cross on the chart's own closed bars, with `barstate.isconfirmed`. The table is computed on the last bar from closed trades only and skips the live bar (lines 75–78).\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 1h close |\n| code findings | none: closed bars only; the random sets are computed on the last bar |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1h \"Signal\" fired 150 times in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]]. The rule entered on 102 of them (run run_1d1a0d49). The others came while a trade was still open, since the rule holds at most one. Over the whole history, 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]], the rule made 190 trades. All are closed.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1h (author: COINBASE:BTCUSD 1h) |\n| signals per month | 12.5 Signal alerts, 8.5 entries |\n| last 12 months | 102 closed trades |\n| whole history | 190 closed trades, 2 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** the author's own trade. Go long on \"Signal\" with the default entry rule, RSI(14) crossing back above 30, at the next bar's open, and close 10 bars later, the default \"Hold each trade for N bars\", at the next bar's open.\n\nThe script is built to test any entry rule. The audit takes its default, the one the author uses in the description, and tries the other two built-in rules in C6.\n\n**Long only:** the account is a spot account, and Long is the default direction.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders appended. Its trades are the markers on the chart, for example [[trade:150]].\n\n| metric | value |\n|---|---|\n| rule | long on Signal (RSI 14 back above 30); out after 10 bars |\n| entry | Signal on a closed bar → next bar's open |\n| exit | 10 bars after the entry → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill. The script's own default fee is 0.1% per side.\n\nOver the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] costs came to −$2,650 on 102 trades (run run_1d1a0d49). Before costs the rule already lost $1,835. The median trade moved 0.70% in 10 hours, about $70, so $26 is more than a third of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$2,650 (102 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. All 102 entries of the 12 months were $10,000 (run run_1d1a0d49). The rule has no stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 1h the whole history is 2 years, [[range:2024-11-30T00:00Z..2026-11-29T23:00Z]], on BTCUSDT 1h. Over it the rule closed 190 trades for −$4,169 after costs (run run_aa7f5f63); before costs it made $772.\n\n- **Best trade:** [[trade:12]], 2025-01-20 02:00 → 12:00, entry 100,692.82, exit 108,239.19, +$722.\n- **Worst trade:** [[trade:109]], 2026-02-05 09:00 → 19:00, entry 71,054.99, exit 66,347.01, −$688.\n\nThe maximum drawdown on closed trades was $6,071. Buy & hold over the same 2 years lost $3,842 (97,460.00 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | −$4,169 |\n| trades | 190 |\n| average trade | −$22 |\n| winners | 41.1% |\n| max drawdown | $6,071 |\n| period | 2024-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "Over the window [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] the rule closed 102 trades for −$4,484 after costs (run run_1d1a0d49). The parameters are the script's defaults; nothing was fitted on these bars.\n\n35 of the 102 trades won, and the median trade lost $34. Buying an RSI bounce in a market that fell 34% over the year lost $1,835 before costs, and the $26 round trip on a 10-hour trade added $2,650. The first trade of the window, [[trade:89]], made +$9.\n\n| metric | value |\n|---|---|\n| net $ | −$4,484 |\n| trades | 102 |\n| average trade | −$44 |\n| winners | 34.3% |\n| max drawdown | $4,578 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1h with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] of C2, with 3 months of warm-up (run run_d90ac0e9).\n\n1 of the 10 markets is positive after costs: DOT, +$3,664. The other nine lose, from $946 (DOGE) to $4,849 (ETH).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$4,849 | 97 |\n| SOLUSDT | −$2,120 | 99 |\n| BNBUSDT | −$4,266 | 101 |\n| XRPUSDT | −$2,429 | 111 |\n| ADAUSDT | −$1,150 | 107 |\n| DOGEUSDT | −$946 | 99 |\n| AVAXUSDT | −$2,459 | 98 |\n| LINKUSDT | −$1,439 | 83 |\n| LTCUSDT | −$3,573 | 85 |\n| DOTUSDT | +$3,664 | 101 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] (run run_73b4b168), the same test the script runs inside TradingView:\n\n- **Entries:** on flat bars, with probability p = 102 / 7,740 flat bars = 0.0132 per bar.\n- **Exit:** the same as the rule's: 10 bars after the entry.\n- **Trades:** 102.3 per random run on average, against the rule's 102.\n\nThe rule's −$4,484 is above 157 of the 1,000 random runs: percentile 16. The random median is −$2,985, and the middle 90% of random runs lies between −$5,305 and −$694; 19 of the 1,000 runs are positive. The author's own reading of the same signal on Coinbase BTCUSD 1h was \"no better than random entries\". Buy & hold on $10,000 over the same 12 months lost $3,391.\n\n| metric | value |\n|---|---|\n| rule | −$4,484 |\n| random median | −$2,985 |\n| rule percentile | 16 |\n| buy & hold | −$3,391 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 12 months 11 months were losing and 1 positive, 2026-07 with +$321; months are counted by exit date (run run_1d1a0d49).\n\nThe worst month was 2026-02, −$1,012 [[range:2026-02-01T00:00Z..2026-02-28T23:00Z]], as BTC fell from 78,000 to 63,000: 11 trades, among them [[trade:109]], −$688, bought on an RSI bounce on 2026-02-05 and sold 10 hours and 6.6% lower.\n\nThe cumulative result peaked at +$49 on 2026-01-08 and fell for the 325 days after. The longest losing streak was 10 trades. None of the seven six-month spans was positive.\n\n| metric | value |\n|---|---|\n| losing months | 11 of 12 |\n| worst month | 2026-02 −$1,012 |\n| losing streak | 10 trades |\n| longest drawdown | 325 days (still running) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 1h over [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] under changed conditions, with the number of trades in brackets (run run_ee6cc288). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the RSI length, the RSI level and the holding time were moved by −30% and +30% (lengths rounded to whole bars), one at a time and all together. The other two built-in entry rules were also tried with their defaults.\n- **2-bar delay:** recomputed from the fills of run run_1d1a0d49, with the order size fixed at the signal bar's close. The same formula without the shift gives −$4,484.46, PyneCore's figure to the cent.\n\nNo variant turns the result positive. The least bad is RSI level 21, −$1,341 on only 28 trades; the moving average crossover loses $8,224.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$4,484 (102) | — |\n| costs ×2 | −$7,134 (102) | yes |\n| RSI length 14 → 10 | −$2,953 (156) | yes |\n| RSI length 14 → 18 | −$3,141 (67) | yes |\n| RSI level 30 → 21 | −$1,341 (28) | yes |\n| RSI level 30 → 39 | −$4,952 (205) | yes |\n| hold 10 bars → 7 | −$4,391 (117) | yes |\n| hold 10 bars → 13 | −$4,569 (93) | yes |\n| entry rule: EMA 9 / 21 crossover | −$8,224 (175) | yes |\n| entry rule: breakout of the last 20 bars | −$5,047 (185) | yes |\n| all inputs −30% | −$3,407 (77) | yes |\n| all inputs +30% | −$2,523 (138) | yes |\n| 2-bar execution delay | −$4,645 (102) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$5,516** (−$4,484 on closed trades, run run_1d1a0d49). No position is open.\n\n| metric | value |\n|---|---|\n| account | $5,516 |\n| change | −$4,484 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not with its default signal. Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] buying RSI(14) back above 30 and selling 10 hours later lost $4,484 on BTCUSDT 1h, and $1,835 of that before costs. Nine of the ten other markets lose, no variant turns it positive, and against random entries with the same holding time it sits at percentile 16. The script's purpose is the test itself, and on this signal it gives the same answer.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$4,484) |\n| C3 ≥ 6/10 | 1/10 |\n| C4 ≥ 95 | 16 |\n| C7 > $10,000 | no ($5,516) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in 12m ≥ 30 | 102 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] the middle of the distribution runs from −$611 to −$51 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$403 (run run_1d1a0d49).\n\nAt percentile 16 against random entries with the same 10-bar hold (random median −$2,985), the RSI bounce shows no edge over entering at random.\n\n| metric | value |\n|---|---|\n| expected per month | −$611 … −$51 |\n| evidence of an edge | none (percentile 16) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$1,835 before costs and −$4,484 after $2,650 of costs (run run_1d1a0d49); doubled costs give −$7,134.\n\n- **Falling markets:** an RSI bounce inside a downtrend is often followed by more selling. February 2026 lost $1,012.\n- **Costs on short trades:** a 10-hour trade moves about 0.7%; $26 a round trip takes more than a third of it.\n- **Other timeframes:** 15m lost $8,818 on 324 trades; 4h made +$719 on 19 trades, fewer than 30 (A0).\n- **Markets:** nine of the ten other markets lose; ETH and BNB more than $4,000.\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tried |\n| negative markets | 9 of 10 |\n| result before costs, 12m | −$1,835 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The script is a good idea: it tests a signal against random entries with the same hold and fees, as this audit does. Its default signal fails that test on BTCUSDT 1h, before costs as well as after. Another signal would need its own test.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below −$153, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] (−$51).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below −$153 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:00Z@60013.02]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:190]], bought on 2026-11-29 at 12:00 at 59,092.23 after RSI rose from 28.28 to 45.02, and closed 10 bars later at 22:00 at 59,505.85, for +$44. On the last bar RSI(14) is 54.78. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$4,484 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]], about −$374 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$374 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

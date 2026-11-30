@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "m-alpha-liquidation-levels-where-traders-get-forced-out",
+  "title": "M-Alpha-Liquidation Levels: where traders get forced out",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "MAlphaCore",
+  "tvUrl": "https://www.tradingview.com/script/gabJ3RJp-M-Alpha-Liquidation-Levels-where-traders-get-forced-out/",
+  "cycleStart": "2026-11-30",
+  "reason": "not tradeable: estimated liquidation levels drawn as lines with a table on the last bar; no plot, alertcondition or alert()"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P at 30 minutes, a perpetual contract; the chart here is the same coin on Binance spot, BTCUSDT 30m, over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]]. The script draws estimated liquidation prices as lines and sums them in a table. It has no output an alert can watch (A2), so there is no rule to audit, no trade and nothing to compare across timeframes.\n\n**Holding time** and **frequency**: none, because the script produces no alertable signal.\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| expected hold | no alertable trades |\n| expected signals per month | none that an alert can watch |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script estimates where traders who opened leveraged positions would be liquidated:\n\n- **New positions:** the bar's rise in open interest, in USD, from `BINANCE:<coin>USDT.P_OI` through `request.security`; without that symbol, the bar's volume × close. A closed bar whose amount exceeds 2 × its 100-bar average counts as a bar where positions were opened (lines 38–45).\n- **Levels:** from that bar's typical price, the liquidation price of longs below and shorts above at 10x, 25x, 50x and 100x with a 0.5% maintenance margin, as lines extended to the right; the bar's amount is split evenly across them (lines 57–93). A level is deleted once price trades through it, and at most 400 stay (lines 70–76, 92).\n- **Clusters and table:** on the last bar, the levels within 25% of price are summed in 0.5% price steps; the biggest cluster above and below is marked with a label and shown in a table with its distance and amount (lines 95–164).\n\nThere is no `plot`, `alertcondition` or `alert()`. The author: \"This is an estimate. Nobody outside the exchange knows the real entries, sides and leverage of other traders\", and \"The script gives no trading signals.\"\n\nThe data source of this audit has no open-interest series, so in a run of the generated Python the `request.security` call returns nothing (`ignore_invalid_symbol`) and the script takes its own volume fallback; the author's chart on TradingView reads open interest instead, and its figures differ. On BTCUSDT 30m from 2025-08-30 to [[t:2026-11-29T23:30Z@60013.02]] (21,936 bars, 9.5 s) 1,761 bars of the 12 months counted as new positions, 400 levels were active at the end, and the table read: biggest cluster above 65,011.36 (+8.33%), shorts ~$135.66M; below 53,787.19 (−10.37%), longs ~$112.3M.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| liquidation levels | 78–93 | lines, extended right | where longs (below) and shorts (above) would be forced out |\n| biggest cluster above / below | 145–148 | labels, last bar | \"magnets for fast moves\" |\n| table | 150–164 | table, last bar | clusters, amounts, active levels |\n| category | indicator · structure (liquidation levels) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert on an indicator can only watch its plots, its `alertcondition` calls or its `alert()` calls, and this script has none of them: its levels are lines and its clusters are a label and a table, redrawn on the last bar. A trader could put a price alert by hand at a cluster the table shows, but the cluster moves as levels are added and removed, so that is a level of the trader's own choosing, not a signal of the script. The script is therefore not tradeable through its alerts. On the last bar [[t:2026-11-29T23:30Z@60013.02]] the table is drawn anew.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| new positions | `amount > normal * trigMult` on a closed bar (line 45), not plotted | not possible from this script |\n| a level traded through | `low <= p` or `high >= p` (lines 70–76), the line is deleted | not possible |\n| biggest cluster above / below | label and table on the last bar (lines 103–164) | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories had nothing to compare and was not run. From the code: a level is placed only on a confirmed bar (line 45) and never moves, but it is deleted once price trades through it, and the clusters and table exist only on the last bar (line 103), so what the chart shows depends on where it ends. `request.security` asks for open interest on the chart's own timeframe without `lookahead`. The last bar of the chart is [[t:2026-11-29T23:30Z@60013.02]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no alertable signal |\n| delay to final value | none |\n| code findings | line 45: confirmed bars; lines 70–76: levels deleted when traded through; line 103: clusters on the last bar only |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never as an alert. With no trades there is no basis for money figures over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m (the author's BTCUSDT.P on Binance spot) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws an estimate of where leveraged traders would be liquidated and exposes nothing an alert can watch. The author says as much: it \"gives no trading signals\".\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (lines, labels and a table) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. It is a map of guesses about other traders' leverage, honestly labelled as one, not a signal to trade.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version that exposes a signal as a plot, an `alertcondition` or an `alert()`; that version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable signal final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the chart ends with bar [[t:2026-11-29T23:30Z@60013.02]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with an alertable signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

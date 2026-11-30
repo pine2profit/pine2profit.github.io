@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "ichimoku-cloud-strategy-metzjosh2",
+  "title": "Ichimoku Cloud - Strategy",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "UNKNOWN",
+  "main": 12956,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "Metzjosh2",
+  "tvUrl": "https://www.tradingview.com/script/azp8WmQy-Ichimoku-Cloud-Strategy/",
+  "cycleStart": "2026-11-30",
+  "percentile": 65,
+  "reason": "10 trades in 5 years on BTCUSDT 1D, +$12,956, nearly all from one trade (+$11,724, 2023-10 → 2024-06); 8/10 markets positive; percentile 65 against random entries with the same exit; far from 30 trades"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1D; the same coin on Binance spot is BTCUSDT, and every number below is computed there on **1D**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] the rule made 2 trades; 2 years gave 4, 3 years 7, 4 years 9, so the evaluation window grew to the longest allowed, 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]]: 10 trades (run run_2f623ef5). With fewer than 30 trades in 5 years the verdict is UNKNOWN (D1). The 5 years are also the whole history.\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 53 days, and 80% close within 161 days; 1 of the 10 closed within a week. Hold is **weeks to months**. A trade of typical length: [[trade:10]].\n\n**Frequency.** 10 entries in 60 months, at most one a month.\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$7,820 (256 trades) | 21 | 39.5 bars · 9.875 h |\n| 1h | −$4,978 (71 trades) | 5.9 | 33 bars · 1.4 days |\n| 4h | +$621 (13 trades) | 1.1 | 68 bars · 11.3 days |\n| 1D (author) | −$1,522 (2 trades) | 0.2 | 53 bars · 53 days |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (author: CRYPTO:BTCUSD) |\n| evaluation window | the last 5 years: 10 closed trades, none open (2 in the last 12 months) |\n| expected hold | 53 days median, 161 days p80 → weeks to months |\n| expected signals per month | 0.2 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a long-only Ichimoku Cloud with a two-close confirmation; the author calls it \"either fully invested or in cash\":\n\n- **Cloud:** each line is the midpoint of the highest high and lowest low over its length: Conversion 18, Base 52, Leading Span B 104, displacement 26, the same calculation as TradingView's built-in Ichimoku (lines 61–62, 90–98). Classic 9 / 26 / 52 / 26 can be set in the inputs (lines 11–15).\n- **State:** BUY after two consecutive confirmed closes above the cloud top while in cash; SELL after two consecutive closes below the cloud bottom while long. Inside the cloud, or after one close beyond it, nothing changes (lines 120–139).\n- **Tables:** the current state and this year's results, and a performance table of the testing period against buy & hold, with fills at the signal bar's close on crypto (lines 146–440).\n\nTwo `alertcondition`s, \"Ichimoku BUY\" and \"Ichimoku SELL\" (lines 143–144). The author: \"Signals use confirmed closes only and do not repaint.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Ichimoku BUY / SELL | 130–144 | `alertcondition`, `plotshape` | go long / exit to cash |\n| cloud, lines | 100–113 | plots, fill | the built-in Ichimoku picture |\n| signal and performance tables | 360–440 | tables on the last bar | state, YTD, testing period against buy & hold |\n| category | indicator · trend |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The state changes only `if barstate.isconfirmed` (line 130), so \"Ichimoku BUY\" and \"Ichimoku SELL\" are final at the daily close. The author: \"Labels and alerts always stay on the signal bar (the second confirming close).\" The script's own table fills a crypto signal at that close; a trader acting on the alert buys at the next day's open, which is what this audit does.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] BUY fired 10 times and SELL 11 times; the first SELL closed a state from before the window.\n\nExample, [[trade:3]]:\n\n- **Entry:** on 2023-10-16 and [[t:2023-10-17T00:00Z@28395.91]] BTC closed at 28,500.78 and 28,395.91, both above the cloud top at 28,302.10, and BUY fired. The trade opened at the next open, 28,395.91.\n- **Exit:** BTC rose past 70,000. On 2024-06-24 and [[t:2024-06-25T00:00Z@61806.01]] it closed at 60,293.30 and 61,806.01, both below the cloud bottom at 62,149.00, and SELL fired. The trade closed at the next open, 61,806.01, for +$11,724.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: BUY | two closes above `max(Span A, Span B)` 25 bars back, in cash (lines 121, 131–135) | \"Ichimoku BUY\", Once Per Bar Close |\n| exit: SELL | two closes below `min(Span A, Span B)`, long (lines 122, 136–139) | \"Ichimoku SELL\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1D, each cut at a different bar of the 5 years. Its trades up to each cut were compared with the full run: 1,106 trade comparisons, 0 differences (run run_1d761515).\n\nThe BUY and SELL events were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 2,101 signal comparisons, 0 differences. For example, the history cut at [[t:2025-09-17T00:00Z@116448]] holds the same signals and trades as the full run.\n\nIn the code the cloud the price is compared with is the one plotted 25 bars earlier, built from past highs and lows (lines 96–98), and the state changes on confirmed bars only (line 130). The testing-period presets read `timenow` (lines 88–92, 149), which moves only the tables, not the signals. There is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the daily close |\n| code findings | line 130: confirmed bars only; lines 88–92, 149: `timenow` in the tables only |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D BUY fired 10 times in the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], and each was an entry (run run_2f623ef5). 2 came in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]]. All 10 trades are closed.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D (author: CRYPTO:BTCUSD 1D) |\n| signals per month | 0.2 BUY |\n| last 12 months | 2 closed trades |\n| whole history | 10 closed trades, 5 years (= the evaluation window) |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** the author's own: go long on \"Ichimoku BUY\" at the next day's open and exit to cash on \"Ichimoku SELL\" at the next day's open, \"either fully invested or in cash\". The inputs are the script's defaults.\n\n**Long only:** the strategy is long only already.\n\n**Edited copy:** none. With fewer than 30 trades in 5 years, the method asks for a copy with an entry and an exit where the author's words put them; the author's words name exactly BUY and SELL, which the rule already trades, so the copy would add nothing.\n\nThe rule is the author's code with the declaration changed to `strategy()` and two orders appended. Its trades are the markers on the chart, for example [[trade:3]].\n\n| metric | value |\n|---|---|\n| rule | long on Ichimoku BUY, exit on Ichimoku SELL |\n| entry | BUY on a closed day → next day's open |\n| exit | SELL on a closed day → next day's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] costs came to −$277 on 10 trades (run run_2f623ef5). Before costs the rule made $13,233. The median trade moved 14.2%, so $26 hardly matters.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$277 (10 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule has no stop: the exit is two closes below the cloud, a level that moves every day, so the variant that risks $100 per trade does not apply. All 10 entries were $10,000 (run run_2f623ef5).\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 5 years, so the whole history is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], on BTCUSDT 1D. Over it the rule closed 10 trades for +$12,956 after costs (run run_2f623ef5); before costs it made $13,233.\n\n- **Best trade:** [[trade:3]], 2023-10-18 → 2024-06-26, entry 28,395.91, exit 61,806.01, +$11,724.\n- **Worst trade:** [[trade:1]], 2022-03-29 → 2022-04-13, entry 47,122.21, exit 40,074.95, −$1,520.\n\nThe maximum drawdown on closed trades was $2,570. Buy & hold over the same 5 years made $387 (57,776.25 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | +$12,956 |\n| trades | 10 |\n| average trade | +$1,296 |\n| winners | 40.0% |\n| max drawdown | $2,570 |\n| period | 2021-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]]: 10 trades, +$12,956 (run run_2f623ef5). The parameters are the script's defaults; nothing was fitted on these bars.\n\nOne trade made the result: [[trade:3]] held BTC from 28,396 to 61,806 for 8 months, +$11,724. With [[trade:6]] and [[trade:2]], the three winners made $17,556; the other 7 trades lost $4,600, from −$577 to −$1,520 each. In the last 12 months the rule made 2 trades, [[trade:9]] and [[trade:10]], both losers, −$1,522, while buy & hold lost $3,391.\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | +$12,956 | −$1,522 |\n| trades | 10 | 2 |\n| average trade | +$1,296 | −$761 |\n| winners | 40.0% | 0% |\n| max drawdown | $2,570 | $1,522 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1D with the same rule code and the same costs, over the same 5 years as the window [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] of C2, with daily data from 2020 for the cloud (run run_7585656c).\n\n8 of the 10 markets are positive after costs. The results range from −$8,172 (LTC) to +$38,116 (SOL).\n\n| market | net $ 5y | trades |\n|---|---|---|\n| ETHUSDT | +$2,547 | 10 |\n| SOLUSDT | +$38,116 | 14 |\n| BNBUSDT | +$10,386 | 10 |\n| XRPUSDT | +$16,408 | 14 |\n| ADAUSDT | +$6,500 | 9 |\n| DOGEUSDT | +$10,595 | 10 |\n| AVAXUSDT | +$10,320 | 9 |\n| LINKUSDT | +$7,557 | 15 |\n| LTCUSDT | −$8,172 | 17 |\n| DOTUSDT | −$6,749 | 11 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] (run run_87169f62):\n\n- **Entries:** on flat days, with probability p = 10 / 881 flat days = 0.0114 per day.\n- **Exit:** the same as the rule's: \"Ichimoku SELL\", the second close below the cloud.\n- **Trades:** 7.1 per random run on average, against the rule's 10.\n\nThe rule's +$12,956 is above 648 of the 1,000 random runs: percentile 65. The random median is +$10,684, and the middle 90% of random runs lies between −$1,205 and +$20,476; 932 of the 1,000 runs are positive: with the cloud exit, almost any entry held through the 2023–2024 rise. BUY did a little better than the median random run, far from the 95th percentile. Buy & hold on $10,000 over the same 5 years made $387.\n\n| metric | value |\n|---|---|\n| rule | +$12,956 |\n| random median | +$10,684 |\n| rule percentile | 65 |\n| buy & hold | +$387 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 60 months 4 were positive, 5 losing and 51 without a closed trade (run run_2f623ef5). The rule holds for months and waits for months.\n\nThe worst month was 2024-08, −$2,185: [[trade:4]] and [[trade:5]], two BUYs in a row that turned into SELLs within weeks. The best, 2024-06, made +$11,724 with [[trade:3]]. The longest losing streak was 3 trades. 24 of the 55 six-month spans were positive. The cumulative result peaked at +$15,526 on 2025-09-27 and has lost $2,570 since, on 3 losing trades.\n\n| metric | value |\n|---|---|\n| losing months | 5 of 60 (51 without a trade) |\n| worst month | 2024-08 −$2,185 |\n| losing streak | 3 trades |\n| longest drawdown | 627 days, mostly without a trade (2021-11-30 → 2023-08-19) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 1D over [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] under changed conditions, with the number of trades in brackets (run run_eef98ffe). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the four numeric inputs were moved by −30% and +30% (rounded to whole bars), one at a time and together, and the author's classic 9 / 26 / 52 / 26 was tried.\n- **2-bar delay:** recomputed from the fills of run run_2f623ef5, with the order size fixed at the signal day's close. The same formula without the shift gives +$12,955.89, PyneCore's figure to the cent.\n\nNo variant turns the result negative.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$12,956 (10) | — |\n| costs ×2 | +$12,679 (10) | yes |\n| Conversion 18 → 13 | +$14,211 (9) | yes |\n| Conversion 18 → 23 | +$13,434 (10) | yes |\n| Base 52 → 36 | +$12,956 (10) | yes |\n| Base 52 → 68 | +$13,465 (10) | yes |\n| Leading Span B 104 → 73 | +$16,127 (11) | yes |\n| Leading Span B 104 → 135 | +$12,024 (8) | yes |\n| Displacement 26 → 18 | +$10,958 (13) | yes |\n| Displacement 26 → 34 | +$13,011 (9) | yes |\n| classic 9 / 26 / 52 / 26 (the author's option) | +$12,655 (14) | yes |\n| all inputs −30% | +$14,609 (13) | yes |\n| all inputs +30% | +$13,700 (7) | yes |\n| 2-bar execution delay | +$11,549 (10) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] and executed at the next day's open with $26 of costs per trade, a $10,000 account would now hold **$22,956** (+$12,956 on 10 closed trades, run run_2f623ef5). No position is open.\n\n| metric | value |\n|---|---|\n| account | $22,956 |\n| change | +$12,956 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** Over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] the rule made $12,956 on BTCUSDT 1D, but it made only 10 trades, far from the 30 a verdict needs, and one of them made almost all of it. Against random entries with the same exit it sits at percentile 65; 8 of the 10 other markets are positive.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | yes (+$12,956) |\n| C3 ≥ 6/10 | 8/10 |\n| C4 ≥ 95 | 65 |\n| C7 > $10,000 | yes ($22,956) |\n| C6 no sign flip | yes (positive in every variant) |\n| trades in 5 years ≥ 30 | 10 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] the middle of the distribution is $0 to $0: 51 of the 60 months had no closed trade (run run_2f623ef5). The 10 trades averaged +$1,296, and the median trade lost $700.\n\nAt percentile 65 against random entries with the same exit (random median +$10,684), the evidence that BUY picks better days than chance is not enough, on 10 trades.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | not enough (percentile 65, 10 trades) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is +$13,233 before costs and +$12,956 after (run run_2f623ef5).\n\n- **No long trend:** without a run like 2023–2024, a BUY after two closes above the cloud often meets a SELL within weeks: 7 of the 10 trades lost, $4,600 together.\n- **The last 12 months:** 2 BUYs, in May and August 2026, both closed lower, −$1,522.\n- **Faster charts:** 15m −$7,820 on 256 trades and 1h −$4,978 on 71; 4h +$621 on 13 (12 months, A0).\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tried |\n| negative markets | 2 of 10 |\n| result before costs, 5 years | +$13,233 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The cloud rule caught one big trend in 5 years and lost on most other entries. Ten trades cannot tell a trend-follower with an edge from one that was simply long at the right time, and BTC is under the cloud now, so six months may bring no trade at all.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window; at 10 trades in 5 years that will not happen soon. The forward test records each new BUY and its exit.\n\n**Becomes NO:** the checks of D1, recomputed on the 5 years ending at a later iteration, fail other than on the trade count and the percentile: the net turns negative, fewer than 6 of the 10 markets are positive, or a C6 variant flips the sign.\n\n**Becomes YES:** at least 30 trades in the 5-year window and all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | D1 checks fail on net, markets or C6 |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T00:00Z@60013.02]], so there are no new bars yet.\n\nNo position is open. The last BUY fired on 2026-08-21 and opened [[trade:10]], which closed on SELL on 2026-11-12 at 74,015.20, −$577. On the last bar BTC, at 60,013.02, is below the cloud, which spans 74,835.33 to 80,749.51; a BUY needs two closes above 80,749.51 or whatever the cloud top is then. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is +$12,956 over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], from 10 trades. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | +$216 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The verdict is UNKNOWN; the weekly follow-up records any new BUY.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

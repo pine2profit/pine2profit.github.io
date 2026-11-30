@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "sumi-e-ink-wash-landscape-chart-theme",
+  "title": "Sumi-e: Ink Wash Landscape Chart Theme",
+  "kind": "indicator",
+  "subcategory": "theme",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-29",
+  "market": "BTCUSDT",
+  "timeframe": "4h",
+  "author": "rovakk",
+  "tvUrl": "https://www.tradingview.com/script/VsaGK9hZ-Sumi-e-Ink-Wash-Landscape-Chart-Theme/",
+  "cycleStart": "2026-11-29",
+  "reason": "not tradeable: a chart theme; its plots are decorative mountains and an EMA brush stroke, with no alertcondition or alert()"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BYBIT:BTCUSDT.P, 4h, a perpetual contract; the same coin on Binance spot is BTCUSDT, so the chart here is BTCUSDT 4h over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T20:00Z]].\n\nThe script paints the chart as an ink-wash landscape. None of its outputs is an event an alert can use as a signal (A2), so there is no rule, no trade and nothing to compare across timeframes or windows. The author says so too: \"The script does not generate signals and is not trading advice.\"\n\n**Holding time** and **frequency**: none, because the script produces no trades.\n\n| metric | value |\n|---|---|\n| run on | 4h, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| expected hold | no trades |\n| expected signals per month | none that an alert can watch |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a chart theme by the author of \"Arcade\" and \"Magma\":\n\n- **Mountains:** three ranges behind the price, built from a 60-bar high, the 200-bar range and sine waves of `bar_index` with a pseudo-random jitter (lines 11–37). The author: \"The mountains are decoration scaled from price range, not levels.\"\n- **Brush stroke:** a band around the 21-bar EMA whose width follows relative volume, with a fainter \"dry brush\" edge below (lines 41–48).\n- **Sun and seal:** a label on the last bar placed by the visible window, and a table cell in the corner (lines 51–60).\n\nIts ten `plot` calls are those mountain edges, the stroke's top and bottom and the dry-brush edge. There is no `alertcondition` or `alert()`. None of the listed groups fits a visual theme, so its category is the key `theme`, as for \"Arcade\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| brush stroke: EMA(21) ± volume-weighted width | 41–48 | line / colour | trend and conviction read by eye |\n| three mountain ranges with mist | 24–38 | line / colour | decoration, \"not levels\" |\n| sun, seal | 51–60 | label / table | decoration |\n| category | indicator · theme |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert can watch the script's plots, but they are lines, not events: the mountain edges are decoration made from sine waves of the bar number, and the stroke is a band around the 21-bar EMA. A cross of the stroke would be a rule of the trader's own about an EMA, not a signal of this script. There is no `alertcondition` or `alert()`.\n\nThe author's own reading leaves the trade to the trader: \"a thick stroke moving steeply is a move backed by volume, a thin flat stroke is a market at rest\". That names neither an entry nor an exit. The script is therefore not tradeable through alerts. For example, on the last bar [[t:2026-11-28T20:00Z@59373.3]] the plotted lines run from 59,814.35 to 94,562.00, above the close of 59,373.34, and none of them marks an event.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| brush stroke | `core ± weight` (lines 41–48) | possible on the lines, but no event or direction is defined |\n| mountains | sine waves of `bar_index` (lines 15–27) | decoration |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories had nothing to compare and was not run.\n\nFrom the code: the stroke and the mountains use closed bars, but the mountains also depend on `bar_index` through sine waves and a pseudo-random term (lines 11–16, 25–27), so they are not market levels at all. The sun is placed by the visible window of the chart (lines 52–55). There is no `request.security`, `varip` or `timenow`.\n\nA run of the generated Python on BTCUSDT 4h, 2,742 bars (the 12 months with 3 months of warm-up), finished in 0.9 s and returned the ten line plots. The last bar of the chart is [[t:2026-11-28T20:00Z@59373.3]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no alertable signal |\n| delay to final value | none |\n| code findings | lines 15–27: decoration from `bar_index`; lines 41–48: EMA band; no alertcondition or alert() |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never. The script has no output an alert can use as a signal, so there is nothing to trade over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T20:00Z]] or any other window. With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 4h (the author's BTCUSDT.P on Binance spot) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws a landscape and an EMA brush stroke, with no event, `alertcondition` or `alert()`, so there is nothing to test over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T20:00Z]].\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (decorative lines; no event) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The script is a way to look at the chart, not a way to trade it. Any trade built on the brush stroke would rest on the trader's own reading, which the audit cannot measure from this script.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a signal, for example an alert when the stroke turns up while it is thick. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable signal final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-29 and the chart ends with bar [[t:2026-11-28T20:00Z@59373.3]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with an alertable signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  }
+ ]
+}

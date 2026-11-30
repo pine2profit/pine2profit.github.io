@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "beauchamp-btc-cycle-low-scenarios",
+  "title": "Beauchamp BTC Cycle-Low Scenarios",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "UNKNOWN",
+  "main": 5876,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "TB202587",
+  "tvUrl": "https://www.tradingview.com/script/wVZ6U4Ex-Beauchamp-BTC-Cycle-Low-Scenarios/",
+  "cycleStart": "2026-11-30",
+  "percentile": 53,
+  "reason": "3 trades in 5 years on BTCUSDT 1D (+$5,876, all at the target) plus 1 open, far from 30; the levels are the author's of 28 Nov 2026, so the 2024 trades fall on lines nobody had drawn; percentile 53 against random entries with the same exits"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BLOFIN:BTCUSDT.P at 1D, a perpetual contract, and says the alerts are for daily closes (\"use the daily chart for the daily-close rules\", line 274). The same coin on Binance spot is BTCUSDT, and every number below is computed there on **1D**.\n\nIn the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] the rule closed no trade and opened one, so the evaluation window grew to the longest allowed, 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]]: 3 closed trades and 1 open (run run_40886cc5). With fewer than 30 trades in 5 years the verdict is UNKNOWN (D1). The 5 years are also the whole history.\n\n**Holding time.** The three trades lasted 5, 15 and 69 days.\n\n**Frequency.** 4 entries in 60 months: 2024-02, 2024-07, 2024-08 and 2026-11.\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | $0 (1 open) | 0.08 | — |\n| 1h | $0 (1 open) | 0.08 | — |\n| 4h | $0 (1 open) | 0.08 | — |\n| 1D (author) | $0 (1 open) | 0.08 | — |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| evaluation window | the last 5 years: 3 closed trades + 1 open |\n| expected hold | days to weeks |\n| expected signals per month | 0.07 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is the author's personal thesis for the next Bitcoin cycle low, drawn as two scenario paths from 28 Nov 2026 onward: \"This is my personal theory and my own technical analysis ... It is not a forecast and not financial advice.\"\n\n- **Levels:** every level is an input whose default is the author's BloFin price of 28 Nov 2026 (lines 36–59): Low 1 at 55,200 (the 21 Nov low), the neckline at 62,180, the switch at 52,000, the first target zone 67,800–69,040 (the 2021 high), and per scenario the Low 2 zone, the retest zone and the extended target. The dates are fixed (lines 112–172).\n- **Drawing:** paths, zones and labels are drawn once on the last bar (line 112), and an optional text panel holds the reasoning and the rules (lines 174–271).\n- **Alerts:** ten `alertcondition`s on closes and wicks through those levels (lines 274–295), for example \"S1: reclaim of Low 1\" (\"swept Low 1 and closed back above it. Possible Scenario 1 Low 2\") and \"Switch: close below the switch level\" (\"Scenario 1 is void\").\n\nThere is no `plot` and no `request.security`.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| S1: reclaim of Low 1 / S2: close back above the close zone | 291, 294 | `alertcondition` | \"Possible Low 2\" |\n| shared and switch alerts | 286–289, 295 | `alertcondition` | scenario rules: void, switch, extended target |\n| scenario paths, zones, labels | 112–172 | drawings on the last bar | the two sketches |\n| theory panel | 174–271 | table | the reasoning |\n| category | indicator · structure |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "\"S1: reclaim of Low 1\" is `low < 55,200 and close > 55,200`, or a close crossing above 55,200 within 5 bars of a low under it (line 291). It reads the bar's own close, so on Once Per Bar Close it fires at the daily close and does not change afterwards. \"Switch: close below the switch level\" is a close crossing under 52,000 (lines 280, 288).\n\nThe levels are fixed numbers from 28 Nov 2026. A backtest over earlier years fires these alerts whenever price happened to be at those numbers, on lines nobody had drawn then. The past trades below show what the alerts would have done, not what the author foresaw.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], \"S1: reclaim of Low 1\" fired 7 times; the rule entered on 4 of them.\n\nExample, [[trade:1]]:\n\n- **Signal:** on [[t:2024-02-27T00:00Z@57037.34]] the day opened at 54,476.48, under Low 1, and closed at 57,037.34, above it; the lowest low of the last 5 days was 50,521.00.\n- **Result:** the trade opened at the next open, 57,037.35, and the target of 67,800 filled on 2024-03-04, for +$1,858.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: S1 reclaim of Low 1 | `sweepBar or (xOverLow and low5 < low21)` (lines 275–284, 291) | \"S1: reclaim of Low 1\", Once Per Bar Close, daily chart |\n| target | the first target zone, bottom 67,800 (line 41) | a limit order |\n| exit: Scenario 1 void | `ta.crossunder(close, 52,000)` (lines 280, 288) | \"Switch: close below the switch level\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1D, each cut at a different bar of the 5 years. Its trades up to each cut were compared with the full run: 719 trade comparisons, 0 differences (run run_f8b461c3).\n\nThe entry and exit alerts were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 1,479 signal comparisons, 0 differences. For example, the history cut at [[t:2025-08-27T00:00Z@111262]] holds the same signals and trades as the full run.\n\nIn the code the alerts read only the bar's own close and low and the lows of the last 5 bars (lines 275–284). The drawings are made once, on the last bar (line 112). The bigger issue is not repainting but the levels themselves: they were chosen after the 21 Nov 2026 low.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the daily close |\n| code findings | lines 36–59: levels fixed at the author's 28 Nov 2026 prices; line 112: drawings on the last bar |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D \"S1: reclaim of Low 1\" fired 7 times in the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]]: six times in 2024 and once on 21 Nov 2026, the author's Low 1 itself, where Binance's low, 55,130, dipped under BloFin's 55,200. The rule entered 4 times (run run_40886cc5): 3 trades closed, and one is open since 2026-11-22.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D (the author's BLOFIN:BTCUSDT.P 1D) |\n| signals per month | 0.12 reclaims, 0.07 entries |\n| last 12 months | 0 closed trades, 1 open |\n| whole history | 3 closed trades + 1 open, 5 years (= the evaluation window) |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** the author's own words, in the order the scenarios run. Go long on \"S1: reclaim of Low 1\", which the author calls \"Possible Scenario 1 Low 2\" (line 291); Low 2 is where both scenarios turn up (lines 5–7). Take profit at the shared first target, \"the 2021 ATH area\" (line 9), with a limit at the bottom of its zone, 67,800. Exit at the next open after \"Daily close below 52,000: Scenario 1 void\" (lines 255, 288). Every order quotes these lines in a comment.\n\n**Long only:** the account is a spot account.\n\n**Not used:** \"S2: close back above the close zone\" fired once in 5 years (2024-02-14), and the other alerts are voids, switches and targets.\n\n| metric | value |\n|---|---|\n| rule | long on S1 reclaim of Low 1; limit at 67,800; out on a close below 52,000 |\n| entry | the alert on a daily close → next day's open |\n| exit | limit 67,800, or the switch alert → next day's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] costs came to −$86 on 3 trades (run run_40886cc5). Before costs the rule made $5,962. Each trade moved 19% to 21%, so $26 hardly matters.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$86 (3 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule's only stop is a daily close below 52,000, a level, not a distance, and none of the three trades reached it, so the variant that risks $100 per trade was not computed. All 4 entries were $10,000 (run run_40886cc5).\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not computed: the stop is a fixed level |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 5 years, so the whole history is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], on BTCUSDT 1D. Over it the rule closed 3 trades for +$5,876 after costs (run run_40886cc5); before costs it made $5,962.\n\n- **[[trade:1]]:** 2024-02-28 → 2024-03-04, entry 57,037.35, exit 67,800.00, +$1,858.\n- **[[trade:2]]:** 2024-07-06 → 2024-07-21, entry 56,628.79, exit 67,800.00, +$1,944.\n- **[[trade:3]]:** 2024-08-07 → 2024-10-15, entry 56,022.00, exit 67,800.00, +$2,074.\n\nNo trade lost, so there was no drawdown on closed trades. Buy & hold over the same 5 years made $387 (57,776.25 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | +$5,876 |\n| trades | 3 (+1 open) |\n| average trade | +$1,959 |\n| winners | 100% |\n| max drawdown | $0 |\n| period | 2021-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]]: 3 trades, +$5,876 (run run_40886cc5). The parameters are the author's default levels; nothing was fitted here. But the levels themselves were set on 28 Nov 2026, with the whole 2024 chart in view, so trades on them in 2024 are not a test of the author's foresight.\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | +$5,876 | $0 |\n| trades | 3 | 0 (1 open) |\n| average trade | +$1,959 | — |\n| winners | 100% | — |\n| max drawdown | $0 | $0 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1D with the same rule code over the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] (run run_a9a18479). The levels are Bitcoin prices, from 48,300 to 78,300, and no other coin of the list trades anywhere near them, so none of the ten made a trade.\n\n| market | net $ 5y | trades |\n|---|---|---|\n| ETHUSDT | $0 | 0 |\n| SOLUSDT | $0 | 0 |\n| BNBUSDT | $0 | 0 |\n| XRPUSDT | $0 | 0 |\n| ADAUSDT | $0 | 0 |\n| DOGEUSDT | $0 | 0 |\n| AVAXUSDT | $0 | 0 |\n| LINKUSDT | $0 | 0 |\n| LTCUSDT | $0 | 0 |\n| DOTUSDT | $0 | 0 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] (run run_290145ef):\n\n- **Entries:** on flat days, with probability p = 4 / 1,724 flat days = 0.0023 per day.\n- **Exit:** the same as the rule's: a limit at 67,800 and a close below 52,000.\n- **Trades:** 3.2 per random run on average, against the rule's 3.\n\nThe rule's +$5,876 is above 529 of the 1,000 random runs: percentile 53. The random median is +$4,628, and 936 of the 1,000 runs are positive: with a target at 67,800, any entry below it in these 5 years tended to reach it. The reclaim of Low 1 did about as well as a random day.\n\n| metric | value |\n|---|---|\n| rule | +$5,876 |\n| random median | +$4,628 |\n| rule percentile | 53 |\n| buy & hold | +$387 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 60 months 3 were positive and 57 had no closed trade; none lost (run run_40886cc5). The rule spent most of the 5 years without a position: the first entry came on 2024-02-28, 27 months into the window. The third trade, [[trade:3]], waited 69 days for its target. A sample of three gives no idea of a losing streak.\n\n| metric | value |\n|---|---|\n| losing months | 0 of 60 (57 without a trade) |\n| worst month | none lost |\n| losing streak | 0 trades |\n| longest drawdown | none on closed trades |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 1D over [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] under changed conditions, with the number of trades in brackets (run run_fa165f07). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the three levels the rule uses were moved by −30% and +30%, one at a time and together. Moved levels are no longer the author's thesis, so the table only shows how much the result hangs on these exact numbers.\n- **2-bar delay:** recomputed from the fills of run run_40886cc5, with the order size fixed at the signal day's close.\n\nAll three levels +30% turn the result negative: −$2,532 on 6 trades. The sign also depends on a sample of 3.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$5,876 (3) | — |\n| costs ×2 | +$5,790 (3) | yes |\n| Low 1 55,200 → 38,640 | +$3,316 (1) | yes |\n| Low 1 55,200 → 71,760 | +$180 (10) | yes |\n| switch level 52,000 → 36,400 | +$5,876 (3) | yes |\n| switch level 52,000 → 67,600 | +$4,018 (2) | yes |\n| target zone bottom 67,800 → 47,460 | +$1,264 (7) | yes |\n| target zone bottom 67,800 → 88,140 | +$5,420 (1) | yes |\n| all three levels −30% | +$5,146 (4) | yes |\n| all three levels +30% | −$2,532 (6) | no |\n| 2-bar execution delay | +$4,818 (3) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] and executed at the next day's open with $26 of costs per trade, a $10,000 account would now hold **$15,876** (+$5,876 on 3 closed trades, run run_40886cc5). One position is open and is not counted (E1).\n\n| metric | value |\n|---|---|\n| account | $15,876 |\n| change | +$5,876 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** The rule made 3 trades in 5 years on BTCUSDT 1D, all winners, but 30 are needed for any verdict, and the levels were drawn after the fact. Against random entries with the same exits it sits at percentile 53, and no other market reaches the levels.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | yes (+$5,876) |\n| C3 ≥ 6/10 | 0/10 (no trades) |\n| C4 ≥ 95 | 53 |\n| C7 > $10,000 | yes ($15,876) |\n| C6 no sign flip | no (all levels +30%: −$2,532) |\n| trades in 5 years ≥ 30 | 3 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] the middle of the distribution is $0 to $0: 57 of the 60 months had no closed trade (run run_40886cc5). The three trades made about $1,960 each.\n\nAt percentile 53 against random entries with the same exits (random median +$4,628), the reclaim of Low 1 shows no edge over a random day.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | none (percentile 53, 3 trades) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "It is not known to work. The 5-year result is +$5,962 before costs and +$5,876 after (run run_40886cc5).\n\n- **Levels:** the result hangs on the exact numbers; all three levels +30% give −$2,532 (C6).\n- **Hindsight:** the levels come from the November 2026 chart, so the 2024 trades are not evidence for the next cycle.\n- **Markets:** the levels are Bitcoin prices; no other market can use them.\n\n| metric | value |\n|---|---|\n| flips the sign | all three levels +30% |\n| negative markets | — (no trades) |\n| result before costs, 5 years | +$5,962 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. It is one trader's sketch of a single coming low, with fixed levels and fixed dates. Its alerts can execute the sketch, but three past trades on lines drawn afterwards say nothing about the next one.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window. At the backtest pace of 4 entries in 5 years that will not happen, so the forward test follows the one open trade, [[trade:4]]: it ends at 67,800 or on a daily close below 52,000.\n\n**Becomes NO:** the open trade or any later one closes on a daily close below 52,000, the author's \"Scenario 1 void\".\n\n**Stays UNKNOWN:** the trade reaches 67,800. One more winner does not make 30 trades.\n\n| metric | value |\n|---|---|\n| condition for NO | a trade of the rule closes below 52,000 |\n| condition for YES | not reachable at this pace (30 trades needed) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T00:00Z@60013.02]], so there are no new bars yet.\n\nOne position is open: [[trade:4]]. On 21 Nov 2026 the day dipped to 55,130, under Low 1, and closed at 60,215.77, above it; the rule bought at the next open, 60,215.78. At the last close, 60,013.02, it stands at −$60 including costs. It waits for 67,800 or a close below 52,000. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes: [[trade:4]], −$60 at the last close |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is +$5,876 over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], from 3 trades. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | +$98 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The verdict is UNKNOWN; the weekly follow-up checks the open trade against 67,800 and 52,000.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

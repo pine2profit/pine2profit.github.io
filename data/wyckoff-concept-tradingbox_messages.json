@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "wyckoff-concept-tradingbox",
+  "title": "Wyckoff Concept - TradingBox",
+  "kind": "indicator",
+  "subcategory": "signals",
+  "verdict": "NO",
+  "main": -2142,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -219,
+   -40
+  ],
+  "iterations": 1,
+  "updated": "2026-11-29",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "license": "MPL-2.0",
+  "author": "Trading_Box",
+  "tvUrl": "https://www.tradingview.com/script/Lxrnoc5Z-Wyckoff-Concept-TradingBox/",
+  "cycleStart": "2026-11-29",
+  "percentile": 3,
+  "reason": "12 months −$2,142 on 32 trades, −$1,312 before costs; 22 of 32 stopped before TP1; 1/10 markets positive; percentile 3: random entries with the same stop and targets do better"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P, 1h, a perpetual contract; the same coin on Binance spot is BTCUSDT, and every number below is computed there on **1h**. In the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] the rule made 32 trades, so the evaluation window is the last 12 months (run run_ca18edcc).\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 3 bars (3 h), and 80% close within 13 bars (13 h). 91% close within a day and all within a week. Hold is **hours**. A trade of typical length: [[trade:44]].\n\n**Frequency.** 2.7 entries a month over the last 12 months. The busiest month had 6 (2026-06) and the quietest 1 (2026-01, 2026-03, 2026-04).\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$2,823 | 7.4 | 3 bars · 45 min |\n| 1h (author) | −$2,142 | 2.7 | 3 bars · 3 h |\n| 4h | −$419 (5 trades) | 0.4 | 2 bars · 8 h |\n| 1D | −$452 (2 trades) | 0.2 | 2.5 bars · 2.5 days |\n\n| metric | value |\n|---|---|\n| run on | 1h, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| evaluation window | the last 12 months: 32 closed trades, none open |\n| expected hold | 3 h median, 13 h p80 → hours |\n| expected signals per month | 2.7 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script follows Wyckoff accumulation and distribution schematics event by event, from price and volume only (lines 60–199):\n\n- **Climax (SC / BC):** a new 50-bar low or high against the 50 EMA, on a candle of at least 1.2 ATR and volume of at least 1.8× its 20-bar average.\n- **AR and ST:** the first 3-bar swing at least 1.5 ATR from the climax sets the range; a return to the climax quarter on lower volume is the secondary test.\n- **Spring / UTAD:** price trades beyond the climax and closes back inside the range.\n- **SOS / LPS:** a wide candle closes beyond the AR; at least 2 bars later price pulls back to the old range edge and closes back in the breakout direction.\n- **Trades:** a Spring or an LPS opens a long with a stop beyond the spring or LPS candle plus 0.2 ATR, TP1 at the opposite range edge (Spring) or half the range height beyond it (LPS), and TP2 at the full height. Half closes at TP1, the stop moves to break-even, the rest goes to TP2 (lines 224–335). The script tracks these trades itself and opens no new one while one is running.\n- **Picture:** range boxes with their phase A–E, event labels and a dashboard with the statistics (lines 337–376).\n\nIt emits `alertcondition`s \"Wyckoff BUY (Spring / LPS)\", \"Wyckoff SELL (UTAD / LPSY)\", \"Spring\" and \"UTAD\" (lines 378–381), and one `alert()` per signal with entry, SL, TP1 and TP2 (line 325).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Wyckoff BUY (Spring / LPS) | 284–325, 378 | event at bar close, with SL / TP1 / TP2 | \"entry at the close of the spring candle\" / \"entry after the breakout and pullback\" |\n| Wyckoff SELL (UTAD / LPSY) | 298–325, 379 | event at bar close | the mirror for shorts |\n| stop, TP1, TP2, break-even | 245–282 | levels | the author's trade plan |\n| range box, phase, dashboard | 60–199, 337–376 | drawings, table | the schematic and its statistics |\n| category | indicator · signals |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The engine runs only on confirmed bars (`if barstate.isconfirmed`, line 214), so \"Wyckoff BUY\" is final at the bar's close, and an alert on it set to Once Per Bar Close fires then. The `alert()` message carries the stop and both targets, so the levels are known when the alert arrives. Through an alert the entry is the next bar's open, not the close of the signal candle as the author's own statistics assume.\n\nOver the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] on 1h the BUY alert fired 32 times: 19 springs and 13 LPS.\n\nExample:\n\n- **Entry:** on [[t:2026-01-12T15:00Z@91665]] an LPS closed at 91,665.00 after a breakout of the range 89,311 – 91,469. The alert gave SL 90,605.51, TP1 92,548.00 and TP2 93,627.00. [[trade:24]] opened at the next open, 91,664.99.\n- **Exit:** half reached TP1 at 92,548.00 on 2026-01-13 at 09:00, the stop of the rest moved to the entry, and the rest reached TP2 at 93,627.00 at 16:00, for +$129, the best trade of the year.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: Wyckoff BUY | `buySig` (lines 291–310) | \"Wyckoff BUY (Spring / LPS)\", Once Per Bar Close, or \"Any alert() function call\" for the levels |\n| exit: SL, TP1, TP2 | `tSL`, `tT1`, `tT2` (lines 277–282) | orders placed at the levels of the alert |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1h, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run, part by part: 7,528 comparisons, 0 differences (run run_7b55f657). Closed parts were compared with their exit bar and size; a position still open at the cut was compared by its entry, because its TP1 and TP2 halves are only split when TP1 fills.\n\nThe BUY event was exported through a `plot` line added to a scratch copy of the rule and compared on all 200 cuts: 4,561 signal comparisons, 0 differences. For example, the history cut at [[t:2026-08-29T05:00Z@77632.5]] holds the same signals and trades as the full run.\n\nIn the code, the swings are `ta.pivothigh` / `ta.pivotlow` with 3 bars on each side (lines 56–57), so an AR or a test is known 3 bars after it forms, and the engine runs only on confirmed bars (line 214). The dashboard is drawn on the last bar only (line 359). There is no `request.security`, `varip` or `timenow`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars at the close; swings 3 bars after they form |\n| code findings | lines 56–57: 3-bar pivots; line 214: confirmed bars only |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1h the BUY alert fired 32 times in the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]]: 19 springs and 13 LPS. Every one became a trade, because the script itself opens no new signal while its own trade is running (run run_ca18edcc). That is 2.7 entries a month; all 32 trades are closed. Over the whole history of 2 years [[range:2024-11-29T00:00Z..2026-11-28T23:00Z]] the rule closed 52 trades.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1h (the author's BINANCE:BTCUSDT.P 1h) |\n| signals per month | 2.7 BUY alerts, 2.7 entries |\n| last 12 months | 32 closed trades |\n| whole history | 52 closed trades, 2 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** the author's own plan. Go long on \"Wyckoff BUY\" at the next bar's open, with the alert's stop, half the position closed at TP1 and the rest at TP2; after TP1 the stop of the rest moves to the entry. The author describes exactly this: \"Stop: beyond the spring or LPS candle plus a small ATR buffer. It moves to break-even after TP1\", and counts the result \"half closed at TP1, half at TP2\".\n\n**Long only:** the account is a spot account, so the SELL alerts (UTAD / LPSY) are not traded. They still block BUY signals while the script's own short is running, as in the author's code.\n\n**Alternative (not computed):** \"LPS only\", which the author calls the confirmed entry.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders appended. Its trades are the markers on the chart, for example [[trade:24]].\n\n| metric | value |\n|---|---|\n| rule | long on Wyckoff BUY; SL, TP1 half, TP2 rest, break-even after TP1 |\n| entry | `buySig` on a closed bar → next bar's open |\n| exit | stop / limit orders at the alert's SL, TP1, TP2 |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on the exits at $10,000 notional; the two halves pay $6.50 each. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] costs came to −$830 on 32 trades (run run_ca18edcc). Before costs the rule already lost $1,312, so the costs deepen the loss but do not cause it. The median trade moved 0.77% before costs, about $77, so $26 is about a third of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$830 (32 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. Over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] all 32 entries were $10,000 (run run_ca18edcc).\n\nThe rule has a stop, so a variant that risks $100 per trade was also run: size = $100 / (signal close − stop). Its stops are tight, so the size ranged from $5,272 to $81,489, median $13,718, often more than the $10,000 account. It lost −$2,938 on 32 trades (run run_5f470d49).\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | −$2,938, size $5,272 – $81,489 |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 1h the whole history is 2 years, [[range:2024-11-29T00:00Z..2026-11-28T23:00Z]], on BTCUSDT 1h. Over it the rule closed 52 trades for −$2,920 after costs (run run_bcf0adf4); before costs it lost $1,571.\n\n- **Best trade:** [[trade:2]], 2025-01-02 01:00 → 2025-01-03 18:00, entry 95,128.59, exit 97,645.04 on average, +$238.\n- **Worst trade:** [[trade:1]], 2024-12-19 19:00, entry 98,932.72, both halves stopped on the entry bar at 96,658.41, −$256.\n\nThe cumulative result never rose above zero, so the maximum drawdown on closed trades, $2,920, is the whole loss. Buy & hold over the same 2 years lost $3,792 (95,643.99 → 59,373.34).\n\n| metric | value |\n|---|---|\n| net $ | −$2,920 |\n| trades | 52 |\n| average trade | −$56 |\n| winners | 25.0% |\n| max drawdown | $2,920 |\n| period | 2024-11-29 → 2026-11-29 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "Over the window [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] the rule closed 32 trades for −$2,142 after costs (run run_ca18edcc). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe first trade of the window was [[trade:21]], 2025-12-24 15:00 → 2025-12-25 23:00, a spring at 86,994.70: half reached TP1 at 88,372.35 and the rest came back to the entry, +$53. Of the 32 trades, 22 were stopped before TP1, 8 reached TP1 and lost the rest at the entry or the stop, and 2 reached TP2. Only 7 trades won, and the median trade lost $76: the average loss, $104, is larger than the average win, $66.\n\n| metric | value |\n|---|---|\n| net $ | −$2,142 |\n| trades | 32 |\n| average trade | −$67 |\n| winners | 21.9% |\n| max drawdown | $2,291 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1h with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] of C2, with 3 months of warm-up (run run_52d6a115).\n\n1 of the 10 markets is positive after costs: SOL +$451. The other nine lose, from $664 (DOGE) to $2,873 (ETH).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$2,873 | 23 |\n| SOLUSDT | +$451 | 19 |\n| BNBUSDT | −$1,016 | 25 |\n| XRPUSDT | −$1,928 | 28 |\n| ADAUSDT | −$1,768 | 27 |\n| DOGEUSDT | −$664 | 34 |\n| AVAXUSDT | −$1,826 | 31 |\n| LINKUSDT | −$1,526 | 31 |\n| LTCUSDT | −$1,067 | 16 |\n| DOTUSDT | −$1,520 | 27 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] (run run_a01d8b54):\n\n- **Entries:** on flat bars, with probability p = 32 / 8,471 flat bars = 0.0038 per bar.\n- **Exit:** a random bar has no Wyckoff range, so the stop and targets are put at the rule's median distances from the signal close in ATR(14): stop 1.06, TP1 2.3, TP2 4.81, with the same half at TP1 and break-even after it.\n- **Trades:** 30.4 per random run on average, against the rule's 32.\n\nThe rule's −$2,142 is above 29 of the 1,000 random runs: percentile 3. The random median is −$950, and the middle 90% of random runs lies between −$1,994 and $61; 59 of the 1,000 runs are positive. Random entries with the same stop and targets lost less: the Wyckoff BUY picked worse moments than chance. Buy & hold on $10,000 over the same 12 months lost $3,468.\n\n| metric | value |\n|---|---|\n| rule | −$2,142 |\n| random median | −$950 |\n| rule percentile | 3 |\n| buy & hold | −$3,468 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the last 12 months 10 of 12 months were losing and 2 positive; months are counted by exit date (run run_ca18edcc).\n\nThe worst month was 2026-02, −$704 [[range:2026-02-01T00:00Z..2026-02-28T23:00Z]], during the fall from 79,000 to 60,000: springs kept appearing and were stopped, as [[trade:25]] was within 3 hours. 2026-06 lost $545. The best month, 2026-01, made +$129, all of it [[trade:24]].\n\nThe longest losing streak was 9 trades. The cumulative result peaked at +$149 on 2026-01-13 and stayed below that peak for the remaining 319 days of the window. None of the seven six-month spans was positive.\n\n| metric | value |\n|---|---|\n| losing months | 10 of 12 |\n| worst month | 2026-02 −$704 |\n| losing streak | 9 trades |\n| longest drawdown | 319 days |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 1h over [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] under changed conditions, with the number of trades in brackets (run run_bbe730a5).\n\n- **Inputs:** the six numeric inputs of the climax, the range and the stop buffer were shifted by −30% and by +30%, one at a time and all together. The signal mode and the colours were left as they are.\n- **2-bar delay:** recomputed from the fills of run run_ca18edcc, part by part, with the order size fixed at the signal bar's close. The same formula without the shift gives −$2,142.27, PyneCore's figure to the cent.\n\nNo variant turns the result positive; the smallest loss, $1,678, comes with a climax lookback of 65 bars and 27 trades.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$2,142 (32) | — |\n| costs ×2 | −$2,973 (32) | yes |\n| Climax lookback 50 → 35 | −$2,552 (36) | yes |\n| Climax lookback 50 → 65 | −$1,678 (27) | yes |\n| Climax volume 1.8 → 1.26 | −$2,207 (34) | yes |\n| Climax volume 1.8 → 2.34 | −$1,800 (28) | yes |\n| Min range height 1.5 → 1.05 ATR | −$2,142 (32) | yes |\n| Min range height 1.5 → 1.95 ATR | −$2,142 (32) | yes |\n| Max range length 250 → 175 | −$2,142 (32) | yes |\n| Max range length 250 → 325 | −$2,142 (32) | yes |\n| Breakdown tolerance 0.5 → 0.35 ATR | −$2,009 (32) | yes |\n| Breakdown tolerance 0.5 → 0.65 ATR | −$2,142 (32) | yes |\n| Stop buffer 0.2 → 0.14 ATR | −$2,037 (32) | yes |\n| Stop buffer 0.2 → 0.26 ATR | −$2,247 (32) | yes |\n| all inputs −30% | −$2,463 (40) | yes |\n| all inputs +30% | −$1,764 (25) | yes |\n| 2-bar execution delay | −$2,299 (32) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$7,858** (−$2,142 on closed trades, run run_ca18edcc). No position is open.\n\n| metric | value |\n|---|---|\n| account | $7,858 |\n| change | −$2,142 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] the rule lost $2,142 of $10,000 on BTCUSDT 1h and lost before costs too. Only 1 of the 10 other markets is positive, and it did worse than 971 of 1,000 runs that enter at random with the same stop and targets: percentile 3.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$2,142) |\n| C3 ≥ 6/10 | 1/10 |\n| C4 ≥ 95 | 3 |\n| C7 > $10,000 | no ($7,858) |\n| C6 no sign flip | yes (negative in every variant) |\n| trades in 12m ≥ 30 | 32 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] the middle of the distribution runs from −$219 to −$40 per month on $10,000: even the upper quartile is a loss. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$102 (run run_ca18edcc). Nine of the ten markets of C3 agree in sign.\n\nAt percentile 3 against random entries with the same stop and targets (random median −$950), the Wyckoff BUY did worse than a random bar with the same exits: no edge, rather the opposite.\n\n| metric | value |\n|---|---|\n| expected per month | −$219 … −$40 |\n| evidence of an edge | none; worse than random (percentile 3) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is negative before costs, −$1,312 (run run_ca18edcc). The $830 of costs add to that, and doubled costs give −$2,973.\n\n- **Tight stops:** the stop sits about 1 ATR below the signal close, and 22 of the 32 trades hit it before TP1. On 1h an ATR is a few hours of noise.\n- **Falling markets:** in February 2026 [[range:2026-02-01T00:00Z..2026-02-28T23:00Z]] springs kept forming on the way down and each one was stopped.\n- **Timeframes:** every other timeframe loses too: 15m −$2,823 on 89 trades; 4h and 1D give 5 and 2 trades, too few to judge (A0).\n- **Markets:** nine of the ten other markets lose.\n\n| metric | value |\n|---|---|\n| flips the sign | nothing — negative in all variants |\n| negative markets | 9 of 10 |\n| result before costs, 12m | −$1,312 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The schematic detection is careful and the trade plan is the author's own, but on BTCUSDT 1h the stop beyond the spring is hit about two times in three before the first target. The rule lost $2,142 of $10,000 in 12 months, in 10 of 12 months, and lost on nine of ten other markets.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$0. The upper quartile of the monthly results of C5 over [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]] is −$40, a loss, so three months at that pace would still lose; any loss after 3 months keeps the verdict.\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-29) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\nThe backtest pace of 2.7 entries a month gives about 16 trades in 6 months, about half the 30 required.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading at or below $0 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-29) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-29 and the history ends with bar [[t:2026-11-28T23:00Z@59373.34]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:52]], a spring bought on 2026-11-14 at 03:00 at 67,682.01, was stopped on its first bar at 66,795.34 for −$157. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-29: 0 trades, $0. The main number C7 is −$2,142 over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:00Z]], about −$179 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$179 |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 91 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 91 |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  }
+ ]
+}

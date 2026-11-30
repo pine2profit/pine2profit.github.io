@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "adr",
+  "title": "ADR",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "NO",
+  "main": -24909,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -2665,
+   -1651
+  ],
+  "iterations": 1,
+  "updated": "2026-11-29",
+  "market": "BTCUSDT",
+  "timeframe": "1m",
+  "author": "TombradyXbt",
+  "tvUrl": "https://www.tradingview.com/script/hD8syeta-ADR/",
+  "cycleStart": "2026-11-29",
+  "percentile": 2,
+  "reason": "12 months −$24,909 on 821 one-minute trades: $21,341 of costs on a median move of 0.26%, and −$3,568 before costs; 0/10 markets positive; percentile 2"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P, 1 minute, a perpetual contract, and recommends \"Timeframe: 1 minute\". The same coin on Binance spot is BTCUSDT, and every number below is computed there on **1m**. In the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]] the rule made 821 trades, so the evaluation window is the last 12 months (run run_acebcaa9); on a timeframe under 1 hour the whole history is the same 12 months.\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 20 bars (20 minutes), and 80% close within 72 minutes. Every trade closed within a day. Hold is **minutes**. A trade of typical length: [[trade:807]].\n\n**Frequency.** 68 entries a month over the last 12 months. The busiest month had 85 (2026-03) and the quietest 45 (2026-08).\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 1m (author) | −$24,909 | 68.4 | 20 bars · 20 min |\n| 5m | −$8,464 | 24.1 | 6 bars · 30 min |\n| 15m | −$3,225 | 8.6 | 2 bars · 30 min |\n| 1h | −$654 (14 trades) | 1.2 | 1 bar · 1 h |\n\n| metric | value |\n|---|---|\n| run on | 1m, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| evaluation window | the last 12 months: 821 closed trades + 1 open |\n| expected hold | 20 min median, 72 min p80 → minutes |\n| expected signals per month | 68 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "\"Axum ADR V7 — Auction Delta Reversal\" is an order-flow reversal model on the daily VWAP:\n\n- **Volume delta:** each 1-minute bar's volume, signed up or down, from TradingView's `ta` library, `requestUpAndDownVolume(\"1\")` (lines 4, 60–70), and its daily sum, the CVD.\n- **Daily VWAP bands:** `ta.vwap(hlc3)` reset each day, with ±1 and ±2 SD bands (lines 87–101).\n- **Primary delta:** inside the session (00:00–16:00 Pacific), a bar with volume above the 95th percentile and |delta| above the 90th percentile of the last 50 bars, selling below −1 or −2 SD (lines 78–85, 134–148).\n- **Secondary delta:** a lower low below the band whose selling delta is at most 0.9× the primary one, a divergence (lines 300–333).\n- **LONG:** at least 2 bars of buying delta within 5 bars after the latest low, a close back above the band, a green bar closing above the previous close, with the target still above (lines 335–388). It fixes the invalidation at the auction low and the target at −1 SD (2 SD setup) or the VWAP (1 SD setup). SHORT is the mirror.\n\nThe signals are `label`s and seven `alertcondition`s: \"Long 1 SD\", \"Long 2 SD\", \"LONG\", their short mirrors and \"All Reversals\" (lines 586–621). The author: \"ADR is intended for discretionary trading, not blind signal execution. Its profitability has not been established.\"\n\n**A port.** The generated Python imports the `ta` library, version 8, which this project does not have: TradingView publishes only its current source, v14. The run fails with \"No module named 'lib.TradingView'\". So the audit uses `content/adr__v6.pine`, the author's source with that one call replaced by the same computation inside the script: with the default lower timeframe \"1\" on a 1-minute chart the library reads the chart's own bars and signs each bar's volume by close against open, then against the previous close (`docs/pynecore_vs_pine.md`, section 3).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| LONG / SHORT (and per band) | 352–388, 469–505, 586–621 | event at bar close, with target and invalidation | \"capitalize on failed aggression\" |\n| primary / secondary delta | 134–148, 300–333, 517–528 | histogram colours | the exhaustion that comes first |\n| daily VWAP ±1 / ±2 SD, CVD | 72–101, 532–568 | plots | the bands the reversal reclaims |\n| category | indicator · volume |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "LONG is set only inside `if barstate.isconfirmed` (line 185), so the alertcondition \"LONG\" set to Once Per Bar Close fires at the close of the 1-minute bar and does not change afterwards. The same bar fixes the target and the invalidation, which the script can plot (lines 572–584).\n\nOver the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]] on 1m, LONG fired 931 times: on 1-minute bars a day often has several reclaims of a band.\n\nExample:\n\n- **Entry:** on [[t:2026-11-24T11:28Z@59855.05]] a 1 SD long setup closed at 59,855.05 with the invalidation at 59,390.86 and the target, the daily VWAP, at 60,338.30. [[trade:807]] opened at the next open, 59,855.04.\n- **Exit:** the target was reached at 11:49, twenty minutes later, for +$55.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: LONG | `long1 or long2` (lines 352–369, 514) | \"LONG\", Once Per Bar Close |\n| exit: target / invalidation | `target`, `invalidation` fixed on the signal bar (lines 366–367) | a limit and a stop order at those prices |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1m, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 126,565 trade comparisons, 0 differences (run run_71d2c849).\n\nThe LONG and SHORT events were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 261,845 signal comparisons, 0 differences. For example, the history cut at [[t:2026-08-31T06:41Z@78132.6]] holds the same signals and trades as the full run.\n\nIn the code, the whole detection runs under `barstate.isconfirmed` (line 185); the percentiles use the previous 50 bars (`volume[1]`, `delta[1]`, lines 80–82); the VWAP resets each day. On TradingView the delta comes from a lower-timeframe request, which on the live bar can update as intrabars arrive; the signal waits for the close.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 1-minute close |\n| code findings | line 185: confirmed bars only; lines 80–82: percentiles of past bars |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1m LONG fired 931 times in the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]]. The rule entered 822 times, 68 a month, because a signal that comes while a position is open is not a new entry (run run_acebcaa9): 821 trades closed and one is still open. On 1m the whole history is these 12 months.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1m (the author's BINANCE:BTCUSDT.P 1m) |\n| signals per month | 78 LONG, 68 entries |\n| last 12 months | 821 closed trades + 1 open |\n| whole history | the same 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** the author's own execution. Go long on \"LONG\" at the next bar's open, with a stop at the invalidation and a limit at the target that the signal fixes: \"Long: Reclaim of −2 SD following bullish delta divergence. Target −1 SD or daily VWAP. Invalidation: The auction high or low.\" The inputs are the script's defaults, which include the 1 SD setups.\n\n**Long only:** the account is a spot account, so SHORT is not traded.\n\n**Alternative:** the author recommends \"Enable 1 SD Setups: OFF\". With only the 2 SD setups the rule made 356 trades for −$10,353, −$1,099 before costs (run run_eb004714).\n\nThe rule is the port with the declaration changed to `strategy()` and the orders appended. Its trades are the markers on the chart, for example [[trade:807]].\n\n| metric | value |\n|---|---|\n| rule | long on LONG; stop at the auction low, limit at the target |\n| entry | `longSignal` on a closed bar → next bar's open |\n| exit | stop at `invalidation`, limit at `target` |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]] costs came to −$21,341 on 821 trades (run run_acebcaa9), more than twice the account. Before costs the rule lost $3,568, so it loses without them too, but the costs make the loss six times larger. The median trade moved 0.26% before costs, about $26: the round trip costs as much as a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$21,341 (821 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses, which here matters: a real $10,000 account would have been empty by 2026-03-30 (C7). Over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]] all 822 entries were $10,000 (run run_acebcaa9).\n\nThe rule has a stop, so a variant that risks $100 per trade was also run: size = $100 / (signal close − invalidation). The 1-minute stops are tight, so the size ranged from $7,053 to $468,739, median $42,870. It lost −$127,814 (run run_c59bc19f).\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | −$127,814, size $7,053 – $468,739 |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 1m the whole history is 1 year, the same 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]] as the evaluation window, on BTCUSDT 1m. Over it the rule closed 821 trades for −$24,909 after costs (run run_acebcaa9); before costs it lost $3,568.\n\n- **Best trade:** [[trade:512]], 2026-06-24 19:28 → 20:49, entry 59,828.68, exit 61,063.55, +$180.\n- **Worst trade:** [[trade:166]], 2026-02-05 20:58 → 2026-02-06 00:03, entry 63,241.63, exit 62,345.00, −$168.\n\nThe cumulative result never rose above zero, so the maximum drawdown on closed trades is the whole loss, $24,909. Buy & hold over the same 12 months lost $3,468 (90,890.71 → 59,373.34).\n\n| metric | value |\n|---|---|\n| net $ | −$24,909 |\n| trades | 821 |\n| average trade | −$30 |\n| winners | 22.0% |\n| max drawdown | $24,909 |\n| period | 2025-11-29 → 2026-11-29 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "Over the window [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]] the rule closed 821 trades for −$24,909 after costs (run run_acebcaa9). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe first trade of the window was [[trade:1]], 2025-11-29 17:54 → 17:55, entry 90,541.43, stopped a minute later at 90,449.92, −$36. 181 of the 821 trades won and the median trade lost $39; the average loss, $47, is larger than the average win, $29.\n\n| metric | value |\n|---|---|\n| net $ | −$24,909 |\n| trades | 821 |\n| average trade | −$30 |\n| winners | 22.0% |\n| max drawdown | $24,909 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1m with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]] of C2, with 3 months of warm-up (run run_bb171133).\n\nNone of the 10 markets is positive after costs. The results range from −$26,670 (XRP) to −$17,992 (ETH).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$17,992 | 728 |\n| SOLUSDT | −$24,689 | 847 |\n| BNBUSDT | −$20,249 | 830 |\n| XRPUSDT | −$26,670 | 858 |\n| ADAUSDT | −$22,982 | 804 |\n| DOGEUSDT | −$18,046 | 782 |\n| AVAXUSDT | −$21,481 | 776 |\n| LINKUSDT | −$24,929 | 787 |\n| LTCUSDT | −$23,013 | 871 |\n| DOTUSDT | −$22,647 | 806 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]] (run run_2ded019b):\n\n- **Entries:** on flat bars, with probability p = 822 / 473,200 flat bars = 0.00174 per bar.\n- **Exit:** a random bar has no auction, so the stop and the target are put at the rule's median distances from the signal close in ATR(14): stop 3.07, target 5.63.\n- **Trades:** 852.3 per random run on average, against the rule's 821.\n\nThe rule's −$24,909 is above 20 of the 1,000 random runs: percentile 2. The random median is −$22,605, and the middle 90% of random runs lies between −$24,528 and −$20,646; 0 of the 1,000 runs are positive. Random entries pay the same costs and all lose too, but the rule lost more than 98% of them: its reversal entries did slightly worse than random minutes with the same stop and target. Buy & hold on $10,000 over the same 12 months lost $3,468.\n\n| metric | value |\n|---|---|\n| rule | −$24,909 |\n| random median | −$22,605 |\n| rule percentile | 2 |\n| buy & hold | −$3,468 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "All 12 months of the last 12 were losing; months are counted by exit date (run run_acebcaa9).\n\nThe worst month was 2026-02, −$2,973 [[range:2026-02-01T00:00Z..2026-02-28T23:59Z]], during the fall to 60,000: 77 trades, most stopped within minutes, among them [[trade:166]]. Even the best month, 2026-07, lost $829.\n\nThe longest losing streak was 21 trades. The cumulative result never rose above zero, so the drawdown lasted the whole 365 days. None of the seven six-month spans was positive.\n\n| metric | value |\n|---|---|\n| losing months | 12 of 12 |\n| worst month | 2026-02 −$2,973 |\n| losing streak | 21 trades |\n| longest drawdown | 365 days |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 1m over [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]] under changed conditions, with the number of trades in brackets (run run_b1a78bc7).\n\n- **Inputs:** the seven numeric inputs of the order-flow model were shifted by −30% and by +30%, one at a time and all together, within their limits (the percentiles stop at 99, the ratio at 1.0). The session, the switches and the display inputs were left as they are.\n- **2-bar delay:** recomputed from the fills of run run_acebcaa9, with the order size fixed at the signal bar's close. The same formula without the shift gives −$24,908.74, PyneCore's figure to the cent.\n\nNo variant turns the result positive. Fewer trades lose less: the costs scale with the count.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$24,909 (821) | — |\n| costs ×2 | −$46,249 (821) | yes |\n| Volume lookback 50 → 35 | −$25,552 (824) | yes |\n| Volume lookback 50 → 65 | −$24,361 (820) | yes |\n| High volume percentile 95 → 67 | −$28,101 (948) | yes |\n| High volume percentile 95 → 99 | −$17,833 (581) | yes |\n| Primary delta percentile 90 → 63 | −$24,909 (821) | yes |\n| Primary delta percentile 90 → 99 | −$17,833 (581) | yes |\n| Secondary delta ratio 0.9 → 0.63 | −$22,383 (725) | yes |\n| Secondary delta ratio 0.9 → 1.0 | −$25,192 (840) | yes |\n| Required opposing delta bars 2 → 1 | −$25,980 (859) | yes |\n| Required opposing delta bars 2 → 3 | −$23,862 (783) | yes |\n| Opposing delta window 5 → 4 | −$24,976 (821) | yes |\n| Opposing delta window 5 → 7 | −$24,914 (821) | yes |\n| Setup expiration bars 60 → 42 | −$23,317 (787) | yes |\n| Setup expiration bars 60 → 78 | −$25,894 (823) | yes |\n| all inputs -30% | −$27,670 (956) | yes |\n| all inputs +30% | −$16,388 (519) | yes |\n| 2-bar execution delay | −$25,889 (821) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would hold **−$14,909** (−$24,909 on closed trades, run run_acebcaa9): it would have been empty after trade [[trade:300]] on 2026-03-30, four months in. One position is open and is not counted (E1).\n\n| metric | value |\n|---|---|\n| account | −$14,909 (empty on 2026-03-30) |\n| change | −$24,909 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]] the rule lost $24,909 on BTCUSDT 1m, more than twice the $10,000 account, and lost $3,568 before costs too. None of the 10 markets is positive after costs, and against random entries with the same stop and target distances it sits at percentile 2.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$24,909) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 2 |\n| C7 > $10,000 | no (−$14,909) |\n| C6 no sign flip | yes (negative in every variant) |\n| trades in 12m ≥ 30 | 821 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]] the middle of the distribution runs from −$2,665 to −$1,651 per month on $10,000; every month lost. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$2,121 (run run_acebcaa9).\n\nAt percentile 2 against random entries with the same exits (random median −$22,605), there is no evidence that the reversal signal picks better minutes than chance.\n\n| metric | value |\n|---|---|\n| expected per month | −$2,665 … −$1,651 |\n| evidence of an edge | none (percentile 2) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "It does not work under the tested conditions. The 12-month result is −$3,568 before costs and −$24,909 after $21,341 of costs (run run_acebcaa9); doubled costs give −$46,249.\n\n- **Costs on 1-minute moves:** the round trip of 0.26% equals the median move of a trade. A taker on spot cannot trade 68 times a month on these targets.\n- **The author's setting:** 2 SD setups only, as the author recommends, halve the count and the loss: 356 trades, −$10,353.\n- **Timeframes:** 5m −$8,464, 15m −$3,225, 1h −$654 over 12 months (A0).\n- **Markets:** 10 of the 10 other markets lose.\n\nThe worst period is February 2026 [[range:2026-02-01T00:00Z..2026-02-28T23:59Z]].\n\n| metric | value |\n|---|---|\n| flips the sign | nothing — negative in all variants |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$3,568 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The order-flow logic is careful, but its targets on 1-minute bars are as small as the costs of reaching them. Through alerts on a spot account the rule spent the $10,000 in four months. The author says it plainly: \"Its profitability has not been established.\"\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is at or below $0. The upper quartile of the monthly results of C5 over [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]] is −$1,651, a loss, so three months at that pace would still lose.\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-29) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\nAt the backtest pace of 68 entries a month the trade count is no obstacle; the costs are.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading at or below $0 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-29) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-29 and the history ends with bar [[t:2026-11-28T23:59Z@59373.34]], so there are no new bars yet.\n\nOne position is open: [[trade:822]], bought on 2026-11-28 at 21:59 at 59,291.39 after a 1 SD long setup, with the stop at 59,162.85 and the target at 59,568.81. At the last close, 59,373.34, it stands at −$12 including costs. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes: [[trade:822]], −$12 at the last close |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-29: 0 trades, $0. The main number C7 is −$24,909 over the 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:59Z]], about −$2,076 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$2,076 |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 91 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 91 |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  }
+ ]
+}

@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "ichimoku-keltner-cloud-combo",
+  "title": "Ichimoku Keltner Cloud Combo",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "NO",
+  "main": -1875,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -952,
+   467
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "SOLUSDT",
+  "timeframe": "4h",
+  "author": "Prometheu55",
+  "tvUrl": "https://www.tradingview.com/script/ye3MjUSP-Ichimoku-Keltner-Cloud-Combo/",
+  "cycleStart": "2026-11-30",
+  "percentile": 95,
+  "reason": "12 months −$1,875 on 34 trades (one more open): nine trends made +$6,583 and 25 failed crosses lost $8,458; −$992 before costs; 0/10 markets positive; percentile 95; slower settings flip the sign on few trades"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on COINBASE:SOLUSD at 4 hours; the same coin on Binance spot is SOLUSDT, and every number below is computed there on **4h**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] the rule closed 34 trades, so the evaluation window is the last 12 months (run run_38786f84).\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 9 bars (36 hours), and 80% close within 53 bars (about 9 days); 32% close within a day and 74% within a week. Hold is **days**. A trade of typical length: [[trade:10]].\n\n**Frequency.** About 3 entries a month over the last 12 months. The busiest month had 6 (2025-12), and 2026-01 had none.\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$12,063 (497 trades) | 41 | 17 bars · 4.25 h |\n| 1h | −$6,023 (121 trades) | 10 | 24 bars · 24 h |\n| 4h (author) | −$1,875 (34 trades) | 2.9 | 9 bars · 36 h |\n| 1D | +$684 (4 trades) | 0.3 | 20 bars · 20 days |\n\n| metric | value |\n|---|---|\n| run on | 4h, SOLUSDT (the author's SOLUSD on Binance spot) |\n| evaluation window | the last 12 months: 34 closed trades and 1 open |\n| expected hold | 36 h median, 9 days p80 → days |\n| expected signals per month | 3 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script overlays two clouds:\n\n- **Ichimoku:** the conversion line (midpoint of 9 bars), the base line (26 bars), Span A (their average) and Span B (52 bars), drawn 25 bars ahead as the cloud, and the lagging line drawn back (lines 53–64).\n- **Keltner:** an EMA 20 with bands at 2 × ATR 10, filled by whether the close is above the middle (lines 67–76).\n\nThe alerts are six `alertcondition`s: a close above or below the Ichimoku cloud, the bullish and bearish TK crosses, and a close above the upper or below the lower Keltner band (lines 79–86). The cloud in the alerts is the one drawn under the current bar: Span A and Span B from 25 bars back (lines 79–80). The author: \"Price above a green Ichimoku cloud = bullish trend. Below a red cloud = bearish. Inside the cloud = chop, stay patient.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Close above / below Ichimoku cloud | 79–82 | `alertcondition` | the trend turns |\n| Bullish / Bearish TK cross | 83–84 | `alertcondition` | momentum |\n| Close above / below Keltner | 85–86 | `alertcondition` | a breakout |\n| Ichimoku lines and cloud, Keltner bands | 59–76 | plots and fills | context |\n| category | indicator · trend |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "\"Close above Ichimoku cloud\" compares the bar's close with the cloud under it, which comes from Span A and Span B of 25 bars back, so it is set Once Per Bar Close and is final at the close of the 4-hour bar.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] the close crossed above the cloud 59 times; 35 of those came with no position open and became entries (24 came while a trade was still open). The close crossed below the cloud 68 times.\n\nExample, [[trade:29]]:\n\n- **Signal:** the bar of 2026-08-18 04:00 UTC, [[t:2026-08-18T04:00Z@76.1]], closed at 76.10, above the top of the cloud at 76.05 (the cloud ran from 75.09 to 76.05).\n- **Result:** the trade opened at the next open, 76.10, and rode SOL up for two weeks. On 2026-09-02 at 08:00 the close of 98.12 fell below the bottom of the cloud at 98.64; the trade closed at the next open, 98.11, for +$2,862.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `ta.crossover(close, cloudTop)` (line 81) | \"Close above Ichimoku cloud\", Once Per Bar Close |\n| exit | `ta.crossunder(close, cloudBot)` (line 82) | \"Close below Ichimoku cloud\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of SOLUSDT 4h, each cut at a different bar of the 12 months (195 spread over the window and 5 on entry bars). Its trades up to each cut were compared with the full run: 4,977 trade comparisons, 0 differences (run run_c2337b3e).\n\nThe crosses above the cloud on flat bars and the crosses below were exported through `plot` lines added to a scratch copy of the rule: 14,885 signal comparisons, 0 differences. For example, the history cut at [[t:2026-08-31T12:00Z@102.88]] holds the same signals and trades as the full run.\n\nThe cloud is drawn ahead of price with `offset`, but the alerts read it with past values (`spanA[disp - 1]`, lines 79–80), so they use no future bars. The lagging line is drawn back with a negative offset and takes no part in the alerts. There is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 4h close |\n| code findings | lines 79–80: the cloud under the bar, from values 25 bars old |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On SOLUSDT 4h the close crossed above the cloud 59 times in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]], and the rule entered 35 times; 34 trades are closed and one is open (run run_38786f84).\n\n| metric | value |\n|---|---|\n| market / timeframe | SOLUSDT 4h (the author's SOLUSD on Binance spot) |\n| signals per month | 4.9 crosses above the cloud, 2.9 trades |\n| last 12 months | 34 closed trades, 1 open |\n| whole history | the evaluation window: 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** go long at the next bar's open on \"Close above Ichimoku cloud\", and close at the next bar's open on \"Close below Ichimoku cloud\". It is the first pair of the author's alerts and his first reading of the chart: above the cloud is a bullish trend, below it a bearish one, inside it chop. C6 tries the TK cross pair, the Keltner breakout with the trend and \"both clouds agree\".\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and two orders appended. Its trades are the markers on the chart, for example [[trade:29]].\n\n| metric | value |\n|---|---|\n| rule | long on a close above the cloud, exit on a close below it |\n| entry | cross above the cloud top on a closed 4h bar → next bar's open |\n| exit | cross below the cloud bottom on a closed 4h bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] costs came to −$883 on 34 closed trades (run run_38786f84). Before costs the rule lost $992. The median trade moved 2.6%, about $260, so $26 is a tenth of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$883 (34 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. All 35 entries were $10,000 (run run_38786f84). The exit is a signal, not a stop order, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop order |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The whole history here is the same 12 months as the evaluation window, [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]], on SOLUSDT 4h. Over it the rule closed 34 trades for −$1,875 after costs (run run_38786f84); before costs it lost $992. One trade is still open.\n\n- **Best trade:** [[trade:29]], 2026-08-18 → 2026-09-02, entry 76.10, exit 98.11, +$2,862.\n- **Worst trade:** [[trade:3]], 2025-12-09 → 2025-12-11, entry 138.46, exit 129.39, −$680.\n\nThe cumulative result never rose above zero; the maximum drawdown was $5,127. Buy & hold over the same 12 months lost $4,748 (135.92 → 71.39).\n\n| metric | value |\n|---|---|\n| net $ | −$1,875 |\n| trades | 34 closed, 1 open |\n| average trade | −$55 |\n| winners | 26.5% |\n| max drawdown | $5,127 |\n| period | 2025-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "Over the window [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] the rule closed 34 trades for −$1,875 after costs (run run_38786f84). The parameters are the script's defaults; nothing was fitted on these bars.\n\nNine trades caught a trend and made +$6,583, [[trade:29]] and [[trade:32]] most of it (+$4,139). The other 25 were crosses above the cloud that fell back below it within days, −$8,458 together. In December 2025 the first five entries lost $2,208 while SOL fell from 140 to 124; the cumulative result never got back above zero.\n\n| metric | value |\n|---|---|\n| net $ | −$1,875 |\n| trades | 34 |\n| average trade | −$55 |\n| winners | 26.5% |\n| max drawdown | $5,127 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, with BTCUSDT in place of SOLUSDT. Each was run on 4h with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] of C2, with 3 months of warm-up (run run_0fd348f8).\n\n0 of the 10 markets are positive after costs. The results range from −$7,165 (AVAX) to −$166 (LINK).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$1,942 | 34 |\n| BTCUSDT | −$2,864 | 34 |\n| BNBUSDT | −$2,049 | 28 |\n| XRPUSDT | −$2,701 | 34 |\n| ADAUSDT | −$5,431 | 27 |\n| DOGEUSDT | −$4,659 | 36 |\n| AVAXUSDT | −$7,165 | 44 |\n| LINKUSDT | −$166 | 30 |\n| LTCUSDT | −$1,819 | 33 |\n| DOTUSDT | −$6,019 | 29 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] (run run_2b30e1ab):\n\n- **Entries:** on flat bars, with probability p = 35 / 1,247 flat bars = 0.0281 per bar.\n- **Exit:** the same as the rule's, the next close below the cloud.\n- **Trades:** 28.3 per random run on average, against the rule's 34.\n\nThe rule's −$1,875 is above 953 of the 1,000 random runs: percentile 95. The random median is −$6,601, and the middle 90% of random runs lies between −$10,380 and −$2,056; 9 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $4,748.\n\nIn a year when SOL fell 47%, most random longs lost; the rule, which buys only on a close above the cloud, lost much less than nearly all of them. The timing beats chance, but the result is still a loss.\n\n| metric | value |\n|---|---|\n| rule | −$1,875 |\n| random median | −$6,601 |\n| rule percentile | 95 |\n| buy & hold | −$4,748 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "6 of the 12 months lost and 6 made money; months are counted by exit date (run run_38786f84). The worst was 2025-12, −$2,208 [[range:2025-12-01T00:00Z..2025-12-31T20:00Z]], the first month; the best, 2026-09, +$2,303, with [[trade:29]].\n\nThe cumulative result never rose above zero. The longest losing streak was 5 trades. 3 of the seven six-month spans were positive, the best +$2,807, the worst −$4,484.\n\n| metric | value |\n|---|---|\n| losing months | 6 of 12 |\n| worst month | 2025-12 −$2,208 |\n| losing streak | 5 trades |\n| longest drawdown | 365 days (the whole window) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on SOLUSDT 4h over [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] under changed conditions, with the number of trades in brackets (run run_7d2076b6). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the four Ichimoku lengths were moved by −30% and +30% (rounded), one at a time and together, and set to the author's suggestion for crypto, 20 / 60 / 120 / 30. The Keltner inputs do not touch this rule.\n- **Other alerts:** the TK cross pair, the author's \"breakout with the trend\" (a close above the upper Keltner band while above the cloud) and \"strongest longs\" (a close above a green cloud and above the Keltner middle), each with the exit below the cloud except the TK pair.\n- **2-bar delay:** recomputed from the fills of run run_38786f84, with the order size fixed at the signal bar's close. The same formula without the shift gives −$1,874.61, PyneCore's figure to the cent.\n\nThe sign flips with slower clouds: Span B 52 → 68, displacement 26 → 34, all inputs +30%, the author's crypto settings 20 / 60 / 120 / 30. Each of these makes fewer trades (16 to 28) and ends within $1,100 of zero.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$1,875 (34) | — |\n| costs ×2 | −$2,757 (34) | yes |\n| conversion line 9 → 6 | −$2,163 (35) | yes |\n| conversion line 9 → 12 | −$1,314 (35) | yes |\n| base line 26 → 18 | −$1,716 (31) | yes |\n| base line 26 → 34 | −$1,967 (36) | yes |\n| Span B 52 → 36 | −$2,070 (40) | yes |\n| Span B 52 → 68 | +$34 (28) | no |\n| displacement 26 → 18 | −$4,358 (42) | yes |\n| displacement 26 → 34 | +$735 (27) | no |\n| all inputs −30% | −$4,871 (45) | yes |\n| all inputs +30% | +$1,071 (24) | no |\n| the author's crypto settings 20 / 60 / 120 / 30 | +$129 (16) | no |\n| TK cross in and out | −$5,389 (53) | yes |\n| a close above the Keltner band while above the cloud | −$1,894 (15) | yes |\n| a close above a green cloud and above the Keltner middle | −$3,188 (18) | yes |\n| 2-bar execution delay | −$2,444 (34) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$8,125** in closed trades (−$1,875, run run_38786f84). The open position [[trade:35]] adds −$120 unrealized at the last close.\n\n| metric | value |\n|---|---|\n| account | $8,125 |\n| change | −$1,875 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] the rule lost $1,875 on SOLUSDT 4h, $992 of it before costs; two trends could not pay for 25 failed crosses. Against random entries with the same exit it sits at percentile 95: in a falling year, buying only above the cloud lost far less than buying at random, but it still lost. 0 of the 10 other markets are positive. Slower cloud settings turn it slightly positive, on 16 to 28 trades.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$1,875) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 95 |\n| C7 > $10,000 | no ($8,125) |\n| C6 no sign flip | no: Span B 52 → 68, displacement 26 → 34, all inputs +30%, the author's crypto settings 20 / 60 / 120 / 30 |\n| trades in 12m ≥ 30 | 34 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] the middle of the distribution runs from −$952 to +$467 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$105 (run run_38786f84).\n\nAt percentile 95 against random entries with the same exit (random median −$6,601), the cross above the cloud picks better moments than chance; the edge is in losing less, not in making money.\n\n| metric | value |\n|---|---|\n| expected per month | −$952 … +$467 |\n| evidence of an edge | in timing only: percentile 95, result negative |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$992 before costs and −$1,875 after $883 of costs (run run_38786f84); doubled costs give −$2,757.\n\n- **A falling or sideways market:** SOL lost 47% over the window; most crosses above the cloud failed within a few days.\n- **Faster charts:** on 1h the rule lost $6,023 and on 15m $12,063 (A0); on 1D it made +$684 on 4 trades.\n- **Other coins:** none of the ten is positive (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | Span B 52 → 68, displacement 26 → 34, all inputs +30%, the author's crypto settings 20 / 60 / 120 / 30 |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$992 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The cloud marks the trend clearly: entering only above it beat 95% of random entries and caught the two big trends of the year. But 25 of 34 crosses failed, and the failures cost more than the trends paid.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$1,401, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] (+$467).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades in the evaluation window, and the checks of D1 pass when recomputed then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$1,401 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T20:00Z@71.39]], so there are no new bars yet.\n\nOne position from the backtest is still open: [[trade:35]], long since 2026-11-29 16:00 at 72.07, −$120 at the last close. Its signal was the close of 72.08 above the cloud top of 71.68 on the bar of 12:00. It was entered before the cycle start, so it is not part of the paper journal.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes, from the backtest |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$1,875 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]], about −$156 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$156 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

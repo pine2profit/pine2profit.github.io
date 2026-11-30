@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "intrabar-momentum-count",
+  "title": "Intrabar Momentum Count",
+  "kind": "indicator",
+  "subcategory": "volatility",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-29",
+  "market": "BTCUSDT",
+  "timeframe": "1W",
+  "author": "ferdin2",
+  "tvUrl": "https://www.tradingview.com/script/LxWQ0Dfu-Intrabar-Momentum-Count/",
+  "cycleStart": "2026-11-29",
+  "reason": "not tradeable: it writes counts of large 30-minute moves as labels on each candle, with no plot, alertcondition or alert()"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD, 1W; the same coin on Binance spot is BTCUSDT, so the chart here is BTCUSDT 1W over the last 12 months [[range:2025-12-01T00:00Z..2026-11-16T00:00Z]]. The script reads the 30-minute bars inside each weekly candle (line 15). For the run, BTCUSDT 30m candles from 2021-08-29 were supplied as those intrabars.\n\nNothing in the script can be turned into an alert (A2), so there is no rule, no trade and nothing to compare across timeframes or windows. A longer evaluation window would not help either: the problem is not the number of signals but that there is no alertable signal at all.\n\n**Holding time** and **frequency**: none, because the script produces no trades.\n\n| metric | value |\n|---|---|\n| run on | 1W, BTCUSDT (the author's CRYPTO:BTCUSD on Binance spot), with 30m intrabars |\n| expected hold | no trades |\n| expected signals per month | none that an alert can watch |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "For each candle the script fetches the percentage change, close against open, of every 30-minute bar inside it (`request.security_lower_tf`, line 15). It counts the bars that rose by at least 2% and the bars that fell by at least 2% (lines 17–23). A weekly candle holds 336 such bars.\n\nWhen a count is above zero, it writes the number as a label above the candle: red for the falls, green for the rises (lines 25–32). The author writes that high numbers \"typically precede a trend change or affirmation\", and that both colours on one candle mean \"high volatility and a fight between bulls and bear\".\n\nThe script draws nothing else: every output is a label. There is no `plot`, `alertcondition` or `alert()`. A count of large moves measures how violent the candle was, which puts the script in the volatility group.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| red label: 30m bars down ≥ 2% | 29–30 | text (drawing) | selling momentum inside the candle |\n| green label: 30m bars up ≥ 2% | 31–32 | text (drawing) | buying momentum inside the candle |\n| inputs: intrabar timeframe 30, threshold 2% | 4–5 | setting | what counts as a heavy move |\n| category | indicator · volatility |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert on an indicator can only watch its plots, its `alertcondition` calls or its `alert()` calls, and this script has none of them; labels cannot be watched.\n\nThe counts themselves are final once the weekly candle closes. But the author gives them no direction: a high number may precede \"a trend change or affirmation\". So even a copy that exposed the counts as a plot would not say whether to buy or to sell, and nothing in the author's words names an entry or an exit. The script is therefore not tradeable through alerts.\n\nFor example, in the week of [[t:2026-02-02T00:00Z@70330.38]] BTC fell to 60,000. The script counted 5 thirty-minute bars down at least 2% and 3 up at least 2%: a red 5 and a green 3 over the candle, the \"fight\" the author describes.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| count of 30m bars down ≥ 2% | `downCount > 0` (lines 19–23, 29–30), drawn as a label | not possible: no plot, alertcondition or alert() |\n| count of 30m bars up ≥ 2% | `upCount > 0` (lines 19–23, 31–32), drawn as a label | not possible; no direction given either |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal and no plot, so the comparison of cut histories had nothing to compare and was not run.\n\nFrom the code: the counts come from `request.security_lower_tf` (line 15), which returns the closed 30-minute bars inside the current candle. On a forming weekly candle the count grows as the week goes on and is final only at the weekly close. On history every candle is complete. There is no `varip`, `timenow` or `barstate.isrealtime`.\n\nA run of the generated Python on all 484 weekly bars of BTCUSDT, with the 30m bars as intrabars, finished without errors and returned 336 intrabars for every full week since 2021-08-30. Over the last 12 months [[range:2025-12-01T00:00Z..2026-11-16T00:00Z]] it found up-moves in 12 weeks and down-moves in 12. The last weekly bar of the chart is [[t:2026-11-16T00:00Z@61271.1]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no plot and no alertable output |\n| delay to final value | the count of a forming candle grows until its close |\n| code findings | line 15: intrabar data from the lower timeframe; lines 29–32: output as labels only |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never. The script has no output an alert can watch, so there is nothing to trade over the 12 months [[range:2025-12-01T00:00Z..2026-11-16T00:00Z]] or any longer window. With no trades there is no basis for money figures, so blocks B and C are not written.\n\nFor scale, over the same 51 weeks the labels appeared on 19 weeks: green on 12, red on 12, both on 5. The highest counts were 5 red and 3 green.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1W (the author's CRYPTO:BTCUSD on Binance spot) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades (19 weeks with labels) |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script has no plot, `alertcondition` or `alert()`, and the author gives its counts no direction, so there is nothing to test over the 12 months [[range:2025-12-01T00:00Z..2026-11-16T00:00Z]].\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (labels only; no direction) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in the window ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The counts show how violent each candle was inside, but they say neither when to enter nor which way. Any trade built on them would rest on the trader's own reading of the labels, which the audit cannot measure from this script.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version whose signal is exposed as an `alertcondition`, an `alert()` or a plot and says which way to trade. An example would be \"a weekly close up after at least 3 green counts\". That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable signal and a direction |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-29 and the chart ends with the weekly bar [[t:2026-11-16T00:00Z@61271.1]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with an alertable signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-29"
+  }
+ ]
+}

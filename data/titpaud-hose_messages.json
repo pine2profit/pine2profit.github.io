@@ -1,0 +1,31 @@
+{
+ "head": {
+  "id": "titpaud-hose",
+  "title": "Titpaud Hose",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-11-29",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "Titpaud",
+  "tvUrl": "https://www.tradingview.com/script/O8k3dTGP/",
+  "cycleStart": "2026-11-29",
+  "reason": "cannot be evaluated: the hoses and all five alerts are computed only on the last bar (barstate.islast), so there is no signal history; the author names no side to trade"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on BINANCE:BTCUSDT.P, 30m, a perpetual contract; the same coin on Binance spot is BTCUSDT. The chart here is BTCUSDT 30m over the last 12 months [[range:2025-11-29T00:00Z..2026-11-28T23:30Z]].\n\n**What it computes.** The script lays \"rigid hoses\" on the candles: an upper hose pressed against the highs and a lower one under the lows. Each is an asymmetric Whittaker smoother in log price (lines 123–208): candles outside the hose get a heavy weight, those inside a tiny one, and a stiffness in bars penalises bending. In Auto mode it confirms swings with a 4 × ATR(50) zigzag and, for each of the last 4 swings, searches the stiffest hose that still touches it, up to 800 bars (lines 284–415). Around the stiffest hose it draws an \"attention zone\" at 1.2, 2.5 and 4.5 × ATR(50) beyond the edge, plus a midline, a projection and an info table. The author says of it: \"It is not a buy or sell signal on its own.\"\n\n**Its alerts.** Two `alert()` calls per side (lines 962–977): a contact with the stiffest hose (once per bar, intrabar) and a close above the upper or below the lower hose (once per bar close). Five `alertcondition` entries repeat them (lines 979–989). The level they use is frozen at the open of each bar from closed bars only (lines 742–748, 812–831), so a close beyond it is final at the bar's close.\n\n**Why it cannot be evaluated.** The hoses, the frozen levels and every alert are computed only inside `if barstate.islast` (line 760), and each `alertcondition` starts with `barstate.islast and` (lines 981–984). On past bars nothing is computed, so the script has no signal history. The author writes the same: \"The whole hose is recomputed on the last bar… Only the alerts, the retest marks and the afterglow traces use information available at the time.\" The alerts can be traded live, but no backtest can see them.\n\n**The run.** The generated Python ran on BTCUSDT 30m for the 12 months with 3 months of warm-up, 21,936 bars, in 4.6 s. Its nine screener values are set on the last bar only: there the price stands 5.5% of the way up the hose, 0.77 × ATR(50) above the lower hose (stiffness 40) and 13.5 × ATR(50) below the upper one (stiffness 800), with no contact and no close beyond. The last bar is [[t:2026-11-28T23:30Z@59373.3]].\n\n**The edited copy.** Before leaving UNKNOWN, the audit looked for an entry and an exit in the author's words to add to a copy of the source (PLAN section 6). The author names the alerts but no side to take on them: \"Use it to know when to pay attention, and combine it with your own confirmation\", \"It does not predict turns by itself\". The author's own tests found that \"30 to 40 % of the contacts go straight through\" and that \"a simple 20-bar high / low does at least as well\". Giving the alerts a history would also mean running the Auto search for the stiffest hose on every bar instead of the last, a change to the script's logic rather than an added entry and exit. So nothing was added.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| stiffest upper / lower hose, other hoses, projection, midline | 123–415, 636–688 | polylines, last bar only | where price stands against the extremes of its structure |\n| attention zone at 1.2 / 2.5 / 4.5 × ATR(50) beyond the edge | 567–612 | fills, last bar only | \"where price usually turns\" after a real swing |\n| alerts: contact with the stiffest hose; close above upper / below lower | 962–989 | event, live bars only | \"when to pay attention\", no side |\n| what blocks the evaluation | 760, 981–984 | code | `barstate.islast`: no signal on history |\n| category | indicator · structure |  |  |"
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "real-liquidations",
+  "title": "Real Liquidations",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "license": "MPL-2.0",
+  "author": "FOCSAL",
+  "tvUrl": "https://www.tradingview.com/script/j1ygsrPj-Real-Liquidations/",
+  "cycleStart": "2026-11-30",
+  "reason": "not tradeable: plots a pasted liquidation snapshot, empty by default; its values exist only for the bars in the string, so an alert never fires on a new bar; no alertcondition or alert()"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P at 1h. That is a perpetual contract; the same coin on Binance spot is BTCUSDT, so the chart here is BTCUSDT 1h over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]].\n\nThe script reads no price, volume or time series of its own to make a signal. It plots numbers from a text string the user pastes into the \"Data\" input (line 10). The author builds that string outside TradingView from the liquidations reported by Binance and Bybit. It is the same design as the author's \"Positioning Regime\", \"Options OI Profile\", \"Options Positioning\" and \"Book Walls x Gamma\", which this project has already audited. Nothing in the script can be turned into a working alert (A2), so there is no rule, no trade, and nothing to compare across timeframes or windows.\n\n**Holding time** and **frequency**: none, because the script produces no trades.\n\n| metric | value |\n|---|---|\n| run on | 1h, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| expected hold | no trades |\n| expected signals per month | none that an alert can watch |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "On the first bar the script splits the pasted string into entries (lines 36–59). An entry `Q|barTimeMs|longs|shorts|label` gives one bar's long and short liquidations in millions of USD, with an optional label for a cascade. Other entries give the table's title, rows, footer and the interval the data was made for. The default of the input is empty.\n\nOn every bar the script looks up its own open time in that map (lines 61–62) and plots:\n\n- shorts liquidated as a green column above zero, and longs liquidated as a red column below (lines 63–64);\n- two invisible \"headroom\" plots at 1.3 times the largest column, so the labels fit (lines 67–68);\n- the cascade label from the string on the bars that have one (lines 69–72).\n\nOn the last bar it draws a table with the totals, the largest bar and the data time, all as text from the string (lines 74–95). The author: \"These are liquidations reported by the Binance and Bybit feeds, not a model ... summed per bar outside TradingView and pasted into the 'Data' input\", and \"This is an educational visualization, not a trading signal.\" There is no `alertcondition`, `alert()` or `request.*`.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Shorts liquidated / Longs liquidated | 61–64 | column plots from the pasted map | \"reported liquidations per bar\" |\n| headroom up / down | 67–68 | invisible plots | layout |\n| cascade labels | 69–72 | labels from the string | \"cascades labelled by their size\" |\n| table | 74–95 | table on the last bar | totals, largest bar, data time |\n| category | indicator · volume |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert could watch \"Longs liquidated\" or \"Shorts liquidated\", but these plots have a value only on the bars listed in the pasted string. An alert keeps the inputs it was created with, so on every new bar the lookup finds nothing and the plot is na. The alert can never fire on a bar that closes after the paste. The author says the same: \"The drawing is a snapshot up to the data time in the table; paste a fresh string to refresh it.\"\n\nThe liquidation feeds are also outside the data of this audit. A run of the generated Python on BTCUSDT 1h with the author's default, an empty string, left all four plots na on all 10,968 bars (the 12 months with 3 months of warm-up). With a test string naming two bars, the columns appeared on exactly those two bars, and the last bar [[t:2026-11-29T23:00Z@60013.02]] stayed empty. The script is therefore not tradeable through alerts.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| liquidation columns | `map.get(mLong, time)`, `map.get(mShort, time)` from the pasted string (lines 61–64) | possible on the plot, but it never fires on a new bar |\n| cascade label | label text from the string (lines 69–72) | not possible: a label |\n| table | text of the string (lines 74–95) | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories had nothing to compare and was not run.\n\nFrom the code: a bar's columns are looked up by its open time in a map filled once on the first bar (lines 36–62), so for a given string they never change. Bars after the data time get nothing until the user pastes a new string, and that string can also restate past bars. The table is redrawn on the last bar (lines 74–95). There is no `request.security` or `varip`.\n\nThe run with the empty default finished in 0.8 s. The last bar of the chart is [[t:2026-11-29T23:00Z@60013.02]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no alertable signal |\n| delay to final value | the time until the next paste |\n| code findings | lines 10, 36–62: data from a pasted string, looked up by bar time; lines 74–95: table on the last bar; no alertcondition or alert() |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never. The script has no output an alert can use as a signal, so there is nothing to trade over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] or any other window. With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1h (the author's BTCUSDT.P on Binance spot) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script plots liquidations from a pasted snapshot, which is empty by default and never reaches a bar that closes after the paste. It has no `alertcondition` or `alert()`. So there is nothing to test over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]].\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a pasted snapshot; no live values) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The script shows what was liquidated, after the fact, from data the user brings. A trade after a long-liquidation cascade would be a rule of the trader's own, run on a liquidation feed this script does not read.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a signal that is exposed as an `alertcondition`, an `alert()` or a plot and is final at bar close. An example would be \"a long-liquidation cascade above the 95th percentile\". The data for such a signal would also have to come from a source a script can read on every bar, not from a pasted snapshot. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable signal final at bar close, on data read every bar |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the chart ends with bar [[t:2026-11-29T23:00Z@60013.02]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with an alertable signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "head": {
+  "id": "rotor3c-mysttrades",
+  "title": "Rotor3C MystTrades",
+  "kind": "indicator",
+  "subcategory": "rotation",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "ralis24",
+  "tvUrl": "https://www.tradingview.com/script/YoMwGqFq-Rotor3C-MystTrades/",
+  "cycleStart": "2026-11-30",
+  "reason": "cannot be evaluated: the rotation book opens only once a 3-month US Treasury yield (TVC:US03MY) is available, which the data source does not have, so its in / out alerts never fire"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on PHEMEX:BTCUSD.PI, 1D; the same coin on Binance spot is BTCUSDT, shown here as its daily bars of the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]].\n\n**What it computes.** The script runs its own simulated account in three coins, BTC, SOL and ZEC, and does not trade the chart it sits on:\n\n- **Gate:** a 50 / 100-day EMA trend switch on Bitcoin (`COINBASE:BTCUSD` by default). While the fast EMA is above the slow one the account is invested; when it crosses below, everything goes to cash (lines 369–420).\n- **Monthly ranking:** on the first daily close of each month the three coins are ranked by their 30-day return and get 50%, 33% and 17% of the account (lines 422–497).\n- **Ledger:** decisions made at a daily close fill at the next daily close, with 10 basis points of commission and 10 of slippage per side; cash earns the 3-month US Treasury bill rate (lines 498–912).\n- **Display:** growth lines of the account against an equal-weight version and two buy-and-hold accounts, labels at each re-weight, and a table (lines 924–1271).\n\nThe alerts are \"Rotor3C in\" and \"Rotor3C out\", when the account's exposure goes up or down at the next daily close, \"Rotor3C re-weight\" and \"Rotor3C gate change\" (lines 1273–1277). The author: \"It does not trade the chart you put it on. It tracks its own three-coin account.\"\n\n**Why it cannot be evaluated.** The account opens only when every input it needs exists, the cash yield included: `if not started and time >= i_start and regReady and selReady and not na(rfY)` (line 781), with `rfY` read from the input \"Cash yield symbol\", `TVC:US03MY` by default, through `request.security` (lines 101, 280–281, 307). That is a bond yield, and the data source of this audit carries Binance crypto spot only. \"Rotor3C in\" and \"Rotor3C out\" are set from the account's plan, `planBar = newSess and started and pend` (lines 906–913), so without the yield they never fire.\n\n**The run.** The generated Python was run on BTCUSDT 1D from 2020-09-01 to [[t:2026-11-29T00:00Z@60013.02]] (2,281 bars, 16.6 s), with Binance's BTC, SOL and ZEC daily bars standing in for the three Coinbase symbols and the gate. The yield was na, the account never opened, the growth and exposure plots stayed na on every bar, and the exported signal \"SQS Signal\" was 0 on all 2,281 bars.\n\n**Why no substitute and no edited copy.** Setting the yield to zero would change the author's code beyond an entry and an exit, which the edited copy of the method does not allow, and the result would not be the script's own account. The \"Rotor3C gate change\" alert does work without the yield, but it is only the first of the author's three layers: trading BTC on the gate alone would be a different strategy, not this one. The script is also a three-coin portfolio, which the method's single $10,000 trade on one market does not describe. So there is no rule, no trade and no money figure.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Rotor3C in / Rotor3C out | 913, 1274–1275 | `alertcondition` | the account's exposure goes up / down at the next close |\n| Rotor3C re-weight | 914–919, 1276 | `alertcondition` | the monthly weights change at the next close |\n| Rotor3C gate change | 920, 1277 | `alertcondition` | the BTC 50 / 100 gate flips |\n| growth lines, exposure | 924–936 | plots | the account against equal weight and buy & hold |\n| table | 991–1271 | table, last bar | holdings, next ranking, results |\n| category | indicator · rotation (a three-coin portfolio account; none of the keys fits) |  |  |"
+  }
+ ]
+}

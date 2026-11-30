@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "buy-now-or-wait-for-a-dip",
+  "title": "Buy Now or Wait for a Dip?",
+  "kind": "indicator",
+  "subcategory": "statistics",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "EnzoBlack",
+  "tvUrl": "https://www.tradingview.com/script/HLjHsDwq-Buy-Now-or-Wait-for-a-Dip/",
+  "cycleStart": "2026-11-30",
+  "reason": "not tradeable: a table on the last bar comparing buying at the close with waiting for a dip; no plot, alertcondition or alert()"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD, 1D; the chart here is the same coin on Binance spot, BTCUSDT 1D, over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]]. The script answers one question with the chart's own history: \"Should I buy now, or wait for it to drop 10% first?\" It draws a table and places nothing on the bars (A1). Nothing in it can be turned into an alert (A2), so there is no rule, no trade and nothing to compare across timeframes. It works on standard 1D charts only (lines 41–42).\n\n**Holding time** and **frequency**: none, because the script produces no trades.\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's BTCUSD on Binance spot) |\n| expected hold | no trades |\n| expected signals per month | none that an alert can watch |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "For every finished day the script compares two buyers (lines 66–115). One buys at that day's close. The other places a limit order 5, 10, 20 or 30% below that close and waits up to 91 calendar days; a day that opens below the order fills at the open, and a wait that never fills buys at the close of its last day. Each wait settles when its 91 days are over, as 1 − price paid / that day's close.\n\nOn the last bar a table shows, for each dip size, how often the dip came, the average saving when it did, the average result when it did not, the net average and median over all starting days, and the number of days counted (lines 128–166). There is no `plot`, `alertcondition` or `alert()`, and no `request.*`. None of the subcategory keys fits: it is not a level, trend, oscillator or volume tool but a statistic of the chart's past entries, so it gets the new key `statistics`.\n\nA run of the generated Python on BTCUSDT 1D from its first Binance bar, 2017-08-17, to [[t:2026-11-29T00:00Z@60013.02]] (3,392 bars, 4.9 s) gave the table below, read through `plot` lines added to a scratch copy. Waiting paid more on average at every dip size, as the author found on Bitcoin, Ether, Solana and gold.\n\n| order | dip came | saved when it came | when it didn't | net, average | net, median | starting days |\n|---|---|---|---|---|---|---|\n| 5% lower | 79% | saved 5.0% | paid 68.1% more | paid 10.3% more | saved 5.0% | 3,301 |\n| 10% lower | 66% | saved 10.0% | paid 57.5% more | paid 13.0% more | saved 10.0% | 3,301 |\n| 20% lower | 43% | saved 20.0% | paid 41.7% more | paid 15.2% more | saved 3.2% | 3,301 |\n| 30% lower | 25% | saved 30.0% | paid 30.4% more | paid 15.2% more | paid 2.2% more | 3,301 |\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| table: dip came, saved, paid more, net average and median | 128–166 | table on the last bar | \"the waiter against the person who bought at once\" |\n| category | indicator · statistics |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert on an indicator can only watch its plots, its `alertcondition` calls or its `alert()` calls, and this script has none of them. Its only output is a table drawn on the last bar. It also says nothing about a particular day to buy on: each row averages thousands of overlapping starting days, and the author writes that \"it never says to buy or to wait today\" (lines 17–18). So the script is not tradeable through alerts. On the last bar [[t:2026-11-29T00:00Z@60013.02]] the table is drawn anew.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| dip statistics | a table on the last bar (lines 128–166) | not possible: no plot, alertcondition or alert() |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal and no plot, so the comparison of cut histories has nothing to compare and was not run. From the code: a day's figures are computed on confirmed bars only and settle when its wait is over (lines 66, 88–100), so a closed day's result never changes, as the author says. The newest 91 days of starting points are not counted yet. There is no `request.security`, `varip` or `timenow`. The last bar of the chart is [[t:2026-11-29T00:00Z@60013.02]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no plot and no alertable output |\n| delay to final value | 91 days: a starting day counts when its wait is over |\n| code findings | line 66: confirmed bars only; lines 128–166: table on the last bar; no alertcondition or alert() |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never. The script has no output an alert can use as a signal, so there is nothing to trade over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] or any other window. With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D (the author's BTCUSD on Binance spot) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws a statistics table on the last bar and has no `plot`, `alertcondition` or `alert()`. So there is nothing to test over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]]. What the table itself shows on BTCUSDT since 2017 is that a limit order below the close was, on average, the worse way to buy.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a table on the last bar) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The script is a study of how to enter, not a signal to enter. It gives no day to buy on and no day to sell.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a signal, for example an alert when the price falls a given percent below a recent close, computed on every bar. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable signal final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the chart ends with bar [[t:2026-11-29T00:00Z@60013.02]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with an alertable signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}
