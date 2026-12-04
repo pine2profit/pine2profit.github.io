@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "smooth-theil-sen",
+  "title": "Smooth Theil-Sen",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "NO",
+  "main": -226075,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -19557,
+   -18081
+  ],
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "DOGEUSDT",
+  "timeframe": "5m",
+  "author": "The_Peaceful_Lizard",
+  "tvUrl": "https://www.tradingview.com/script/ewWysgGk-Smooth-Theil-Sen/",
+  "cycleStart": "2026-12-03",
+  "percentile": 0,
+  "reason": "12 months −$226,075 on 8,404 longs while the Theil-Sen line is coloured up, on DOGEUSDT 5m: −$7,582 before costs, $218,492 of costs; 11% winners, median hold 15 minutes; 0/10 markets positive; percentile 0: every random run with the same exit lost less"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:DOGEUSDT at 5 minutes, the same Binance spot pair, and every number below is computed there on **5m**. In the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:55Z]] the rule made 8,404 trades, so the evaluation window is the last 12 months (run run_6896cd07). One run of the rule over the 13 months it needs takes about 57 seconds.\n\n**Other timeframes.** The same rule on 15m, 1h and 4h over the same 12 months (run run_90badb52).\n\n**Holding time.** The median trade lasts 3 bars, 15 minutes, and 80% close within 11 bars, 55 minutes; the longest lasted 59 bars, about 5 hours. Hold is **minutes**. A trade of typical length: [[trade:23]], 15 minutes.\n\n**Frequency.** About 700 entries a month, 8,405 in the 12 months: the line changes colour on almost every swing of a few bars.\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 5m (author) | 12 months | −$226,075 | 8,404 |\n| 15m | 12 months | −$80,816 | 2,866 |\n| 1h | 12 months | −$19,121 | 678 |\n| 4h | 12 months | −$8,219 | 158 |\n\n| metric | value |\n|---|---|\n| run on | 5m, DOGEUSDT (the author's pair) |\n| evaluation window | the last 12 months: 8,404 trades |\n| expected hold | 15 minutes median, 55 minutes p80 → minutes |\n| expected signals per month | about 700 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws a robust regression line over the last bars:\n\n- **Theil-Sen line:** over the last 25 bars (Length) the slopes between all pairs of points are sorted and their median is taken; the median is smoothed with a Gaussian kernel around the middle of the sorted list (\"Smooth Median\" by default) instead of the single middle value; the intercept comes the same way from the residuals, and the line's value on the current bar is plotted (lines 107–125, 212–251, 488–492, 516).\n- **Colour:** the line is coloured by the angle of its last change against the RMS of its changes over 50 bars: up colour (green) when the angle is 0 or more, down colour (red) otherwise, with a gradient through grey (lines 183–196, 505).\n- **Deviation band:** the line ± 2 × a robust deviation (MAD by default), as plots and fills (lines 252–326, 489–494, 518–545).\n- **Channel:** on the last bar the regression is drawn as lines over the window, optionally extrapolated (lines 327–370, 514).\n\nThe declaration has `calc_bars_count = 5000`, about 17 days on 5m. The script has no `alertcondition` or `alert()`. It has no license header. The description is about the method, a Theil-Sen estimator smoothed for \"real-time visualization\", and names no entry or exit.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Theil-Sen line, up / down colour | 505, 516 | `plot` | the trend and its direction |\n| Deviation Top / Bottom | 518–519 | `plot` | the band around the line |\n| glow plots and fills | 524–545 | `plot`, `fill` | decoration |\n| regression channel | 514 | lines on the last bar | the fit over the window |\n| category | indicator · trend (robust regression) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The colour of the Theil-Sen line is final at the bar's close and carries a side: the line turns green when it stops falling and red when it starts to. An alert can watch the plot's colour change, as in the precedents with a coloured plot (`cvd-profiles-tradingiq`); the rule buys when the line turns green and sells when it turns red. The rule copy computes the same angle as the script's own `trend_color` (lines 183–196) and checks it on every bar.\n\nThe best trade of the window, [[trade:6048]]:\n\n- **Signal:** on 2026-08-21 at 19:45 the line turned green during a rally.\n- **Exit:** at 23:20 it turned red.\n- **Result:** bought at the next open, 0.08473, sold at the next open, 0.09370: +$1,031 in 3 hours 35 minutes.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `tsAngle >= 0 and not (tsAngle[1] >= 0)`: the line turns to the up colour | the Theil-Sen plot's colour, once per bar close |\n| exit | the line turns to the down colour | the same, opposite direction |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The colour flips were compared on 200 cut histories: 180 points spread over the 12 months and 20 on entry signals (run run_696a9407). At each cut PyneCore ran the rule copy on the history ending there, and its entries and exits on the last 100 bars were compared with the full run: 40,000 comparisons, 0 differences.\n\nFrom the code: the line on each bar is fitted on that bar and the 24 before it, and the colour compares it with the previous bar's value, so a closed bar's colour does not change later. With `calc_bars_count = 5000` the published script shows only the last 17 days on 5m; the rule drops it.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the bar's close |\n| code findings | `calc_bars_count = 5000` |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On DOGEUSDT 5m the rule entered 8,405 times in the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:55Z]], from 648 to 759 a month (run run_6896cd07). One position is open at the last bar, [[t:2026-12-01T23:55Z@0.05873]]: [[trade:8405]], bought at 23:30 at 0.05889, −$53 at the last close.\n\n| metric | value |\n|---|---|\n| market / timeframe | DOGEUSDT 5m |\n| signals per month | about 700 entries |\n| last 12 months | 8,404 closed trades and 1 open |\n| whole history | 9,107 trades since 2025-11-01, the start of the run |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after the Theil-Sen line turns to its up colour and sell at the next open after it turns to its down colour: the script's own colour, with the default inputs. The author describes no entry or exit.\n\n**Long only:** the account is a spot account, so a turn to the down colour only closes the long.\n\nThe rule is the author's code with the declaration changed to `strategy()`, `calc_bars_count` dropped and the orders added at the end; its trades are the markers on the chart, for example [[trade:6048]].\n\n| metric | value |\n|---|---|\n| rule | long while the Theil-Sen line is coloured up |\n| entry | the colour turns up on a closed 5m bar → next bar's open |\n| exit | the colour turns down on a closed 5m bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:55Z]] costs came to −$218,492 on 8,404 trades (run run_6896cd07). Before costs the trades lost only $7,582, less than a dollar a trade: the median trade moved DOGE 0.14%, a fifth of the 0.26% the round trip costs.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$218,492 (8,404 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time (run run_6896cd07). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply. The rule copy declares a $1,000,000 account so that the losses do not stop it.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The rule was run from 2025-11-01, a month before the window, on the 5-minute history the project keeps for DOGE (from 2024-08-01); over the 13 months to 2026-12-01 it made 9,107 trades for −$247,115 after costs, −$10,348 before (run run_6896cd07). Every month of the window lost between $16,283 and $20,790. Buy & hold over the same span lost $6,850 on $10,000.\n\nIn the 12 months:\n\n- **Best trade:** [[trade:6048]], 2026-08-21 19:50 → 23:25, entry 0.08473, exit 0.09370, +$1,031.\n- **Worst trade:** [[trade:6050]], 2026-08-22 04:30 → 05:10, entry 0.09621, exit 0.09108, −$559: the same rally reversing.\n\n| metric | value |\n|---|---|\n| net $ | −$247,115 |\n| trades | 9,107 |\n| average trade | −$27 |\n| winners | 12% |\n| max drawdown | $247,115 |\n| period | 2025-11-01 → 2026-12-01 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The evaluation window is the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:55Z]]: 8,404 trades, −$226,075 (run run_6896cd07). The parameters are the script's defaults; nothing was fitted on these bars.\n\nBefore costs the trades lost $7,582, −$0.90 a trade, with 2,429 of them positive; the $26 a trade added $218,492. After costs 965 trades won, +$64,809, and 7,439 lost, −$290,883. Buy & hold over the 12 months lost $5,664 (0.13546 → 0.05873).\n\n| metric | value |\n|---|---|\n| net $ | −$226,075 |\n| trades | 8,404 |\n| average trade | −$27 |\n| winners | 11% |\n| max drawdown | $226,377 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, with BTC in place of the author's DOGE. Each was run on 5m with the same rule and costs, over the same 12 months as the window [[range:2025-12-02T00:00Z..2026-12-01T23:55Z]] of C2 (run run_a81375eb).\n\n0 of the 10 markets are positive after costs. The results range from −$237,097 (LINK) to −$209,971 (BNB); each made 7,984 to 8,753 trades, and on every market the costs alone exceed $200,000.\n\n| market | net $ | trades |\n|---|---|---|\n| BTCUSDT | −$210,470 | 8,000 |\n| ETHUSDT | −$218,259 | 8,254 |\n| SOLUSDT | −$219,370 | 8,257 |\n| BNBUSDT | −$209,971 | 7,984 |\n| XRPUSDT | −$217,695 | 8,158 |\n| ADAUSDT | −$224,650 | 8,287 |\n| AVAXUSDT | −$230,086 | 8,687 |\n| LINKUSDT | −$237,097 | 8,753 |\n| LTCUSDT | −$220,172 | 8,111 |\n| DOTUSDT | −$236,292 | 8,601 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-12-02T00:00Z..2026-12-01T23:55Z]] (run run_941853fc):\n\n- **Entries:** on flat bars, with probability p = 8,405 / 52,826 flat bars = 0.1591 per bar.\n- **Exit:** the same turn to the down colour at the next open, as in the rule.\n- **Trades:** 5,865 per random run on average, against the rule's 8,404.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the exits of one run; the replay reproduces the rule's 8,404 trades to the cent. The rule's −$226,075 is below all 1,000 random runs: percentile 0. The random median is −$156,269, and the middle 90% lies between −$160,592 and −$152,148. Random entries lose less only because they trade less often; per trade they are no better.\n\n| metric | value |\n|---|---|\n| rule | −$226,075 |\n| random median | −$156,269 |\n| rule percentile | 0 |\n| buy & hold | −$5,664 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "All 12 months lost, from −$16,283 (2026-04) to −$20,790 (2026-10) (run run_6896cd07). The longest losing streak was 88 trades. On $10,000 the account would have been empty after [[trade:362]] on 2025-12-17, two weeks into the window. The drawdown never stopped growing: $226,377 at most.\n\n| metric | value |\n|---|---|\n| losing months | 12 of 12 |\n| worst month | 2026-10 −$20,790 |\n| losing streak | 88 trades |\n| longest drawdown | the whole window, $226,377 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on DOGEUSDT 5m over [[range:2025-12-02T00:00Z..2026-12-01T23:55Z]] under changed conditions, with the number of trades in brackets (run run_6e40b376). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** Length 25 ± 30% gives 18 and 33 (rounded); Multiplier 2 ± 30% gives 1.4 and 2.6; Offset and Extrapolate are 0, which ±30% leaves at 0; the line widths are display settings. The Multiplier only scales the deviation band, which the colour does not use, so its runs repeat the base trades.\n- **2-bar delay:** from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nNo variant turns the result positive.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$226,075 (8,404) | — |\n| costs ×2 | −$444,567 (8,404) | yes |\n| Length 25 → 18 | −$262,957 (9,846) | yes |\n| Length 25 → 33 | −$201,208 (7,409) | yes |\n| Multiplier 2 → 1.4 | −$226,075 (8,404) | yes |\n| Multiplier 2 → 2.6 | −$226,075 (8,404) | yes |\n| all −30% | −$262,957 (9,846) | yes |\n| all +30% | −$201,208 (7,409) | yes |\n| 2-bar execution delay | −$227,800 (8,404) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:55Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would have been empty after [[trade:362]] on 2025-12-17; continued with $10,000 a trade it would stand at **−$216,075** (run run_6896cd07).\n\n| metric | value |\n|---|---|\n| account | −$216,075 (empty on 2025-12-17) |\n| change | −$226,075 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 12 months on DOGEUSDT 5m, longs while the Theil-Sen line is coloured up lost $226,075 on 8,404 trades: −$7,582 before costs and $218,492 of costs. 0 of the 10 other markets are positive, no variant of C6 turns it positive, and random entries with the same exit all lost less.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$226,075) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 0 |\n| C7 > $10,000 | no (−$216,075) |\n| C6 no sign flip | yes: stays negative |\n| trades in 12m ≥ 30 | 8,404 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:55Z]] the middle of the distribution is −$19,557 to −$18,081 (run run_6896cd07).\n\nBefore costs the colour flips are a coin toss, −$0.90 a trade; with 700 trades a month the $26 a trade decides everything.\n\n| metric | value |\n|---|---|\n| expected per month | −$19,557 … −$18,081 |\n| evidence of an edge | none (percentile 0; −$0.90 a trade before costs) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "It does not work under the conditions tested: −$7,582 before costs, −$226,075 after (run run_6896cd07). Slower charts trade less and lose less, but still lose.\n\n- **Timeframes:** 15m −$80,816 on 2,866 trades, 1h −$19,121 on 678, 4h −$8,219 on 158 (A0).\n- **Markets:** all 10 other markets lose more than $200,000 (C3).\n- **Inputs:** a longer Length trades less and loses less, but no setting tested is positive (C6).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 10 of 10 |\n| result before costs, 12 months | −$7,582 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The account would be empty in two weeks; before costs the signal earns nothing.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the checks of D1, recomputed on the 12 months ending 2027-06-03, still fail.\n\n**Becomes YES:** over 6 months (to 2027-06-03) the paper result is above +$1,000 with at least 4 positive months, and all checks of D1 pass on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | a D1 check still fails on the window ending 2027-06-03 |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-03) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the history ends with the bar [[t:2026-12-01T23:55Z@0.05873]], so there are no new bars yet.\n\nThe backtest's last position, [[trade:8405]], is open since 2026-12-01 23:30 at 0.05889, −$53 at the last close. The paper journal starts empty: it takes the alerts from 2026-12-03 on.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | the backtest's [[trade:8405]]; none in the paper journal |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-03: 0 trades, $0. The main number C7 is −$216,075 over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:55Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The D5 check is on 2027-06-03, in 182 days.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the D5 check | 182 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

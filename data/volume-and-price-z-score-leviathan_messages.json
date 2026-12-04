@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "volume-and-price-z-score-leviathan",
+  "title": "Volume and Price Z-Score [Multi-Asset] - By Leviathan",
+  "kind": "indicator",
+  "subcategory": "statistics",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "5m",
+  "license": "MPL-2.0",
+  "author": "LeviathanCapital",
+  "tvUrl": "https://www.tradingview.com/script/CBnACnmq-Volume-and-Price-Z-Score-Multi-Asset-By-Leviathan/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: a screener that draws the price and volume z-scores of 40 requested symbols as a scatter plot (or columns, circles, heatmaps) on the last bar; its only plots are two invisible scale anchors, there is no alert, and the author names no entry or exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P at 5 minutes. The audit uses the Binance spot pair BTCUSDT at **5m**. The script requests 40 other symbols at the chart's timeframe, so the run covers one week [[range:2026-11-27T00:00Z..2026-12-03T23:55Z]], 2,016 bars, for which the spot bars of those symbols were downloaded.\n\n**Holding time** and **frequency**: none. The script has no alert, and its two plots are invisible scale anchors.\n\n| metric | value |\n|---|---|\n| run on | 5m, BTCUSDT, with 35 of the 40 default symbols |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a screener. For each of 40 symbols it measures how far the latest close and volume are from their recent average, in standard deviations (a z-score), and draws all 40 in one pane.\n\n- **Symbols:** \"Asset Group\" picks one of 4 groups of 40 symbol inputs, 160 in all (lines 35, 89–170). The description speaks of 200 symbols; a fifth group is named in the code (line 16) but cannot be chosen. Group 1, the default, holds 40 Binance perpetual futures, from BTCUSDT.P to BIGTIMEUSDT.P.\n- **Data:** one `request.security` per symbol at the chart's timeframe returns its close and the 2-bar average of its volume (or its OBV), packed into one text string (lines 249–254, 280–282).\n  - The \"Bar Timeframe\" setting (line 37) only changes the title (line 515): the request always uses the chart's timeframe.\n- **Z-score** (lines 243–247, 284–286): (value − its 20-bar average) / its 20-bar standard deviation, capped at ±4.\n  - \"Average Z-Score\" smooths it over 14 bars.\n  - \"Relative Z-Score\" compares each symbol's z-score with the 40 symbols' average (lines 318–329).\n- **Default display, a scatter plot on the last bar** (lines 376–406, 464–472):\n  - one dot per symbol, price z-score across and volume z-score up;\n  - squares at 1, 2 and 3 standard deviations;\n  - names only for \"outliers\", symbols beyond 1 on either axis.\n  - The other displays are circles, columns and delta columns on the last bar, or heatmaps that colour one row per symbol on every bar (lines 521–614).\n- **No output for alerts:** the two `plot`s are invisible constants at +5.3 and −5.3 that fix the pane's scale (lines 637–638). There is no `alertcondition` or `alert()`.\n\nThe source is under MPL-2.0. The description says the screener helps \"uncover potential trade opportunities\" and that a gap between the price and volume z-scores \"might hint at possible reversals\". It names no entry, exit, buy or sell.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| scatter of price / volume z-scores | 376–406 | labels, last bar | spot unusual symbols |\n| 1σ, 2σ, 3σ squares | 464–472 | boxes, last bar | normal versus unusual |\n| heatmaps (other displays) | 521–614 | fills on every bar | z-score history per symbol |\n| two plots | 637–638 | constants ±5.3 | pane scale only |\n| category | indicator · statistics (screener) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert watches a `plot`, an `alertcondition` or an `alert()` call. This script has no `alertcondition` or `alert()`, its two plots are constants, and the dots and heatmap colours are drawings.\n\n**Setup.**\n\n- The script was converted with pine2pyne and run on BTCUSDT 5m over [[range:2026-11-27T00:00Z..2026-12-03T23:55Z]], ending with [[t:2026-12-03T23:55Z@52853.16]].\n- The 40 Binance perpetuals were replaced by the Binance spot pairs of the same coins, which the audit uses; 1000PEPEUSDT.P maps to PEPEUSDT, and a z-score does not change with the 1000× scale.\n- 5 symbols have no data for that week and read na:\n  - REEF, TON and FTM: Binance spot returned no 5-minute bars;\n  - POPCAT: not listed on Binance spot;\n  - NEIROETH: no Binance spot pair of that name.\n- The script calls its request function twice per symbol, once for price and once for volume. PyneCore counts 80 requests where TradingView merges each identical pair, so the run's limit was raised to 80. The chart engine of this site also stops the author's script under the chart (\"The script executes too many request.*() function calls.\"), so the chart shows only the BTCUSDT candles.\n- A probe copy plots the 80 z-scores and lets the 5 missing symbols read na (`ignore_invalid_symbol`). A Python rebuild from the downloaded bars gives the same values to within 1e-11.\n\n**The last bar, 2026-12-03T23:55Z UTC:**\n\n- 34 of the 35 symbols are below their 20-bar mean price; the average price z-score is −1.20. Only RARE is above, at +0.92, and its volume z-score of +2.23 is the only point beyond 2.\n- The \"outliers\" rule names 34 of the 35 symbols, because a z-score beyond 1 on either axis is enough. Only CRV stays inside the 1σ square.\n- Quadrants: 24 low price with low volume, 10 low price with high volume, 1 high on both, 0 high price with low volume.\n- Over the last 300 bars [[range:2026-12-02T23:00Z..2026-12-03T23:55Z]], on average 86% of the 35 symbols had their price z-score on the same side of zero. The dots mostly move together with the market.\n\n| symbol | price z | volume z |\n|---|---|---|\n| BTC | −1.41 | −0.03 |\n| ETH | −1.48 | +1.05 |\n| SOL | −1.39 | −0.49 |\n| 1000PEPE | −1.78 | −0.42 |\n| RARE | +0.92 | +2.23 |\n| CRV | −0.99 | −0.48 |\n| BIGTIME | −0.61 | −1.05 |\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description speaks of \"potential trade opportunities\" and \"possible reversals\" but gives no rule, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| scatter, circles, columns | labels and boxes on the last bar | not possible |\n| heatmaps | fill colours | not possible |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The scatter is redrawn on the last bar.\n\n**A finding in the code** (lines 358–373): once a dot or column exists, later bars only move it sideways (`label.set_x`, `box.set_left`, `box.set_right`). Its height and its name are not updated.\n\n- On history this does not matter, since the dots are drawn on the last bar only.\n- On a live chart, from the bar after the dots were made, the volume z-score (the height in the scatter) and the outlier names stay as they were then, while the price z-score keeps moving them across.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | not applicable |\n| code findings | last bar only; live dots keep their first height and name |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal. With no trades there is no basis for money figures over 12 months or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 5m |\n| signals per month | 0 |\n| last 12 months | 0 trades |\n| last 2 / 5 years | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: there are none. The script shows where 40 symbols' price and volume stand against their own 20-bar averages. On the last bar of the run, 34 of 35 were below their mean price, so the picture mostly showed the whole market falling together. The author names no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (no alert; the plots are constants) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a directional alert, final at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T23:55Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

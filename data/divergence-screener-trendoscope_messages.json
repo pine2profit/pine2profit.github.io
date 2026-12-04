@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "divergence-screener-trendoscope",
+  "title": "Divergence Screener [Trendoscope]",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "UNKNOWN",
+  "main": 10826,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "Trendoscope",
+  "tvUrl": "https://www.tradingview.com/script/zewvHAvQ-Divergence-Screener-Trendoscope/",
+  "cycleStart": "2026-12-03",
+  "percentile": 88,
+  "reason": "12 trades in 5 years on BTCUSDT 1D, fewer than 30: +$10,826 after costs, long from a bullish (regular or hidden) RSI divergence alert to a bearish one; random entries with the same exit made less (percentile 88, random median +$5,477); 5/10 markets positive; no C6 flip; a long open since 2026-10-09 is −$2,720 at the last close"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 1 day, the Binance spot pair itself, so every number below is computed on BTCUSDT **1D**.\n\nIn the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] the rule made 3 trades, in 2 years 5, in 3 years 8, in 4 years 10 and in 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] 12: fewer than 30, so the window is 5 years and the verdict is UNKNOWN (run run_d7073ca6).\n\n**History.** The script declares `calc_bars_count = 500` (line 26): TradingView calculates it only on the last 500 bars, on 1D from 2025-07-20. The rule drops that argument and calculates every bar from 2017-08-17. On those 500 bars the script as published sent 20 alerts and the rule the same 20 plus one: the bearish divergence of 2025-08-13, whose first pivot, 2025-07-14, lies before the 500 bars.\n\n**Other timeframes.** The same rule was run on 15m, 1h and 4h, each over the shortest window with 30 trades (run run_c718cf9a). The table is for reference only; the author's 1D stays the timeframe of the audit.\n\n- **15m and 1h:** 30 trades or more in the last 12 months, both losing.\n- **4h:** 16 trades in 12 months, 31 in 2 years, losing.\n\n**Holding time.** The median trade lasted 59 bars, 59 days, and 80% ended within 129 days; 2 of the 12 closed within a week. Hold is **weeks to months**. Trades of typical length: [[trade:11]], 49 days, and [[trade:2]], 69 days.\n\n**Frequency.** 0.2 entries a month. The script sent 74 alerts in the 5 years, 36 bullish and 38 bearish; 23 of the bullish ones came while a long was already open, so the rule took 13 (12 closed, 1 open).\n\n| timeframe | window | net $ | trades | median hold |\n|---|---|---|---|---|\n| 1D (author) | 5 years | +$10,826 | 12, fewer than 30 | 59 bars, 1,416 h |\n| 15m | 12 months | −$9,070 | 256 | 56.5 bars, 14.125 h |\n| 1h | 12 months | −$3,942 | 69 | 49 bars, 49 h |\n| 4h | 2 years | −$4,530 | 31 | 59 bars, 236 h |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's BINANCE:BTCUSDT) |\n| evaluation window | 5 years, fewer than 30 trades: 12 (3 in the last 12 months) |\n| expected hold | 59 days median, 129 days p80 → weeks to months |\n| expected signals per month | 0.2 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script looks for divergences between the price and an oscillator, RSI(14) of the close by default, at the turning points of a zigzag drawn on the oscillator:\n\n- **Oscillator:** RSI, CCI, CMO, COG, MFI, ROC, Stochastic or Williams %R of length 14, or an external source (lines 28–39, 41–44); it is the pane's only line (line 229).\n- **Zigzag:** Trendoscope's `Zigzag` library v11 with length 13 on the oscillator (lines 54, 239, 242); every pivot keeps the close of its bar, an SMA(200) and the external trend value (lines 232–237).\n- **Pivot test:** on the bar the zigzag adds a pivot, it is compared with the pivot of the same side two places back. With \"Repaint\" on (the default, line 56) the newest pivot is used, the one still forming on the current bar; with it off, the last confirmed one (line 153).\n- **Classification:** price and oscillator must move in opposite directions between the two pivots (higher high against lower high, and so on), and the trend, taken from the older pivot (Zigzag, the default; or the SMA(200) direction, or an external series, line 196), decides regular against hidden (lines 188–199): a **bullish divergence** is a lower low in price with a higher low in the oscillator; a **bullish hidden** divergence a higher low in price with a lower low in the oscillator; the bearish pair mirrors them at highs (lines 112–115).\n- **Validation:** no close and no oscillator value between the two pivots may lie beyond the straight line that joins them (lines 203–209).\n- **Output:** a valid divergence is drawn as two lines and \"D\" or \"H\" labels on the price chart and in the pane, and `alert()` is called with `alert.freq_once_per_bar_close` for each type whose alert input is on; all four are on by default (lines 58–61, 211–218). The message starts with the type, for example \"Alert : Bullish Divergence\"; the \"Oscillator :\" value in it prints the SMA(200) of the price, not the oscillator (line 214).\n- **Screener plots:** eight 0/1 plots for the data window and the Pine Screener: the type found on this bar (\"Current\", lines 252–255), set before the validation, so it also marks divergences that fail it (112 in the 5 years against 74 alerts), and the latest valid divergence until the close goes beyond its pivot (\"Last\", lines 245–250, 257–260).\n\nThe description calls the bullish divergence a place to \"look for potential buy opportunities in a downtrend\", the bearish one a place to \"consider sell opportunities in an uptrend\", and the hidden ones a \"continuation\" of the trend. It names no exit. The source is under CC BY-NC-SA 4.0 and imports three Trendoscope libraries: `Drawing/3`, `Zigzag/11` and `oota/1` (lines 23–25), fetched and converted.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| oscillator | 229 | line | RSI(14) by default |\n| divergence lines and \"D\" / \"H\" labels | 200–221 | drawings | bullish, bearish, bullish hidden, bearish hidden |\n| `alert()` per divergence type | 217–218 | event, once per bar close | the four types, all on by default |\n| \"Current\" / \"Last\" divergence plots | 252–260 | 0/1, data window | columns of the Pine Screener |\n| category | indicator · oscillator (price against RSI divergences) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The `alert()` call is made with `alert.freq_once_per_bar_close`, so an alert on \"Any alert() function call\" fires once, when the daily bar closes, if a valid divergence was found on that bar. One alert carries all four types; the message starts with the type, so the side can be read from it, or the alert inputs can be set so that one alert carries only the bullish types and a second only the bearish ones.\n\nThe \"Current\" plots are also final at the close, but they include divergences that failed the line test (A1), so the rule uses the alert itself.\n\nThe best trade, [[trade:9]]:\n\n- **Signal:** the bar of 2025-04-06, [[t:2025-04-06T00:00Z@78430]]: BTC closed at 78,430.00, below the close of the pivot of 2025-03-10, 78,595.86, while RSI made a higher low, 36.36 against 32.14: a bullish divergence.\n- **Exit:** the bar of 2025-08-13, [[t:2025-08-13T00:00Z@123306.43]]: BTC closed at 123,306.43, above the pivot of 2025-07-14, 119,841.18, while RSI made a lower high, 68.51 against 75.95: a bearish divergence.\n- **Result:** bought at the next open, 78,430.00, sold at the next open, 123,306.44: +$5,688.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| bullish: entry | the `alert()` of line 218 with a bullish or bullish hidden type | \"Any alert() function call\", once per bar close; the type opens the message |\n| bearish: exit | the `alert()` of line 218 with a bearish or bearish hidden type | the same alert, or a second one with only the bearish inputs on |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1D, each cut at a different bar of the 5 years (180 spread over the window and 20 on the entry bars). Its trades up to each cut were compared with the full run: 4,006 trade comparisons, 0 differences (run run_c5147f92). The alert sides, exported through two `plot` lines of the rule, gave 23,075 signal comparisons and 0 differences. For example, the history cut at [[t:2025-09-08T00:00Z@112065]] holds the same alerts and trades as the full run.\n\nFrom the code: with \"Repaint\" on, the divergence is tested on the newest zigzag pivot, which is the bar just closed; 154 of the 155 alerts since 2017-08 fired on the pivot's own bar. When the following bars carry the oscillator further, the pivot moves and the divergence drawn on it is deleted (lines 159–170): **111 of the 155 divergences were later removed from the chart**, half of them the next day, at most 11 days later; of the 13 entry alerts of the window, 11. The alert was sent at the close and stays sent, and the backtest replays it the same way, so the trades do not change; but the finished chart shows only 44 of the 155 divergences, and a reader who counts the labels on the chart sees a different signal from the one the alerts send.\n\n`calc_bars_count = 500` makes the chart start 500 bars back, so the first divergences on it can differ as the window moves (A0). No `request.security`, `varip`, `timenow` or plot offset.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% of alerts and trades |\n| delay to final value | 0 bars: final at the daily close |\n| code findings | 111 of 155 divergences erased from the chart later (repaint on); `calc_bars_count = 500` |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the rule entered 13 times in the 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]]: 12 trades closed and one is open; 3 closed and 1 opened in the last 12 months (run run_d7073ca6). The open long, [[trade:13]], was bought on 2026-10-09 at 81,754.46 after the bullish hidden divergence of 2026-10-08; at the last close, [[t:2026-12-01T00:00Z@59696.32]], 59,696.32, it is −$2,720 after costs. A second bullish hidden divergence came on 2026-10-17 while it was open; the last bearish alert was on 2026-08-18.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0.2 entries (74 alerts in 5 years) |\n| last 12 months | 3 trades closed, 1 open |\n| whole history | 12 trades + 1 open in 5 years; 26 closed since 2017-08 |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after a bullish or bullish hidden divergence alert, sell at the next open after a bearish or bearish hidden divergence alert, with the default inputs: RSI(14), zigzag length 13, trend by Zigzag, \"Repaint\" on, all four alerts on. The author names the bullish types as the buy side and the bearish types as the sell side and gives no exit, so the exit is the script's opposite signal (rule (a)).\n\n**Long only:** the account is a spot account, so a bearish alert only closes the long; bullish alerts while long and bearish alerts while flat are ignored.\n\n**The rule file** is the author's code with the declaration changed to `strategy()`, `calc_bars_count = 500` dropped (A0), an array that holds the side of the alert just sent (lines 67–69 of the rule, set inside the `alert()` branch at line 224) and the orders at the end (lines 268–279). Its trades are the markers on the chart, for example [[trade:9]].\n\n| metric | value |\n|---|---|\n| rule | long on a bullish divergence alert, out on a bearish one |\n| entry | bullish or bullish hidden divergence on a closed daily bar → next bar's open |\n| exit | bearish or bearish hidden divergence on a closed daily bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] costs came to −$326 on 12 closed trades (run run_d7073ca6). Before costs the trades made $11,152.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$326 (12 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. All 13 entries were $10,000 (run run_d7073ca6). The exit is a signal at the next open, not a resting stop order, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window is 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] on BTCUSDT 1D, and it is also the whole history. Over it the rule made 12 closed trades for +$10,826 after costs (run run_d7073ca6); before costs it made $11,152. Over all the daily bars of BTCUSDT, from 2017-08-17, it made 26 closed trades for +$33,183 (run run_a3a89854).\n\n- **Best trade:** [[trade:9]], 2025-04-07 → 2025-08-14, entry 78,430.00, exit 123,306.44, +$5,688.\n- **Worst trade:** [[trade:11]], 2026-05-16 → 2026-07-04, entry 79,113.20, exit 62,583.26, −$2,113.\n\nThe first two trades lost $1,798 together in 2022, and the result stayed below zero until [[trade:3]] closed on 2023-09-19. Two long holds, [[trade:6]] (2024-01-13 → 2024-07-20, 42,782.74 → 66,660.01, +$5,548) and [[trade:9]], made +$11,236, more than the whole result. After the peak, +$14,090 on 2025-08-14, two losses of 2026 took the result down to +$10,585 on 2026-07-04, the maximum drawdown of $3,505. Buy & hold over the same 5 years made $439 (57,184.07 → 59,696.32).\n\n| metric | value |\n|---|---|\n| net $ | +$10,826 |\n| trades | 12 (+1 open) |\n| average trade | +$902 |\n| winners | 58% |\n| max drawdown | $3,505 |\n| period | 2021-12-02 → 2026-12-01 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]]: 12 trades, +$10,826 (run run_d7073ca6), fewer than the 30 a verdict needs. The parameters are the script's defaults; nothing was fitted on these bars.\n\n7 trades won, +$16,464; 5 lost, −$5,638. Of the 12 entries, 3 came from a bullish divergence and 9 from a bullish hidden one. In the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] the rule closed 3 trades for −$3,265 while BTC fell and buy & hold lost $3,082; the long bought on 2026-10-09 is −$2,720 more at the last close.\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | +$10,826 | −$3,265 |\n| trades | 12 | 3 |\n| average trade | +$902 | −$1,088 |\n| winners | 58% | 33% |\n| max drawdown | $3,505 | $3,505 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1D with the same rule code and the same costs, over the same 5 years as the window [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] of C2, on each coin's daily history from 2020-01 or from its listing (SOL 2020-08, DOT 2020-08, AVAX 2020-09) (run run_8042fc61).\n\n5 of the 10 markets are positive after costs. The results range from −$17,486 (ADA) to +$10,313 (BNB); each made 9 to 18 trades, too few to read much into.\n\n| market | net $ 5y | trades |\n|---|---|---|\n| ETHUSDT | +$6,137 | 14 |\n| SOLUSDT | −$9,040 | 13 |\n| BNBUSDT | +$10,313 | 9 |\n| XRPUSDT | −$6,832 | 15 |\n| ADAUSDT | −$17,486 | 13 |\n| DOGEUSDT | +$1,152 | 17 |\n| AVAXUSDT | −$1,058 | 18 |\n| LINKUSDT | −$1,461 | 11 |\n| LTCUSDT | +$2,063 | 14 |\n| DOTUSDT | +$2,669 | 15 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] (run run_69195f77):\n\n- **Entries:** on flat bars, with probability p = 13 / 892 flat bars = 0.0146 per bar (12 closed trades and the open one).\n- **Exit:** the same bearish divergence alert at the next open, as in the rule.\n- **Trades:** 12.7 per random run on average, against the rule's 12.\n\nEach random run is the random copy of the script, the rule's exit with a seeded `math.random` entry. The rule's +$10,826 is above 875 of the 1,000 random runs: percentile 88, above most random runs with the same exit. The random median is +$5,477, and the middle 90% of random runs lies between −$2,221 and +$13,169; 870 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 5 years made $439.\n\nThe bearish alert as an exit already earns money from random entries, since it holds a long until a high is followed by a lower RSI high. The bullish divergences add about $5,349 over the random median, but 125 of the 1,000 random runs did as well or better, and percentile 88 is below the 95 the verdict asks for, on 12 trades.\n\n| metric | value |\n|---|---|\n| rule | +$10,826 |\n| random median | +$5,477 |\n| rule percentile | 88 |\n| buy & hold | +$439 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 61 calendar months of the window (the first and the last partial) 5 were losing, 7 positive and 49 closed no trade (run run_d7073ca6). The worst was 2026-07, −$2,113, the one trade [[trade:11]]; the best was 2025-08, +$5,688, [[trade:9]].\n\nThe first two trades lost $1,798 by 2022-10, and the result stayed below zero for 656 days, until [[trade:3]] closed on 2023-09-19. It peaked at +$14,090 on 2025-08-14; the three trades closed since then lost $3,265, and the open long adds −$2,720 at the last close. The longest losing streak was 2 trades. Of the 56 six-month spans, 24 made money; the worst lost $3,505.\n\n| metric | value |\n|---|---|\n| losing months | 5 of 61 (49 without a closed trade) |\n| worst month | 2026-07 −$2,113 |\n| losing streak | 2 trades |\n| longest drawdown | below zero from 2021-12 to 2023-09 (656 days), at most $1,798; $3,505 from the peak of 2025-08 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 1D over [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] under changed conditions, with the number of trades in brackets (run run_a3a89854). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the two numeric inputs that move the alerts, the oscillator length and the zigzag length, each moved by ±30% (rounded), and both together. The MA length, 200, is read only by the \"MA Difference\" trend method and does not change the default run.\n- **2-bar delay:** every fill one bar later, with the order size fixed at the signal bar's close; the same formula without the shift gives the engine's +$10,826 to the cent.\n\nNo variant of the check turns the result negative: it ranges from +$6,856 to +$11,095. Every variant keeps fewer than 30 trades.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$10,826 (12) | — |\n| costs ×2 | +$10,499 (12) | yes |\n| RSI length 14 → 10 | +$10,683 (11) | yes |\n| RSI length 14 → 18 | +$10,143 (12) | yes |\n| zigzag length 13 → 9 | +$10,748 (18) | yes |\n| zigzag length 13 → 17 | +$7,987 (7) | yes |\n| both lengths −30% | +$6,856 (19) | yes |\n| both lengths +30% | +$8,647 (9) | yes |\n| 2-bar execution delay | +$11,095 (12) | yes |\n\nThe choices of the script's lists and switches are not part of the check (section 9 moves numeric inputs only), but they show how much the result rests on RSI: with CMO or COG as the oscillator the 5 years lose.\n\n| choice | net $ (trades) | positive |\n|---|---|---|\n| oscillator CCI | +$5,414 (9) | yes |\n| oscillator CMO | −$3,483 (4) | no |\n| oscillator COG | −$4,910 (5) | no |\n| oscillator MFI | +$12,479 (7) | yes |\n| oscillator ROC | +$1,298 (4) | yes |\n| oscillator Stochastic | +$4,093 (8) | yes |\n| oscillator Williams %R | +$4,093 (8) | yes |\n| trend by MA Difference | +$2,478 (3) | yes |\n| \"Repaint\" off | +$11,292 (5) | yes |\n| regular divergences only | +$4,499 (3) | yes |\n| hidden divergences only | +$10,346 (8) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$20,826** in closed trades (run run_d7073ca6). A long bought on 2026-10-09 at 81,754.46 is still open; sold at the last close it would take $2,720 off, leaving $18,105.\n\n| metric | value |\n|---|---|\n| account | $20,826 (closed trades) |\n| change | +$10,826 |\n| open long at the last close | −$2,720 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** Longs from a bullish to a bearish RSI divergence alert made only 12 trades in 5 years on BTCUSDT 1D, short of the 30 a verdict needs; they made +$10,826, two long holds of 2024–2025 more than all of it. Random entries held to the same exit made a median +$5,477 (percentile 88); 5 of the 10 other markets are positive and no C6 variant turns the result negative.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | yes (+$10,826) |\n| C3 ≥ 6/10 | 5/10 |\n| C4 ≥ 95 | 88 |\n| C7 > $10,000 | yes ($20,826) |\n| C6 no sign flip | yes: stays positive (CMO and COG oscillators lose, outside the check) |\n| trades in 5 years ≥ 30 | 12 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] the middle of the distribution is $0 to $0: 49 of 61 months had no closed trade (run run_d7073ca6). Over the 5 years the rule made about +$177 a month on average, almost all of it from [[trade:6]] and [[trade:9]].\n\nAt percentile 88 against random entries with the same exit (random median +$5,477), the bullish alerts look better than chance, but on 12 trades the gap is inside the spread of random runs: 125 of 1,000 did as well or better.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | weak: percentile 88 on 12 trades |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is +$11,152 before costs and +$10,826 after $326 of costs (run run_d7073ca6); doubled costs give +$10,499, so costs hardly matter at this pace.\n\n- **Falling markets:** in 2022 the first two trades lost $1,798, and over the last 12 months, as BTC fell from 86,286.01 to 59,696.32, three bullish hidden divergences were bought: −$1,393, −$2,113 and the open long at −$2,720. A hidden bullish divergence calls a continuation of an uptrend, and in a falling market it buys the bounces.\n- **Another oscillator:** with CMO or COG in place of RSI the 5 years lose (C6).\n- **Markets:** 5 of the 10 other markets lose, ADA the most, −$17,486 (C3).\n- **Shorter bars:** on 15m, 1h and 4h the rule lost $9,070, $3,942 and $4,530 (A0).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 check; CMO and COG oscillators |\n| negative markets | 5 of 10 |\n| result before costs, 5 years | +$11,152 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over six months the rule makes one or two trades; the last twelve months lost $3,265 on three, and the long bought in October is down about $2,700. The 5-year profit rests on two holds through the rises of 2024 and 2025, and the divergences give no measured sign that a given bounce is worth buying.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window; at about two or three trades a year that will not happen within the cycle, so the follow-up records each new alert and trade.\n\n**Becomes NO:** at 30 or more trades in the 5-year window, any check of D1 fails.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades in 5 years and a D1 check fails |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the history ends with the bar [[t:2026-12-01T00:00Z@59696.32]], so there are no new bars yet.\n\nA long is open: [[trade:13]], bought on 2026-10-09 at 81,754.46 after the bullish hidden divergence of 2026-10-08; at the last close, 59,696.32, it stands at −$2,720 after costs. It closes at the next open after a bearish divergence alert. It was opened before the cycle start, so it is not part of the paper journal, which starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes, from 2026-10-09 at 81,754.46 (−$2,720) |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-03: 0 trades, $0. The main number C7 is $20,826 over the 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The follow-up counts the new trades toward the 30.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no (first iteration) |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

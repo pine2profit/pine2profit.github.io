@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "deltaflow-volume-profile-bigbeluga",
+  "title": "DeltaFlow Volume Profile [BigBeluga]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "SOLUSDT",
+  "timeframe": "1h",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "BigBeluga",
+  "tvUrl": "https://www.tradingview.com/script/JUWuAXdx-DeltaFlow-Volume-Profile-BigBeluga/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a 30-bin volume profile of the last 201 bars, split into up-bar and down-bar volume with a delta per bin and a PoC box, drawn as boxes on the last bar; no plot and no alert, and the author's trade ideas (breakout continuation while delta stays positive across upper bins) name no breakout and no count the script computes"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:SOLUSDT at 1 hour, which is already the Binance spot pair. It is shown here on **1h** over the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]].\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 1h, SOLUSDT (the author's chart) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws one volume profile, on the last bar, as boxes to the right of price:\n\n- **Range:** the highest high and the lowest low of the last 201 bars (the loop runs from 0 to \"LookBack\" 200, both included), cut into 30 equal bins (\"Bins\") (lines 46–53).\n- **Volume per bin:** each bar's volume goes into every bin whose middle lies within one bin width of its close. That is always two bins, so the profile holds each bar twice. The volume counts as bearish when the bar closed below its open and as bullish otherwise, a bar that closed at its open included (lines 55–72).\n- **Shares and delta:** each bin's bull and bear volume are taken as whole percents of the largest bin and then as percents of the bin's own length, and \"Δ\" is bull % minus bear % (lines 81–98).\n- **Drawing:** for each bin a volume bar, two stacked bull / bear bars with their percents, a \"Δ\" label and a heat map behind price coloured by delta. The bin whose length is 100 gets a \"PoC\" outline with its volume (lines 107–118). All boxes are deleted and redrawn on the last bar (lines 39–43).\n\nThe script has `plot(na)` only (line 7), and no `alertcondition` or `alert()`. Its header carries the CC BY-NC-SA 4.0 license. The description reads \"High Bull % near support\" as \"constructive demand\" and \"High Bear % near resistance\" as \"active supply\". Its \"Trade ideas\" are \"Breakout continuation when Δ stays positive across consecutive upper bins\", \"Reversion risk when price enters a large bearish-Δ cluster below\" and \"Manage risk around the PoC\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| volume, bull % and bear % per bin | 114–118 | boxes, last bar | where volume clustered and who dominated |\n| Δ per bin, heat map | 107–112 | boxes, last bar | buyer or seller control |\n| PoC | 109–110 | box, last bar | the most traded level, \"often magnet\" |\n| category | indicator · volume |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The profile exists only as boxes drawn on the last bar, with no plot or alert an alert dialog could watch.\n\n**What it shows now.** The script was converted and run on the whole SOLUSDT 1h history (46,101 bars, 1.0 s). A scratch copy exported the binned volumes on the last bar.\n- The 201 bars run [[range:2026-11-23T15:00Z..2026-12-01T23:00Z]]: 104 count as bullish and 97 as bearish.\n- The range is 65.84–76.91, in 30 bins of 0.369.\n- The profile sums to 38.01M SOL, twice the 19.01M traded, because every bar falls into two bins.\n- The PoC is 70.637–71.006, with Δ −7.0%.\n- The last close, [[t:2026-12-01T23:00Z@72.49]], is in the bin 72.482–72.851, with Δ +47.8%.\n\nThe same profile recomputed from the hourly candles outside PyneCore gives the same range and volumes in every bin.\n\nRounding leaves its mark: the shares are whole percents of the largest bin, so bull % and bear % of a bin need not add up to 100. A bin reached by a single bar shows Δ +100% or −100%.\n\n| bin | volume | length | bull % | bear % | Δ |\n|---|---|---|---|---|---|\n| 75.803–76.172 | 0.35M | 7 | 0.0% | 100.0% | −100.0% |\n| 75.434–75.803 | 0.35M | 7 | 0.0% | 100.0% | −100.0% |\n| 74.696–75.065 | 0.23M | 4 | 0.0% | 100.0% | −100.0% |\n| 74.327–74.696 | 0.23M | 4 | 0.0% | 100.0% | −100.0% |\n| 73.958–74.327 | 0.21M | 4 | 100.0% | 0.0% | +100.0% |\n| 73.589–73.958 | 1.60M | 33 | 66.7% | 33.3% | +33.3% |\n| 73.220–73.589 | 2.80M | 59 | 49.2% | 50.8% | −1.7% |\n| 72.851–73.220 | 1.70M | 36 | 41.7% | 55.6% | −13.9% |\n| 72.482–72.851 | 1.12M | 23 | 73.9% | 26.1% | +47.8% |\n| 72.113–72.482 | 2.65M | 56 | 67.9% | 30.4% | +37.5% |\n| 71.744–72.113 | 2.99M | 63 | 61.9% | 38.1% | +23.8% |\n| 71.375–71.744 | 2.55M | 54 | 57.4% | 40.7% | +16.7% |\n| 71.006–71.375 | 4.08M | 86 | 57.0% | 43.0% | +14.0% |\n| 70.637–71.006 | 4.72M | 100 | 46.0% | 53.0% | −7.0% |\n| 70.268–70.637 | 2.59M | 55 | 32.7% | 65.5% | −32.7% |\n| 69.899–70.268 | 1.49M | 31 | 38.7% | 58.1% | −19.4% |\n| 69.530–69.899 | 1.58M | 33 | 51.5% | 48.5% | +3.0% |\n| 69.161–69.530 | 1.43M | 30 | 50.0% | 46.7% | +3.3% |\n| 68.792–69.161 | 1.37M | 29 | 31.0% | 65.5% | −34.5% |\n| 68.423–68.792 | 0.60M | 12 | 8.3% | 83.3% | −75.0% |\n| 68.054–68.423 | 0.22M | 4 | 100.0% | 0.0% | +100.0% |\n| 67.685–68.054 | 1.07M | 22 | 68.2% | 27.3% | +40.9% |\n| 67.316–67.685 | 1.21M | 25 | 72.0% | 24.0% | +48.0% |\n| 66.947–67.316 | 0.62M | 13 | 53.8% | 38.5% | +15.4% |\n| 66.578–66.947 | 0.26M | 5 | 0.0% | 100.0% | −100.0% |\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. \"Breakout continuation when Δ stays positive across consecutive upper bins\" names no breakout level and no number of bins, and the script computes neither. \"Reversion risk\" and \"Manage risk around the PoC\" name no entry. A rule built from them would be invented here, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| Δ per bin, PoC | box texts on the last bar | not possible: no `plot` or alert |\n| a breakout with positive Δ above, a reversion in a bearish cluster | not computed | not possible |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: the profile is rebuilt on every new last bar from the last 201 bars, so its range, bins, shares and PoC move as the window slides. History keeps no profile. Every bar's volume is counted in the two bins nearest its close, so a bin's volume is spread over twice its width. The last bar of the chart is [[t:2026-12-01T23:00Z@72.49]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | the last bar only; redrawn as the window moves |\n| code findings | each bar counted in two bins; shares rounded to whole percents of the largest bin |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | SOLUSDT 1h |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws a 201-bar volume profile with a bull / bear split and a delta per bin as boxes on the last bar. It emits no alert, has no plot, and computes no breakout or level that the author's trade ideas could be tested on. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a last-bar drawing) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The profile can show a trader of another method where volume traded and which candles carried it, but the script does not choose a level or a direction. Earlier profiles drawn on the last bar were not tradeable for the same reason (`volume-profile-3d-zeiierman`, `swing-profile-bigbeluga`, `polynomial-linear-regression-volume-profile-bigbeluga`).\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a buy or sell signal, for example a breakout above the profile while the upper bins keep a positive Δ, as a plot, an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-01T23:00Z@72.49]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

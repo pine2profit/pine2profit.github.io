@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "impulse-breakout-bot-tradeiq",
+  "title": "Impulse Breakout Bot [TradeIQ]",
+  "kind": "strategy",
+  "subcategory": "trend",
+  "verdict": "NO",
+  "main": 335,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -291,
+   27
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "SOLUSDT",
+  "timeframe": "45m",
+  "author": "Tradeiqofficial",
+  "tvUrl": "https://www.tradingview.com/script/xKUWfFq9-Impulse-Breakout-Bot-TradeIQ/",
+  "cycleStart": "2026-11-30",
+  "percentile": 83,
+  "reason": "2 years +$335 on 40 trades (12 months −$239 on 16) while SOL fell 71%: eight trends +$8,710, 32 stops and failed breakouts −$8,375; 4/10 markets positive; percentile 83"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the strategy on COINBASE:SOLUSD at 45 minutes. Binance offers no 45-minute candles, so they were built from its 15-minute SOLUSDT candles, three to a bar from 00:00 UTC, the way TradingView builds 45 minutes for a market open around the clock; every number below is computed on **45m**. On 45 minutes the script's \"Auto\" preset picks the 1h rule set, the nearest to the chart (\"any other timeframe gets the nearest one\").\n\nIn the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:15Z]] the rule made 16 trades; in 2 years 40, so the evaluation window is the last 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:15Z]] (run run_f7fdf953).\n\nThe table gives the other timeframes over 12 months for reference; on each the \"Auto\" preset changes with the chart.\n\n**Holding time.** The median trade lasts 32.5 bars (24 hours), and 80% close within 169 bars (about 5 days); half close within a day. Hold is **days**. A trade of typical length: [[trade:33]].\n\n**Frequency.** 1.7 entries a month over the 2 years, but unevenly: 2026-09 had 5, and 9 of the 24 months had none.\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m (preset 15m) | −$4,471 (80 trades) | 6.7 | 91.5 bars · 22.875 h |\n| 45m (author, preset 1h) | −$239 (16 trades) | 1.3 | 27.5 bars · 21 h |\n| 1h (preset 1h) | +$2,123 (13 trades) | 1.1 | 47 bars · 47 h |\n| 4h (preset 4h) | +$831 (10 trades) | 0.8 | 7.5 bars · 30 h |\n| 1D (preset 4h) | −$1,965 (3 trades) | 0.2 | 2 bars · 2 days |\n\n| metric | value |\n|---|---|\n| run on | 45m, SOLUSDT (the author's SOLUSD on Binance spot; 45m built from 15m) |\n| evaluation window | the last 2 years: 40 closed trades, none open (16 in the last 12 months) |\n| expected hold | 24 h median, 5 days p80 → days |\n| expected signals per month | 1.7 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A trend-following strategy with one entry rule, one fixed stop and no target:\n\n- **Momentum candle:** on a closed candle, the high–low range is at least 2 × the ATR(14) of the previous candle, the close is in the top quarter of the range and above the highest high of the previous 20 candles (lines 135–146); a short is the mirror image.\n- **Presets:** \"Auto\" picks the rule set for the chart (lines 117–132). On 45 minutes it is the 1h set: a stop of 3 ATR, long and short, the close on the right side of the daily EMA 50 of the last completed day (`request.security` with `[1]` and `lookahead_on`, line 152), volume above 1.5 × its 20-candle average and entries Monday to Friday UTC.\n- **Orders:** a market entry at the next open with a resting stop at the signal close minus 3 ATR; a momentum candle in the other direction closes the trade at the next open; no target and no trailing (lines 341–374).\n- **Size:** 0.5% of equity at risk per trade, capped at the equity (lines 174–185).\n- **Display:** risk and result boxes, R labels, the higher-timeframe EMA and a dashboard of results in R (lines 198–504).\n\nThe orders carry JSON alert messages for webhooks (\"Create one alert on the strategy and put {{strategy.order.alert_message}} in the message box\", line 103). The author: \"Most trades are small losses. The result depends on a minority of trades that catch a long trend.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| strategy orders Long / Short / Stop / Opposite candle | 362–374 | strategy, with `alert_message` | the trades |\n| skipped signals, exit marks | 415–418 | shapes | context |\n| EMA 200 / higher-timeframe EMA 50 | 408–409 | plots | filters of the preset |\n| dashboard | 431–504 | table, last bar | results in R |\n| category | strategy · trend (momentum breakout) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "A strategy sends its orders as alerts; this one writes a JSON message for each order. The orders are decided on closed candles (`barstate.isconfirmed`, line 347) and filled at the next open. The daily EMA 50 comes from the last completed day.\n\nExample, [[trade:32]]:\n\n- **Signal:** the 45-minute candle of 2026-08-19 12:00 UTC, [[t:2026-08-19T12:00Z@78.07]], ran from 77.43 to 78.08, 2.23 × the ATR of 0.292, and closed at 78.07, at 98% of its range and above the 20-candle high of 77.65; its volume was 2.1 × the average, and the close was above the daily EMA 50 of 75.57.\n- **Orders:** a long at the next open, 78.08, and a resting stop at 77.11, 3 ATR below the signal close.\n- **Result:** SOL ran for two weeks. On 2026-09-01 the 18:00 candle fell from 100.60 to 98.60, 2.78 ATR, closing at 7.5% of its range and below the 20-candle low of 100.45: an opposite momentum candle. The trade closed at the next open, 98.59, for +$2,598.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `rawLong and passLong`, flat (lines 145, 170, 347–364) | strategy alert, `{{strategy.order.alert_message}}` |\n| exit | `rawShort` (line 146) or the stop (line 364) | strategy alert on the same orders |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of SOLUSDT 45m, each cut at a different bar of the 2 years (195 spread over the window and 5 on entry bars). Its trades up to each cut were compared with the full run: 4,923 trade comparisons, 0 differences (run run_6ccaa0f6).\n\nThe entries and the opposite momentum candles were exported through `plot` lines added to a scratch copy of the rule: 29,154 signal comparisons, 0 differences. For example, the history cut at [[t:2026-06-06T03:00Z@62.87]] holds the same signals and trades as the full run.\n\nThe daily EMA is read with `[1]` and `lookahead_on` (line 152), the standard way to take the last completed day without looking ahead; the author's header says \"Closed candles only, nothing repaints\".\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 45m close |\n| code findings | line 152: the daily EMA 50 of the completed day |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On SOLUSDT 45m the rule entered 16 times in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:15Z]] and 40 times in the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:15Z]] (run run_f7fdf953). All 40 trades are closed.\n\n| metric | value |\n|---|---|\n| market / timeframe | SOLUSDT 45m (the author's SOLUSD on Binance spot) |\n| signals per month | 1.7 entries |\n| last 12 months | 16 closed trades |\n| whole history | 40 closed trades in 2 years (the evaluation window) |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** the author's strategy as written, with its \"Auto\" preset (the 1h set on 45 minutes), long only: a long at the next open on a momentum candle that passes the filters, the author's stop at 3 ATR, and an exit at the next open on an opposite momentum candle. Only the size and the costs are changed to this audit's: $10,000 per trade and 0.13% per side instead of 0.5% of equity at risk, 0.05% and 3 ticks.\n\n**Long only:** the account is a spot account, so the short entries are switched off with `strategy.risk.allow_entry_in`; a short signal then only closes a long.\n\n**The author's own settings (computed):** $10,000, 0.5% of equity at risk per trade, 0.05% per side, 3 ticks of slippage, long and short. Over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:15Z]] they made +$1,648 on 94 trades, 40 long and 54 short, with a profit factor of 1.49 and a drawdown of $559 (run run_4161902e). The positions were small, a median $1,853: the risk sizing puts about a fifth of the equity in a trade.\n\n| metric | value |\n|---|---|\n| rule | the author's strategy, long only; $10,000 per trade, 0.13% per side |\n| entry | momentum candle up with the 1h preset's filters → next bar's open |\n| exit | momentum candle down → next bar's open; stop at 3 ATR from the signal close |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill, the stop fills included.\n\nOver the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:15Z]] costs came to −$1,042 on 40 trades (run run_f7fdf953). Before costs the rule made $1,377. The median trade moved 2.65%, about $265, so $26 is a tenth of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 2 years | −$1,042 (40 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. All 40 entries were $10,000 (run run_f7fdf953).\n\nThe stop is 3 ATR below the signal close; the 26 stopped trades lost a median 2.56% of the entry, $282 after costs each. The author's own sizing does what the $100-risk variant would: it risks 0.5% of equity, $50 on $10,000, per trade; that run is in B1.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | the author's own sizing at 0.5% risk, in B1 |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 2 years, so the whole history is the same 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:15Z]], on SOLUSDT 45m. Over it the rule closed 40 trades for +$335 after costs (run run_f7fdf953); before costs it made $1,377.\n\n- **Best trade:** [[trade:32]], 2026-08-19 → 2026-09-01, entry 78.08, exit 98.59, +$2,598.\n- **Worst trade:** [[trade:1]], 2024-12-03 → 2024-12-04, entry 238.16, exit 228.90, −$414.\n\nThe maximum drawdown on closed trades was $2,509. Buy & hold over the same 2 years lost $7,066 (243.33 → 71.39).\n\n| metric | value |\n|---|---|\n| net $ | +$335 |\n| trades | 40 |\n| average trade | +$8 |\n| winners | 20% |\n| max drawdown | $2,509 |\n| period | 2024-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 2 years",
+   "md": "The evaluation window is the same 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:15Z]]: 40 trades, +$335 (run run_f7fdf953). The parameters are the script's defaults; nothing was fitted on these bars.\n\nAs the author says, most trades are small losses: 26 ended on the stop (−$7,244) and one on a short signal (−$239). 13 ended on an opposite momentum candle (+$7,818), among them the eight winners of the window, +$8,710 together; [[trade:32]], [[trade:5]] and [[trade:8]] made +$5,364. In the last 12 months the rule made 16 trades and lost $239, while buy & hold lost $4,748.\n\n| metric | 2 years | last 12 months |\n|---|---|---|\n| net $ | +$335 | −$239 |\n| trades | 40 | 16 |\n| average trade | +$8 | −$15 |\n| winners | 20% | 12.5% |\n| max drawdown | $2,509 | $1,817 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, with BTCUSDT in place of SOLUSDT. Each was run on 45m, built from Binance 15-minute candles the same way, with the same rule code and the same costs, over the same 2 years as the window [[range:2024-11-30T00:00Z..2026-11-29T23:15Z]] of C2, with 3 months of warm-up (run run_2d499cbe).\n\n4 of the 10 markets are positive after costs. The results range from −$7,361 (LTC) to +$6,539 (ETH).\n\n| market | net $ 2y | trades |\n|---|---|---|\n| ETHUSDT | +$6,539 | 52 |\n| BTCUSDT | −$967 | 63 |\n| BNBUSDT | −$579 | 53 |\n| XRPUSDT | +$1,049 | 38 |\n| ADAUSDT | +$513 | 34 |\n| DOGEUSDT | +$6,168 | 27 |\n| AVAXUSDT | −$1,961 | 36 |\n| LINKUSDT | −$12 | 38 |\n| LTCUSDT | −$7,361 | 42 |\n| DOTUSDT | −$1,911 | 25 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2024-11-30T00:00Z..2026-11-29T23:15Z]] (run run_97112ca5):\n\n- **Entries:** on flat bars, with probability p = 40 / 19,402 flat bars = 0.00206 per bar.\n- **Exit:** the same as the rule's: the stop at 3 ATR from the signal close and the opposite momentum candle.\n- **How:** both exits are fixed at the signal bar or come from the market, not from the entry, so they were exported from one run and replayed with 1,000 random entry series; the replay reproduces the rule's own 40 trades to the cent.\n- **Trades:** 41.2 per random run on average, against the rule's 40.\n\nThe rule's +$335 is above 834 of the 1,000 random runs: percentile 83. The random median is −$2,738, and the middle 90% of random runs lies between −$7,602 and +$2,574; 191 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 2 years lost $7,066.\n\n| metric | value |\n|---|---|\n| rule | +$335 |\n| random median | −$2,738 |\n| rule percentile | 83 |\n| buy & hold | −$7,066 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 24 months 9 were losing, 6 positive and 9 had no closed trade (run run_f7fdf953). The worst was 2025-07, −$906 [[range:2025-07-01T00:00Z..2025-07-31T23:15Z]], three stops; the best, 2026-09, +$1,505, with [[trade:32]].\n\nThe longest losing streak was 8 trades. The drawdown from the peak of 2025-05-18 lasted 471 days, until [[trade:32]] made a new peak of +$2,153 on 2026-09-01; since then the rule has given back $1,818. 10 of the 19 six-month spans were positive.\n\n| metric | value |\n|---|---|\n| losing months | 9 of 24 |\n| worst month | 2025-07 −$906 |\n| losing streak | 8 trades |\n| longest drawdown | 471 days (2025-05-18 → 2026-09-01) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 2-year net on SOLUSDT 45m over [[range:2024-11-30T00:00Z..2026-11-29T23:15Z]] under changed conditions, with the number of trades in brackets (run run_4c47be95). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the candle range, the close location (capped at 1.0), the breakout length and the ATR length were moved by −30% and +30% (integers rounded), one at a time and all together; the other two presets and the three optional extras were also run. Left out: the risk and position caps (the rule sizes in dollars) and the display inputs.\n- **2-bar delay:** the entry and the opposite-candle exit fill one bar later, with the size and the stop of the signal bar; replayed from the exported signals of run run_97112ca5; without the shift the replay gives +$335.44, PyneCore's figure to the cent.\n\nNegative: candle range 2 × ATR → 1.4, candle range 2 × ATR → 2.6, all inputs +30%, the 4h preset (1.5 ATR stop, EMA 200), the 15m preset (6 ATR stop, 4h EMA 50). Doubled costs give −$706.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$335 (40) | — |\n| costs ×2 | −$706 (40) | no |\n| candle range 2 × ATR → 1.4 | −$497 (60) | no |\n| candle range 2 × ATR → 2.6 | −$1,284 (28) | no |\n| close location 0.75 → 0.525 | +$2,884 (48) | yes |\n| close location 0.75 → 0.975 | +$3,119 (11) | yes |\n| breakout length 20 → 14 | +$672 (44) | yes |\n| breakout length 20 → 26 | +$448 (39) | yes |\n| ATR length 14 → 10 | +$1,563 (39) | yes |\n| ATR length 14 → 18 | +$795 (39) | yes |\n| all inputs −30% | +$1,481 (78) | yes |\n| all inputs +30% | −$1,917 (6) | no |\n| the 4h preset (1.5 ATR stop, EMA 200) | −$6,202 (121) | no |\n| the 15m preset (6 ATR stop, 4h EMA 50) | −$6,819 (72) | no |\n| extra: break-even after +1R | +$512 (42) | yes |\n| extra: body filter | +$540 (37) | yes |\n| extra: pause after a loss | +$335 (40) | yes |\n| 2-bar execution delay | +$340 (40) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:15Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$10,335** (+$335 on 40 closed trades, run run_f7fdf953). No position is open.\n\n| metric | value |\n|---|---|\n| account | $10,335 |\n| change | +$335 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:15Z]] the rule made $335 on SOLUSDT 45m, about $14 a month, and in the last 12 months it lost $239. It held up far better than SOL itself, which fell 71%, but 4 of the 10 other markets are positive and against random entries with the same stop and exit it sits at percentile 83. Doubled costs turn it into a loss.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | yes (+$335) |\n| C3 ≥ 6/10 | 4/10 |\n| C4 ≥ 95 | 83 |\n| C7 > $10,000 | yes ($10,335) |\n| C6 no sign flip | no: candle range 2 × ATR → 1.4, candle range 2 × ATR → 2.6, all inputs +30%, the 4h preset (1.5 ATR stop, EMA 200), the 15m preset (6 ATR stop, 4h EMA 50) |\n| trades in 2 years ≥ 30 | 40 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:15Z]] the middle of the distribution runs from −$291 to +$27 per month on $10,000; 9 of the 24 months had no closed trade. These are the 25th and 75th percentiles of the monthly results in C5; the median month is $0 (run run_f7fdf953).\n\nAt percentile 83 against random entries with the same stop and exit (random median −$2,738), the momentum candle beats most random entries in a falling market, but not by the margin the method asks for.\n\n| metric | value |\n|---|---|\n| expected per month | −$291 … +$27 |\n| evidence of an edge | none (percentile 83) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 2-year result is +$1,377 before costs and +$335 after $1,042 of costs (run run_f7fdf953); doubled costs give −$706.\n\n- **No long trend:** without a trend that runs for days, the stops add up; 2025-07 lost $906 on three stops.\n- **Costs:** a round trip of more than about 0.17% a side erases the 2-year result.\n- **Other coins:** 6 of the 10 lose (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | candle range 2 × ATR → 1.4, candle range 2 × ATR → 2.6, all inputs +30%, the 4h preset (1.5 ATR stop, EMA 200), the 15m preset (6 ATR stop, 4h EMA 50), doubled costs |\n| negative markets | 6 of 10 |\n| result before costs, 2 years | +$1,377 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The strategy is honest about itself, and it did what it says: many small stops and a few long trends. Over two years the trends paid for the stops with $335 to spare, too little to rely on, and in the last year they did not.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$300, a hundred dollars a month: the upper quartile of the monthly results of C5 over [[range:2024-11-30T00:00Z..2026-11-29T23:15Z]] is +$27, so the threshold is set above it.\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades in the evaluation window, and the checks of D1 pass when recomputed then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$300 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:15Z@71.39]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:40]], bought on 2026-10-20 at 107.79 and hit its stop on the next bar at 105.22, −$264. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is +$335 over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:15Z]], about +$14 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | +$14 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

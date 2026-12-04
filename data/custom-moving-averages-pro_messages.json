@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "custom-moving-averages-pro",
+  "title": "Custom Moving Averages Pro",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "UNKNOWN",
+  "main": 20034,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1W",
+  "author": "RagnarofWallSt",
+  "tvUrl": "https://www.tradingview.com/script/e9QkaMxI-Custom-Moving-Averages-Pro/",
+  "cycleStart": "2026-11-30",
+  "percentile": 62,
+  "reason": "1 trade in 5 years on BTCUSDT 1W (3 since 2017), too few for a verdict: EMA 20 crossed above EMA 40 in April 2023, bought at 29,233 and sold at the cross down in December 2025 at 87,953 for +$20,034; 4/10 markets positive; percentile 62"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on COINBASE:BTCUSD at 1 week. The same coin on Binance spot is BTCUSDT, and every number below is computed there on **1W**, with all weekly bars since 2017-08 as history.\n\nIn the last 12 months the rule made no trade. In 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] it made 1, and 3 since 2017. That is fewer than 30, so the evaluation window is the last 5 years and the verdict is UNKNOWN (run run_b6daaf8c).\n\nThe table gives the other timeframes for reference, each over the shortest window in which it makes 30 trades (5 years at most).\n\n**Holding time.** The one trade lasted 139 weeks. Hold is **years**. The trade: [[trade:1]].\n\n**Frequency.** 1 entry in 60 months.\n\n| timeframe | net $ | window | entries/month | median hold |\n|---|---|---|---|---|\n| 1h | −$3,425 (92 trades) | 1 year | 7.67 | 33 bars · 33 h |\n| 4h | −$2,411 (46 trades) | 2 years | 1.92 | 31 bars · 5.2 days |\n| 1D | +$9,722 (18 trades, fewer than 30) | 5 years | 0.30 | 39.5 bars · 39.5 days |\n| 1W (author) | +$20,034 (1 trade, fewer than 30) | 5 years | 0.02 | 139 bars · 139 weeks |\n\n| metric | value |\n|---|---|\n| run on | 1W, BTCUSDT (the author's BTCUSD on Binance spot) |\n| evaluation window | the last 5 years: 1 closed trade (3 since 2017) |\n| expected hold | 139 weeks → years |\n| expected signals per month | 0.02 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws up to eight moving averages on the price:\n\n- **SMAs:** 50, 100, 150 and 200 bars on, a fifth of 300 off (lines 22–54).\n- **EMAs:** 20 and 40 on, a third of 9 off (lines 63–81).\n- **Source:** the close by default; colours, widths, styles and a legend table with each line's value on the last bar (lines 10–13, 108–172).\n- **Crosses:** close against SMA 1 (50) and EMA 1 (20) against EMA 2 (40), as four `alertcondition`s (lines 187–203).\n\nEach alert pair works only with its switch on: \"Enable Price / SMA 1 Alerts\" and \"Enable EMA 1 / EMA 2 Alerts\" are both off by default (lines 180–181). The author: moving averages \"should not be used as standalone trading signals\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| SMA 1–5, EMA 1–3 | 114–132 | plots | trend, dynamic support and resistance |\n| EMA 1 crosses above / below EMA 2 | 190–191, 201–203 | `alertcondition` (switch off by default) | moving-average crossovers |\n| price crosses above / below SMA 1 | 187–188, 197–199 | `alertcondition` (switch off by default) | price against the 50 SMA |\n| legend | 138–172 | table, last bar | the values |\n| category | indicator · trend |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "Both crosses compare closes, so they are final at the bar's close and set Once Per Bar Close. On 1W that is the close of the week. The alert needs its switch turned on in the settings.\n\nOver the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] EMA 20 crossed above EMA 40 once and below it once.\n\nThe trade, [[trade:1]]:\n\n- **Entry:** the week of 2023-04-24, [[t:2023-04-24T00:00Z@29233.21]], closed at 29,233.21 with EMA 20 above EMA 40: \"EMA 1 Crosses Above EMA 2\". Bought at the next open, 29,233.20.\n- **Exit:** the week of 2025-12-22, [[t:2025-12-22T00:00Z@87952.71]], closed with EMA 20 under EMA 40: \"EMA 1 Crosses Below EMA 2\". Sold at the next open, 87,952.71: +$20,034.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `emaCrossUp` (line 190) | \"EMA 1 Crosses Above EMA 2\" with its switch on, Once Per Bar Close |\n| exit | `emaCrossDown` (line 191) | \"EMA 1 Crosses Below EMA 2\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1W, each cut at a different week of the 5 years. Its trades up to each cut were compared with the full run: 549 trade comparisons, 0 differences (run run_4b8c1d35).\n\nThe crosses up on flat bars and the crosses down were exported through `plot` lines added to a scratch copy of the rule: 1,176 signal comparisons, 0 differences. For example, the history cut at [[t:2025-07-14T00:00Z@117265.12]] holds the same signals and trades as the full run.\n\nIn the code the averages use the chart's own closes. There is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the weekly close |\n| code findings | none: the chart's own closed bars |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1W the rule entered once in the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]], in May 2023, and three times since 2017 (run run_b6daaf8c). No position is open.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1W (the author's BTCUSD on Binance spot) |\n| signals per month | 0.02 |\n| last 12 months | 0 trades |\n| whole history | 1 closed trade in 5 years, 3 since 2017 |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open when EMA 20 crosses above EMA 40, and sell at the next open when it crosses back below. These are the script's crossover alerts with the \"Enable EMA 1 / EMA 2 Alerts\" switch on.\n\n**Alternative:** the other alert pair, the close crossing above and below SMA 50 (C6).\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trade is the marker on the chart, [[trade:1]].\n\n| metric | value |\n|---|---|\n| rule | long on EMA 20 crossing above EMA 40, out on the cross below |\n| entry | cross up on a closed weekly bar → next bar's open |\n| exit | cross down on a closed weekly bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] costs came to −$52 on 1 trade (run run_b6daaf8c). The exit side is larger because the price had tripled. Before costs the trade made $20,086.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$52 (1 trade) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time (run run_b6daaf8c). The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. The script has no stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 5 years, so the whole history is the same 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]], on BTCUSDT 1W. Over it the rule closed 1 trade for +$20,034 after costs (run run_b6daaf8c).\n\n- **The trade:** [[trade:1]], 2023-05-01 → 2025-12-29, entry 29,233.20, exit 87,952.71, +$20,034.\n\nBefore the window the rule made two more trades on Binance's weekly history. It lost $3,356 from June 2019 to March 2020 and made $29,625 from May 2020 to March 2022. All three trades since 2017 come to +$46,303. Buy & hold over the 5 years made $2,149 (49,396.32 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | +$20,034 |\n| trades | 1 |\n| average trade | +$20,034 |\n| winners | 100% |\n| max drawdown | $0 on closed trades |\n| period | 2021-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]]: 1 trade, +$20,034 (run run_b6daaf8c). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe cross up came five months after the 2022 low, and the cross down three months after the October 2025 top, so the trade caught most of the 2023–2025 rise. In the last 12 months the rule made no trade; it has been flat since the end of 2025, while BTC fell from 87,953 to 60,013.\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | +$20,034 | $0 |\n| trades | 1 | 0 |\n| average trade | +$20,034 | — |\n| winners | 100% | — |\n| max drawdown | $0 | $0 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, and BTCUSDT, the author's coin, is the main market. Each was run on 1W with the same rule code and the same costs, over the same 5 years as the window [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] of C2. Their weekly files start on 2021-08-30, 14 weeks before the window, so the averages there start shorter (run run_4398b691).\n\n4 of the 10 markets are positive after costs. The results range from −$13,187 (LTC) to +$17,241 (XRP), on 2 to 6 trades each.\n\n| market | net $ 5y | trades |\n|---|---|---|\n| ETHUSDT | −$7,090 | 4 |\n| SOLUSDT | +$9,987 | 2 |\n| BNBUSDT | +$8,257 | 2 |\n| XRPUSDT | +$17,241 | 3 |\n| ADAUSDT | −$9,332 | 2 |\n| DOGEUSDT | +$43 | 4 |\n| AVAXUSDT | −$11,154 | 3 |\n| LINKUSDT | −$8,638 | 4 |\n| LTCUSDT | −$13,187 | 6 |\n| DOTUSDT | −$6,713 | 2 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] (run run_45aa7502):\n\n- **Entries:** on flat bars, with probability p = 1 / 108 flat bars = 0.0093 per bar.\n- **Exit:** the same cross down at the next open, as in the rule.\n- **Trades:** 0.89 per random run on average; 156 runs made none.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the crosses of one run of the script; the replay reproduces the rule's trade to the cent. The rule's +$20,034 is above 618 of the 1,000 random runs: percentile 62. The random median is +$13,238, and 757 of the 1,000 runs are positive. With one trade the comparison says almost nothing.\n\n| metric | value |\n|---|---|\n| rule | +$20,034 |\n| random median | +$13,238 |\n| rule percentile | 62 |\n| buy & hold | +$2,149 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "59 of the 60 months had no closed trade; 2025-12 made $20,034 (run run_b6daaf8c).\n\nWhile the trade was open, the lowest weekly close was 25,841.61 (week of 2023-09-04), 11.6% under the entry. The lowest low was 24,800.00 in the week of 2023-06-12, 15.2% under it. The trade then held through the top of October 2025, 126,199.63, and gave back about half of the rise before the cross down.\n\n| metric | value |\n|---|---|\n| losing months | 0 of 60 (59 without a closed trade) |\n| worst fall while in the trade | −15.2% (2023-06-12) |\n| losing streak | 0 trades |\n| open position | none |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 1W over [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] under changed conditions, with the number of trades in brackets (run run_d55183a1). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the two EMA lengths were moved by −30% and +30% (rounded to whole bars), one at a time and together.\n- **Alternative rule:** the close crossing above and below SMA 50, the script's other alert pair.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later: bought 2023-05-08, sold 2026-01-05.\n\nNo variant turns the result negative. The alternative makes 4 trades and +$21,102. Every variant rides the same 2023–2025 rise, so the sign says little.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$20,034 (1) | — |\n| costs ×2 | +$19,982 (1) | yes |\n| EMA 1 length 20 → 14 | +$19,012 (2) | yes |\n| EMA 1 length 20 → 26 | +$21,909 (1) | yes |\n| EMA 2 length 40 → 28 | +$19,967 (2) | yes |\n| EMA 2 length 40 → 52 | +$15,221 (1) | yes |\n| both lengths −30% | +$19,306 (2) | yes |\n| both lengths +30% | +$13,275 (1) | yes |\n| alternative rule: price / SMA 50 crosses | +$21,102 (4) | yes |\n| 2-bar execution delay | +$21,531 (1) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] and executed at the next week's open with $26 of costs per trade, a $10,000 account would now hold **$30,034** (+$20,034 on 1 closed trade, run run_b6daaf8c). No position is open.\n\n| metric | value |\n|---|---|\n| account | $30,034 |\n| change | +$20,034 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** The rule made one trade in 5 years on BTCUSDT 1W, three since 2017: far short of the 30 a verdict needs. That trade caught most of the 2023–2025 rise for $20,034. On the ten other coins 4 of 10 are positive. Against random entries with the same exit it sits at percentile 62.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | yes (+$20,034) |\n| C3 ≥ 6/10 | 4/10 |\n| C4 ≥ 95 | 62 |\n| C7 > $10,000 | yes ($30,034) |\n| C6 no sign flip | yes |\n| trades in 5 years ≥ 30 | 1 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] the middle of the distribution is $0 to $0: 59 of 60 months had no closed trade (run run_b6daaf8c).\n\nA weekly EMA 20 / 40 cross comes about once a cycle on BTC; one trade is not evidence either way.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | not measurable (1 trade, percentile 62) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is +$20,086 before costs and +$20,034 after costs (run run_b6daaf8c).\n\n- **Choppy years:** the trade of 2019–2020 bought before the COVID crash and lost $3,356; a weekly cross lags a turn by months (C1).\n- **Faster charts:** 1h −$3,425 on 92 trades in 12 months, 4h −$2,411 on 46 in 2 years, 1D +$9,722 on 18 in 5 years (A0).\n- **Other coins:** 6 of the 10 lose; the worst is LTC at −$13,187 (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 6 of 10 |\n| result before costs, 5 years | +$20,086 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The weekly cross is a slow trend filter that trades once a cycle; in 6 months it would most likely do nothing, and the one trade of the window cannot tell skill from the bull market it rode.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window, which on the weekly chart will not happen; the follow-up records each new cross.\n\n**Becomes NO:** at 30 or more trades in the 5-year window, any check of D1 fails.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades in 5 years and a D1 check fails |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with the week [[t:2026-11-23T00:00Z@60013.02]], so there are no new bars yet.\n\nNo position is open: EMA 20 has been under EMA 40 since the week of 2025-12-22. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is $30,034 over the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]], from 1 trade. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | +$334 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. It stays UNKNOWN until 30 trades accumulate in the 5-year window.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

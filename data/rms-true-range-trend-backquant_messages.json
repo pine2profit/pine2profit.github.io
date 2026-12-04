@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "rms-true-range-trend-backquant",
+  "title": "RMS True Range Trend [BackQuant]",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "UNKNOWN",
+  "main": 40102,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "SUIUSDT",
+  "timeframe": "2D",
+  "author": "BackQuant",
+  "tvUrl": "https://www.tradingview.com/script/2hQsXxda-RMS-True-Range-Trend-BackQuant/",
+  "cycleStart": "2026-11-30",
+  "percentile": 76,
+  "reason": "12 trades in SUI's whole Binance history (since May 2023) on 2D, too few for a verdict: +$40,102, of which two trends made $53,716; the last 12 months −$6,673 on 4 trades; 8/10 markets positive; percentile 76"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:SUIUSD at 2 days; the same coin on Binance spot is SUIUSDT, and every number below is computed there on **2D**. Binance has no 2-day candles, so they are built from its daily ones, two days per bar counted from 1970-01-01, as a 24/7 market would. SUIUSDT trades since 2023-05-03; in the last 12 months [[range:2025-11-30T00:00Z..2026-11-27T00:00Z]] the rule made 4 trades and in its whole history 12: fewer than 30, so the window is the whole history [[range:2023-05-03T00:00Z..2026-11-27T00:00Z]], 3.6 years, and the verdict is UNKNOWN (run run_0f88f034).\n\nThe table gives the other timeframes over the same history for reference.\n\n**Holding time.** The median trade lasts 10.5 bars (21 days), and 80% close within 39 bars (78 days). Hold is **weeks to months**. A trade of typical length: [[trade:5]].\n\n**Frequency.** 12 entries in 43 months; 32 months had none.\n\n| timeframe | net $ | window | entries/month | median hold |\n|---|---|---|---|---|\n| 1h | −$12,842 (612 trades) | 3.6 years | 14.2 | 19 bars · 19 h |\n| 1D | +$36,110 (25 trades, fewer than 30) | 3.6 years | 0.58 | 17 bars · 17 days |\n| 2D (author) | +$40,102 (12 trades, fewer than 30) | 3.6 years | 0.28 | 10.5 bars · 21 days |\n\n| metric | value |\n|---|---|\n| run on | 2D, SUIUSDT (the author's CRYPTO:SUIUSD on Binance spot; 2D built from 1D) |\n| evaluation window | the whole history since 2023-05-03: 12 closed trades (4 in the last 12 months) |\n| expected hold | 21 days median, 78 days p80 → weeks to months |\n| expected signals per month | 0.28 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a volatility trail:\n\n- **Range:** the root mean square of the true range over 14 bars, times 2 (lines 12–13, 25–27).\n- **Bands:** hl2 plus and minus that range; the lower band only rises and the upper band only falls until the close crosses it (lines 29–36).\n- **Trend:** turns bullish when the close rises above the upper band and bearish when it falls below the lower band; the active band is drawn as the trail (lines 38–58).\n- **Display:** the trail with a glow, a gradient fill from the trail to price, and candles coloured by the trend (lines 60–129).\n\nThe alerts are three `alertcondition`s: \"RMS TR Bullish\", \"RMS TR Bearish\" and \"RMS TR Flip\" (lines 136–138).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| RMS TR Bullish / Bearish | 55–56, 136–137 | `alertcondition` | the trend changes direction |\n| trail, gradient, candles | 60–129 | plots, fills, candles | the trend and its distance |\n| category | indicator · trend (volatility trail) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The flips compare the close with bands built from closed bars, so they are final at the close of the 2-day bar; the alert is set Once Per Bar Close.\n\nOver SUI's history [[range:2023-05-03T00:00Z..2026-11-27T00:00Z]] the trend turned bullish 12 times and bearish 13 times; every bullish turn became a trade.\n\nExample, [[trade:6]]:\n\n- **Signal:** the 2-day bar of 2024-08-07, [[t:2024-08-07T00:00Z@0.8525]], closed at 0.8525, above the upper band at 0.7107: \"RMS TR Bullish\".\n- **Exit:** the bar of 2025-01-28 closed at 3.6984, below the lower band at 3.7339: \"RMS TR Bearish\".\n- **Result:** bought at the next open, 0.8525, sold at the open of 2025-01-30, 3.6985: +$33,315, the coin's rise from under $1 to almost $4.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `bullFlip` (lines 55, 136) | \"RMS TR Bullish\", Once Per Bar Close |\n| exit | `bearFlip` (lines 56, 137) | \"RMS TR Bearish\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of SUIUSDT 2D, each cut at a different bar of its history. Its trades up to each cut were compared with the full run: 1,296 trade comparisons, 0 differences (run run_9fae95bb).\n\nThe flips were exported through `plot` lines added to a scratch copy of the rule: 2,700 signal comparisons, 0 differences. For example, the history cut at [[t:2026-01-11T00:00Z@1.7624]] holds the same signals and trades as the full run.\n\nIn the code the bands use the previous bar's close and band, and nothing is drawn back in time; there is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 2D close |\n| code findings | none: closed bars only |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On SUIUSDT 2D the rule entered 12 times since 2023-05-03; all 12 trades are closed, 4 of them in the last 12 months [[range:2025-11-30T00:00Z..2026-11-27T00:00Z]] (run run_0f88f034).\n\n| metric | value |\n|---|---|\n| market / timeframe | SUIUSDT 2D (the author's CRYPTO:SUIUSD on Binance spot) |\n| signals per month | 0.28 entries |\n| last 12 months | 4 closed trades |\n| whole history | 12 closed trades in 3.6 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open on \"RMS TR Bullish\", and sell at the next open on \"RMS TR Bearish\", the opposite alert. The trail is the script's own stop line; the rule sells when the close crosses it, as the alert reports.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:6]].\n\n| metric | value |\n|---|---|\n| rule | long on a bullish flip, out on a bearish flip |\n| entry | RMS TR Bullish on a closed 2D bar → next bar's open |\n| exit | RMS TR Bearish on a closed 2D bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the history [[range:2023-05-03T00:00Z..2026-11-27T00:00Z]] costs came to −$365 on 12 trades (run run_0f88f034); the exits of the two big winners cost more because the position had grown. Before costs the rule made $40,466.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over the history | −$365 (12 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time (run run_0f88f034). The lower band at the signal is the natural stop; it sat 16% to 41% below the close (median 24%) on the ten signals where it existed, so a $100-risk variant would buy about $250 to $600 a trade and make every result 17 to 40 times smaller.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | about $250–600 per trade |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "SUIUSDT's whole history is [[range:2023-05-03T00:00Z..2026-11-27T00:00Z]]. Over it the rule closed 12 trades for +$40,102 after costs (run run_0f88f034); before costs it made $40,466.\n\n- **Best trade:** [[trade:6]], 2024-08-09 → 2025-01-30, entry 0.8525, exit 3.6985, +$33,315.\n- **Worst trade:** [[trade:5]], 2024-03-28 → 2024-04-13, entry 2.0754, exit 1.2395, −$4,048.\n\nThe maximum drawdown on closed trades was $7,557. Buy & hold from the close of the first 2-day bar, 1.3303, to 0.6556 lost about $5,070; the listing day opened at 0.10, a price no trader could buy at.\n\n| metric | value |\n|---|---|\n| net $ | +$40,102 |\n| trades | 12 |\n| average trade | +$3,342 |\n| winners | 25% |\n| max drawdown | $7,557 |\n| period | 2023-05-03 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the whole history",
+   "md": "The evaluation window is the same whole history [[range:2023-05-03T00:00Z..2026-11-27T00:00Z]]: 12 trades, +$40,102 (run run_0f88f034). The parameters are the script's defaults; nothing was fitted on these bars.\n\nTwo trends made $53,716: [[trade:4]], November 2023 to March 2024 (0.4586 → 1.3962, +$20,401), and [[trade:6]], August 2024 to January 2025 (+$33,315). The other ten lost $13,614. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-27T00:00Z]] SUI fell from 1.50 to 0.66; the rule made 4 trades, all losing, −$6,673.\n\n| metric | whole history | last 12 months |\n|---|---|---|\n| net $ | +$40,102 | −$6,673 |\n| trades | 12 | 4 |\n| average trade | +$3,342 | −$1,668 |\n| winners | 25% | 0% |\n| max drawdown | $7,557 | $6,673 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 2D candles built the same way, with the same rule code and the same costs, over the same dates as SUI's history [[range:2023-05-03T00:00Z..2026-11-27T00:00Z]], with 3 months of warm-up (run run_a341a406).\n\n8 of the 10 markets are positive after costs. The results range from −$3,570 (DOT) to +$27,591 (SOL).\n\n| market | net $ since 2023-05 | trades |\n|---|---|---|\n| ETHUSDT | +$7,691 | 11 |\n| SOLUSDT | +$27,591 | 13 |\n| BNBUSDT | +$18,505 | 9 |\n| XRPUSDT | +$27,559 | 10 |\n| ADAUSDT | +$1,638 | 12 |\n| DOGEUSDT | +$7,123 | 12 |\n| AVAXUSDT | +$11,861 | 14 |\n| LINKUSDT | +$7,387 | 12 |\n| LTCUSDT | −$291 | 10 |\n| DOTUSDT | −$3,570 | 11 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2023-05-03T00:00Z..2026-11-27T00:00Z]] (run run_d62dd017):\n\n- **Entries:** on flat bars, with probability p = 12 / 376 flat bars = 0.0319 per bar.\n- **Exit:** the same bearish flip at the next open, as in the rule.\n- **Trades:** 8.3 per random run on average, against the rule's 12.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the flips of one run of the script; the replay reproduces the rule's 12 trades to the cent. The rule's +$40,102 is above 760 of the 1,000 random runs: percentile 76. The random median is +$30,956, and the middle 90% of random runs lies between +$9,786 and +$53,217; 988 of the 1,000 runs are positive. Holding SUI until the trail broke made money from most entries; the bullish flip did a little better. With 12 trades the comparison says little.\n\n| metric | value |\n|---|---|\n| rule | +$40,102 |\n| random median | +$30,956 |\n| rule percentile | 76 |\n| buy & hold from the first close | about −$5,070 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Of the 43 months since SUI's listing, 9 were losing, 2 positive and 32 had no closed trade (run run_0f88f034). The worst was 2024-04, −$4,048 [[range:2024-04-01T00:00Z..2024-04-30T00:00Z]], with [[trade:5]]; the best 2025-01, +$33,315, with [[trade:6]].\n\nThe account was below its start from the first trade until March 2024, about ten months. The closed-trade peak, +$47,659, came on 2025-01-30; all six trades since lost, and the account stands $7,557 below it.\n\n| metric | value |\n|---|---|\n| losing months | 9 of 43 |\n| worst month | 2024-04 −$4,048 |\n| losing streak | 6 trades |\n| longest drawdown | 669 days since 2025-01-30 (still running) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the net over SUI's history [[range:2023-05-03T00:00Z..2026-11-27T00:00Z]] on 2D under changed conditions, with the number of trades in brackets (run run_74021e26). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the RMS length and the multiplier were moved by −30% and +30% (the length rounded), one at a time and together; the source was also switched from hl2 to close.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close. The same formula without the shift gives +$40,101.61, PyneCore's figure.\n\nNo variant turns the result negative. Every variant still catches the two trends.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$40,102 (12) | — |\n| costs ×2 | +$39,737 (12) | yes |\n| RMS length 14 → 10 | +$46,260 (10) | yes |\n| RMS length 14 → 18 | +$38,978 (11) | yes |\n| multiplier 2.0 → 1.4 | +$14,451 (20) | yes |\n| multiplier 2.0 → 2.6 | +$34,056 (9) | yes |\n| both inputs −30% | +$36,171 (19) | yes |\n| both inputs +30% | +$32,641 (9) | yes |\n| source close instead of hl2 | +$23,868 (12) | yes |\n| 2-bar execution delay | +$47,891 (12) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed since SUI's listing [[range:2023-05-03T00:00Z..2026-11-27T00:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$50,102** (+$40,102 on 12 closed trades, run run_0f88f034). No position is open.\n\n| metric | value |\n|---|---|\n| account | $50,102 |\n| change | +$40,102 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** The rule made 12 trades in SUI's 3.6 years on Binance, far short of the 30 a verdict needs. It made $40,102, because the trail held SUI through its two big rises, and lost on most other trades, including all four of the last 12 months. 8 of the 10 other coins are positive on the same dates, and the result sits at percentile 76 against random entries with the same exit.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | yes (+$40,102) |\n| C3 ≥ 6/10 | 8/10 |\n| C4 ≥ 95 | 76 |\n| C7 > $10,000 | yes ($50,102) |\n| C6 no sign flip | yes |\n| trades in the window ≥ 30 | 12 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the history [[range:2023-05-03T00:00Z..2026-11-27T00:00Z]] the middle of the distribution is $0 to $0: 32 of 43 months had no closed trade (run run_0f88f034).\n\nAt percentile 76 against random entries with the same exit (random median +$30,956), 12 trades are too few to tell an edge from chance.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | not enough (percentile 76, 12 trades) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The result is +$40,466 before costs and +$40,102 after $365 of costs (run run_0f88f034).\n\n- **A falling coin:** in the last 12 months SUI lost more than half, and the four bullish flips each failed, −$6,673.\n- **Two trends:** without the rises of 2023–2024 and 2024–2025 the other ten trades lost $13,614.\n- **Other timeframes:** 1h −$12,842 on 612 trades; 1D +$36,110 on 25 (A0).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 2 of 10 |\n| result before costs | +$40,466 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The trail caught SUI's two great runs, but in a year without one it lost on every trade, and twelve trades over the coin's whole life cannot show an edge.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in its window; at three or four trades a year that is years away, so the follow-up records each new trade.\n\n**Becomes NO:** at 30 or more trades in the window, any check of D1 fails.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades and a D1 check fails |\n| condition for YES | ≥ 30 trades and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with the 2-day bar [[t:2026-11-27T00:00Z@0.6556]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:12]], bought on 2026-09-22 at 1.0427 and sold on 2026-10-26 at 0.9205, −$1,196. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is $50,102 over SUI's history [[range:2023-05-03T00:00Z..2026-11-27T00:00Z]], from 12 trades. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | +$933 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. It stays UNKNOWN until 30 trades accumulate in the window.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

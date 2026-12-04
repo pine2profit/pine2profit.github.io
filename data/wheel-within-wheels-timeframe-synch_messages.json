@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "wheel-within-wheels-timeframe-synch",
+  "title": "Wheel within wheels (timeframe synch)",
+  "kind": "indicator",
+  "subcategory": "tool",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1m",
+  "author": "Dougie_dee",
+  "tvUrl": "https://www.tradingview.com/script/2Xdb1a7t-Wheel-within-wheels-timeframe-synch/",
+  "cycleStart": "2026-11-30",
+  "reason": "not tradeable: a display of higher-timeframe candles drawn on the last bar; its only plots are two invisible constants, 0 and 100, and it has no alerts; the author: \"does not give buy or sell signals\""
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 minute. The same coin on Binance spot is BTCUSDT, shown here at 1m over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:59Z]]. The script works on any chart: each box requests its own timeframe.\n\n**Holding time** and **frequency**: none, because the script produces no alertable trade signal (A2).\n\n| metric | value |\n|---|---|\n| run on | 1m, BTCUSDT (the author's BTCUSD on Binance spot) |\n| expected hold | no alertable trades |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a \"timeframe clock\" made of candles. In the indicator's own title it is \"Timeframe Candles\" (line 2):\n\n- **Boxes:** up to 10 timeframes, six on by default: 15m, 30m, 1h, 2h, 4h and 1D (lines 55–83). Each box shows that timeframe's live candle and the 10 closed candles before it, scaled to the box.\n- **Data:** each box gets its candles through `request.security`, `lookahead_on` for a timeframe above the chart and `lookahead_off` for one below it (lines 231–245, 290–340). Only the newest candles are handed back.\n- **Countdown:** the time left to each candle's close, from that timeframe's own `time_close`; the header flashes in the last minute (lines 424–505).\n- **Sync check:** a ✅ or ❌ on each box when its candle points the same way as most others, or closes at the same time as another, with a summary banner (lines 137, 168–169, 576–638).\n- **Everything is drawn on the last bar** as boxes and text (`barstate.islast`, line 520).\n\nThe only `plot` calls are two invisible constants, 0 and 100, that pin the script's own scale (lines 353–357). There is no `alertcondition` or `alert()`. The author: \"It is not financial advice and does not give buy or sell signals. The ✅ and ❌ marks only show whether candles point the same way or close at the same time.\"\n\nNone of the categories of the plan fits a display of other timeframes' candles, so it gets the new key `tool`.\n\nA run of the generated Python on the last 3 days of BTCUSDT 1m to [[t:2026-11-29T23:59Z@60013.02]] takes 39 seconds, and the two plots read 0 and 100 on every bar.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| candle boxes of up to 10 timeframes | 424–505, 520–638 | boxes, last bar | watch bigger and smaller candles form side by side |\n| countdown to each close | 424–505 | box text | when each candle closes |\n| sync check ✅ / ❌, banner | 137, 168–169, 576–638 | box text | whether the candles agree |\n| \"Scale Bottom\", \"Scale Top\" | 356–357 | `plot`, constants 0 and 100, invisible | pin the scale |\n| category | indicator · tool (timeframe candles) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert on an indicator can only watch its plots, its `alertcondition` calls or its `alert()` calls. Here the candles, the countdown and the sync marks are boxes and text drawn on the last bar, which an alert cannot watch. The two plots are the constants 0 and 100. The script is therefore not tradeable through its alerts. The last bar of the chart is [[t:2026-11-29T23:59Z@60013.02]].\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| sync check ✅ / ❌ | box text on the last bar (lines 576–638) | not possible: drawings |\n| \"Scale Bottom\" / \"Scale Top\" | `plot(0)`, `plot(100)` (lines 356–357) | possible, but constant: never changes |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: the boxes are redrawn on every new last bar, and the live candle of each box changes until it closes, as intended. Higher timeframes are requested with `lookahead_on` and lower ones with `lookahead_off` (lines 316–337); `collect` hands back only the newest candles (line 234). The last bar of the chart is [[t:2026-11-29T23:59Z@60013.02]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no alertable signal |\n| delay to final value | the live candle of each box until its close |\n| code findings | drawings on the last bar only (line 520) |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never. With no trades there is no basis for money figures over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:59Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1m (the author's BTCUSD on Binance spot) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script is a tidy multi-timeframe candle display with countdowns, but it emits nothing an alert can watch, and the author says it \"does not give buy or sell signals\". There is no signal to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings on the last bar; two constant plots) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on, only a view of the candles.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version that exposes a signal, for example the sync check, as a plot, an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable event final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the chart ends with bar [[t:2026-11-29T23:59Z@60013.02]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with an alertable signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

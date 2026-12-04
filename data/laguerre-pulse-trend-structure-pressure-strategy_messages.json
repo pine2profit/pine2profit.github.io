@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "laguerre-pulse-trend-structure-pressure-strategy",
+  "title": "Laguerre Pulse | Trend, Structure & Pressure Strategy",
+  "kind": "strategy",
+  "subcategory": "trend",
+  "verdict": "NO",
+  "main": -2968,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -540,
+   76
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "ETHUSDT",
+  "timeframe": "2h",
+  "author": "blitz_algo",
+  "tvUrl": "https://www.tradingview.com/script/hVnRPlWE-Laguerre-Pulse-Trend-Structure-Pressure-Strategy/",
+  "cycleStart": "2026-11-30",
+  "percentile": 41,
+  "reason": "12 months −$2,968 on 73 long trades on ETHUSDT 2h with $10,000 each: −$1,071 before costs, 32 stops at −$8,396 against 10 targets and 24 trailing exits at +$6,025; the author's own settings make +$4,803 since 2021, 70% of it from shorts; 3/10 markets positive; percentile 41"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the strategy on COINBASE:ETHUSD at 2 hours. The same coin on Binance spot is ETHUSDT, and every number below is computed there on **2h**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T22:00Z]] the rule made 73 trades, so the evaluation window is the last 12 months (run run_6b6d44b6). On 2h the source's history starts on 2021-08-29.\n\nThe table gives the other timeframes for reference, each over the shortest window in which it makes 30 trades.\n\n**Holding time.** The median trade lasts 11 bars (22 hours), and 80% close within 18 bars (36 hours). 63% close within a day and all within a week. Hold is **about a day**. A trade of typical length: [[trade:60]].\n\n**Frequency.** About 6 entries a month, from 3 to 10 (2026-07 and 2026-08).\n\n| timeframe | net $ | window | entries/month | median hold |\n|---|---|---|---|---|\n| 1h | −$3,607 (156 trades) | 1 year | 13.0 | 11 bars · 11 h |\n| 2h (author) | −$2,968 (73 trades) | 1 year | 6.1 | 11 bars · 22 h |\n| 4h | −$3,830 (37 trades) | 1 year | 3.1 | 9 bars · 36 h |\n| 1D | +$7,089 (30 trades) | 5 years | 0.5 | 10 bars · 10 days |\n\n| metric | value |\n|---|---|\n| run on | 2h, ETHUSDT (the author's COINBASE:ETHUSD on Binance spot) |\n| evaluation window | the last 12 months: 73 closed trades |\n| expected hold | 22 h median, 36 h p80 → about a day |\n| expected signals per month | about 6 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a strategy that trades pullbacks and resumptions in the direction of a smooth trend:\n\n- **Trend:** a four-stage Laguerre filter of hlc3 (gamma 0.72) and an 8-bar EMA of it, the ribbon. The trend turns up when the close is 0.2 ATR above the line, the line rises against 2 bars ago and sits above the ribbon; the mirror turns it down (lines 101–130).\n- **Pressure:** each candle is scored from its move, body, close location and wicks, smoothed by an EMA of 8, from −1 to +1; longs need at least 0.10 (lines 133–153).\n- **Triggers:** a retest of a support zone built from 5-bar swing lows near the ribbon, a MACD 12/26/9 cross in the trend, or the trend flip itself (lines 155–345).\n- **Size:** 1% of equity at risk, capped at 1× equity (lines 71–74, 349–355).\n- **Exits:** a stop 2 ATR away (beyond the zone for retests, clamped to 0.6–3 ATR), a target at 2.5 R, an ATR trail 2.5 ATR from the high once the trade is 1 R up, and a close on the opposite trend flip (lines 360–417).\n\nIt trades long and short by default, with 0.05% commission and 1 tick of slippage (lines 12–17, 62). The alerts are the strategy's order fills, with an `alert_message` on each entry, \"Laguerre Pulse Long (Flip) ETHUSDT\" (lines 369, 383).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Long / Short entries | 360–385 | `strategy.entry` with `alert_message` | the trades |\n| stop, target, trail, flip exit | 390–417 | `strategy.exit`, `strategy.close` | the exits |\n| Laguerre line, ribbon, zones, flips | 101–323, 419–460 | plots, boxes | trend and structure |\n| dashboard | 463–482 | table | the strategy's tally |\n| category | strategy · trend (pullbacks in a Laguerre trend) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The strategy decides at the close of each 2-hour bar (`calc_on_every_tick = false`), and its orders fill from the next bar: the entry at the next open, the stop and the target when the price reaches them. Its alert is \"Order fills\" with the `alert_message` of the entry, so a bot buys on \"Laguerre Pulse Long\" and places the stop and the target; the trail moves the stop at each bar close.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T22:00Z]] a long entry was ordered 73 times, and each became a trade: 42 on a trend flip, 28 on a MACD cross and 3 on a zone retest.\n\nThe best trade, [[trade:2]]:\n\n- **Signal:** on the bar of 2025-12-08 02:00 UTC, [[t:2025-12-08T02:00Z@3111.01]], the trend flipped up with pressure above 0.10 and the close at 3,111.01: \"L Flip\".\n- **Plan:** ATR(14) was 48.70, so the stop sat 2 ATR below, at 3,013.62, and the target 2.5 R above, at 3,354.49.\n- **Result:** bought at the next open, 3,111.01; ETH reached the target on the bar of 16:00 on 2025-12-09: +$756.\n\nA typical trade, [[trade:60]], bought on a flip at 2,496.80 on 2026-09-06 and was closed by the trailing stop 22 hours later at 2,481.22, −$88.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `longSignal` (lines 338–345) → `strategy.entry` (line 369) | \"Order fills\", the \"Laguerre Pulse Long\" message |\n| exit | stop, target and trail (lines 394–402), trend flip (lines 403–404) | the same alert: the exit fills |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of ETHUSDT 2h, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 9,822 trade comparisons, 0 differences (run run_b2e008c4).\n\nThe long entries on flat bars and the down flips were exported through `plot` lines added to a scratch copy of the rule: 18,112 signal comparisons, 0 differences. For example, the history cut at [[t:2026-08-31T16:00Z@2475.42]] holds the same signals and trades as the full run.\n\nIn the code every value comes from the chart's own bars, with no `request.security`. Swings are confirmed 5 bars late by design and dated back to their bar (lines 169–190); the levels and the trend are `var` states updated once per bar.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 2h close |\n| code findings | swings confirmed 5 bars late by design; no other look-ahead |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On ETHUSDT 2h the rule entered 73 times in the 12 months [[range:2025-11-30T00:00Z..2026-11-29T22:00Z]]; all 73 trades are closed (run run_6b6d44b6).\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 2h (the author's COINBASE:ETHUSD on Binance spot) |\n| signals per month | about 6 entries |\n| last 12 months | 73 closed trades |\n| whole history | from 2021-08-29 (B1) |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** the author's long entries and exits, unchanged, with $10,000 per trade:\n\n- **Entry:** a long signal (flip, MACD cross or retest, with the trend and pressure filters) buys $10,000 at the next open.\n- **Exit:** the author's stop, 2.5 R target, ATR trail and trend-flip close.\n\nThe author sizes each trade to risk 1% of equity and trades both sides. The rule is long only, because the account is a spot account, and uses a fixed $10,000, $26 of costs per trade and no slippage tick (section 8).\n\nThe rule is the author's code with the declaration's capital, size and costs replaced, the long size set to $10,000 / close (line 365) and the direction input set to \"Long Only\" (line 62). Its trades are the markers on the chart, for example [[trade:2]].\n\n**The author's own settings (computed):** $10,000, 1% risk per trade capped at 1× equity, 0.05% commission, 1 tick of slippage, long and short, on ETHUSDT 2h from the start of the source's history, 2021-08-29 (the author's default start, 2018-01-01, is earlier). To 2026-11-29 that run made 741 trades, 392 long and 349 short, 42% winners, and ends at $14,803 (run run_c49388f2): longs +$1,432, shorts +$3,370, after $3,585 of commission. Its worst fall was $4,205, 23.0% from the peak of $18,276, by 2026-11-04. Over its last 12 months it made 145 trades and −$667. ETH buy & hold over the same span lost $4,896.\n\nWhat inflates the author's figure:\n\n- 70% of it comes from shorts, which a spot account cannot take.\n- Its costs are 0.05% per side plus a tick, against 0.13% here.\n\n| metric | value |\n|---|---|\n| rule | long on the author's long entries, $10,000; the author's exits |\n| entry | long signal on a closed 2h bar → next bar's open |\n| exit | stop 2 ATR, target 2.5 R, trail 2.5 ATR after 1 R, or the next open after a down flip |\n| direction | long only |\n| the author's settings | $10,000 → $14,803 since 2021-08, 741 trades, worst fall 23.0% |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill; the author's 1 tick of slippage is set to 0.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T22:00Z]] costs came to −$1,897 on 73 trades (run run_6b6d44b6). Before costs the rule lost $1,071.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$1,897 (73 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. All 73 entries were $10,000 (run run_6b6d44b6).\n\nThe rule has a stop, so the variant that risks $100 per trade was also computed, the author's own idea at 1% of $10,000: each of the 73 trades sized at $100 / (risk distance / close), with the risk distance the strategy recorded for that trade, its result scaled by that size. The positions range from $2,344 to $17,229, a median of $4,671, and the 12 months give −$1,308.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | −$1,308 (positions $2,344–17,229) |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The whole history of the author's own settings, both sides and its sizing, is in B1: +$4,803 since 2021-08-29 (run run_c49388f2). The rule of B1, long only with $10,000 and $26 of costs, is evaluated over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T22:00Z]]: 73 trades, −$2,968 (run run_6b6d44b6). Before costs it lost $1,071.\n\n- **Best trade:** [[trade:2]], 2025-12-08 04:00 → 2025-12-09 16:00, entry 3,111.01, target 3,354.49, +$756.\n- **Worst trade:** [[trade:17]], 2026-03-04 16:00 → 2026-03-05 16:00, entry 2,150.23, stopped at 2,058.51, −$452.\n\nThe cumulative result peaked at +$1,262 on 2026-01-13 and fell to −$3,286 on 2026-11-17, a drawdown of $4,548, ending at −$2,968. ETH buy & hold over the same 12 months lost $4,459 (2,989.17 → 1,656.21).\n\n| metric | value |\n|---|---|\n| net $ | −$2,968 |\n| trades | 73 |\n| average trade | −$41 |\n| winners | 32% |\n| max drawdown | $4,548 |\n| period | 2025-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The window is the same 12 months as C1, [[range:2025-11-30T00:00Z..2026-11-29T22:00Z]]: 73 trades, −$2,968 after costs (run run_6b6d44b6). The parameters are the author's defaults; nothing was fitted on these bars.\n\nBy exit: 32 trades hit the stop, −$8,396 together; 10 reached the target, +$4,898; 24 were closed by the trailing stop, +$1,127; 4 by a down flip, −$439; the 3 retest trades lost $158. By trigger the MACD crosses lost $2,469 on 28 trades and the flips $342 on 42.\n\n| metric | value |\n|---|---|\n| net $ | −$2,968 |\n| trades | 73 |\n| average trade | −$41 |\n| winners | 32% |\n| max drawdown | $4,548 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list with BTC in place of ETH, the author's coin. Each was run on 2h with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T22:00Z]] of C2, with 3 months of warm-up (run run_8d94da0f).\n\n3 of the 10 markets are positive after costs, each by less than $500: SOL +$68, BNB +$408, DOT +$409. The results range from −$7,927 (AVAX) to +$409 (DOT).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| BTCUSDT | −$2,754 | 75 |\n| SOLUSDT | +$68 | 71 |\n| BNBUSDT | +$408 | 69 |\n| XRPUSDT | −$2,505 | 67 |\n| ADAUSDT | −$988 | 59 |\n| DOGEUSDT | −$568 | 66 |\n| AVAXUSDT | −$7,927 | 69 |\n| LINKUSDT | −$1,610 | 71 |\n| LTCUSDT | −$3,028 | 72 |\n| DOTUSDT | +$409 | 56 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T22:00Z]] (run run_f6caaed1):\n\n- **Entries:** on flat bars, with probability p = 73 / 3,562 flat bars = 0.0205 per bar, in place of the triggers and the trend and pressure filters.\n- **Exit:** the author's stop, target, trail and flip exit, as in the rule.\n- **Trades:** 71.1 per random run on average, against the rule's 73.\n\nThe exits depend on the entry, so each random run is a full run of the strategy with a random entry. The rule's −$2,968 is above 414 of the 1,000 random runs: percentile 41. The random median is −$2,502, and the middle 90% of random runs lies between −$5,889 and +$983; 135 of the 1,000 runs are positive. The entries do no better than random ones with the same exits. ETH buy & hold on $10,000 over the same 12 months lost $4,459.\n\n| metric | value |\n|---|---|\n| rule | −$2,968 |\n| random median | −$2,502 |\n| rule percentile | 41 |\n| buy & hold | −$4,459 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 12 months 9 were losing and 3 positive (run run_6b6d44b6). The worst was 2026-08, −$1,443; the best was 2025-12, +$880.\n\nThe cumulative result rose to +$1,262 by 2026-01-13, then fell for ten months to −$3,286 on 2026-11-17. The longest losing streak was 14 trades. All seven six-month spans lost money; the worst lost $3,192.\n\n| metric | value |\n|---|---|\n| losing months | 9 of 12 |\n| worst month | 2026-08 −$1,443 |\n| losing streak | 14 trades |\n| longest drawdown | from 2026-01-13 to the end of the window |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on ETHUSDT 2h over [[range:2025-11-30T00:00Z..2026-11-29T22:00Z]] under changed conditions, with the number of trades in brackets (run run_473b0d47). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** eleven numeric inputs of the trend, the levels, the pressure filter and the exits, each moved by −30% and +30%, and all together.\n- **Options:** the take-profit, the trailing stop and the flip exit each off; the trend flip as the only trigger; price required beyond the Laguerre line.\n- **2-bar delay:** every order one bar later, with the plan of the signal bar.\n\nNo variant turns the result positive. The closest are a 6-bar ribbon, −$94, and a gamma of 0.936, −$331. Without the trailing stop the loss grows to $5,791.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$2,968 (73) | — |\n| costs ×2 | −$4,865 (73) | yes |\n| Laguerre gamma 0.72 → 0.504 | −$2,564 (93) | yes |\n| Laguerre gamma 0.72 → 0.936 | −$331 (52) | yes |\n| ribbon length 8 → 6 | −$94 (78) | yes |\n| ribbon length 8 → 10 | −$3,291 (70) | yes |\n| ATR length 14 → 10 | −$3,245 (72) | yes |\n| ATR length 14 → 18 | −$2,265 (72) | yes |\n| flip buffer 0.2 → 0.14 ATR | −$2,969 (74) | yes |\n| flip buffer 0.2 → 0.26 ATR | −$3,302 (75) | yes |\n| swing length 5 → 4 | −$2,526 (75) | yes |\n| swing length 5 → 7 | −$2,968 (73) | yes |\n| pressure smoothing 8 → 6 | −$3,336 (74) | yes |\n| pressure smoothing 8 → 10 | −$2,968 (73) | yes |\n| min pressure 0.10 → 0.07 | −$3,521 (75) | yes |\n| min pressure 0.10 → 0.13 | −$2,711 (70) | yes |\n| stop 2 ATR → 1.4 | −$2,715 (79) | yes |\n| stop 2 ATR → 2.6 | −$3,057 (67) | yes |\n| target 2.5 R → 1.75 | −$3,132 (73) | yes |\n| target 2.5 R → 3.25 | −$2,700 (73) | yes |\n| trail distance 2.5 ATR → 1.75 | −$2,473 (73) | yes |\n| trail distance 2.5 ATR → 3.25 | −$4,299 (71) | yes |\n| bars between entries 3 → 2 | −$2,976 (74) | yes |\n| bars between entries 3 → 4 | −$2,968 (73) | yes |\n| all eleven −30% | −$2,130 (112) | yes |\n| all eleven +30% | −$2,451 (41) | yes |\n| take-profit off | −$3,092 (72) | yes |\n| trailing stop off | −$5,791 (69) | yes |\n| exit on the trend flip off | −$2,542 (69) | yes |\n| trend flip as the only trigger | −$771 (46) | yes |\n| \"Require Price Beyond Laguerre Line\" on | −$2,588 (70) | yes |\n| 2-bar execution delay | −$2,567 (71) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T22:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$7,032**: −$2,968 on 73 closed trades, with no position open (run run_6b6d44b6).\n\n| metric | value |\n|---|---|\n| account | $7,032 |\n| change | −$2,968 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T22:00Z]] the rule lost $2,968 on ETHUSDT 2h: $1,071 before costs and $1,897 of costs on 73 trades. 3 of the 10 other markets are positive, against random entries with the same exits it sits at percentile 41, and no variant of C6 turns it positive. The author's own settings made money since 2021 mostly on shorts, and lost $667 over the last 12 months.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$2,968) |\n| C3 ≥ 6/10 | 3/10 |\n| C4 ≥ 95 | 41 |\n| C7 > $10,000 | no ($7,032) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in 12m ≥ 30 | 73 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T22:00Z]] the middle of the distribution runs from −$540 to +$76 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5 (run run_6b6d44b6).\n\nAt percentile 41 against random entries with the same exits (random median −$2,502), the entries show no edge.\n\n| metric | value |\n|---|---|\n| expected per month | −$540 … +$76 |\n| evidence of an edge | none (percentile 41) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$1,071 before costs and −$2,968 after $1,897 of costs (run run_6b6d44b6); doubled costs give −$4,865.\n\n- **Falling market:** ETH fell 45% in the window; the long trades made money only in 2025-12, 2026-01 and 2026-06 (C5).\n- **Faster and slower charts:** 1h −$3,607 on 156 trades and 4h −$3,830 on 37 lose too; 1D +$7,089 on 30 trades in 5 years is positive, on a slow chart through the rising years (A0).\n- **Markets:** 7 of 10 other markets lose (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 7 of 10 |\n| result before costs, 12m | −$1,071 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The strategy is well built and does not repaint, but its long side loses on 2h after costs, its entries do no better than random ones with the same exits, and the profit in its own backtest comes mostly from shorts.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$228, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T22:00Z]] (+$76).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months, and the checks of D1 pass when recomputed on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$228 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T22:00Z@1656.21]], so there are no new bars yet.\n\nNo position is open: the last trade, [[trade:73]], was closed by the trailing stop on 2026-11-23 at 16:00, +$318. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is $7,032 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T22:00Z]], a change of −$2,968, about −$247 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$247 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

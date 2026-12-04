@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "heat-map-seasons",
+  "title": "Heat Map Seasons",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "UNKNOWN",
+  "main": 17253,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "1W",
+  "license": "MPL-2.0",
+  "author": "VanHe1sing",
+  "tvUrl": "https://www.tradingview.com/script/zuS134uh-Heat-Map-Seasons/",
+  "cycleStart": "2026-12-04",
+  "percentile": 65,
+  "reason": "1 trade in 5 years on BTCUSDT 1W, fewer than 30: +$17,253 after costs, long from the close crossing above the 200-week regression line (2023-10) to its cross below (2025-11); random entries with the same exit: percentile 65 (median +$6,628); 6/10 markets positive; no C6 variant flips the sign; flat since 2025-11-17, with the close 41% under the line"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 week, TradingView's bitcoin index, and the description speaks of tops and bottoms \"on a weekly timeframe\". The data source has Binance spot only, so every number below is computed on BTCUSDT **1W**.\n\n**Warm-up.** The regression line needs 200 weekly bars, and the heat level behind the bar colours needs 200 more (A1). Binance's weekly BTCUSDT starts on 2017-08-14, so the line starts on 2021-06-07 and the colours only on 2025-03-31; TradingView's CRYPTO:BTCUSD goes back further and has both much earlier. The chart on this page loads the 260 weeks of the window, so its line appears from 2025-09-29, its bars stay uncoloured and the gauge reads \"Value: NaN\"; the trade marker comes from the run on the full history.\n\nIn 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] the rule made **1 trade** (run run_e0a74c0a), in the last 12 months [[range:2025-12-08T00:00Z..2026-11-23T00:00Z]] none: fewer than 30 in 5 years, so the window is 5 years and the verdict is UNKNOWN.\n\n**Other timeframes.** The same rule was run on 15m, 1h, 4h and 1D, each over the shortest window with 30 trades (run run_7337388d): 200 bars is then 50 hours, 8 days, 33 days or 29 weeks. The three intraday timeframes lose; 1D makes +$17,113 on 34 trades in 4 years, but −$2,004 on 12 in the last 12 months. The table is for reference; the author's 1W stays the timeframe of the audit.\n\n**Holding time.** The one trade lasted 107 weeks, 2023-10-30 → 2025-11-17: hold is **months to years**, [[trade:1]].\n\n**Frequency.** One entry in 5 years, 0.02 a month. Since the line began the close crossed it 3 times: down on 2022-01-03 with no position open, up on 2023-10-23 and down on 2025-11-10.\n\n| timeframe | window | net $ | trades | median hold |\n|---|---|---|---|---|\n| 1W (author) | 5 years | +$17,253 | 1, fewer than 30 | 107 bars, 17,976 h |\n| 15m | 12 months | −$28,417 | 954 | 4 bars, 1 h |\n| 1h | 12 months | −$7,780 | 209 | 5 bars, 5 h |\n| 4h | 12 months | −$810 | 45 | 3 bars, 12 h |\n| 1D | 4 years | +$17,113 | 34 | 3 bars, 72 h |\n\n| metric | value |\n|---|---|\n| run on | 1W, BTCUSDT (the author's CRYPTO:BTCUSD) |\n| evaluation window | 5 years, fewer than 30 trades: 1 |\n| expected hold | 107 weeks → months to years |\n| expected signals per month | 0.02 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A regression line on the price chart, coloured bars and a gauge table:\n\n- **Regression line** (lines 23–37, 48): the least-squares line of hl2 against the bar number over the last 200 bars (\"Length\"), taken at the current bar: slope = correlation × stdev(hl2) / stdev(bar number), through the two 200-bar means. It is plotted as a grey step line with diamonds; each bar's value is fixed when the bar closes.\n- **Heat level** (lines 14–16, 40): the distance of the close from the line divided by the standard deviation of that distance over 200 bars (a fixed 200, not \"Length\"), clamped to ±5. Above the line it is positive, below negative.\n- **Bar colours** (lines 42–45): above the line a gradient from yellow at 0 to red at the highest level of the last 70 bars (\"Heat Sensitivity\"); below it from aqua at the lowest level to yellow. The colour is relative: the reddest bar is the highest of its recent past, whatever the distance. `ta.highest` and `ta.lowest` sit inside the two branches, so each only sees the bars where its branch ran (TradingView warns about such calls; the colours alone depend on it).\n- **Gauge** (lines 53–76): a row of 30 cells from aqua to red with ❆ at the left end and ☀︎ at the right, a marker 𖦹 at the level rescaled from −4…+5 to 0…30, and the text \"Value\": the marker's cell minus 15. A close exactly on the line reads −2, the ends need a level of −4 or +5.\n- **No alerts:** no `alertcondition` or `alert()`; the only plot is the line.\n\nThe description: \"summer\" is \"heightened volatility and upward price momentum\", \"a favorable environment for bullish strategies, such as trend following\"; \"winter\" is \"decreased volatility and potentially sideways or bearish price action\", \"a challenging environment for trend-following strategies\". It also says the indicator \"can potentially identify overheated market tops and bottoms on a weekly timeframe by detecting significant deviations from the regression line and observing extreme color gradients\". The level measures distance from the line, not volatility. Published 2024-04-09, Pine v5, MPL-2.0.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Regression Line | 48 | line | the trend the season is measured from |\n| bar colours | 42–45 | colour, relative to 70 bars | summer (yellow → red) / winter (aqua → yellow) |\n| gauge and \"Value\" | 53–76 | table, −15 … +15 | the current season |\n| category | indicator · trend (regression line) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The colours are a gradient and the gauge is a table, so an alert cannot watch them directly. The boundary between the two palettes is the line itself: the level is above zero exactly when the close is above the regression line. The tradeable signal is therefore **the close crossing the plotted line on a closed weekly bar**, which a TradingView alert on the price crossing the \"Regression Line\" plot, \"Once Per Bar Close\", gives without changing the script. Crossing up starts the summer colours, crossing down the winter ones.\n\nThe author's second reading, tops and bottoms at \"extreme\" colours or \"significant\" deviations, names no threshold, and the gauge's ends need 4 to 5 standard deviations: in the 87 weeks the level exists on Binance it stayed between −1.94 and +1.71. That reading is not turned into a rule.\n\nThe only trade, [[trade:1]]:\n\n- **Signal:** the week of 2023-10-23, [[t:2023-10-23T00:00Z@34525.89]]: the close, 34,525.89, ended above the line at 34,104.58.\n- **Exit:** the week of 2025-11-10, [[t:2025-11-10T00:00Z@94261.44]]: the close, 94,261.44, fell below the line at 104,445.08.\n- **Result:** bought at the next open, 34,525.88, sold at the next open, 94,261.45: +$17,253.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| summer starts: entry | `ta.crossover(close, Regression_Line)` | price crossing up \"Regression Line\", once per bar close |\n| winter starts: exit | `ta.crossunder(close, Regression_Line)` | price crossing down \"Regression Line\", once per bar close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 197 histories of BTCUSDT 1W, each cut at a different bar: 196 spread over the 5-year window and the entry bar. Its trades up to each cut were compared with the full run: 122 trade comparisons, 0 differences (run run_8d944225). The crossing conditions, exported through hidden `plot` lines of the rule, gave 359 signal comparisons and 0 differences. For example, the history cut at [[t:2025-08-25T00:00Z@108246]] holds the same signals and position as the full run.\n\nFrom the code: no `request.security`, `varip`, `timenow` or plot offset. The line at a bar uses the 200 bars up to it, so a past value never changes when new bars come; the line is refitted every week, so its slope can turn without the price crossing it. An alert set to \"Once Per Bar\" instead of \"Once Per Bar Close\" can fire during the week while the price is on the other side for a moment.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% of signals and trades |\n| delay to final value | 0 bars: final at the weekly close |\n| code findings | none that move the signal; the colours' highest / lowest are called conditionally |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1W the rule entered once in the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] and not at all in the last 12 months [[range:2025-12-08T00:00Z..2026-11-23T00:00Z]] (run run_e0a74c0a). Of the 286 weeks since the line began the close was above it in 137. The last signal was the cross below on 2025-11-10; at the last close, [[t:2026-11-23T00:00Z@60013.02]], the close is 60,013.02 against a line of 101,192.74, a level of −1.58 and a gauge \"Value\" of −7, and no position is open.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1W |\n| signals per month | 0.02 entries |\n| last 12 months | 0 trades, none open |\n| whole history | the same 1 trade: the line starts on 2021-06-07 |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next weekly open after the close crosses above the regression line; sell at the next weekly open after it crosses below. All inputs are the defaults. The author names no exit, and the script's own opposite event is the cross back, so the exit is rule (a).\n\n**Long only:** the account is a spot account; winter only closes the long.\n\n**The rule file** is the author's code with the declaration changed to `strategy()` and the two crossings turned into orders at the end, plus hidden plots of the crossings, the level and the gauge value. Its trade is the marker on the chart, [[trade:1]].\n\n| metric | value |\n|---|---|\n| rule | long when the close crosses above the line, out when it crosses below |\n| entry | cross above on a closed weekly bar → next bar's open |\n| exit | cross below on a closed weekly bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill. The one trade sold 0.28963 BTC at 94,261.45, $27,301 of notional, so its exit cost $35: −$48 in all (run run_e0a74c0a). Before costs the trade made $17,301.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$48 (1 trade) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional at entry, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. The entry bought 0.28963 BTC for $10,000 (run run_e0a74c0a). The exit is a signal at the next open, not a resting stop order, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "Over all the weekly bars from 2017-08-14, and so over the 5-year window [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]], the rule made the same single trade: **+$17,253** after costs (run run_e0a74c0a, run run_286e5dd4); before costs $17,301. The cross below of 2022-01-03 found no position, since the line had started with the close already above it.\n\n- **The trade:** [[trade:1]], 2023-10-30 → 2025-11-17, entry 34,525.88, exit 94,261.45, +$17,253. It bought near the low of 2023 and sold six weeks after the top: at the close of 2025-09-29, [[t:2025-09-29T00:00Z@123482.31]], it stood at +$25,764, and $8,512 of that was given back before the close fell below the line.\n\nBuy & hold over the same 5 years made $2,149 (49,396.32 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | +$17,253 |\n| trades | 1 |\n| average trade | +$17,253 |\n| winners | 100% |\n| max drawdown | $0 on closed trades; $8,512 given back from the open peak |\n| period | 2021-12-06 → 2026-11-23 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]]: 1 trade, +$17,253 (run run_e0a74c0a), far fewer than the 30 a verdict needs. The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe last 12 months [[range:2025-12-08T00:00Z..2026-11-23T00:00Z]] had no trade: the rule sold on 2025-11-17 and has been flat since, while buy & hold lost $3,361 (90,395.32 → 60,013.02).\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | +$17,253 | $0 |\n| trades | 1 | 0 |\n| average trade | +$17,253 | — |\n| winners | 100% | — |\n| max drawdown | $0 | $0 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1W with the same rule code and the same costs over the same 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] (run run_f5d99c3d). Because the line needs 200 weeks, each coin was run on its whole Binance weekly history from its listing.\n\n6 of the 10 markets are positive after costs. XRP made +$22,979 and BNB +$9,665; AVAX lost −$5,936 on 3 trades. DOT never crossed its line within the window. Every market made 0 to 7 trades, too few to read much into.\n\n| market | net $ 5y | trades | weekly history from |\n|---|---|---|---|\n| ETHUSDT | −$98 | 7 | 2017-08-14 |\n| SOLUSDT | +$1,091 | 2 | 2020-08-10 |\n| BNBUSDT | +$9,665 | 2 | 2017-11-06 |\n| XRPUSDT | +$22,979 | 7 | 2018-04-30 |\n| ADAUSDT | +$801 | 2 | 2018-04-16 |\n| DOGEUSDT | +$240 | 2 | 2019-07-01 |\n| AVAXUSDT | −$5,936 | 3 | 2020-09-21 |\n| LINKUSDT | +$1,403 | 4 | 2019-01-14 |\n| LTCUSDT | −$864 | 1 | 2017-12-11 |\n| DOTUSDT | no signal | 0 | 2020-08-17 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] (run run_b5fe9666):\n\n- **Entries:** on flat bars, p = 1 / 153 flat weekly bars = 0.0065 per bar.\n- **Exit:** the same cross below the line at the next open, as in the rule.\n- **Trades:** 0.74 closed per random run on average; 268 of the 1,000 closed none.\n\nThe rule's +$17,253 is above 654 of the 1,000 random runs: percentile 65. The random median is +$6,628, and the middle 90% lies between −$971 and +$40,040; 637 runs are positive. With the window's only exit on 2025-11-17, a random entry at any time from 2022-01 to 2025-11 is held to that exit, and those bought in the 2022 fall made more than the rule. Buy & hold on $10,000 over the same 5 years made $2,149.\n\n| metric | value |\n|---|---|\n| rule | +$17,253 |\n| random median | +$6,628 |\n| rule percentile | 65 |\n| buy & hold | +$2,149 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 60 calendar months of the window one closed a trade, 2025-11, +$17,253, and none lost (run run_e0a74c0a). The rule held one position for 107 weeks: bought at 34,526 in 2023-10, it was worth +$25,764 at the close of 2025-09-29, [[t:2025-09-29T00:00Z@123482.31]], and closed at +$17,253 after the price had fallen 24% from that close. Before and after, the account sat in cash: 2021-12 → 2023-10 and since 2025-11-17. Of the 55 six-month spans, 6 made money and none lost.\n\n| metric | value |\n|---|---|\n| losing months | 0 of 60 (59 without a closed trade) |\n| worst month | none lost |\n| losing streak | 0 trades |\n| longest drawdown | $8,512 given back from the open peak, 2025-09-29 → 2025-11-17 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 1W over [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] under changed conditions, with the number of trades in brackets (run run_286e5dd4). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the two numeric inputs moved by ±30%, each and both together.\n- **2-bar delay:** both fills one bar later, with the order size fixed at the signal bar's close; the same formula without the shift gives the engine's +$17,253 to the cent.\n\nNo variant turns the result negative. \"Heat Sensitivity\" only changes the colours and leaves the trade unchanged. A 140-week line starts in 2020 and crosses more often: 5 trades in the window, +$17,517 (7 since 2020, +$54,920); a 260-week line makes 3, +$10,857. Every variant stays far below 30 trades.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$17,253 (1) | — |\n| costs ×2 | +$17,204 (1) | yes |\n| Length 200 → 140 | +$17,517 (5) | yes |\n| Length 200 → 260 | +$10,857 (3) | yes |\n| Heat Sensitivity 70 → 49 | +$17,253 (1) | yes |\n| Heat Sensitivity 70 → 91 | +$17,253 (1) | yes |\n| all inputs −30% | +$17,517 (5) | yes |\n| all inputs +30% | +$10,857 (3) | yes |\n| 2-bar execution delay | +$14,962 (1) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] and executed at the next bar's open with costs of 0.13% per side, a $10,000 account would now hold **$27,253** (run run_e0a74c0a). That is one trade; no position is open.\n\n| metric | value |\n|---|---|\n| account | $27,253 |\n| change | +$17,253 |\n| open position | none |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** Longs from the close crossing above the 200-week regression line to its cross below made 1 trade in 5 years on BTCUSDT 1W, far short of the 30 a verdict needs. It bought in 2023-10 and sold in 2025-11 for +$17,253. Random entries held to the same exit made a median +$6,628 (percentile 65). 6 of the 10 other markets are positive, and no C6 variant flips the sign.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | yes (+$17,253) |\n| C3 ≥ 6/10 | 6/10 (DOT without a signal) |\n| C4 ≥ 95 | 65 |\n| C7 > $10,000 | yes ($27,253) |\n| C6 no sign flip | yes |\n| trades in 5 years ≥ 30 | 1 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] the middle of the distribution is $0 to $0: 59 of 60 months closed no trade (run run_e0a74c0a). On average that is about +$288 a month, all from one trade.\n\nAt percentile 65 against random entries with the same exit (random median +$6,628), a single trade gives no evidence of an edge.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | none: percentile 65 on 1 trade |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is +$17,301 before costs and +$17,253 after $48 of costs (run run_e0a74c0a); doubled costs give +$17,204.\n\n- **Shorter bars:** on 15m, 1h and 4h the rule lost $28,417 on 954 trades, $7,780 on 209 and $810 on 45 in 12 months; on 1D it lost $2,004 on 12 in the last 12 months (A0).\n- **Late exit:** the line lags a top by weeks; the one trade gave back $8,512 of open profit before the cross below.\n- **Short history:** on a market with fewer than 200 weekly bars there is no line and no signal.\n\n| metric | value |\n|---|---|\n| flips the sign | no C6 variant |\n| negative markets | 3 of 10 (ETH, AVAX, LTC; DOT without a signal) |\n| result before costs, 5 years | +$17,301 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The result is one trade, the 2023–2025 bitcoin rise, which a random entry held to the same exit matched two times in three. Over six months the rule most likely trades nothing: the close is 41% under the line, and on shorter bars, where the same crossing gives enough trades to count, it loses.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window; at well under one trade a year that will not happen within the cycle, so the follow-up records each new signal and trade.\n\n**Becomes NO:** at 30 or more trades in the 5-year window, any check of D1 fails.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades in 5 years and a D1 check fails |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-04 and the history ends with the weekly bar [[t:2026-11-23T00:00Z@60013.02]], so there are no new bars yet.\n\nNo position is open: the last signal was the cross below on 2025-11-10, and the close, 60,013.02, is 41% under the line, 101,192.74. The next entry comes at the next weekly open after a close above the line.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | none |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-04: 0 trades, $0. The main number C7 is $27,253 over the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The follow-up counts the new trades toward the 30.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no (first iteration) |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

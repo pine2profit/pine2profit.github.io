@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "adaptive-trend-finder-log-julien-exe",
+  "title": "Adaptive Trend Finder (log)",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "GPL-3.0",
+  "author": "Julien_Exe",
+  "tvUrl": "https://www.tradingview.com/script/tk7fHng9-Adaptive-Trend-Finder-log/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a log-scale regression channel over the period with the highest Pearson's R, drawn on the last bar only with a table of its length, strength and annualized return; no plot, alertcondition or alert(), so nothing can be put into an alert"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on COINBASE:BTCUSD at 1 day. Binance spot has the pair as BTCUSDT, so the run uses BTCUSDT 1D over the 12 months [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] (365 bars). The default channel looks back at most 200 bars, so the window holds everything it needs; the long-term mode, which looks back up to 1,200 bars, was run on the whole Binance history from 2017-08-17.\n\n**Holding time** and **frequency**: none. The script draws one channel on the last bar and has no signal (A1).\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's COINBASE:BTCUSD on Binance spot) |\n| history | 2025-12-03 → 2026-12-02, 365 bars; long-term mode from 2017-08-17 |\n| expected hold | none: no signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A straight-line fit to the logarithm of the price, over the period where the fit is best:\n\n- **Candidates** (line 140): 19 periods, 20 to 200 bars in steps of 10; with \"Use Long-Term Channel\", 300 to 1,200 in steps of 50.\n- **Fit** (lines 37–77), on the last bar only: for each period, the least-squares line through the log closes, the standard deviation of the closes around it, and Pearson's R between the closes and the line.\n- **Choice** (lines 163–286): the period with the highest R.\n- **Drawing** (lines 288–333): a midline and two lines at ±2 standard deviations, back-transformed from logs, so they curve on a linear chart and are straight on a log chart; fills between them; all three extended to the right.\n- **Table** (lines 335–368): the chosen period, a strength word for R from \"Extremely Weak\" (under 0.2) to \"Ultra Strong\" (0.98 and above), and on daily and weekly charts the annualized return over the period.\n- **No `plot`, `alertcondition` or `alert()`.**\n\n**What it shows** (run run_c7c35dad) at the last bar [[t:2026-12-02T00:00Z@58934.83]]: the period of 40 days, from 2026-10-24, [[range:2026-10-24T00:00Z..2026-12-02T00:00Z]], with R = 0.9588, \"Very Strong\", ahead of 50 days (0.9516) and 60 days (0.9390). The midline runs from 83,752.52 down to 56,840.74, the upper line from 89,720.54 to 60,891.09, the lower from 78,181.48 to 53,059.81; the close of 58,934.83 is inside, above the midline. The table reads \"Auto-Selected Period: 40\", \"Trend Strength: Very Strong\", \"Trend Annualized Return: -94.4%\". In the long-term mode, on the whole history, the period is 550 days, from 2025-06-01, R = 0.7983, \"Moderate\", −32.1% a year, with the close of 58,934.83 between the midline at 62,455.32 and the lower line at 48,015.87.\n\nA Python copy of the fit, written from the Pine code, gives the same period, strength, return and line ends in both modes, equal to 14 significant digits.\n\nThe description promises \"autonomous trend channel detection\" that \"leverages the robust statistical measure of the Pearson coefficient\" and the \"precision of logarithmic scale\". Published on 2023-12-31, last updated on 2024-12-06 (Pine v6), under GPL-3.0.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| channel | 288–333 | 3 lines, 2 fills | the strongest current trend |\n| table | 335–368 | table | period, strength, annualized return |\n| alerts | — | none | — |\n| category | indicator · trend (regression channel) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script has no `plot`, `alertcondition` or `alert()`. The channel is three line drawings made on the last bar, which a TradingView alert cannot watch, and the author offers it to read \"the direction and intensity of the prevailing trend\", not as a rule with an entry and an exit.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| none | drawings only | impossible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal. The channel is computed again on every new last bar and shows only the fit of that bar; the chart keeps no channel from earlier days.\n\nThe same Python copy, run on each of the 365 days of [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]], shows what the chart showed on that day: the chosen period changed 56 times, between 20 and 200 days, and the channel's direction flipped 6 times; it pointed up on 120 days. The close was inside its channel on 318 days, above it on 20 and below it on 27. The strength word was \"Strong\" or \"Moderately Strong\" on 239 days; R never fell below 0.699.\n\n**Code findings:**\n\n- **The midline is invisible by default.** Its transparency input defaults to 100 (line 97), so the dashed midline is drawn fully transparent.\n- **The annualized return is not the channel's.** It compounds the change between two closes, 39 days apart, over 365 / 40 periods (lines 362–363), not over 365 / 39, and it ignores the fitted line: the table says −94.4%, the same two closes over 39 days give −94.8%, and the drawn midline falls at a rate of −97.3% a year.\n- **The channel turns opaque on live updates.** The lines are created with 40% transparency (line 299), but every later execution on the last bar sets them to the plain colour (lines 316 and 326).\n- **R is a strength without a sign.** The R used for the choice and the strength word is never negative (line 74), so a falling channel and a rising one rate alike; the sign appears only with \"Show Pearson's R\" (line 353), negative for a falling channel.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | no signal |\n| history drawn | last bar only; 56 changes of period in 365 days |\n| code findings | invisible midline; return from two closes; opaque lines on live updates |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: over the 365 bars of [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] the script raised no alert and drew one channel, on the last bar (run run_c7c35dad). With no signal there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 |\n| last 12 months | 0 alerts (365 bars) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: it has none. It is a correctly computed log-regression channel that picks its own length and redraws itself every day, with no rule for trading.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings only) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with an alert at bar close, for example when the close leaves the channel. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alert |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-02T00:00Z@58934.83]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

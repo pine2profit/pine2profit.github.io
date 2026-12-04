@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "simplified-percentile-clustering",
+  "title": "Simplified Percentile Clustering",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "NO",
+  "main": 889,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -306,
+   21
+  ],
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "InvestorUnknown",
+  "tvUrl": "https://www.tradingview.com/script/mdGJq4j5-Simplified-Percentile-Clustering/",
+  "cycleStart": "2026-12-03",
+  "percentile": 82,
+  "reason": "2 years +$889 on 31 longs on BTCUSDT 1D, in while the fused cluster of six oscillators is k1 (green), out on k0: +$1,697 before costs, $808 of costs; two trades made +$4,290 and the other 29 lost $3,401; 3/10 markets positive; percentile 82; Lookback 700 with percentiles 3.5 / 96.5 turns it to −$160"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 day, TradingView's bitcoin index. The same coin on Binance spot is BTCUSDT, and every number below is computed there on **1D**. The rule made 16 trades in the last 12 months, fewer than 30, so the evaluation window grows to the last 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]], with 31 trades (run run_86daf798).\n\n**Warm-up.** The script needs about 2,000 bars before it classifies a bar: each feature is a z-score over 1,000 bars (Lookback), and the cluster centers then take a mean over 1,000 of those z-scores. On BTCUSDT 1D, whose Binance history starts on 2017-08-17, the first classified bar is 2023-02-24.\n\n**Other timeframes.** The same rule on 4h, 12h and 1W (run run_c6147afe). On 1W the history has 485 bars, too few to finish the warm-up, so the script never classifies a bar there.\n\n**Holding time.** The median trade lasts 5 bars, 5 days, and 80% close within 12 days; the longest, [[trade:7]], lasted 45 days. Hold is **days**. A trade of typical length: [[trade:12]], 5 days.\n\n**Frequency.** 1.3 entries a month: 31 in the 2 years, from none in a month (2025-02 and five other months) to 3 (2025-01, 2026-07, 2026-08). In the same 2 years the cluster turned to k1 31 times and to k0 32 times.\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 4h | 12 months | −$2,746 | 108 |\n| 12h | 12 months | −$3,670 | 45 |\n| 1D (author) | 2 years | +$889 | 31 |\n| 1W | no classified bar: 485 bars, under the warm-up | — | 0 |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's CRYPTO:BTCUSD on Binance spot) |\n| evaluation window | the last 2 years: 31 trades (16 in 12 months) |\n| expected hold | 5 days median, 12 days p80 → days |\n| expected signals per month | 1.3 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script sorts each bar into one of K regimes (\"clusters\") by how close six standardized indicators are to percentile-based centers:\n\n- **Features:** RSI 14, CCI 20, a Fisher transform of hl2 over 9 bars, the DMI difference +DI − −DI over 9 bars, a 20-bar z-score of the close and the close over its 14-bar SMA (MAR). All but the price z-score are standardized as z-scores over 1,000 bars (Lookback) (lines 89–95, 116–119, 137–155, 167–190).\n- **Centers:** for each feature, the last 1,000 values are sorted; the 5th and 95th percentiles and the 1,000-bar mean give two centers with K = 2 (the default): k0 = mean of the 5th percentile and the mean, k1 = mean of the 95th percentile and the mean; K = 3 adds the mean itself as a middle cluster (lines 101–104, 125–131, 205–235).\n- **Cluster:** in the default \"Clusters\" mode the distance of the bar to each center is the average over the six features of |feature − center|, and the bar belongs to the nearer center; `real_clust` interpolates between the two nearest clusters by their relative distance, so the line crosses 0.5 where the cluster changes (lines 266–345).\n- **Display:** k0 is red, k1 green (K = 3: red, orange, green), on the bars (`barcolor`) and on a histogram around the cluster level in a separate pane, with guide lines at 0.5 and the centers as step lines (lines 351–427).\n- **Alert:** an `alert()` once per bar close when the bar's cluster differs from the previous bar's: \"SPC: Market regime shifted → Now in cluster k1\" (lines 431–432).\n\nThe source is under the Mozilla Public License 2.0. The description presents K = 2 as \"two regimes (e.g., bullish / bearish)\" and the K tooltip as \"Binary states (e.g., Long vs. Short)\"; its disclaimer says the indicator \"does not generate buy or sell signals\". It names no entry or exit.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| cluster change | 431–432 | `alert()`, once per bar close | \"Now in cluster k0 / k1\" |\n| bar colour | 408 | `barcolor` red / green | the regime of the bar |\n| Cluster Circles, histograms, guide lines, centers | 411–427 | `plot` | proximity to the next regime |\n| category | indicator · oscillator (six oscillators fused into a regime) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The script's own `alert()` fires at the close of a bar whose cluster differs from the previous bar's and names the new cluster. With K = 2, k1 is built from the upper percentiles of every feature (high RSI, CCI, Fisher, +DI over −DI, price above its means) and is coloured green, k0 from the lower ones and coloured red; the author calls the two \"bullish / bearish\". So \"Now in cluster k1\" is a buy and \"Now in cluster k0\" a sell, as with a plot that changes colour (the precedent of `cvd-profiles-tradingiq`). The disclaimer \"does not generate buy or sell signals\" is noted; the alert still carries the side.\n\nThe best trade of the window, [[trade:7]]:\n\n- **Signal:** the bar of 2025-04-14, [[t:2025-04-14T00:00Z@84591.58]], moved to k1 (`real_clust` 0.56).\n- **Exit:** the bar of 2025-05-29, [[t:2025-05-29T00:00Z@105589.75]], moved back to k0 (`real_clust` 0.23).\n- **Result:** bought at the next open, 84,591.58, sold at the next open, 105,589.75: +$2,453.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `curr_cluster != curr_cluster[1]` and `curr_cluster == \"k1\"` | the script's alert, once per bar close; act on \"cluster k1\" |\n| exit | `curr_cluster != curr_cluster[1]` and `curr_cluster == \"k0\"` | the same alert; act on \"cluster k0\" |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The switches to k1 and to k0 were compared on 199 cut histories: 180 points spread over the window and 20 entry signals, one of which coincided with a point (run run_4af6b3fe). At each cut PyneCore ran the rule copy on the history ending there, and its switches on the last 100 bars were compared with the full run: 39,800 comparisons, 0 differences.\n\nFrom the code: every feature, percentile and mean uses closed bars only, so a cluster is final at the bar's close. The cluster was also recomputed from the 1D candles outside PyneCore and agrees on all 1,377 classified bars. One finding: while the features warm up the distances are na, the loop leaves the bar in \"k1\" and the bars are grey, so the first classified bar raises a \"k0\" alert if it lands in k0, and a \"k1\" one on that bar is never raised; on a chart with fewer than about 2,000 bars, such as 1W or a coin listed in 2020 on 1D, there is no classification at all until then.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the bar's close |\n| code findings | about 2,000 bars of warm-up, during which the cluster sits at \"k1\" with no colour |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the rule entered 31 times in the last 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]], about 1.3 a month (run run_86daf798). No position is open at the last bar, [[t:2026-12-01T00:00Z@59696.32]]: the last trade, [[trade:31]], closed on 2026-10-23, and the cluster has been k0 since, with `real_clust` at 0.24 on the last bar.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 1.3 entries |\n| last 2 years | 31 closed trades (16 in the last 12 months) |\n| whole history | 62 trades since 2023-02-24, the first classified bar |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after the alert says \"Now in cluster k1\" and sell at the next open after it says \"Now in cluster k0\": the script's own alert with its default inputs (K = 2, Lookback 1,000, percentiles 5 / 95, all six features). The author describes no entry or exit.\n\n**Long only:** the account is a spot account, so k0 only closes the long.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end (lines 461–469 of the rule copy); a switch counts only once the cluster line exists, so the warm-up's \"k1\" does not open a trade. Its trades are the colour changes on the chart, for example [[trade:7]].\n\n| metric | value |\n|---|---|\n| rule | long while the fused cluster is k1 |\n| entry | the cluster turns to k1 on a closed 1D bar → next bar's open |\n| exit | the cluster turns to k0 on a closed 1D bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest charges it as a 0.13% commission on every fill.\n\nOver the 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] costs came to −$808 on 31 trades (run run_86daf798). Before costs the trades made $1,697; the median trade moved BTC 2.4% between entry and exit.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 2 years | −$808 (31 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time (run run_86daf798). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The BTCUSDT 1D history starts on 2017-08-17, but the first classified bar is 2023-02-24 (A0). From then to 2026-12-01 the rule made 62 trades for +$13,405 after costs, +$15,036 before (run run_86daf798). By calendar year: 2023 (from February) +$4,555, 2024 +$7,572, 2025 −$114, 2026 +$1,391. Buy & hold from the first classified bar's open, 23,940.20, to 59,696.32 gained $14,936, slightly more than the rule.\n\nIn the 2-year window:\n\n- **Best trade:** [[trade:7]], 2025-04-15 → 05-30, entry 84,591.58, exit 105,589.75, +$2,453.\n- **Worst trade:** [[trade:14]], 2025-10-02 → 10-11, entry 118,594.99, exit 112,774.49, −$516: bought near the October 2025 high, out after the fall of 2025-10-10.\n\n| metric | value |\n|---|---|\n| net $ | +$13,405 |\n| trades | 62 |\n| average trade | +$216 |\n| winners | 29% |\n| max drawdown | $2,308 |\n| period | 2023-02-24 → 2026-12-01 (warm-up from 2017-08-17) |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 2 years",
+   "md": "The evaluation window is the last 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]]: 31 trades, +$889 (run run_86daf798). The parameters are the script's defaults; nothing was fitted on these bars.\n\nBefore costs the trades made $1,697, with 9 of the 31 positive; the $26 a trade took $808. The 9 winners made +$6,648 and the 22 losers lost −$5,759. Two trades carry the result: [[trade:7]] (+$2,453) and [[trade:29]] (+$1,837), together +$4,290, while the other 29 lost $3,401. The first year made $248 on 15 trades, the last 12 months $641 on 16. Buy & hold over the 2 years lost $3,857 (97,185.17 → 59,696.32); the rule was in a position on 279 of the 730 days.\n\n| metric | value |\n|---|---|\n| net $ | +$889 |\n| trades | 31 |\n| average trade | +$29 |\n| winners | 29% |\n| max drawdown | $2,308 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1D with the same rule and costs, over the same 2 years as the window [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] of C2 (run run_e64cf9bf). Because of the 2,000-bar warm-up each market was loaded from its first Binance bar (separate `_x` files; the standard files used by other audits are untouched). Even so, SOL, DOGE, AVAX and DOT were listed too late to be classified from the window's start: their first classified bars fall between 2025-01-11 and 2026-04-01, so they trade only part of the window.\n\n3 of the 10 markets are positive after costs: LINK, +$555, AVAX, +$442 (14 trades from 2026-04), and SOL, +$2 (18 trades from 2026-02). The results range from −$13,836 (ADA) to +$555 (LINK).\n\n| market | net $ | trades | first classified bar |\n|---|---|---|---|\n| ETHUSDT | −$1,252 | 36 | 2023-02-24 |\n| SOLUSDT | +$2 | 18 | 2026-02-18 |\n| BNBUSDT | −$738 | 34 | 2023-05-16 |\n| XRPUSDT | −$4,875 | 40 | 2023-11-11 |\n| ADAUSDT | −$13,836 | 42 | 2023-10-25 |\n| DOGEUSDT | −$4,992 | 29 | 2025-01-11 |\n| AVAXUSDT | +$442 | 14 | 2026-04-01 |\n| LINKUSDT | +$555 | 38 | 2024-07-25 |\n| LTCUSDT | −$9,343 | 39 | 2023-06-22 |\n| DOTUSDT | −$4,549 | 20 | 2026-02-25 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] (run run_b660ef22):\n\n- **Entries:** on flat bars, with probability p = 31 / 451 flat bars = 0.0687 per bar.\n- **Exit:** the same switch to k0 at the next open, as in the rule.\n- **Trades:** 20.3 per random run on average, against the rule's 31.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the k0 switches of one run; the replay reproduces the rule's 31 trades to the cent. The rule's +$889 is above 815 of the 1,000 random runs: percentile 82, short of 95. The random median is −$1,186, and the middle 90% of random runs lies between −$4,977 and +$2,646; 307 are positive.\n\n| metric | value |\n|---|---|\n| rule | +$889 |\n| random median | −$1,186 |\n| rule percentile | 82 |\n| buy & hold | −$3,857 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "14 of the 24 months lost, 6 gained and 4 had no closed trade (run run_86daf798). The best month was 2025-05, +$2,453, all of it [[trade:7]], and the worst 2025-10, −$938. The longest losing streak was 6 trades, [[trade:23]] to [[trade:28]], from 2026-05-15 to 2026-08-11. Of the 19 six-month spans 10 gained, the best +$2,233, the worst −$1,569. The drawdown reached $2,308: from +$1,429 after [[trade:10]] (2025-07-25) to −$879 after [[trade:28]] (2026-08-11), a year of losses; [[trade:29]] recovered most of it, and the window ends $540 below that peak.\n\n| metric | value |\n|---|---|\n| losing months | 14 of 24 |\n| worst month | 2025-10 −$938 |\n| losing streak | 6 trades |\n| longest drawdown | 2025-07-25 → 2026-08-11 ([[trade:10]] → [[trade:28]]), $2,308 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 2-year net on BTCUSDT 1D over [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] under changed conditions, with the number of trades in brackets (run run_9e7684a0). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the author's section \"How to Tune the Parameters\" names K, Lookback and the two percentiles. K = 3 adds a neutral cluster and is a different rule, so Lookback 1,000 and the percentiles 5 / 95 were moved by 30%: Lookback 700 and 1,300, percentiles 3.5 / 96.5 (wider) and 6.5 / 93.5 (narrower), and the two combinations. Each variant was checked against the same cluster recomputed in Python. The two percentile variants differ on 4 bars, none of which changes a trade.\n- **2-bar delay:** from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nOne variant turns the result negative: Lookback 700 with the wider percentiles, −$160. The nets range from −$160 to +$1,048, all within about $1,200 of zero.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$889 (31) | — |\n| costs ×2 | +$81 (31) | yes |\n| Lookback 1,000 → 700 | +$197 (33) | yes |\n| Lookback 1,000 → 1,300 | +$653 (31) | yes |\n| percentiles 5 / 95 → 3.5 / 96.5 | +$1,048 (31) | yes |\n| percentiles 5 / 95 → 6.5 / 93.5 | +$1,048 (31) | yes |\n| Lookback 700, percentiles 3.5 / 96.5 | −$160 (33) | **no** |\n| Lookback 1,300, percentiles 6.5 / 93.5 | +$320 (32) | yes |\n| 2-bar execution delay | +$860 (31) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$10,889** (run run_86daf798). No position is open.\n\n| metric | value |\n|---|---|\n| account | $10,889 |\n| change | +$889 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 2 years on BTCUSDT 1D, longs while the fused cluster is k1 made $889 on 31 trades while bitcoin lost 39%, but the gain rests on two trades, 3 of the 10 other markets are positive, 185 of 1,000 random runs with the same exit do as well or better (percentile 82), and Lookback 700 with the wider percentiles turns it negative.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | yes (+$889) |\n| C3 ≥ 6/10 | no (3/10) |\n| C4 ≥ 95 | no (82) |\n| C7 > $10,000 | yes ($10,889) |\n| C6 no sign flip | no: Lookback 700 + percentiles 3.5 / 96.5 gives −$160 |\n| trades in 2 years ≥ 30 | 31 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 24 months of the window [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] the middle of the distribution is −$306 to +$21 (run run_86daf798): most months lose a little, and two months, 2025-05 and 2026-09, carry the result.\n\nAt percentile 82 against random entries with the same exit (random median −$1,186), entering on the switch to k1 is better than entering at random, but not by the margin the method asks for; the exit on k0 does much of the work of keeping losses small.\n\n| metric | value |\n|---|---|\n| expected per month | −$306 … +$21 |\n| evidence of an edge | some (percentile 82), below the 95 the method asks for |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "It earns in long rises that the cluster stays in, as in 2025-04 → 05 and 2026-08 → 09, and gives back up to about $500 on each short-lived switch in a sideways or falling market (C2, C5) (run run_86daf798).\n\n- **Timeframes:** on 4h the rule lost −$2,746 on 108 trades and on 12h −$3,670 on 45 in 12 months; on 1W it never classifies (A0).\n- **Markets:** 7 of 10 markets lose, ADA the most, −$13,836 on 42 trades (C3).\n- **Inputs:** Lookback 700 with percentiles 3.5 / 96.5 gives −$160 (C6).\n- **Warm-up:** a coin or timeframe with fewer than about 2,000 bars gets no signal (A3).\n\n| metric | value |\n|---|---|\n| flips the sign | Lookback 700 + percentiles 3.5 / 96.5 |\n| negative markets | 7 of 10 |\n| result without its two best trades, 2 years | −$3,401 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over 2 years the rule beat a falling bitcoin, but its gain is two trades, it loses on 7 of 10 other markets and on 4h and 12h, and one nearby setting turns it negative.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the checks of D1, recomputed on the window ending 2027-06-03, still fail.\n\n**Becomes YES:** over 6 months (to 2027-06-03) the paper result is above +$1,000 with at least 4 positive months, and all checks of D1 pass on the window ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | a D1 check still fails on the window ending 2027-06-03 |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-03) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the history ends with the bar [[t:2026-12-01T00:00Z@59696.32]], so there are no new bars yet.\n\nThe backtest has no open position: its last trade, [[trade:31]], closed on 2026-10-23, and the cluster is k0. The paper journal starts empty: it takes the alerts from 2026-12-03 on.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | none |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-03: 0 trades, $0. The main number C7 is $10,889 over the 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The D5 check is on 2027-06-03, in 182 days.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the D5 check | 182 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

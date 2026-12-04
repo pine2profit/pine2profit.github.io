@@ -1,0 +1,30 @@
+{
+ "head": {
+  "id": "crowd-gauge-long-short-accounts",
+  "title": "Crowd Gauge - Long/Short Accounts Dip & Rally Forecast",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "4h",
+  "author": "mm_mitsuya",
+  "tvUrl": "https://www.tradingview.com/script/hT6ilhB3/",
+  "cycleStart": "2026-11-30",
+  "reason": "cannot be evaluated: every signal comes from the exchange-reported long/short accounts ratio of the perpetual, a TradingView data series the data source does not have"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on BINANCE:BTCUSDT.P, the perpetual contract, at 4 hours. The same coin on Binance spot is BTCUSDT, and the chart here is that market over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]].\n\n**What it computes.** The input is the exchange-reported long/short accounts ratio of the perpetual: accounts net long divided by accounts net short. It is requested through TradingView's Request library, `rq.cryptoDerivativeMetric(syminfo.tickerid, \"Long/Short Ratio Accounts\")` (lines 4, 92). The ratio is ranked against its own past 365 days, 0 (most accounts short) to 100 (most long), with extreme zones at 90 and 10 (lines 35–36, 83–128).\n\n- **Forecast card:** the share of past bars in the same crowd state after which price moved a set distance within 7 days (lines 39–41, 130–260).\n- **Setups:** a buy setup (▲) when the crowd is strongly short-heavy and a sell setup (▼) when it is strongly long-heavy, each followed to a target, a stop or a time limit (lines 45–46, 178–245).\n- **Alerts:** six `alertcondition`s: the two setups and the crowd entering or leaving each zone (lines 419–424).\n\nThe author: \"It does not predict direction. Price finished lower after a long-heavy reading only about half the time in my tests.\"\n\n**Why it cannot be evaluated.** Every signal starts from the long/short accounts ratio, a series TradingView receives from the exchange for the perpetual. The data source carries Binance spot candles only, with no derivatives metrics. The generated Python also needs the library: it imports `lib.TradingView.Request.v3`, which the project does not have, so a run on BTCUSDT 4h to [[t:2026-11-29T20:00Z@60013.02]] stops at once with \"No module named 'lib.TradingView'\". With the library ported, the ratio would still be missing.\n\n**Why no substitute.** The ratio is the whole of the signal. A value made from spot candles would not be the exchange's account count. Without it there is no setup, no rule, no trade and no money figure.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| crowd rank 0–100, ratio | 247–257 | plots | how one-sided the accounts are |\n| buy / sell setup | 178–245, 419–420 | `alertcondition`, marks | a crowd extreme, with target and stop |\n| zone entry and exit | 421–424 | `alertcondition` | the crowd turning one-sided or back |\n| forecast card, zones | 262–418 | table, boxes, last bar | dip and rally odds |\n| what is missing | 4, 92 | data, library | the long/short accounts ratio of BINANCE:BTCUSDT.P; TradingView/Request/3 |\n| category | indicator · volume (crowd positioning) |  |  |"
+  }
+ ]
+}

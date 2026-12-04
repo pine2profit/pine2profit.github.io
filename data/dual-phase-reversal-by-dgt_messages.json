@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "dual-phase-reversal-by-dgt",
+  "title": "Dual-Phase Reversal by DGT",
+  "kind": "indicator",
+  "subcategory": "reversal",
+  "verdict": "UNKNOWN",
+  "main": 3033,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "dgtrd",
+  "tvUrl": "https://www.tradingview.com/script/cmFOrVlp-Dual-Phase-Reversal-by-DGT/",
+  "cycleStart": "2026-12-01",
+  "percentile": 55,
+  "reason": "12 trades in 5 years on BTCUSDT 1D, fewer than 30: +$3,033 after costs, from the buy-side 9 count to the sell-side 9 count; the first long, 2022-04 → 2023-01, lost $5,843; random entries with the same exit made about as much (percentile 55); 6/10 markets positive; the 13-count alerts turn it negative"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P at 1 day, the perpetual contract. The same coin on Binance spot is BTCUSDT, and every number below is computed there on **1D**.\n\nIn the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] the rule closed 2 trades, in 2 years 5, in 3 years 9, in 4 years 11 and in 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] 12, with one long open: fewer than 30, so the window is 5 years and the verdict is UNKNOWN (run run_3980026c). The counts run over the whole daily history of BTCUSDT, from 2017-08-17.\n\n**Other timeframes.** The same rule was run on 4h, 12h and 1W, each over the shortest window with 30 trades, or 5 years when there are fewer (run run_c3cb5c0f).\n\n**Holding time.** The median trade lasts 46 days, and 80% close within 76 days; the first long was held 271 days. Hold is **weeks to months**. A trade of typical length: [[trade:7]], 73 days.\n\n**Frequency.** 0.2 entries a month. The buy-side count reached 9 twenty-two times in the 5 years and the rule took 13: a buy-side 9 that comes while the long is open does nothing, and only a sell-side 9 closes it.\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 4h | 3 years | +$2,760 | 39 + 1 open |\n| 12h | 5 years | +$3,240 | 29 + 1 open, fewer than 30 |\n| 1D (author) | 5 years | +$3,033 | 12 + 1 open, fewer than 30 |\n| 1W | 5 years | $0 | 0, no trade |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| evaluation window | 5 years, fewer than 30 trades: 12 closed, 1 open (2 closed in the last 12 months) |\n| expected hold | 46 days median, 76 days p80 → weeks to months |\n| expected signals per month | 0.4 buy-side 9s, 0.2 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a sequential exhaustion count in the manner of a 9 / 13 count, with pivots and a volume oscillator around it:\n\n- **Momentum Exhaustion (9):** a buy-side count adds a bar each time the close is below the close four bars earlier, a sell-side count when it is above; a count starts only on a \"Momentum Shift\" (the four-bar relation turning) and completes at 9; a completed 9 is \"qualified\" when the low (high) of bar 8 or 9 undercuts (exceeds) the lows (highs) of bars 6 and 7 (lines 143–176, 197–208).\n- **Terminal Exhaustion (13):** after a 9, a second count of bars closing at or below the low (at or above the high) two bars earlier, completed at 13, with a target and an invalidation level (lines 230–354).\n- **Levels:** the 9's resistance (support), its invalidation level, and Range Pivots of a higher timeframe (lines 46–79, 99–122, 177–229, 355–385).\n- **Volume Pressure:** a 0–100 oscillator of buying against selling pressure with bands 75 / 25, drawn at the bottom of the chart; volume-coloured bars and a dashboard (lines 124–135, 386–528).\n\nThere is no `alertcondition`. The `alert()` calls fire on a completed buy-side or sell-side 9, a completed 13, the crossing of the levels, the Pressure bands and high volume (lines 44, 530–567). The header names the author (© dgtrd) and no license. The author: DPR \"is best used as a contextual framework rather than a standalone reversal signal.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| buy-side / sell-side Momentum Exhaustion completed | 548–552 | `alert()` | a 9 count completed |\n| buy-side / sell-side Terminal Exhaustion completed | 554–558 | `alert()` | a 13 count completed |\n| level crossings, Pressure bands, high volume | 44, 530–567 | `alert()` | context |\n| count numbers, ᴍ / ǫ markers, levels | 165–330 | `plotshape`, `plot` | the counts |\n| category | indicator · reversal (sequential count) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "A count compares closes, so a completed 9 is final at the close of the daily bar; the `alert()` calls carry no frequency argument, which TradingView treats as once per bar, so they are set with \"Any alert() function call\" and read at the close.\n\nThe best trade, [[trade:4]]:\n\n- **Signal:** the day of 2024-01-25, [[t:2024-01-25T00:00Z@39961.09]]: the ninth close in a row below the close four days earlier, counted from a Momentum Shift: \"buy-side Momentum Exhaustion completed\".\n- **Exit:** the day of 2024-02-15, [[t:2024-02-15T00:00Z@51880]]: the ninth close in a row above the close four days earlier, \"sell-side Momentum Exhaustion completed\".\n- **Result:** bought at the next open, 39,961.09, sold at the next open, 51,880.01: +$2,953.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `buyCount == 9` (lines 548–549) | \"Any alert() function call\"; act on \"buy-side Momentum Exhaustion completed\" |\n| exit | `sellCount == 9` (lines 551–552) | the same alert; act on \"sell-side Momentum Exhaustion completed\" |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1D, each cut at a different bar of the 5 years (180 spread over the window and 20 on the entry bars). Its trades up to each cut were compared with the full run: 2,899 trade comparisons, 0 differences (run run_ecce4352).\n\nThe completed buy-side and sell-side 9s were exported through `plot` lines added to a scratch copy of the rule: 11,257 signal comparisons, 0 differences. For example, the history cut at [[t:2025-09-04T00:00Z@110731]] holds the same signals and trades as the full run.\n\nFrom the code: the counts use closed bars only; the Range Pivots read the higher timeframe through `time()` and the chart's own bars, and do not enter the rule.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the daily close |\n| code findings | none |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the rule entered 13 times in the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], twice in the last 12 months before the long still open (run run_3980026c): bought on 2026-11-14 at 68,314.01 after a buy-side 9.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0.2 |\n| last 12 months | 2 closed trades, 1 open |\n| whole history | 12 closed trades in 5 years; 21 since 2017-08 |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open on \"buy-side Momentum Exhaustion completed\" and sell at the next open on \"sell-side Momentum Exhaustion completed\": the script's own pair of opposite alerts, with the default inputs. The 13 counts are a variant of C6.\n\n**Long only:** the account is a spot account, so the sell-side 9 only closes the long.\n\n**An edited copy** was looked for before leaving the verdict UNKNOWN: the author names no entry or exit of its own (DPR is \"a contextual framework rather than a standalone reversal signal\"; the 13's target is drawn, not prescribed), so nothing was added.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:4]].\n\n| metric | value |\n|---|---|\n| rule | long on a buy-side 9, out on a sell-side 9 |\n| entry | `buyCount == 9` on a closed daily bar → next bar's open |\n| exit | `sellCount == 9` on a closed daily bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] costs came to −$316 on 12 closed trades (run run_3980026c). Before costs the trades made $3,349.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$316 (12 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 (run run_3980026c). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window is 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] on BTCUSDT 1D. Over it the rule closed 12 trades for +$3,033 after costs (run run_3980026c); before costs +$3,349. One long is open. Over the whole history from 2017-08 it closed 21 trades for +$3,638 (run run_d935cbe0).\n\n- **Best trade:** [[trade:4]], 2024-01-26 → 2024-02-16, entry 39,961.09, exit 51,880.01, +$2,953.\n- **Worst trade:** [[trade:1]], 2022-04-14 → 2023-01-10, entry 41,147.78, exit 17,179.04, −$5,843: bought on a buy-side 9 at the start of the 2022 fall, the long waited 271 days for a sell-side 9.\n\nThe first trade is the maximum drawdown, −$5,843; the result turned positive in 2024-05 and ended at +$3,033. Buy & hold over the same 5 years made $387 (57,776.25 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | +$3,033 |\n| trades | 12 + 1 open |\n| average trade | +$253 |\n| winners | 58% |\n| max drawdown | $5,843 |\n| period | 2021-11-30 → 2026-11-29 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]]: 12 closed trades, +$3,033 (run run_3980026c), fewer than the 30 a verdict needs. The parameters are the script's defaults; nothing was fitted on these bars.\n\n7 trades won, +$12,560; 5 lost, −$9,527. The exit waits for nine closes in a row above the close four bars earlier, so in a fall the long has no exit: [[trade:1]] lost $5,843 and [[trade:10]], bought on 2025-11-20, lost $2,241 by 2026-03. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] the rule closed 2 trades for +$2,544 while buy & hold lost $3,391, and the long opened on 2026-11-14 stands at −$1,240 at the last close.\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | +$3,033 | +$2,544 |\n| trades | 12 + 1 open | 2 + 1 open |\n| average trade | +$253 | +$1,272 |\n| winners | 58% | 100% |\n| max drawdown | $5,843 | $0 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1D with the same rule code and the same costs, over the same 5 years as the window [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] of C2, on each coin's whole daily history (run run_2828e941).\n\n6 of the 10 markets are positive after costs. The results range from −$14,310 (DOT) to +$22,694 (SOL); each made 8 to 15 trades, too few to read much into.\n\n| market | net $ 5y | trades |\n|---|---|---|\n| ETHUSDT | +$8,005 | 11 |\n| SOLUSDT | +$22,694 | 15 |\n| BNBUSDT | +$3,798 | 12 |\n| XRPUSDT | +$4,537 | 8 |\n| ADAUSDT | −$9,069 | 12 |\n| DOGEUSDT | +$2,442 | 9 |\n| AVAXUSDT | −$6,109 | 10 |\n| LINKUSDT | −$3,155 | 12 |\n| LTCUSDT | +$4,524 | 11 |\n| DOTUSDT | −$14,310 | 9 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] (run run_ef5d7674):\n\n- **Entries:** on flat bars, with probability p = 13 / 893 flat bars = 0.0146 per bar.\n- **Exit:** the same sell-side 9 at the next open, as in the rule.\n- **Trades:** 12.8 per random run on average, against the rule's 12.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the sell-side 9s of one run of the script; the replay reproduces the rule's 12 trades and its open long to the cent. The rule's +$3,033 is above 553 of the 1,000 random runs: percentile 55. The random median is +$2,412, and the middle 90% of random runs lies between −$4,265 and +$9,791; 726 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 5 years made $387.\n\n| metric | value |\n|---|---|\n| rule | +$3,033 |\n| random median | +$2,412 |\n| rule percentile | 55 |\n| buy & hold | +$387 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 60 months 5 were losing, 7 positive and 48 closed no trade (run run_3980026c). The worst was 2023-01, −$5,843, the close of the first long; the best was 2024-02, +$2,953.\n\nThe first long, bought in 2022-04, closed only in 2023-01 at −$5,843; the result stayed below zero until 2024-05 and has moved between +$356 and +$3,033 since. Of the 55 six-month spans, 25 made money and 8 closed no trade; the worst lost $5,843.\n\n| metric | value |\n|---|---|\n| losing months | 5 of 60 (48 without a closed trade) |\n| worst month | 2023-01 −$5,843 |\n| losing streak | 1 trade |\n| longest drawdown | below zero from 2023-01 to 2024-05, at most $5,843 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 1D over [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] under changed conditions, with the number of trades in brackets (run run_d935cbe0). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the counts use constants in the code (four bars back, 9 and 13 steps); the numeric inputs set the pivots, the Volume Pressure and the bar colours, none of which reaches the 9s, so there is no input to shift by ±30%. The author's other pair of alerts, the 13 counts, replaces the 9s in a scratch copy.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nThe 13 counts turn the result negative, −$2,431 on 3 trades; the 2-bar delay keeps it positive but cuts it to +$1,188.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$3,033 (12) | — |\n| costs ×2 | +$2,717 (12) | yes |\n| the 13 counts (Terminal Exhaustion) for entry and exit | −$2,431 (3) | no |\n| 2-bar execution delay | +$1,188 (12) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$11,794**: +$3,033 on 12 closed trades and −$1,240 on the long open at the last close (run run_3980026c).\n\n| metric | value |\n|---|---|\n| account | $11,794 |\n| change | +$1,794 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** The rule closed only 12 trades in 5 years on BTCUSDT 1D, short of the 30 a verdict needs; they made +$3,033 after a first long that lost $5,843. Random entries held to the same exit made about as much (percentile 55, random median +$2,412), 6 of the 10 other markets are positive, and the author's 13 counts turn the result negative.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | yes (+$3,033) |\n| C3 ≥ 6/10 | 6/10 |\n| C4 ≥ 95 | 55 |\n| C7 > $10,000 | yes ($11,794) |\n| C6 no sign flip | no: the 13 counts |\n| trades in 5 years ≥ 30 | 12 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] the middle of the distribution is $0 to $0: 48 of 60 months had no closed trade (run run_3980026c). Over the 5 years the rule made about +$51 a month on average.\n\nAt percentile 55 against random entries with the same exit (random median +$2,412), the buy-side 9 shows no edge.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | none (percentile 55, 12 trades) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is +$3,349 before costs and +$3,033 after $316 of costs (run run_3980026c); doubled costs give +$2,717.\n\n- **A long fall:** a buy-side 9 in a falling market buys early, and the exit needs nine rising closes, which a fall does not give: the long of 2022 lost 58% over 271 days.\n- **The other counts:** the 13s, the author's later stage of exhaustion, lose $2,431 (C6).\n- **Markets:** 4 of the 10 other markets lose, DOT the most, −$14,310 (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | the 13 counts |\n| negative markets | 4 of 10 |\n| result before costs, 5 years | +$3,349 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over six months the rule makes one trade or none, a buy-side 9 in a falling market can hold a long through a 58% loss, and random entries held to the same exit did about as well. The author calls the counts context, not a signal on their own.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window; at two or three trades a year that will not happen within the cycle, so the follow-up records each new signal, starting with the long open since 2026-11-14.\n\n**Becomes NO:** at 30 or more trades in the 5-year window, any check of D1 fails.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades in 5 years and a D1 check fails |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-01 and the history ends with the day [[t:2026-11-29T00:00Z@60013.02]], so there are no new bars yet.\n\nOne long is open: bought on 2026-11-14 at 68,314.01 after the buy-side 9 of 2026-11-13; at the last close, 60,013.02, it stands at −$1,240 with costs, waiting for a sell-side 9. The last closed trade, [[trade:12]], bought on 2026-08-02 and sold on 2026-08-26, +$2,472. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes, long from 68,314.01 |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-01: 0 trades, $0. The main number C7 is $11,794 over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The follow-up counts the new trades toward the 30.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no (first iteration) |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  }
+ ]
+}

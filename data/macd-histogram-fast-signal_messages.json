@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "macd-histogram-fast-signal",
+  "title": "MACD Histogram Fast Signal",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "NO",
+  "main": 694,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -477,
+   469
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "Taro_S",
+  "tvUrl": "https://www.tradingview.com/script/KhZt9Zpe-MACD-Histogram-Fast-Signal/",
+  "cycleStart": "2026-11-30",
+  "percentile": 32,
+  "reason": "2 years +$694 on 49 trades from the histogram crossing its EMA, which is the author's colour change; 1/10 markets positive; percentile 32 against random entries with the same exit; doubled costs and most ±30% input shifts turn it negative"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 1 day and calls the daily timeframe \"a useful starting point, particularly for cryptocurrency market analysis\". Every number below is computed on BTCUSDT **1D**.\n\nIn the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] the rule made 24 trades, fewer than 30. In 2 years [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]] it made 49, so the evaluation window is the last 2 years (run run_5ddbda9d). The run uses every Binance daily bar since 2017-08-17 as history, so the MACD and its averages are settled long before the window starts.\n\n**Other timeframes.** The same rule was run on 4h, 12h and 1W, each over its own window (run run_2dba36c9). On 4h and 12h it loses more than on 1D. On 1W it made money, but on 15 trades in 5 years, too few to judge.\n\n**Holding time.** The median trade lasts 6 days, and 80% close within 10 days. 14% close the next day and 61% within a week. Hold is **days**. A trade of typical length: [[trade:32]].\n\n**Frequency.** 50 entries in 24 months, about 2 a month; every month had at least one.\n\n| timeframe | window | net $ | trades | median hold |\n|---|---|---|---|---|\n| 4h | 12 months | −$6,049 | 152 | 6 bars · 1 day |\n| 12h | 12 months | −$2,609 | 54 | 5.5 bars · 2.75 days |\n| 1D (author) | 2 years | +$694 | 49 | 6 bars · 6 days |\n| 1W | 5 years | +$12,833 | 15 | 7 bars · 7 weeks |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's chart) |\n| evaluation window | the last 2 years: 49 closed trades (24 in the last 12 months) |\n| expected hold | 6 days median, 10 days p80 → days |\n| expected signals per month | 2 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a MACD with one addition: a 5-period EMA of the histogram, used to colour it.\n\n- **MACD:** the standard `ta.macd` of the close with 12, 26 and 9; the histogram is MACD minus Signal (lines 15–21).\n- **Histogram EMA:** `ta.ema(macdHist, 5)` (line 26).\n- **Colour:** green when the histogram is above its EMA and higher than the bar before; red when it is below its EMA and lower than the bar before; otherwise the previous colour stays (lines 31–45).\n- **Display:** the histogram as coloured columns, its EMA in orange, the MACD and Signal lines and a zero line (lines 50–87).\n\nThe author's description gives the trade: \"Entry: Look for a transition from red to green histogram bars, preferably near a significant support area. Exit: Look for a transition from green to red histogram bars\". The author suggests adding Volume Profile, and warns that \"Histogram color changes do not guarantee trend reversals\".\n\nThe script has no `alertcondition` and no `alert()`. A TradingView alert can still watch its plots.\n\n**The colour is the cross.** When the histogram crosses above its EMA, it has risen: an EMA moves only part of the way towards the new value, so the new value is above the previous EMA, which was at or above the previous histogram. So the first bar above the EMA is always green, and the first bar below it is always red. The colour turns green exactly when the histogram crosses above its EMA and red exactly when it crosses below. A run of the rule on the colour itself gave the same 49 trades and the same +$693.75 as the run on the cross.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| MACD Histogram (green / red) | 50–55 | `plot` | entry on red → green, exit on green → red |\n| EMA of MACD Histogram | 60–64 | `plot` | the line the colour is measured against |\n| MACD, Signal, 0 Line | 69–87 | `plot`, `hline` | trend and momentum confirmation |\n| category | indicator · oscillator |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "Everything is computed from the closes of the chart itself, with no `request.security`. On a daily chart the histogram and its EMA are final at the close of the day. The alert \"MACD Histogram\" Crossing Up \"EMA of MACD Histogram\", set Once Per Bar Close, fires on the same bar where the colour turns green. Crossing Down fires where it turns red.\n\nOver the 2 years [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]] the histogram crossed above its EMA 50 times while the rule was flat, and each crossing became a trade. The last one is still open.\n\nThe big trade, [[trade:43]]:\n\n- **Entry:** the day of 2026-08-17, [[t:2026-08-17T00:00Z@64532.1]], closed at 64,532.10. The histogram rose to −58.01, above its EMA of −100.44. The day before it was −163.54, under its EMA of −121.65. The bar turned green. Bought at the next open, 64,532.11.\n- **Exit:** the day of 2026-08-26 closed at 79,023.75. The histogram fell to 1,414.24, under its EMA of 1,418.42; the day before it was 1,556.20, above 1,420.50. The bar turned red. Sold at the next open, 79,023.75: +$2,217.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `ta.crossover(macdHist, macdHistEMA)` = red → green | \"MACD Histogram\" Crossing Up \"EMA of MACD Histogram\", Once Per Bar Close |\n| exit | `ta.crossunder(macdHist, macdHistEMA)` = green → red | \"MACD Histogram\" Crossing Down \"EMA of MACD Histogram\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1D, each cut at a different bar of the 2 years. Its trades up to each cut were compared with the full run: 40,992 trade comparisons, 0 differences (run run_684c97b9).\n\nThe crossings up on flat bars and the crossings down were exported through `plot` lines added to a scratch copy of the rule: 82,105 signal comparisons, 0 differences. For example, the history cut at [[t:2026-06-03T00:00Z@64142.75]] holds the same signals and trades as the full run.\n\nIn the code every value comes from the chart's own closes through `ta.macd` and `ta.ema`. The colour is a `var` that changes only on these closed values. While a day is still open the histogram moves with the price, so the alert must wait for the bar to close.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the daily close |\n| code findings | no `request.security`; the chart's own closes only |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the rule entered 50 times in the 2 years [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]]. 49 trades are closed, 24 of them in the last 12 months (run run_5ddbda9d). One position is open, [[trade:50]], bought on 2026-11-22 at 60,215.78.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 2.1 |\n| last 12 months | 24 closed trades |\n| whole history | 49 closed trades in 2 years, 1 open |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open when a closed daily bar turns the histogram green, that is when it crosses above its EMA. Sell at the next open when a closed bar turns it red, crossing below. This is the author's entry and exit, without the \"significant support area\" and the Volume Profile. Those two are left to the trader's eye and cannot be put into an alert.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:43]].\n\n| metric | value |\n|---|---|\n| rule | long on red → green, out on green → red |\n| entry | histogram crosses above its EMA on a closed daily bar → next bar's open |\n| exit | histogram crosses below its EMA on a closed daily bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 2 years [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]] costs came to −$1,277 on 49 trades (run run_5ddbda9d). Before costs the rule made $1,970. The median loss was −$234, so $26 is about a ninth of a typical losing trade.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 2 years | −$1,277 (49 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. All 50 entries were $10,000 (run run_5ddbda9d). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 2 years, so the whole history is the same 2 years [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]], on BTCUSDT 1D. Over it the rule closed 49 trades for +$694 after costs (run run_5ddbda9d). Before costs it made $1,970.\n\n- **Best trade:** [[trade:43]], 2026-08-18 → 2026-08-27, entry 64,532.11, exit 79,023.75, +$2,217.\n- **Worst trade:** [[trade:8]], 2025-03-03 → 2025-03-10, entry 94,269.99, exit 80,734.48, −$1,460.\n\nThe maximum drawdown was $2,248, from the start of the window to 2025-03-10. The cumulative result peaked at +$1,787 on 2026-09-27. Buy & hold over the same 2 years lost $3,842 (97,460.00 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | +$694 |\n| trades | 49 |\n| average trade | +$14 |\n| winners | 39% |\n| max drawdown | $2,248 |\n| period | 2024-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 2 years",
+   "md": "The evaluation window is the same 2 years [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]]: 49 trades, +$694 (run run_5ddbda9d). The parameters are the script's defaults; nothing was fitted on these bars.\n\n19 trades won, +$10,031 together, a median +$284 each, held a median 9 days. 30 lost, −$9,337 together, a median −$234 each, held a median 3 days: a green bar was often followed by a red one within days. The last five trades, October and November 2026, all lost: −$1,093 together.\n\nIn the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] the rule made 24 trades and +$268, while BTC fell from 90,802.44 to 60,013.02 and buy & hold lost $3,391.\n\n| metric | 2 years | last 12 months |\n|---|---|---|\n| net $ | +$694 | +$268 |\n| trades | 49 | 24 |\n| average trade | +$14 | +$11 |\n| winners | 39% | 29% |\n| max drawdown | $2,248 | $1,646 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, and BTCUSDT is the main one. Each was run on 1D with the same rule code and the same costs, over the same 2 years as the window [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]] of C2 (run run_fc8abc5d).\n\n1 of the 10 markets is positive after costs. The results range from −$10,995 (DOT) to +$4,638 (XRP).\n\n| market | net $ 2y | trades |\n|---|---|---|\n| ETHUSDT | −$4,325 | 50 |\n| SOLUSDT | −$2,878 | 50 |\n| BNBUSDT | −$3,967 | 56 |\n| XRPUSDT | +$4,638 | 45 |\n| ADAUSDT | −$3,254 | 42 |\n| DOGEUSDT | −$7,040 | 48 |\n| AVAXUSDT | −$10,409 | 47 |\n| LINKUSDT | −$1,697 | 50 |\n| LTCUSDT | −$10,118 | 54 |\n| DOTUSDT | −$10,995 | 44 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]] (run run_f948db38):\n\n- **Entries:** on flat bars, with probability p = 50 / 385 flat bars = 0.1299 per bar.\n- **Exit:** the same cross of the histogram under its EMA at the next open, as in the rule.\n- **Trades:** 35.9 per random run on average, against the rule's 49.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the crossings down of one run of the script; the replay reproduces the rule's 49 trades to the cent. The rule's +$694 is above 324 of the 1,000 random runs: percentile 32. The random median is +$1,788, and the middle 90% of random runs lies between −$1,900 and +$5,050; 775 of the 1,000 runs are positive. Entering on the green bar did worse than entering on a random day before the same red bar. Buy & hold on $10,000 over the same 2 years lost $3,842.\n\n| metric | value |\n|---|---|\n| rule | +$694 |\n| random median | +$1,788 |\n| rule percentile | 32 |\n| buy & hold | −$3,842 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 24 months 14 were losing and 10 positive; every month closed at least one trade (run run_5ddbda9d). The worst was 2025-03, −$1,397; the best was 2026-08, +$2,112, the month of the big trade.\n\nThe window began with losses: the deepest point, −$2,248, came on 2025-03-10. The result came back above zero on 2025-08-16 and peaked at +$1,787 on 2026-09-27. Since then five trades in a row lost. Of the 19 six-month spans, 11 made money, with a median of +$302; the worst lost $1,293.\n\n| metric | value |\n|---|---|\n| losing months | 14 of 24 |\n| worst month | 2025-03 −$1,397 |\n| losing streak | 5 trades |\n| longest drawdown | from the start of the window to 2025-03-10; back above zero on 2025-08-16 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 2-year net on BTCUSDT 1D over [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]] under changed conditions, with the number of trades in brackets (run run_e4dd2c0e). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** all four inputs moved by −30% and +30%: the fast, slow and signal lengths of the MACD, and the histogram EMA (lines 7–10).\n- **Alternative rule:** the colour change itself is the same rule (A1). The alternative here is the other line pair the script draws: the histogram crossing the zero line, that is MACD crossing Signal (lines 69–87).\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nThe sign flips in 10 of the 13 variants: doubled costs, every shortening of a length, both changes of the histogram EMA, both joint shifts, the zero cross and the delay. Only the three longer MACD lengths stay positive, by $7 to $52.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$694 (49) | — |\n| costs ×2 | −$583 (49) | no |\n| fast length 12 → 8 | −$4,458 (60) | no |\n| fast length 12 → 16 | +$52 (46) | yes |\n| slow length 26 → 18 | −$2,888 (57) | no |\n| slow length 26 → 34 | +$52 (48) | yes |\n| signal smoothing 9 → 6 | −$4,449 (62) | no |\n| signal smoothing 9 → 12 | +$7 (46) | yes |\n| histogram EMA 5 → 4 | −$2,574 (60) | no |\n| histogram EMA 5 → 7 | −$259 (44) | no |\n| all −30% | −$4,146 (73) | no |\n| all +30% | −$1,741 (39) | no |\n| alternative: histogram crossing zero | −$1,184 (29) | no |\n| 2-bar execution delay | −$2,315 (49) | no |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 2 years [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]] and executed at the next day's open with $26 of costs per trade, a $10,000 account would now hold **$10,694** in closed trades (+$694 on 49 trades, run run_5ddbda9d). The open position [[trade:50]] adds −$60 unrealized at the last close, the costs of entry and exit included.\n\n| metric | value |\n|---|---|\n| account | $10,694 |\n| change | +$694 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]] the author's colour change made +$694 on 49 trades on BTCUSDT 1D: $1,970 before costs and $1,277 of costs. 1 of the 10 other markets is positive. Against random entries with the same exit it sits at percentile 32. Doubled costs, the delay and most input shifts turn the result negative.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | yes (+$694) |\n| C3 ≥ 6/10 | 1/10 |\n| C4 ≥ 95 | 32 |\n| C7 > $10,000 | yes ($10,694) |\n| C6 no sign flip | no (10 variants flip) |\n| trades in 2 years ≥ 30 | 49 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]] the middle of the distribution runs from −$477 to +$469 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the average month made +$29 (run run_5ddbda9d). Over any 6 months the middle half of results lies between −$610 and +$1,140.\n\nAt percentile 32 against random entries before the same exit (random median +$1,788), the green bar shows no edge as an entry.\n\n| metric | value |\n|---|---|\n| expected per month | −$477 … +$469 |\n| 6 months, middle half | −$610 … +$1,140 |\n| evidence of an edge | none (percentile 32) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 2-year result is +$1,970 before costs and +$694 after $1,277 of costs (run run_5ddbda9d). Doubled costs give −$583.\n\n- **Costs:** about 2 trades a month at $26 each take two thirds of the gross result.\n- **Faster settings:** a shorter MACD or histogram EMA makes more trades and loses $2,600 to $4,500 (C6).\n- **A day late:** a 2-bar delay gives −$2,315 (C6).\n- **Other markets:** 9 of the 10 lose, DOT the most, −$10,995 (C3).\n- **Other timeframes:** 4h −$6,049 and 12h −$2,609 in 12 months (A0).\n\n| metric | value |\n|---|---|\n| flips the sign | 10 of 13 C6 variants |\n| negative markets | 9 of 10 |\n| result before costs, 2 years | +$1,970 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The rule is a few dollars a trade above zero on BTC only, a random entry before the same exit did better, and costs or small changes to the settings take it below zero. Six months would most likely bring a dozen trades and a result near zero either way.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$1,407, three months at the upper quartile of the monthly results of C5 over [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]] (+$469).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months, and the checks of D1 pass when recomputed on the window ending then: at least 6 of 10 markets positive, percentile 95 or more, no C6 variant flipping the sign.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$1,407 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with the day [[t:2026-11-29T00:00Z@60013.02]], so there are no new bars yet.\n\nA position is open: [[trade:50]] bought on 2026-11-22 at 60,215.78, after the histogram rose above its EMA on 2026-11-21. At the last close, 60,013.02, it stands at −$60 after the costs of entry and exit. The histogram is 220.43, above its EMA of −15.07, and crossed zero on 2026-11-28. The position closes at the next cross under the EMA. The last closed trade, [[trade:49]], lost $234. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes, since 2026-11-22 at 60,215.78 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is $10,694 over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T00:00Z]], a change of +$694, about +$29 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | +$29 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

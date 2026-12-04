@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "crowding-model-bullvision",
+  "title": "Crowding model ║ BullVision",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "BullVisionCapital",
+  "tvUrl": "https://www.tradingview.com/script/S9KNr6dG-Crowding-model-BullVision/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: RSI and Z-score of 40 crypto symbols sorted into four zones; its alerts say that a zone holds 40% of the symbols, name no buy or sell, and are computed only on the last bar, so on history they never fire"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 day. The page uses BINANCE:BTCUSDT on **1D** and shows the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] (365 bars).\n\nThe chart's own symbol plays no part in the result. Every number comes from 40 daily series that the script requests itself (A1).\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's CRYPTO:BTCUSD) |\n| expected hold | no tradeable signal |\n| expected signals per month | none with a side |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A crowding map of the crypto market. The author: \"By leveraging Relative Strength Index (RSI) and Z-score calculations, this indicator provides traders with an intuitive and detailed snapshot of current crypto market dynamics\".\n\n- **40 daily series** (lines 66–150). `request.security(symbol, 'D', close)` for:\n  - the indices CRYPTOCAP:TOTAL and CRYPTOCAP:OTHERS;\n  - INDEX:BTCUSD and INDEX:ETHUSD;\n  - 36 coins, mostly `CRYPTO:<coin>USD`: BNB, SOL, XRP, ADA, DOGE, AVAX, SHIB, TRX, DOT, LINK, MATIC, UNI, TON, BCH, LTC, ICP, FIL, ETC, ATOM, IMX, NEAR, LEO, STX, APT, TAO, OP, XLM, KAS, HBAR, CRO, INJ, VET, OKB, GRT, LDO and RNDR.\n- **Two numbers per series** (lines 159–253):\n  - RSI(14);\n  - a Z-score of the close against its 90-day mean and standard deviation, clipped to ±3.\n- **The scatter** (lines 255–278, 376–428). On the last bar each series becomes a label: RSI along the x axis, Z-score up the y axis. Background boxes, grid lines, \"danger zones\" (RSI above 70 or below 30) and quadrant names frame it (lines 280–374).\n- **Four zones** (lines 432–687), each series counted in one:\n\n  | zone | condition | the author's words |\n  |---|---|---|\n  | FOMO | RSI > 50 and Z > 0 | \"High momentum, potential exhaustion\" |\n  | Recovery | RSI ≤ 50 and Z > 0 | \"Moderate upward momentum after a downward trend\" |\n  | Fear | RSI ≤ 50 and Z ≤ 0 | \"Low momentum, potential reversal or consolidation\" |\n  | Strength | everything else | \"Stable bullish conditions with sustained momentum\" |\n\n- **The panel** (lines 689–732). The share of the 40 series in each zone, the dominant zone, and a \"Market Score\" of `2 × Strength + Recovery − Fear − 2 × FOMO + 50`, clipped to 0–100.\n- **Alerts** (lines 743–752). On a confirmed bar, one `alert()` with `alert.freq_once_per_bar_close` for each zone holding at least 40% of the series (\"Crowding Alert Threshold %\", line 56).\n\nThe author: \"This indicator does not provide explicit buy or sell signals.\" The header carries the Mozilla Public License 2.0.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| labels of 40 series by RSI and Z-score | 255–278, 376–428 | `label` | where each asset stands |\n| quadrant boxes, grid, danger zones, quadrant names | 280–374 | `box`, `line`, `label` | frame of the map |\n| crowding panel | 430–732 | `table` | shares of the four zones, Market Score |\n| \"Crowding Alert: FOMO / Fear / Recovery / Strength levels have reached …%\" | 744–752 | `alert()` | a zone holds 40% of the series |\n| category | indicator · oscillator |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None with a side. The four alerts are final at bar close: `barstate.isconfirmed` and `alert.freq_once_per_bar_close` (lines 744–752). But they report a state of the whole market, not a buy or a sell, and the author writes that there are none. Nothing in the code picks the asset to trade either, since the chart's symbol is not used.\n\n**They exist only on the last bar.** The four counters are reset to 0 on every bar (lines 433–436). They are filled only inside `if showCrowdingPanel` and then `if barstate.islast` (lines 439, 442).\n\n- On every closed bar of history the four shares are 0, so no alert can fire there.\n- Live, the last bar closes once a day and each zone at 40% or more sends its alert.\n- The condition is a level, not a cross, so the alert repeats every day the zone stays at 40% or more.\n- Turning off \"Show Crowding Analytics Panel\" turns the alerts off too.\n\n**It could not be run here.** The script was converted to Python. Of the 40 series, 32 have Binance spot data and were given to PyneCore. Eight have none:\n\n- the indices CRYPTOCAP:TOTAL and CRYPTOCAP:OTHERS;\n- LEO, KAS, CRO and OKB, which have no Binance spot pair;\n- MATIC and RNDR, whose pairs closed in 2024;\n- TON is also incomplete: its Binance pair ends on 2026-06-30.\n\nPyneCore stops on the first bar: \"`request.security` needs the data of CRYPTOCAP:TOTAL on the D timeframe, and none was given\". On TradingView these symbols have data, so nothing is substituted.\n\n**One series, for scale.** RSI(14) and the clipped Z-score(90) were computed in PyneCore for BTCUSDT and ETHUSDT alone, with the script's formula. On [[t:2026-12-01T00:00Z@59696.32]] BTC has RSI 28.45 and Z −2.03 (Fear), and ETH RSI 29.48 and Z −1.88 (Fear). In 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] BTC alone was:\n\n| zone | days of 365 |\n|---|---|\n| FOMO | 93 |\n| Recovery | 31 |\n| Fear | 177 |\n| Strength | 64 |\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The words are \"potential exhaustion\", \"potential reversal or consolidation\", \"upward momentum\" and \"Stable bullish conditions\", and none of them names a condition to buy or sell, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| a zone at 40% or more | `fomoPct >= crowdingThreshold` and the three like it, inside `barstate.isconfirmed` (lines 744–752) | \"Any alert() function call\": fires at the close of the live bar only |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal and the script could not be run (A2), so the comparison of cut histories was not done. From the code:\n\n- **No history.** The zone shares are computed only on the last bar (lines 433–442). A chart or a backtest of the source shows nothing for the past. Whatever the alerts said live cannot be checked afterwards.\n- **The map and the panel are a day apart.** The labels are drawn from the previous bar's values (`rsi_1[1]`, `zScore_1[1]` and so on, lines 377–428). The panel and the alerts use the current bar's (lines 450–687). On a live chart a coin can sit in one quadrant of the map and be counted in another zone of the panel.\n- **Daily data on other timeframes.** The 40 series are requested on `'D'` without `lookahead`. On a 1D chart they are the closed day. On a shorter chart they are the day still forming, and the alerts fire at the close of every short bar.\n- **A missing series counts as Strength.** When a series has no value, its RSI is na. `na > 50` and `na <= 50` are both false, so it falls through to the last branch and is counted as Strength (for example lines 507–518). The chart on this page shows the effect. Its panel reads Dominant Zone STRENGTH, FOMO 0% and Market Score 100/100. That is what the code gives when none of the 40 series has data, and the site's chart engine has none of them.\n- **Young coins.** A coin with fewer than 90 days has no standard deviation, so its Z-score is 0. It counts as Fear or Strength, never as FOMO or Recovery.\n- **Names.** The description calls RSI > 50 with a negative Z-score \"Strong Consolidation\" in the quadrant list and \"Strength … stable bullish conditions\" in the panel list. The code uses the second name.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no history, no tradeable signal |\n| delay to final value | at the close of the daily bar |\n| code findings | zones only on the last bar; the map one day behind the panel; missing series counted as Strength; daily values still forming on shorter charts |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never as a signal with a side, and never on history: the shares are 0 on every closed bar (A2). Live, each zone at 40% or more sends its alert once a day. How often that happened over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] could not be computed, because 8 of the 40 series have no data here. With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades; alerts on history: 0 |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script sorts 40 crypto series into four zones by RSI and Z-score and alerts when a zone holds 40% of them. The alert says what share of the market is in a zone, not what to buy or sell, and the author writes that there are no buy or sell signals. The zones are computed only on the last bar, so the script has no history to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a market state without a side) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The map is a way to read the market. Its alerts carry no side and name no asset, they cannot be checked on history, and 8 of its 40 series are not available on Binance (A2, A3). Earlier pages were not tradeable for the same reason, e.g. `pat-ink-key-levels-setups-with-stars-and-hit-rate` (alerts only live, no side) and `volume-profile-pivot-anchored-by-dgt` (alerts without a side).\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with two things: a directional condition for a named market (for example \"buy BTC when Fear passes 60%\"), and the zone shares computed on every bar. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert and a history |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-01T00:00Z@59696.32]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

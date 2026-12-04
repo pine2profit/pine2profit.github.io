@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "auto-backtest-optimize-engine",
+  "title": "*Auto Backtest & Optimize Engine",
+  "kind": "indicator",
+  "subcategory": "tool",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "ETHUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "HALDRO",
+  "tvUrl": "https://www.tradingview.com/script/JQoXsbQ8-Auto-Backtest-Optimize-Engine/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a table of stop-loss settings ranked on the same bars they are tested on; no alertcondition or alert(), and with the default ID of −1 nothing is plotted"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BINANCE:ETHUSDT.P (the perpetual) at 1 day. The same coin on Binance spot is ETHUSDT, so the run uses ETHUSDT 1D: 2,528 daily bars from 2020-01-01, because the engine tests the last 2,000 bars, and the chart shows the 12 months [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] (365 bars).\n\n**Holding time** and **frequency**: none of its own. The script ranks stop-loss settings in a table; it raises no alert, and with the default ID of −1 it plots nothing (A1).\n\n| metric | value |\n|---|---|\n| run on | 1D, ETHUSDT (the author's BINANCE:ETHUSDT.P on Binance spot) |\n| history | 2020-01-01 → 2026-12-02, 2,528 bars; chart: the last 365 |\n| expected hold | none: no signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A backtesting engine for stop losses. The author calls it a \"Full-featured Engine for Automatic Backtesting and parameter optimization\", which \"Allows you to test millions of different combinations of stop-loss and take profit parameters\". The user's steps, in the author's words: \"The chart will immediately show the best results of the default Auto mode\", then \"you can display any result from the table on the chart by entering its ID in the settings.\"\n\n- **What it tests** (default \"Testing: Stops\", lines 442–446): a stop that flips the position when hit, \"Cyclical Trailing Stop Losses like a SuperTrend\": long until the stop is hit, then short, and so on. Eight stop types (lines 334–345): S.VOLATY, Trailing, Fast Trail, Volatility, Chandelier, Activator, MA, SAR. Default \"Stop Loss: Auto\" tests all eight; \"Take Profit: None\".\n- **How much**: 3.98 million combinations of type and three lengths, split into 13,254 Parts of 300 (lines 605–642). Part 1 is shown by default; 250 of its 300 slots are wired to a `stop()` call (lines 686–810, the rest commented out).\n- **The test window** (lines 410–411): the last 2,000 bars (input \"BackWin\"). Entry at the bar's close, exit at the stop price; each trade's result in percent minus `(commission * 2) * 100` (lines 237, 253): the default 0.005, labelled \"Commission in Percent\", becomes 1.0 percentage point per trade.\n- **The score** (lines 293–322): trades, profit, win rate, profit factor, drawdown and four ratios, each scaled to fixed bounds and mixed with 15 shuffled weight sets.\n- **The output**: a table of the top 7 by Score with Trades > 10 (lines 818–838, 936–1020), and the chosen combination's stop and take-profit lines once the user types its ID (lines 1048–1078: `plot` \"Take\", \"Stop\", \"Price\"). **No `alertcondition` or `alert()`.**\n\n**Ported for PyneCore.** pine2pyne refuses the source (\"Error at 8:6: Unexpected token in expression: INDENT\"): 12 statements continue on lines that start with `+`. The run uses `content/auto_backtest_optimize_engine__v6.pine`, which joins each statement on its first line, and replaces `str.match` inside `strParse` (lines 180–185) with a search: PyneCore's `str.match` matches only at the start of the text, so every statistic read back from the text came out empty. Each change is marked `// pynecore_vs_pine` (`docs/pynecore_vs_pine.md`). The table is drawn only when `barstate.islastconfirmedhistory` is true, which PyneCore never sets on history alone, so the table was read from a scratch copy with `barstate.islast`.\n\n**What it shows on ETHUSDT 1D** (run run_f83390fd, the last 2,000 bars, from [[t:2021-06-11T00:00Z]] to [[t:2026-12-02T00:00Z@1647.16]]; Profit and Max DD are sums of per-trade percentages, not dollars):\n\n| ID | trades | Score | Profit | win rate | profit factor | Max DD | stop type | lengths |\n|---|---|---|---|---|---|---|---|---|\n| 33 | 48 | 75.4 | 323.29 | 60.42% | 5.24 | 47.06 | #6 Activator | 187, 3.6, 19 |\n| 6 | 48 | 75.2 | 324.34 | 60.42% | 5.34 | 47.41 | #6 Activator | 177, 3.8, 105 |\n| 98 | 40 | 63.5 | 241.03 | 57.5% | 4.2 | 42.64 | #4 Volatility | 11, 3.8, 5 |\n\nWith the default ID of −1 every plot is empty on all 2,528 bars and the help line reads \"Engine Started ━ Select any ID from Table and enter the ID field\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| results table | 936–1020 | table, last bar | the top 7 combinations |\n| Take / Stop / Price | 1062–1078 | `plot`, empty while ID = −1 | the chosen combination's levels |\n| Start point | 1044–1046 | lines, `plotchar` | a manual start |\n| alerts | — | none | — |\n| category | indicator · tool |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script has no `alertcondition` or `alert()`, and with the default inputs its plots are empty. A user who types an ID gets that combination's stop drawn, but no alert, and the ID that tops the table changes as new bars come in.\n\n**The ranking is chosen on the bars it is scored on.** To see what the top of the table is worth on bars it has not seen, the engine was run twice (run run_f83390fd):\n\n1. on the bars up to [[t:2025-12-02T00:00Z]], as a user would have seen it then (window from [[t:2020-06-11T00:00Z]]): the top 7 were IDs 6, 33, 98, 116, 123, 134, 249; the first, ID 6 (Activator, lengths 177, 3.8, 105), showed **47.0 trades, +768.5%**, win rate 53.2%, profit factor 9.24;\n2. on the next 12 months only, [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] (\"BackWin\" 365), the same IDs:\n\n| ID | before 2025-12-03: trades | profit | next 12 months: trades | profit |\n|---|---|---|---|---|\n| 6 | 47 | +768.5% | 8 | +16.7% |\n| 33 | 47 | +648.2% | 8 | +29.1% |\n| 98 | 42 | +436.3% | 6 | +41.7% |\n| 116 | 32 | +377.4% | 4 | +48.7% |\n| 123 | 51 | +497.5% | 8 | +23.8% |\n| 134 | 40 | +334.2% | 6 | +19.8% |\n| 249 | 62 | +387.5% | 10 | -4.0% |\n\nIn-sample, ID 6 made 16.4% a trade on average; in the next 12 months 2.1%. Across all 250 combinations of Part 1, 139 traded in those 12 months, 76 ended positive, median +11.8%; the best in hindsight, ID 114, made +91.4% on 14 trades. These are the script's own sums of percentages, longs and shorts together, after its 1.0 point a trade; they are not alerts and not a dollar result.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| none | no `alertcondition` or `alert()` | impossible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal. The table is rebuilt on the last bar (line 818), over a window that moves with every new bar, so the ranking a user sees is a ranking of the past with that past included.\n\n**Code findings:**\n\n- **In-sample choice.** The Score and the filter (lines 293–322, 818–838) pick the combination that did best on the same 2,000 bars. The two runs in A2 show the gap: +768.5% on 47.0 trades before, +16.7% on 8.0 after.\n- **Commission.** The input is labelled \"Commission in Percent\", but `(commission * 2) * 100` (lines 237, 253) turns the default 0.005 into 1.0 percentage point a trade, about four times the $26 on $10,000 used on this site.\n- **Profit is a sum of percentages.** Profit and Max DD add per-trade percentages without compounding and without position size.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | no signal |\n| history drawn | table on the last bar; stop lines only for a typed ID |\n| code findings | in-sample ranking; 1% a trade; profit as a sum of percentages |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no alert, and over the 365 bars of [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] its plots stay empty with the default ID (run run_f83390fd). With no signal there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 1D |\n| signals per month | 0 |\n| last 12 months | 0 alerts (365 bars) |\n| the out-of-sample check of A2 | ID 6: 8.0 trades, +16.7% in the script's count |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: it has none. It is a tool that ranks stop-loss settings by how they did on the bars it shows, and draws one of them only when the user types its ID.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (no alert, no plot with the defaults) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The table's best combination before 2025-12-03 made 8.0 trades in the next 12 months, too few to judge, at a fraction of its in-sample result (A2).\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version that raises an alert at bar close for a fixed stop setting. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alert on a fixed setting |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-02T00:00Z@1647.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

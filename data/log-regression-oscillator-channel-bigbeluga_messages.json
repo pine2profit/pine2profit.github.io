@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "log-regression-oscillator-channel-bigbeluga",
+  "title": "Log Regression Oscillator Channel [BigBeluga]",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "BigBeluga",
+  "tvUrl": "https://www.tradingview.com/script/eR9y7zmm-Log-Regression-Oscillator-Channel-BigBeluga/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: RSI(14) and its 14-bar average drawn as polylines inside a 150-bar log regression channel on the last bar only, the channel's edges standing for RSI 70 and 30; no plot, alertcondition or alert()"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BINANCE:BTCUSDT at 1 hour, the market of the data source, so the run uses BTCUSDT 1h over the usual 12 months, [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]] (8,760 bars, after 500 bars of warm-up).\n\n**Holding time** and **frequency**: none, because the script gives no signal that an alert can watch (A2).\n\n| metric | value |\n|---|---|\n| run on | 1h, BTCUSDT (the author's market and timeframe) |\n| history | 2025-12-03 → 2026-12-02, 8,760 bars |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "An RSI drawn inside a price channel. Everything is drawn again on each new bar and kept only for the last one:\n\n- **The channel** (lines 30–87): a least-squares line through the logarithms of the last 150 closes (line 50), turned back into prices at its two ends. Three straight lines join the ends: the middle (dashed) and the middle ± 1.5 × the standard deviation of the same 150 closes in dollars (lines 57–63), with a fill between the outer two (line 132). The ends are the fit one bar to the right of where they are drawn, because the fit numbers the current bar 1, not 0 (line 38).\n- **The oscillator** (lines 94–103): RSI 14 of the close by default; MFI, Stochastic or Stochastic RSI can be chosen. The signal line is its 14-bar simple average.\n- **The projection** (lines 105–125): on the last bar the oscillator's last 150 values become a polyline in the channel. RSI 30 lands on the lower line, 70 on the upper one, and 50 in the middle; each point follows the channel's slope (lines 91–92, 111–113). The signal line gets a second polyline, and three labels give the current RSI and the 30 / 70 marks.\n- **No alerts:** there is no `plot`, `alertcondition` or `alert()`.\n\nThe script was run on BTCUSDT 1h (run run_206fa41b). On the last bar [[t:2026-12-02T23:00Z@58934.83]] the channel spans [[range:2026-11-26T17:00Z..2026-12-02T23:00Z]]:\n\n| line | 150 bars back | last bar |\n|---|---|---|\n| upper (\"70\") | 61,428.47 | 60,801.90 |\n| middle | 60,269.97 | 59,643.39 |\n| lower (\"30\") | 59,111.46 | 58,484.88 |\n\nThe label reads \"RSI: 35.2\" and sits at 58,784.14, under the close of 58,934.83; the signal line is at 43.1. A separate computation from the candles gives the same RSI, 35.17, and the same middle line, to 13 digits.\n\nThe description speaks of a channel \"adapting to price growth curvature\". The lines are straight chords of the curve; over 150 hourly bars, in the middle of the window the chord lies $0.82 above the curve.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| channel | 72–87, 132 | three lines and a fill | log regression trend |\n| oscillator | 134 | polyline, 150 points | RSI mapped into the channel |\n| signal line | 135 | polyline, 150 points | SMA 14 of the RSI |\n| RSI value, 30 / 70 | 122–125 | labels | readout |\n| category | indicator · oscillator |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The channel, the two polylines and the labels are drawings on the last bar; nothing is a `plot`, so a TradingView alert has no value to watch, and the script has no `alertcondition` or `alert()`.\n\n**What the drawings mark.** The description reads a touch of the upper line as \"local overbought pressure\", a touch of the lower one as \"oversold conditions\", and signal line crossovers as \"early warning for momentum turns\". Because the projection puts RSI 70 on the upper line and 30 on the lower one, a touch is RSI 14 at 70 or 30, whatever the channel does. A scratch copy that exports the RSI and its average counted them on the 8,760 bars of [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]]:\n\n| drawn condition | bars or events in 12 months |\n|---|---|\n| oscillator on or above the upper line (RSI ≥ 70) | 408 bars (4.7%) |\n| on or below the lower line (RSI ≤ 30) | 493 bars (5.6%) |\n| reaches the upper line from below | 117 times |\n| reaches the lower line from above | 148 times |\n| crosses its signal line up / down | 769 / 769 times |\n| channel sloping up / down | 3,896 / 4,864 bars |\n\n**The edited copy** is written only before a verdict is left UNKNOWN (section 6); here no signal can be alerted at all. The author's words, \"may signal\" and \"may indicate\", name a state but no side or exit.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| upper / lower line touched | polyline points, RSI ≥ 70 / ≤ 30 | not possible: no `plot` or alert |\n| signal line crossover | polyline points | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code:\n\n- **Last bar only.** The channel is moved to the last 150 bars on every update and the polylines are drawn only when `barstate.islast` (line 107), so the chart never shows where the channel or the oscillator stood on an earlier bar.\n- **The ends move with the window.** On each new bar the fit drops the oldest close and adds the newest one, so both ends of the channel and every point of the polylines shift. Over the 12 months the channel sloped up on 3,896 bars and down on 4,864.\n- **The RSI itself does not repaint.** RSI 14 and its average are final at the bar's close; only their drawing moves with the channel.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| code findings | drawn on the last bar only; the channel moves with each new bar |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: there is no signal an alert can watch. Over the 8,760 bars of [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]] the script made no trade and no plot (run run_206fa41b). With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1h |\n| signals per month | 0 tradeable |\n| history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws RSI 14 inside a 150-bar log regression channel on the last bar. It has no plot or alert, and the author's \"overbought\" and \"oversold\" touches are RSI 70 and 30, with no side or exit.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings on the last bar) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The script redraws a standard RSI at a new place on the price chart; the channel changes where the RSI is drawn, not its value. A rule on RSI 70 / 30 or on its average would be the agent's rule, not the author's. Earlier RSI displays without an alert were not tradeable for the same reason (`rsi-radar-multi-time-frame`).\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a `plot` or an alert of the oscillator and a stated entry and exit. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alertable entry and exit |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-02T23:00Z@58934.83]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

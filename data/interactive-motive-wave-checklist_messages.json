@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "interactive-motive-wave-checklist",
+  "title": "Interactive Motive Wave Checklist",
+  "kind": "indicator",
+  "subcategory": "patterns",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "Trendoscope",
+  "tvUrl": "https://www.tradingview.com/script/ypAxpurY-Interactive-Motive-Wave-Checklist/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: a checklist of Elliott motive-wave rules for six points the user clicks on the chart, drawn on the last bar; no plot, alertcondition or alert(), and the author names no entry or exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the script on BINANCE:BTCUSDT, 1 day, which is already the Binance spot pair. The page shows **BTCUSDT 1D** over the last 12 months, 365 bars [[range:2025-12-04T00:00Z..2026-12-03T00:00Z]].\n\n**Holding time** and **frequency**: none. The script checks six points the user places by hand and gives no signal (A2).\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's chart) |\n| expected hold | none: no entry or exit |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The description: \"Here is an interactive tool that can be used for learning a bit about Elliott Waves\". \"The script upon load asks users to enter 6 pivots in an order. Once all 6 pivots are selected on the interactive chart, the script will calculate if the structure is a valid motive wave.\"\n\n**The points** (lines 33–44). Six pairs of `input.price` and `input.time`, all with `confirm = true`, so TradingView asks the user to click six points (0) to (5) when the script is added. Their defaults are 0.\n\n**The checks**, once, on the last bar (lines 46–93). The ratios come from `FibRatios.retracementRatio`, each leg over the one before it, rounded to 3 decimals:\n\n- **Motive wave** (lines 49–79): times in order; legs alternating in direction; wave 2 shorter than wave 1; wave 3 longer than wave 2; wave 3 longer than wave 1 or wave 5. The verdict also requires wave 4 shorter than wave 3, wave 5 at least 0.9 of wave 4, and wave 4 shorter than the whole move from (0) to (3) (line 77).\n- **Impulse** (lines 81–84): point (4) does not cross point (1); not all of waves 1, 3 and 5 \"extended\", where extended means more than twice the neighbouring correction.\n- **Diagonal** (lines 86–93): point (4) crosses point (1); wave 4 shorter than wave 3; legs 1, 3, 5 and 2, 4 growing (expanding) or shrinking (contracting).\n\n**The drawing** (lines 102–142):\n\n- a table at top right with ten ✅ / ❌ rows (lines 102–117);\n- a large caption in the middle of the chart: \"Impulse Wave\", \"Contracting Diagonal Wave\", \"Expanding Diagonal Wave\" or \"None\" (lines 119–125);\n- a solid line from (0) to (5), dotted lines through the six points and their labels (lines 127–142).\n\n**No alerts:** the script has no `plot`, `alertcondition` or `alert()`.\n\n**Source.** CC BY-NC-SA 4.0, \"© Trendoscope Pty Ltd\"; published 2023-06-01, last update 2023-06-16, 142 lines, 2,827 likes. It imports five libraries of the author's account, which was called HeWhoMustNotBeNamed and is now Trendoscope: `DrawingTypes/2`, `DrawingMethods/2`, `FibRatios/1`, `utils/1` (not used) and `iLogger/1` (a debug table, line 30, that stays empty).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| checklist table | 102–117 | `table`, last bar | which motive-wave rules the six points pass |\n| caption | 119–125 | `table`, last bar | \"Impulse Wave\", a diagonal, or \"None\" |\n| lines and labels (0)–(5) | 127–142 | `line`, `label`, last bar | the wave the user selected |\n| alerts | none | none | none |\n| category | indicator · patterns |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script grades points that a person chooses, and shows the grade as a table on the last bar; an alert cannot watch a table, and no condition in the code names a buy or a sell. The description names no entry or exit, so no edited copy was made.\n\n**Setup.**\n\n- The five libraries were fetched from pine-facade at the imported versions. The account has two `FibRatios` version 1 publications; the one from 2023-01-20 (PUB;768564d5…) is used, and the 2024-11-24 one computes `retracementRatio` the same way. The only `iLogger` version 1 found was published 2025-04-26, after the script.\n- pine2pyne converts all of them. The run stopped three times, each a case in `docs/pynecore_vs_pine.md`:\n  1. PyneCore runs an imported library's global code, and `iLogger`'s example code calls a method on an enum value, `LogLevel.INFO.getLogger()` (library line 218), which pine2pyne leaves as an attribute: \"'LogLevel' object has no attribute 'getLogger'\";\n  2. lines 127–128 pass `color = ` to `LineProperties`, whose field pine2pyne renames: \"LineProperties.__init__() got an unexpected keyword argument 'color'\" (run_5a3a1513, run_a1b17b72);\n  3. `DrawingMethods` reads the fields of `DrawingTypes` by their Pine names, which pine2pyne renamed only inside `DrawingTypes`: \"'LineProperties' object has no attribute 'xloc'\".\n- The workarounds keep the line numbers; each changed line is marked `// pynecore_vs_pine`: `content/lib/HeWhoMustNotBeNamed/iLogger/v1__v6.pine` (line 218 as `getLogger(LogLevel.INFO)`); `content/interactive_motive_wave_checklist__v6.pine` (lines 127–128 by position); `DrawingTypes/v2__v6.pine` and `DrawingMethods/v2__v6.pine` (ten fields named `xlocProp`, `colorProp` and so on, and the 25 reads of them).\n\n**What it draws now**, on BTCUSDT 1D (365 bars up to [[t:2026-12-03T00:00Z@52853.16]]):\n\n- **With the default inputs** (run_784c9e5b), every point is 0 at time 0. The times are not in order and every ratio is 0 / 0, so nine rows read ❌. \"Never are waves 1, 3 and 5 all extended\" reads ✅, because no ratio counts as extended. The caption reads \"None\", and the six lines and labels sit at time 0, price 0.\n- **With six example points** (run_b776a2c9): the last six alternating 10-bar pivots of the window, a choice of this audit, not of the author:\n\n| point | bar | pivot | price |\n|---|---|---|---|\n| (0) | 2026-07-21 [[t:2026-07-21T00:00Z@66556.16]] | high | 66,956.15 |\n| (1) | 2026-08-01 [[t:2026-08-01T00:00Z@62823.64]] | low | 62,275.00 |\n| (2) | 2026-09-03 [[t:2026-09-03T00:00Z@81270.37]] | high | 82,300.00 |\n| (3) | 2026-09-15 [[t:2026-09-15T00:00Z@75644.48]] | low | 74,967.97 |\n| (4) | 2026-09-21 [[t:2026-09-21T00:00Z@86620.0]] | high | 87,395.67 |\n| (5) | 2026-11-21 [[t:2026-11-21T00:00Z@60215.77]] | low | 55,130.00 |\n\n| row | rule in the code | default | example |\n|---|---|---|---|\n| Pivots In Order | the six times rise | ❌ | ✅ |\n| Directions In Order | waves 1, 3, 5 one way, 2 and 4 the other | ❌ | ✅ |\n| Wave 2 never moves beyond the start of wave 1 | wave 2 / wave 1 = 4.278 < 1 | ❌ | ❌ |\n| Wave 3 always moves beyond the end of wave 1 | wave 3 / wave 2 = 0.366 > 1 | ❌ | ❌ |\n| Wave 3 is never the shortest wave | wave 3 7,332.03 vs waves 1 4,681.15 and 5 32,265.67 | ❌ | ✅ |\n| Wave 4 never moves beyond the end of wave 1 (impulse) | point 4 beyond point 1, against the move | ❌ | ❌ |\n| Never are waves 1, 3 and 5 all extended (impulse) | extended: 1 / 4.278 > 2, 0.366 > 2, 2.596 > 2 | ✅ | ✅ |\n| Wave 4 never moves beyond the start of wave 3 (diagonal) | wave 4 / wave 3 = 1.695 < 1 | ❌ | ❌ |\n| Wave 4 always ends within the price territory of wave 1 (diagonal) | point 4 beyond point 1, with the move | ❌ | ✅ |\n| Waves are progressively expanding or contracting (diagonal) | 1 < 3 < 5 and 2 < 4, or the reverse | ❌ | ❌ |\n\nThe caption reads \"None\": wave 2 is 4.278 times wave 1, so it is not a motive wave. A Python check of the same ten rules from these six prices gives the same marks.\n\n**The chart on this page** would run the author's script with the site's own Pine engine, not PyneCore. It refuses the five library imports (\"no import resolver is configured\"), as its status line shows, so the chart shows only the candles.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| checklist and caption | tables on the last bar | not possible: no alert can watch a table |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The code shows how the result depends on its inputs:\n\n- **The result is the user's points.** Nothing is computed from the candles: the six prices and times are typed or clicked in, and the script only compares them (lines 49–93). Two people clicking the same swing at slightly different prices can get different grades.\n- **It is drawn once.** `var notDrawn` (line 46) lets the checks run on the first bar that is the last one. Every later bar keeps the same table.\n\n**Notes from the code.**\n\n- **The caption needs three rules that the table does not show** (line 77): wave 4 shorter than wave 3 (shown only in the diagonal list), wave 5 at least 0.9 of wave 4, and wave 4 shorter than the whole move from (0) to (3). Points with every motive row ✅ can still read \"None\".\n- **\"Extended\"** is a leg more than twice the correction before it, for wave 1 the correction after it (`1/w2Ratio > 2`, line 82). The description: \"We check for retracement ratios of more than 200% to be considered as extended wave.\"\n- **The ratios are rounded to 3 decimals** by the library (`precision = 3`), so a leg that is 0.9996 of the next counts as 1.\n- **With no points chosen**, the ratios are 0 / 0, and the extension row reads ✅ (run_784c9e5b).\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measured: no tradeable signal |\n| delay to final value | none: drawn once on the last bar |\n| code findings | three caption rules not in the table; ratios rounded to 3 decimals |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal. With nothing to trade there is no basis for money figures over the 12 months [[range:2025-12-04T00:00Z..2026-12-03T00:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 |\n| last 12 months | no plot, no alert (365 bars) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through alerts. The script checks six points the user clicks against the rules of an Elliott motive wave and shows ✅ / ❌ in a table. It has no rule and no alert (A2).\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a checklist for hand-placed points) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. There is nothing to trade: the script gives no entry and no exit.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with an entry and an exit of its own, signalled at bar close. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional rule and an alert |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T00:00Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal of its own.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "humble-linreg-candles-zlma-trend-levels",
+  "title": "Humble LinReg Candles + ZLMA Trend Levels + 3 MAs + Dashboard",
+  "kind": "indicator",
+  "subcategory": "signals",
+  "verdict": "NO",
+  "main": -359078,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -30545,
+   -29762
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "ETHUSDT",
+  "timeframe": "5m",
+  "author": "ap733688",
+  "tvUrl": "https://www.tradingview.com/script/F3zwRt95-Humble-LinReg-Candles-ZLMA-Trend-Levels-3-MAs-Dashboard/",
+  "cycleStart": "2026-11-30",
+  "percentile": 0,
+  "reason": "12 months −$359,078 on 13,707 trades on ETHUSDT 5m: the exit fires on the next bar in half the trades, the median trade moves 0.09% and $26 of costs take it all; −$2,704 before costs; 0/10 markets positive; percentile 0"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:ETHUSD at 5 minutes, an index of ETH prices. The data source has Binance spot, so every number below is computed on ETHUSDT **5m**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] the rule made 13,707 trades, so the evaluation window is the last 12 months (run run_47ebfb50). On 5m the 12 months are also the whole history.\n\nThe table gives the other timeframes for reference, each over 12 months.\n\n**Holding time.** The median trade lasts 1 bar (5 minutes), and 80% close within 4 bars (20 minutes). Hold is **minutes**. A trade of typical length: [[trade:3]].\n\n**Frequency.** About 1,140 entries a month, 38 a day. The busiest month had 1,186 (2026-08) and the quietest 1,034 (2026-02).\n\n| timeframe | net $ | window | entries/month | median hold |\n|---|---|---|---|---|\n| 5m (author) | −$359,078 (13,707 trades) | 1 year | 1,142 | 1 bar · 5 min |\n| 15m | −$116,674 (4,556 trades) | 1 year | 380 | 2 bars · 30 min |\n| 1h | −$25,956 (1,133 trades) | 1 year | 94 | 1 bar · 1 h |\n| 4h | −$4,545 (268 trades) | 1 year | 22 | 2 bars · 8 h |\n\n| metric | value |\n|---|---|\n| run on | 5m, ETHUSDT (the author's CRYPTO:ETHUSD on Binance spot) |\n| evaluation window | the last 12 months: 13,707 closed trades, 1 open |\n| expected hold | 5 min median, 20 min p80 → minutes |\n| expected signals per month | about 1,140 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws Linear Regression candles over the price and trades their colour against the real candles:\n\n- **LinReg candles:** `ta.linreg` of the open, high, low and close over 11 bars, green when the LinReg close is above the LinReg open, with a white signal line, an 11-bar SMA of the LinReg close (lines 92–104).\n- **Buy and Sell, \"Close Confluence\" (the default):** Buy when a green LinReg candle meets a green real candle that closes above the LinReg close; Sell is the mirror. A state machine gives one signal per move and re-arms when the close crosses back over the LinReg close (lines 127–132, 158–171). The older \"Overlap Logic\" is an option (lines 107–125, 145–156).\n- **Exit:** after a Buy, a white ✕ at the first closed bar where the close falls under the open of a green LinReg candle, under the ZLMA, or where the ZLMA turns down against 3 bars ago (lines 320–346).\n- **Trend:** a zero-lag MA against a 15-period EMA, with crossover and \"trend resume\" triangles and boxes (lines 210–318), three more moving averages (lines 354–361) and a dashboard (lines 363–449).\n\nThe alerts are seven `alertcondition`s and an \"Any Signal\" one (lines 451–461), and an `alert()` once per bar close with BUY, SELL, EXIT and the ZLMA messages \"for bots and notifications\" (lines 463–486).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Bullish / Bearish LinReg Signal | 452–453 | `alertcondition`, triangles | entries |\n| Exit Signal | 458 | `alertcondition`, white ✕ | the exit of the last Buy or Sell |\n| ZLMA cross / resume | 454–457 | `alertcondition`, triangles | trend |\n| alert() BUY / SELL / EXIT | 463–486 | `alert()` | the same, for bots |\n| category | indicator · signals |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "All signals compare the closed real candle with LinReg values of the same chart, without `request.security`. They are final at the close of the 5-minute bar, and the `alert()` is sent once per bar close.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] \"Bullish LinReg Signal\" fired 13,708 times while the rule was flat, and each became a trade. 9,744 trades closed on the \"Exit Signal\" ✕ and 3,963 on a \"Bearish LinReg Signal\" that came first.\n\nA typical trade, [[trade:3]]:\n\n- **Signal:** the bar of 2025-11-30 01:30 UTC, [[t:2025-11-30T01:30Z@3009.59]], opened at 3,005.51 and closed at 3,009.59, above the LinReg close of 3,009.38; the LinReg candle was green, 3,007.69 → 3,009.38: \"Bullish LinReg Signal\".\n- **Exit:** the next bar closed at 3,008.99, under the LinReg open of 3,009.37: \"Exit Signal\".\n- **Result:** bought at 3,009.59, sold five minutes later at 3,009.00, −$28.\n\nThe LinReg open of a bar is almost the LinReg close of the bar before, and the entry close sits just above it, so the first dip of the next bar exits.\n\nThe best trade, [[trade:9790]], bought at 1,941.13 at 14:40 on 2026-08-19 and rode a 7% rise to an exit at 2,083.84 at 15:50, +$708.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `triggerBuy` (line 452) | \"Bullish LinReg Signal\", Once Per Bar Close |\n| exit | `exitSignal` or `triggerSell` (lines 458, 453) | \"Exit Signal\" and \"Bearish LinReg Signal\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The script is heavy on 5m (a run takes over a minute), so the rule was run on 50 histories of ETHUSDT 5m, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 513,952 trade comparisons, 0 differences (run run_a58901ee).\n\nThe buy signals on flat bars and the exits were exported through `plot` lines added to a scratch copy of the rule: 1,790,226 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-06T18:25Z@2495.52]] holds the same signals and trades as the full run.\n\nIn the code every value comes from the chart's own bars; the state machine and the exit arming are `var` variables updated on each bar.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 5m close |\n| code findings | none: the chart's own bars, no `request.security` |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On ETHUSDT 5m the rule entered 13,708 times in the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]]: 13,707 trades are closed and one is open since 23:30 on 2026-11-29 (run run_47ebfb50).\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 5m (the author's CRYPTO:ETHUSD on Binance spot) |\n| signals per month | about 1,140 entries |\n| last 12 months | 13,707 closed trades, 1 open |\n| whole history | the same 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open on \"Bullish LinReg Signal\". Sell at the next open on the author's \"Exit Signal\", or on a \"Bearish LinReg Signal\" if that comes first. The exit is the one the author built for this entry: it is armed by the Buy and fires once. The defaults are used: Close Confluence, LinReg 11, ZLMA 15.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:3]].\n\n| metric | value |\n|---|---|\n| rule | long on Bullish LinReg Signal, out on Exit Signal or Bearish LinReg Signal |\n| entry | Bullish LinReg Signal on a closed 5m bar → next bar's open |\n| exit | Exit Signal or Bearish LinReg Signal on a closed bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] costs came to −$356,374 on 13,707 trades (run run_47ebfb50). Before costs the rule lost $2,704. The median trade moved 0.09%, about $9, so $26 is about three times a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$356,374 (13,707 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. All 13,708 entries were $10,000 (run run_47ebfb50).\n\nThe exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 5m the whole history is the last 12 months, [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]], the same as the evaluation window. Over it the rule closed 13,707 trades on ETHUSDT 5m for −$359,078 after costs (run run_47ebfb50). Before costs it lost $2,704.\n\n- **Best trade:** [[trade:9790]], 2026-08-19 14:40 → 15:50, entry 1,941.13, exit 2,083.84, +$708.\n- **Worst trade:** [[trade:10389]], 2026-09-04 12:30 → 12:35, entry 2,530.13, exit 2,458.74, −$308.\n\nThe first trade lost $16, and the cumulative result never rose above that; the maximum drawdown was $359,078. Buy & hold over the same 12 months lost $4,459 (2,989.17 → 1,656.21).\n\n| metric | value |\n|---|---|\n| net $ | −$359,078 |\n| trades | 13,707 |\n| average trade | −$26 |\n| winners | 8.4% |\n| max drawdown | $359,078 |\n| period | 2025-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The window is the same 12 months as C1, [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]]: 13,707 trades, −$359,078 after costs (run run_47ebfb50). The parameters are the script's defaults; nothing was fitted on these bars.\n\nBefore costs the rule is nearly flat: −$2,704, with 5,120 trades ahead and a median of −$3 a trade. At about 38 trades a day and $26 each, costs are $356,374, 36 times the $10,000 traded. After costs only 1,152 trades, 8.4%, made money, +$44,475 together.\n\n| metric | value |\n|---|---|\n| net $ | −$359,078 |\n| trades | 13,707 |\n| average trade | −$26 |\n| winners | 8.4% |\n| max drawdown | $359,078 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list with BTC in place of ETH, the author's coin. Each was run on 5m with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] of C2, with 3 months of warm-up (run run_121c33fe).\n\nNone of the 10 markets is positive after costs. The results range from −$361,988 (SOL) to −$335,045 (DOT); every market made 12,700 to 13,700 trades.\n\n| market | net $ 12m | trades |\n|---|---|---|\n| BTCUSDT | −$356,438 | 13,571 |\n| SOLUSDT | −$361,988 | 13,650 |\n| BNBUSDT | −$350,661 | 13,507 |\n| XRPUSDT | −$351,064 | 13,407 |\n| ADAUSDT | −$341,211 | 13,099 |\n| DOGEUSDT | −$353,821 | 13,531 |\n| AVAXUSDT | −$340,407 | 13,105 |\n| LINKUSDT | −$352,603 | 13,182 |\n| LTCUSDT | −$356,241 | 13,534 |\n| DOTUSDT | −$335,045 | 12,735 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] (run run_4dc5b98e):\n\n- **Entries:** on flat bars, with probability p = 13,708 / 69,431 flat bars = 0.1974 per bar.\n- **Exit:** the same Exit Signal or Bearish LinReg Signal at the next open, as in the rule.\n- **Trades:** 13,115 per random run on average, against the rule's 13,707.\n\nThe script arms its exit with its own Buy signals, not with the position, so the exits are the same in every run: the 1,000 runs replay the exit signals of one run of the script, and the replay reproduces the rule's 13,707 trades to the cent. The rule's −$359,078 is above 0 of the 1,000 random runs: percentile 0. The random median is −$341,984, and the middle 90% of random runs lies between −$346,841 and −$336,435; 0 of the 1,000 runs are positive. Random entries trade a little less and lose a little less. Buy & hold on $10,000 over the same 12 months lost $4,459.\n\n| metric | value |\n|---|---|\n| rule | −$359,078 |\n| random median | −$341,984 |\n| rule percentile | 0 |\n| buy & hold | −$4,459 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "All 12 months were losing, from −$26,152 (2026-03) to −$32,421 (2026-10); months are counted by exit date (run run_47ebfb50).\n\nThe cumulative result was −$16 after the first trade and never came back: a $10,000 account would have been empty on 2025-12-09, after [[trade:385]]. The longest losing streak was 126 trades. None of the seven six-month spans was positive.\n\n| metric | value |\n|---|---|\n| losing months | 12 of 12 |\n| worst month | 2026-10 −$32,421 |\n| losing streak | 126 trades |\n| longest drawdown | 365 days (the whole window) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on ETHUSDT 5m over [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] under changed conditions, with the number of trades in brackets (run run_d5ca19f0). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the signal smoothing, the LinReg length and the ZLMA / EMA length were moved by −30% and +30%, one at a time and together. The signal smoothing only draws the white line, so it changes nothing.\n- **Options:** the older Overlap Logic, and \"Require Current Candle to be Bullish\". The second changes nothing, because Close Confluence already requires a green candle.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nNo variant turns the result positive. The loss follows the number of trades at about $26 each: the Overlap Logic makes 8,257 trades and loses $216,100.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$359,078 (13,707) | — |\n| costs ×2 | −$715,452 (13,707) | yes |\n| signal smoothing 11 → 8 | −$359,078 (13,707) | yes |\n| signal smoothing 11 → 14 | −$359,078 (13,707) | yes |\n| LinReg length 11 → 8 | −$427,507 (16,316) | yes |\n| LinReg length 11 → 14 | −$309,862 (11,746) | yes |\n| ZLMA / EMA length 15 → 11 | −$342,531 (13,023) | yes |\n| ZLMA / EMA length 15 → 20 | −$373,485 (14,293) | yes |\n| all three inputs −30% | −$414,598 (15,790) | yes |\n| all three inputs +30% | −$326,874 (12,439) | yes |\n| Overlap Logic instead of Close Confluence | −$216,100 (8,257) | yes |\n| \"Require Current Candle to be Bullish\" on | −$359,078 (13,707) | yes |\n| 2-bar execution delay | −$361,737 (13,707) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **−$348,974**: −$359,078 on 13,707 closed trades and +$103 on the position bought at 23:30 on 2026-11-29 at 1,635.01, valued at the last close of 1,656.21 less the exit cost (run run_47ebfb50). The account would have been empty on 2025-12-09; the figure shows what the alerts did.\n\n| metric | value |\n|---|---|\n| account | −$348,974 |\n| change | −$358,974 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] the rule lost $359,078 on ETHUSDT 5m: $2,704 before costs and $356,374 of costs on 13,707 trades. Every month lost. None of the 10 other markets is positive, and against random entries with the same exit it sits at percentile 0.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$359,078) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 0 |\n| C7 > $10,000 | no (−$348,974) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in 12m ≥ 30 | 13,707 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] the middle of the distribution runs from −$30,545 to −$29,762 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5 (run run_47ebfb50).\n\nAt percentile 0 against random entries with the same exit (random median −$341,984), the Buy signal shows no edge.\n\n| metric | value |\n|---|---|\n| expected per month | −$30,545 … −$29,762 |\n| evidence of an edge | none (percentile 0) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$2,704 before costs and −$359,078 after $356,374 of costs (run run_47ebfb50); doubled costs give −$715,452.\n\n- **Costs:** about 1,140 round trips a month at $26 each cost about $29,700 a month, while the median trade moves $9.\n- **Slower charts:** 15m −$116,674 on 4,556 trades, 1h −$25,956, 4h −$4,545 on 268 trades: the slower the chart, the smaller the loss, and none is positive (A0).\n- **Markets:** all 10 other markets lose about as much.\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$2,704 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. On 5-minute bars the Buy and its exit are usually one bar apart; before costs it is a coin flip, and 38 round trips a day sink it within days.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below −$89,286, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] (−$29,762).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months, and the checks of D1 pass when recomputed on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below −$89,286 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:55Z@1656.21]], so there are no new bars yet.\n\nOne position is open: [[trade:13708]], bought at 23:30 on 2026-11-29 at 1,635.01 after a \"Bullish LinReg Signal\" on the bar of 23:25; at the last close, 1,656.21, it is +$103 after the costs of entry and exit. It closes at the next Exit Signal. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes, +$103 at the last close |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$348,974 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]], a change of −$358,974, about −$29,915 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$29,915 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

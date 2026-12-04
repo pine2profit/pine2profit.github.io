@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "trend-reversal-targets-boswaves",
+  "title": "Trend Reversal Targets [BOSWaves]",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "UNKNOWN",
+  "main": -5664,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "SOLUSDT",
+  "timeframe": "12h",
+  "author": "BOSWaves",
+  "tvUrl": "https://www.tradingview.com/script/dLATMKHJ-Trend-Reversal-Targets-BOSWaves/",
+  "cycleStart": "2026-11-30",
+  "percentile": 9,
+  "reason": "10 long reversals in 5 years on SOLUSDT 12h, too few for a verdict: −$5,664 (7 stops −$10,758, 2 at Target 3 +$5,130); 5/10 markets positive; percentile 9; the sign flips with several inputs"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on COINBASE:SOLUSD at 12 hours; the same coin on Binance spot is SOLUSDT, and every number below is computed there on **12h**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T12:00Z]] the rule made 2 trades, in 2 and 3 years 4, in 4 years 5 and in 5 years 10: fewer than 30, so the evaluation window is the last 5 years [[range:2021-11-30T00:00Z..2026-11-29T12:00Z]], also the whole history, and the verdict is UNKNOWN (run run_0de8fefb).\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 22 bars (11 days), and 80% close within 69 bars (about 35 days); 3 of the 10 close within a week. Hold is **days to weeks**. A trade of typical length: [[trade:7]].\n\n**Frequency.** 10 entries in 60 months, never more than one a month; 50 months had none.\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | +$897 (68 trades) | 5.7 | 33.5 bars · 8.375 h |\n| 1h | −$4,256 (30 trades) | 2.5 | 18 bars · 18 h |\n| 4h | −$3,687 (7 trades) | 0.6 | 17 bars · 68 h |\n| 12h (author) | +$1,359 (2 trades) | 0.2 | 80 bars · 40 days |\n| 1D | +$2,381 (2 trades) | 0.2 | 29.5 bars · 29.5 days |\n\n| metric | value |\n|---|---|\n| run on | 12h, SOLUSDT (the author's SOLUSD on Binance spot) |\n| evaluation window | the last 5 years: 10 closed trades (2 in the last 12 months) |\n| expected hold | 11 days median, 35 days p80 → days to weeks |\n| expected signals per month | 0.17 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script looks for an exhausted trend and a decisive candle against it:\n\n- **Trend model:** accepted value, the midpoint of the recent range, followed by a fast and a slow path whose speed adapts to the trend's efficiency; the space between them is a trend ribbon (lines 158–313).\n- **Exhaustion:** after an efficient trend, a new extreme at least 1.4 ATR from accepted value, with fading progress at the extreme or a high-volume bar closing weakly, arms a reversal (lines 314–390).\n- **Confirmation:** within 12 bars, a large-bodied candle with a strong close and adequate volume that closes beyond the last 2 bars in the opposite direction fires the signal (lines 391–447).\n- **Position tool:** for each signal an entry at the signal close, a stop beyond the exhaustion extreme plus 0.16 ATR, and targets at 1, 2 and 3 R; the plan is tracked until Target 3 or the stop, or for at most 120 bars (lines 570–861).\n\nThe alerts are two `alertcondition`s, \"Bullish Trend Reversal\" and \"Bearish Trend Reversal\" (lines 893–903).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Bullish / Bearish Trend Reversal | 427–440, 895–903 | `alertcondition`, labels | the reversal |\n| entry, stop, TP1–TP3 boxes and lines | 570–861 | drawings | the position plan |\n| trend ribbon, candle colours | 274–313, 872–884 | fills, bar colours | the trend |\n| category | indicator · trend (reversal) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "\"Bullish Trend Reversal\" is decided on the bar's close, so it is set Once Per Bar Close and is final at the close of the 12-hour bar. The stop and Target 3 of the author's plan are known at that close.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T12:00Z]] the bullish reversal fired 10 times, and each became a trade.\n\nExample, [[trade:10]]:\n\n- **Signal:** the bar of 2026-06-07 00:00 UTC, [[t:2026-06-07T00:00Z@65.04]], ran from 61.96 to 66.11 and closed at 65.04: a bullish reversal. The plan put the stop at 59.60, below the exhaustion low, and Target 3 at 81.35, three times the risk above the close.\n- **Result:** the trade opened at the next open, 65.05. On 2026-07-02 the bar of 00:00 reached 82.78, and the trade closed at Target 3, 81.36, for +$2,478.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `longSignal` (lines 433–437) | \"Bullish Trend Reversal\", Once Per Bar Close |\n| exit | the plan's stop and Target 3 (lines 578–604), or 120 bars | a stop and a limit order at the plan's levels; a close after 120 bars |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of SOLUSDT 12h, each cut at a different bar of the 5 years. Its trades up to each cut were compared with the full run: 1,192 trade comparisons, 0 differences (run run_f976a1cf).\n\nThe bullish reversals on flat bars and the bearish ones were exported through `plot` lines added to a scratch copy of the rule: 2,049 signal comparisons, 0 differences. For example, the history cut at [[t:2025-09-13T00:00Z@241.93]] holds the same signals and trades as the full run.\n\nIn the code everything is computed on the chart's own bars; the exhaustion extreme is armed on a closed bar and the confirmation needs a later closed bar. There is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 12h close |\n| code findings | none: the chart's own closed bars |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On SOLUSDT 12h the bullish reversal fired 10 times in the 5 years [[range:2021-11-30T00:00Z..2026-11-29T12:00Z]], 2 of them in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T12:00Z]]; the rule entered every time (run run_0de8fefb). All 10 trades are closed.\n\n| metric | value |\n|---|---|\n| market / timeframe | SOLUSDT 12h (the author's SOLUSD on Binance spot) |\n| signals per month | 0.17 |\n| last 12 months | 2 closed trades |\n| whole history | 10 closed trades in 5 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** the author's own position plan, long side. On \"Bullish Trend Reversal\" the rule buys at the next open and places the plan's stop, below the exhaustion extreme by 0.16 ATR, and its Target 3, three times the risk above the signal close, as a stop and a limit; the plan ends after 120 bars, and then the position closes at the next open. The plan's levels are fixed at the signal bar, so the order block sits before the script resets its reversal state.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders inserted. Its trades are the markers on the chart, for example [[trade:10]].\n\n| metric | value |\n|---|---|\n| rule | long on the bullish reversal; stop and Target 3 of the author's plan; at most 120 bars |\n| entry | bullish reversal on a closed 12h bar → next bar's open |\n| exit | the stop or Target 3; after 120 bars → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T12:00Z]] costs came to −$253 on 10 trades (run run_0de8fefb). Before costs the rule lost $5,411. The median trade moved 15.75%, so $26 is a small part of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$253 (10 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. All 10 entries were $10,000 (run run_0de8fefb).\n\nThe stop sits below the exhaustion extreme; the 7 stopped trades lost between 11% and 20% of the entry. A $100-risk variant would size each trade by that distance, about $500 to $900 a trade, and would make every result here 10 to 20 times smaller.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | positions of about $500–900: every result 10–20 times smaller |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 5 years, so the whole history is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T12:00Z]], on SOLUSDT 12h. Over it the rule closed 10 trades for −$5,664 after costs (run run_0de8fefb); before costs it lost $5,411.\n\n- **Best trade:** [[trade:4]], 2022-10-24 → 2022-11-05, entry 29.28, exit at Target 3 37.13, +$2,652.\n- **Worst trade:** [[trade:3]], 2022-06-06 → 2022-06-11, entry 43.93, exit at the stop 35.17, −$2,018.\n\nThe cumulative result never rose above zero; the maximum drawdown was $8,143. Buy & hold over the same 5 years lost $6,502 (204.10 → 71.39).\n\n| metric | value |\n|---|---|\n| net $ | −$5,664 |\n| trades | 10 |\n| average trade | −$566 |\n| winners | 20% |\n| max drawdown | $8,143 |\n| period | 2021-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T12:00Z]]: 10 trades, −$5,664 (run run_0de8fefb). The parameters are the script's defaults; nothing was fitted on these bars.\n\nTwo trades reached Target 3, +$5,130 together; seven hit the stop, a median −15% each and −$10,758 together; one plan expired after 120 bars at −$36. Five of the ten came in 2022, when SOL fell from 204 to about 10. In the last 12 months the rule made 2 trades and $1,359, while buy & hold lost $4,748.\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | −$5,664 | +$1,359 |\n| trades | 10 | 2 |\n| average trade | −$566 | +$679 |\n| winners | 20% | 50% |\n| max drawdown | $8,143 | $1,120 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, with BTCUSDT in place of SOLUSDT. Each was run on 12h with the same rule code and the same costs, over the same 5 years as the window [[range:2021-11-30T00:00Z..2026-11-29T12:00Z]] of C2, with 3 months of warm-up (run run_a44ceca7).\n\n5 of the 10 markets are positive after costs. The results range from −$8,390 (DOT) to +$9,440 (ETH).\n\n| market | net $ 5y | trades |\n|---|---|---|\n| ETHUSDT | +$9,440 | 8 |\n| BTCUSDT | −$3,238 | 8 |\n| BNBUSDT | −$6,820 | 10 |\n| XRPUSDT | +$5,124 | 11 |\n| ADAUSDT | −$4,462 | 12 |\n| DOGEUSDT | +$8,476 | 11 |\n| AVAXUSDT | −$5,135 | 18 |\n| LINKUSDT | +$204 | 6 |\n| LTCUSDT | +$882 | 12 |\n| DOTUSDT | −$8,390 | 15 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-11-30T00:00Z..2026-11-29T12:00Z]] (run run_c943660c):\n\n- **Entries:** on flat bars, with probability p = 10 / 3,223 flat bars = 0.0031 per bar.\n- **Exit:** a random bar has no exhaustion extreme, so the stop goes below the lowest low of the last 8 bars (the exhaustion lookback) minus the same 0.16 ATR; Target 3 at 3 R and the 120-bar limit as in the rule.\n- **Trades:** 10.5 per random run on average, against the rule's 10.\n\nThe rule's −$5,664 is above 88 of the 1,000 random runs: percentile 9. The random median is +$106, and the middle 90% of random runs lies between −$6,981 and +$10,088; 507 of the 1,000 runs are positive. With 10 trades the comparison says little. Buy & hold on $10,000 over the same 5 years lost $6,502.\n\n| metric | value |\n|---|---|\n| rule | −$5,664 |\n| random median | +$106 |\n| rule percentile | 9 |\n| buy & hold | −$6,502 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 60 months 8 were losing, 2 positive and 50 had no closed trade (run run_0de8fefb). The worst was 2022-06, −$2,018 [[range:2022-06-01T00:00Z..2022-06-30T12:00Z]], with [[trade:3]]; the best, 2022-11, +$2,652, with [[trade:4]].\n\nThe cumulative result never rose above zero. The longest losing streak was 5 trades. 11 of the 55 six-month spans were positive; most had no trade at all.\n\n| metric | value |\n|---|---|\n| losing months | 8 of 60 |\n| worst month | 2022-06 −$2,018 |\n| losing streak | 5 trades |\n| longest drawdown | the whole window (1,826 days) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on SOLUSDT 12h over [[range:2021-11-30T00:00Z..2026-11-29T12:00Z]] under changed conditions, with the number of trades in brackets (run run_cd0015ce). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** seventeen inputs of the trend model, the exhaustion, the confirmation and the plan were moved by −30% and +30% (integers rounded, within each input's limits), one at a time and all together. 3 of them change nothing at ±30% on these bars: climax volume 1.35, minimum stretch 1.4 ATR, signal cooldown 12; they are left out of the table.\n- **2-bar delay:** recomputed from the fills of run run_0de8fefb, every fill one bar later, with the order size fixed at the signal bar's close. The same formula without the shift gives −$5,664.17, three cents from PyneCore's figure.\n\nThe sign flips often: trend length 34 → 24, trend length 34 → 44, confirmation window 12 → 8, confirmation window 12 → 16, all inputs −30%. With 10 trades one or two more Target 3 hits decide the sign.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$5,664 (10) | — |\n| costs ×2 | −$5,917 (10) | yes |\n| trend length 34 → 24 | +$11,274 (23) | no |\n| trend length 34 → 44 | +$1,442 (10) | no |\n| ATR length 14 → 10 | −$5,627 (10) | yes |\n| ATR length 14 → 18 | −$5,707 (10) | yes |\n| exhaustion lookback 8 → 6 | −$4,664 (14) | yes |\n| exhaustion lookback 8 → 10 | −$6,556 (11) | yes |\n| maximum extreme efficiency 0.46 → 0.322 | −$3,646 (9) | yes |\n| maximum extreme efficiency 0.46 → 0.598 | −$3,794 (13) | yes |\n| extreme close weakness 0.58 → 0.5 | −$4,562 (9) | yes |\n| extreme close weakness 0.58 → 0.754 | −$1,167 (11) | yes |\n| minimum trend quality 0.28 → 0.196 | −$127 (17) | yes |\n| minimum trend quality 0.28 → 0.364 | −$449 (7) | yes |\n| confirmation window 12 → 8 | +$1,100 (9) | no |\n| confirmation window 12 → 16 | +$3,089 (13) | no |\n| structure break bars 2 → 1 | −$2,731 (12) | yes |\n| structure break bars 2 → 3 | −$5,714 (7) | yes |\n| displacement body 1.2 → 0.84 | −$6,590 (11) | yes |\n| displacement body 1.2 → 1.56 | −$8,143 (9) | yes |\n| minimum relative volume 0.9 → 0.63 | −$4,250 (10) | yes |\n| minimum relative volume 0.9 → 1.17 | −$7,400 (8) | yes |\n| close strength 0.70 → 0.55 | −$7,038 (12) | yes |\n| close strength 0.70 → 0.91 | −$4,238 (2) | yes |\n| stop buffer 0.16 ATR → 0.112 | −$5,566 (10) | yes |\n| stop buffer 0.16 ATR → 0.208 | −$5,770 (10) | yes |\n| Target 3 at 3 R → 2.1 | −$6,529 (10) | yes |\n| Target 3 at 3 R → 3.9 | −$10,448 (10) | yes |\n| plan length 120 bars → 84 | −$4,075 (10) | yes |\n| plan length 120 bars → 156 | −$5,466 (10) | yes |\n| all inputs −30% | +$10,947 (30) | no |\n| all inputs +30% | −$2,733 (3) | yes |\n| 2-bar execution delay | −$4,907 (10) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-11-30T00:00Z..2026-11-29T12:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$4,336** (−$5,664 on 10 closed trades, run run_0de8fefb). No position is open.\n\n| metric | value |\n|---|---|\n| account | $4,336 |\n| change | −$5,664 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** The rule made only 10 long trades in 5 years on SOLUSDT 12h, far short of the 30 a verdict needs. What there is lost $5,664, about as much as holding SOL ($6,502), and the sign flips with a shorter trend length, other confirmation windows or all inputs 30% lower. 5 of the 10 other markets are positive.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | no (−$5,664) |\n| C3 ≥ 6/10 | 5/10 |\n| C4 ≥ 95 | 9 |\n| C7 > $10,000 | no ($4,336) |\n| C6 no sign flip | no: 5 variants positive |\n| trades in 5 years ≥ 30 | 10 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T12:00Z]] the middle of the distribution is $0 to $0: 50 of 60 months had no closed trade (run run_0de8fefb). The 10 trades averaged −$566.\n\nAt percentile 9 against random entries with the same plan (random median +$106), 10 trades are too few to tell an edge from chance.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | none (percentile 9, 10 trades) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is −$5,411 before costs and −$5,664 after $253 of costs (run run_0de8fefb).\n\n- **A falling market:** five of the ten trades came in 2022, and four of them hit the stop.\n- **Settings:** a trend length of 24 makes 23 trades and +$11,274; the default 34 makes 10 and loses (C6).\n- **Other timeframes:** over 12 months, 1h lost $4,256 and 4h $3,687; 15m made +$897 and 1D +$2,381 (A0).\n\n| metric | value |\n|---|---|\n| flips the sign | trend length 34 → 24, trend length 34 → 44, confirmation window 12 → 8, confirmation window 12 → 16, all inputs −30% |\n| negative markets | 5 of 10 |\n| result before costs, 5 years | −$5,411 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The reversal logic is careful and the plan is clear, but on 12-hour SOL it fires about twice a year, and over five years its ten trades lost money.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window; at about two trades a year that is far off, so the follow-up records each new trade.\n\n**Becomes NO:** at 30 or more trades in the 5-year window, any check of D1 fails.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades in 5 years and a D1 check fails |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T12:00Z@71.39]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:10]], bought on 2026-06-07 at 65.05 and reached Target 3 on 2026-07-02 at 81.36, +$2,478. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$5,664 over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T12:00Z]], from 10 trades. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$94 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. It stays UNKNOWN until 30 trades accumulate in the 5-year window.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

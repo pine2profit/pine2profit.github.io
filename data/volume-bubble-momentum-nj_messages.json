@@ -1,0 +1,31 @@
+{
+ "head": {
+  "id": "volume-bubble-momentum-nj",
+  "title": "Volume Bubble Momentum [NJ]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "license": "MPL-2.0",
+  "author": "NJ_Algo",
+  "tvUrl": "https://www.tradingview.com/script/cfAFCWHS-Volume-Bubble-Momentum-NJ/",
+  "cycleStart": "2026-12-01",
+  "reason": "cannot be evaluated: every signal needs TradingView's volume footprint (request.footprint), which PyneCore does not have"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on HYPERLIQUID:BTCUSDC.P, a perpetual, at 1 hour; the same coin on Binance spot is BTCUSDT, shown here on 1h over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]].\n\n**What it computes.** The script reads each candle's volume footprint, the buy and sell volume traded at each price level of 100 ticks (`request.footprint`, line 58). Normal volume is the average volume per side per level over the last 120 closed candles (lines 66–79). A candle's heaviest buy level and heaviest sell level become \"bubble\" zones when they reach 5 × normal (lines 109–132). A buy zone is confirmed when a later candle, within 10 candles, closes more than 0.1 ATR(14) above the bubble candle's high, and the close is above the EMA 200; that is a long signal; the sell side is the mirror (lines 134–162). Each signal opens the script's own trade at the signal candle's close, with a stop 1 ATR beyond the wick and a target 2.5 × the risk, one trade at a time; trades whose fees would cost more than 0.2 R are skipped (lines 164–228). The alerts are `alertcondition`s \"Long\" and \"Short\" (lines 300–301) and an `alert()` with the entry, stop and target (line 224).\n\n**Why it cannot be evaluated.** Every zone, signal and trade starts from the footprint. TradingView builds it from tick data; PyneCore has only OHLCV bars, and its `request.footprint` returns na (docs/pynecore_vs_pine.md). With na the level list is empty, no zone is ever created and neither alert can fire; the script itself says so in its table: \"No volume footprint data for this chart\" (lines 281–284).\n\n**The run.** The converted script was run on BTCUSDT 1h (10,968 bars, 2025-08-30 → 2026-11-29, the 12 months with 3 months of warm-up): the footprint was na on every bar, and the long and short signals never fired. The last bar is [[t:2026-11-29T23:00Z@60013]].\n\n**Why no substitute.** A footprint could be approximated from Binance's taker-buy volume of smaller bars, but that is not TradingView's tick-level footprint at 100-tick levels, so the result would not describe this script, and none was built. The edited copy of section 6 does not apply: the entry and the exit are in the code; what is missing is the data.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Long / Short (alertconditions), LONG / SHORT with entry, SL, TP (alert) | 224, 300–301 | event | footprint momentum with the EMA 200 trend |\n| bubbles, TP / SL boxes, candle colours | 231–278 | labels, boxes, colour | heavy-volume levels and the script's trades |\n| results table | 280–298 | table, last bar | win rate and net R on the footprint history |\n| what is missing | 58 | data | `request.footprint`: na in PyneCore, so no zone and no signal |\n| category | indicator · volume (footprint) |  |  |"
+  }
+ ]
+}

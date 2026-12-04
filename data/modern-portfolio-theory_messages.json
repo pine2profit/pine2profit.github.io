@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "modern-portfolio-theory",
+  "title": "Modern Portfolio Theory",
+  "kind": "indicator",
+  "subcategory": "portfolio",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "VanHe1sing",
+  "tvUrl": "https://www.tradingview.com/script/tt7060BW-Modern-Portfolio-Theory/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: a risk and return scatter of 10 coins and a portfolio weighted by hand, drawn on the last bar; no plot, no alert, and the description names no entry or exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 day. It is shown here on BINANCE:BTCUSDT 1D over the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T00:00Z]]. The script reads the daily closes of 10 coins through `request.security` (lines 101–110). Its start year is 2010 (line 13), so each coin uses its whole history.\n\n**Holding time** and **frequency**: none. The script has no plot and no alert. It draws one picture on the last bar.\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT chart, the 10 coins as Binance USDT pairs |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws a risk and return chart of 10 coins and of a portfolio built from them, to the right of the last bar:\n\n- **Coins:** BTC, ETH, AAVE, BNB, SOL, XRP, ETC, ADA, AVAX and RUNE by default (lines 39–48), weighted 10, 22, 5, 27, 10, 5, 3, 3, 5 and 10% (lines 17–26).\n- **Per coin:** the daily returns `close/close[1] − 1` from the start year (lines 59–73) give two values:\n  - X, the standard deviation × √365, as \"RISK\";\n  - Y, the mean × √365, as \"RETURN (Mean Daily Returns)\".\n- **Portfolio ★:** X and Y are the weighted sums of the coins' X and Y (lines 186–207), drawn as a red star, \"Manually Optimized Portfolio\" (lines 210, 237).\n- **Risk-free rate:** a dashed line runs from the star to the risk-free rate of 4.8% (`rfr = 0.048`, lines 12, 248–251), drawn as the capital allocation line.\n- **Placement:** a point is drawn `X × 150` bars to the right of the last bar, with a cap of 500 (lines 80–81). Its Y label is printed at the last bar and its X label on the zero line (lines 92–96).\n- **Table:** a table at the bottom right lists the symbols, the weights and their total, which turns orange below 100% and adds a \"Cash\" row (lines 116–161).\n\nEverything is drawn inside `barstate.islast`. The description explains the inputs, the scatter plot, the weights and the table. It says that \"user can create optimal portfolio with preferable risk and return\"; the script itself does not search for weights. It names no entry, exit, buy or sell.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| coin points with Y and X labels | 76–96 | labels | risk and return of each coin |\n| portfolio ★ | 210 | labels | risk and return of the chosen weights |\n| axes, legend, CAL, risk-free label | 213–251 | lines, box, labels | the frame of the chart |\n| weights table | 116–161 | table | weights, total, cash |\n| category | indicator · portfolio (Markowitz scatter) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script has no `plot`, `alertcondition` or `alert()`. Its output is labels drawn on the last bar, and they move with every new day.\n\nThe script was converted with pine2pyne and run on the 3,396 daily bars of BTCUSDT to [[t:2026-12-03T00:00Z@52853.16]].\n\n**Default symbols.** The default symbols are written with tab characters around the names (`\"\\tINDEX:BTCUSD\\t\"`, lines 39–48). The converted script asks for those exact names, so the run passed the 10 coins as the Binance USDT pairs.\n\n**Full histories.** ETH, BNB, XRP, ADA and ETC were downloaded from Binance from their first day, because the project's daily files of those coins start later.\n\n**Result.** The run drew 50 labels, 5 lines and a box. Every Y and X label below was checked against an independent computation from the same closes.\n\n| coin | first day | Y label | X label (X − 1) | X, σ a year | mean a year | compound a year |\n|---|---|---|---|---|---|---|\n| BTCUSDT | 2017-08-17 | 0.026 | -0.34 | 0.66 | 49% | +31.0% |\n| ETHUSDT | 2017-08-17 | 0.029 | -0.14 | 0.86 | 55% | +19.7% |\n| AAVEUSDT | 2020-10-15 | 0.037 | 0.08 | 1.08 | 71% | +13.4% |\n| BNBUSDT | 2017-11-06 | 0.056 | -0.05 | 0.95 | 108% | +89.4% |\n| SOLUSDT | 2020-08-11 | 0.058 | 0.13 | 1.13 | 111% | +61.8% |\n| XRPUSDT | 2018-05-04 | 0.025 | 0 | 1.00 | 47% | -0.5% |\n| ETCUSDT | 2018-06-12 | 0.019 | -0.01 | 0.99 | 36% | -11.2% |\n| ADAUSDT | 2018-04-17 | 0.022 | 0 | 1.00 | 42% | -6.1% |\n| AVAXUSDT | 2020-09-22 | 0.035 | 0.14 | 1.14 | 66% | +2.6% |\n| RUNEUSDT | 2020-09-04 | 0.039 | 0.28 | 1.28 | 75% | -7.1% |\n\nThe portfolio ★ shows Y 0.04 and the X label -0.02.\n\nThe drawing has these problems:\n\n- **The X label is X − 1** (line 95). The label shows BTC's risk of 0.66 as \"-0.34\", and 6 of the 10 coins get a zero or negative \"risk\".\n- **The return axis ranks losing coins as winners.** Y is the arithmetic mean of daily returns, scaled by √365 (line 71). That mean is above zero for all 10 coins, including XRP, ETC, ADA and RUNE, which lost money from their first Binance day to 2026-12-03 (−0.5%, −11.2%, −6.1% and −7.1% a year compounded). RUNE's Y of 0.039 is above BTC's 0.026, while BTC compounded +31.0% a year. With daily swings this large, the arithmetic mean overstates what a holder keeps by about σ²/2 a year.\n- **The risk-free rate is drawn in other units.** 4.8% a year is placed at Y = 0.048 (line 248). In the script's units (the mean daily return × √365) that rate is 0.048 / √365 = 0.0025, so the line is drawn √365, about 19 times, too high. Only BNB and SOL are above it, and the dashed \"capital allocation line\" falls from the risk-free point to the portfolio. A reader sees a portfolio that earns less than cash. Its arithmetic mean is 76% a year.\n- **The portfolio risk ignores correlation.** Portfolio X is the weighted average of the coins' σ (line 186), so diversification, the subject of the theory in the title, never lowers it. On the common window 2020-10-16..2026-12-03 (2,240 days with all 10 coins), the weighted average of the coins' σ is 0.899 a year. The σ of the portfolio rebalanced daily to the same weights is 0.730, 19% lower.\n- **The periods differ.** BTC and ETH are measured over 9.3 years from 2017-08-17; SOL, AVAX, RUNE and AAVE only from 2020. The points are not comparable.\n- **Minor issues.** The comment on line 65 says `previous_value/current_value`; the code divides the current close by the previous one, which is the right way. The risk axis is `max X × 250` bars long (line 214), while the points are placed at `X × 150`.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description names no entry or exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| a buy or a sell | none in the code | not possible |\n| a change of weights | inputs only | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. All values are recomputed on every bar from the whole history, and the picture is redrawn on the last bar only. Each new daily close moves every point.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | not applicable |\n| code findings | drawn only on the last bar (`barstate.islast`) |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal. With no trades there is no basis for money figures over the 12 months [[range:2025-12-04T00:00Z..2026-12-03T00:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 |\n| last 12 months | 0 trades |\n| last 2 / 5 years | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: there are none. The script draws a risk and return chart of 10 coins and a portfolio weighted by hand. The chart is also misleading:\n\n- it ranks losing coins as gainers;\n- it draws the risk-free rate about 19 times too high;\n- it gives the portfolio the average risk of its coins, ignoring diversification.\n\nThere is no buy, sell or rebalancing rule to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (no plot, no alert) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. There is no rule to put money on. For choosing weights, the chart's return axis and its portfolio risk give wrong answers, as shown in A2.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version that gives a trade or a rebalancing alert, final at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T00:00Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

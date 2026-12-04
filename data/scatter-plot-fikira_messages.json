@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "scatter-plot-fikira",
+  "title": "Scatter Plot",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "DOGEUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "fikira",
+  "tvUrl": "https://www.tradingview.com/script/v7cK12j0-Scatter-Plot/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a scatter plot of the last candle's 1-minute closes against the volume at each price, drawn on the last bar only; no plot, alertcondition or alert(), so nothing can be put into an alert"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BINANCE:DOGEUSDT at 1 day, which is Binance spot, so the run uses DOGEUSDT 1D over the 12 months [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] (365 bars), with Binance DOGEUSDT 1-minute candles for its `request.security_lower_tf` (525,600 of them).\n\n**Holding time** and **frequency**: none. The script draws a chart of the last candle and has no signal (A1).\n\n| metric | value |\n|---|---|\n| run on | 1D, DOGEUSDT (the author's market) |\n| history | 2025-12-03 → 2026-12-02, 365 bars; intrabars at 1 minute |\n| expected hold | none: no signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A scatter plot inside the last candle. In the author's words: \"A dot is drawn at every intrabar close price and its corresponding volume\", and \"volumes at the same price level are added to each other\".\n\n- **Intrabars** (lines 98–113): the lower timeframe is chosen automatically as the chart's bar divided by 1,500, at least 60 seconds without the \"Premium\" input, so 1 minute on a daily chart (the dashboard shows \"Res: 1\"); `request.security_lower_tf` returns each 1-minute close and volume.\n- **The map** (lines 138–143): on the last bar only, the volume of every 1-minute bar is added to its close price, one entry per distinct price.\n- **The dots** (lines 166–191): one dot per price in a separate pane, price on the vertical axis and that price's volume across the last 100 bars of the time axis (\"Direction\" Right); up to 500 dots are boxes, the rest labels.\n- **Statistics** (lines 194–248, 381–442): Pearson's r between the dots' volume positions and their prices, printed under the number of prices; a dashed least-squares line of price on volume; with Direction Right also the median dot and an orange \"best fit\" box, the median ± the root-mean-square distance from the median on each axis.\n- **Decoration** (lines 250–379): a 100-step gradient on each axis (400 lines, 200 fills), an 11-step grid with price and volume labels, two arrows, the dashboard.\n- **No `plot`, `alertcondition` or `alert()`.** Everything is a drawing, deleted and drawn again on the last bar (lines 126–132).\n\n**What it draws** (run run_cb6dd48c): the last candle is 2026-12-02, [[t:2026-12-02T00:00Z@0.05778]], open 0.05874, high 0.06035, low 0.05747, volume 338,717,434 DOGE. Its 1,440 minute closes fall on 206 prices from 0.05758 to 0.06028, with 2,297 to 9,674,673 DOGE each; the busiest price is 0.05870. The label reads \"(206)\" and r = 0.104; the regression runs from 0.05885 at the smallest volume to 0.05922 at the largest; the median dot is at 0.058925 and the best-fit box spans 0.05828–0.05957. An independent recount from the same minute candles in Python gives the same 206 dots at the same positions and the same line.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| dots | 188–191 | boxes / labels on the last bar | volume at each intrabar close price |\n| \"(N)\" and r | 240–248 | label | number of prices; Pearson's r |\n| regression line | 225–233 | dashed line | \"the underlying direction\" |\n| median, best-fit box | 401–412 | label, box | the centre and spread of the dots |\n| dashboard | 372–379 | table | intrabar timeframe; optional highest intrabar volumes |\n| alerts | — | none | — |\n| category | indicator · volume |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script has no `plot`, `alertcondition` or `alert()`; the dots, the line and the box are drawings, which a TradingView alert cannot watch. The author's examples, a rejection of an area with the highest volume and a declining maximum intrabar volume before a break, are readings of the picture, not a rule with an entry and an exit.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| none | drawings only | impossible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal. The scatter is drawn only on the last bar and deleted on the next update (lines 115–132): on a live chart that is the forming candle, so the dots move with every update until the day closes, and the finished day's picture disappears when a new day opens. On history nothing stays on the chart: the only per-bar work (lines 116–125) keeps the highest intrabar volume of past bars for the optional dashboard.\n\n**Code findings:**\n\n- **Closes only.** The dots use intrabar closes, so the day's extremes are not on the plot: on 2026-12-02 the low 0.05747 and the high 0.06035 lie outside the plotted 0.05758–0.06028.\n- **What r measures.** Pearson's r is taken between the dots' rounded x positions (the volume scaled to 100 bars) and the prices, not between volume and price directly (lines 194–197).\n- **Fewer dots than the warning says.** With the defaults, the 25 other labels and the best-fit box share the limits of 500 labels and 500 boxes (lines 7–8), so by the code's count at most 974 dots stay on the chart; from 975 to 1,000 prices some dots disappear without the \"not all data is shown\" warning, which starts above 1,000 (line 244). Not reached here: 206 prices.\n- **Only to the right.** The median and the box are drawn only with Direction Right (line 381).\n\n| metric | value |\n|---|---|\n| signals changed after the fact | no signal |\n| history drawn | none: the last candle only |\n| code findings | closes only; r on rounded positions; dots lost from 975 prices; median and box only to the right |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: over the 365 bars of [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] the script raised no alert and drew only the scatter of the last candle (run run_cb6dd48c). With no signal there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | DOGEUSDT 1D |\n| signals per month | 0 |\n| last 12 months | 0 alerts (365 bars) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: it has none. It is a picture of where the last candle traded and how much, redrawn on every update.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings only) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with an alert at bar close, for example on the close crossing the busiest price of the previous candle. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alert |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-02T00:00Z@0.05778]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

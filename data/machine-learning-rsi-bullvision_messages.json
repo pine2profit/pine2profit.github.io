@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "machine-learning-rsi-bullvision",
+  "title": "Machine Learning RSI ║ BullVision",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "NO",
+  "main": 12374,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -315,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "BullVisionCapital",
+  "tvUrl": "https://www.tradingview.com/script/sHevuJyQ-Machine-Learning-RSI-BullVision/",
+  "cycleStart": "2026-12-03",
+  "percentile": 31,
+  "reason": "41 trades in 4 years on BTCUSDT 1D, long while RSI KNN is above 50: +$12,374 after $1,083 of costs, half of buy & hold (+$24,481); 9/10 markets positive and no C6 variant turns it negative, but random entries held to the same exit made a median +$14,613 (percentile 31, below 95); the same rule without the KNN part made +$18,674"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 day. That is TradingView's bitcoin index; the data source has Binance spot only, so every number below is computed on BTCUSDT **1D**.\n\n**Window.** The rule made 10 trades in the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]], 22 in 2 years and 29 in 3 years, all fewer than 30. In 4 years [[range:2022-12-03T00:00Z..2026-12-02T00:00Z]] it made 41, so the evaluation window is the last 4 years (run run_5648a7bd). The run starts at Binance's first daily bar, 2017-08-17, more than five years before the window opens.\n\n**Other timeframes.** The same rule was run on 15m, 1h and 4h, each over the shortest window with at least 30 trades (run run_98c9ba58). All three reach 30 trades in 12 months, and all three lose. The author's 1D stays the timeframe of the audit.\n\n**Holding time.** The median trade lasts 13 days, and 80% of trades end within 33 days. 15 of the 41 trades closed within a week. Winners lasted 38.5 days at the median, losers 7. Hold is **days to weeks**; the longest, [[trade:12]], took 91 days.\n\n**Frequency.** 41 entries in 48 months, about 0.85 a month.\n\n| timeframe | window | net $ | trades | median hold |\n|---|---|---|---|---|\n| 1D (author) | 4 years | +$12,374 | 41 | 13 bars, 312 h |\n| 15m | 12 months | −$29,911 | 984 | 11 bars, 2.75 h |\n| 1h | 12 months | −$8,449 | 233 | 11 bars, 11 h |\n| 4h | 12 months | −$3,662 | 61 | 8 bars, 32 h |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's CRYPTO:BTCUSD) |\n| evaluation window | 4 years (10 trades in 12 months, 22 in 2 years, 29 in 3) |\n| expected hold | 13 days median, 33 days p80 → days to weeks |\n| expected signals per month | 0.85 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "An RSI mixed with the RSI of similar past bars, then smoothed:\n\n- **Base RSI:** RSI 14 of the close (line 170), smoothed by an ALMA of 3 bars, sigma 4 (line 171).\n- **KNN:** on every bar the script describes the current bar by three features, each min-max normalized over 100 bars (lines 249–257): the smoothed RSI, its 3-bar change and its 10-bar standard deviation. It then measures the distance to each of the last 100 bars (lines 265–282) and picks the 5 nearest (line 300). Their weighted average uses the RSI **one bar after** each neighbor (line 311), weighted by 1 / distance (line 307). The line is 0.6 × the smoothed RSI + 0.4 × that average (line 331).\n- **Filter:** a \"Kalman\" filter that moves 30% of the way to the new value on each bar (line 369), i.e. an EMA with α = 0.3. The result, `finalRsi`, is the plotted \"RSI KNN\" (line 398).\n- **Colors and table:** the line, the fill and the bars are green above 50 and red below it in the default \"Trend Following\" mode (lines 387, 421). The table names the state \"Bullish Trend\" / \"Bearish Trend\" (line 438) and shows the thresholds 70 / 30.\n- **Not used:** the function of adaptive thresholds (line 205) is never called. The \"ML\" overbought and oversold levels (line 345) are computed and dropped: the plotted levels are the inputs 70 and 30 (lines 358–359). `import TradingView/ta/7` (line 65) is not used by any call.\n- **No alerts:** there is no `alertcondition` or `alert()`.\n\nOn BTCUSDT 1D over the window the KNN part moves the line by 2.2 points on average and by at most 8.1, and puts it on the other side of 50 on 85 of the 1,461 days. It pulls the line toward the middle: at the last bar [[t:2026-12-02T00:00Z@58934.83]] the line is 35.1, while the smoothed RSI alone, with the same filter, is 27.4. The line crosses 50 82 times in the window, against 60 for the RSI without the KNN part.\n\nThe header of the code promises \"a more responsive and accurate indicator\"; the description says it helps \"Swing & Trend Traders\" \"to assess trend strength or potential turning points\". The script was published on 2025-04-12 (Pine v5) under MPL-2.0.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| RSI KNN | 398 | line | the RSI refined by similar past bars |\n| 50 Level, 70 / 30 | 401, 412, 416 | lines, fills | middle, overbought, oversold |\n| bar colors | 421 | barcolor | green above 50, red below |\n| table | 448–461 | table | \"Bullish Trend\" / \"Bearish Trend\", thresholds |\n| category | indicator · oscillator (RSI) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The script has no `alertcondition`, but the line \"RSI KNN\" is a `plot`, so a TradingView alert can watch it. With \"Once Per Bar Close\", \"RSI KNN\" \"Crossing Up\" 50 fires when the daily bar closes with the line above 50 after a close below. That is the moment the author's default coloring turns the line and the bars green and the table says \"Bullish Trend\". \"Crossing Down\" 50 is the turn to \"Bearish Trend\". The rule uses these two crossings. The 70 / 30 levels are fixed inputs without a stated action, so they are not used.\n\nThe best trade, [[trade:13]]:\n\n- **Signal:** the bar of 2024-01-29, [[t:2024-01-29T00:00Z@43302.7]]: the line rose from 48.70 to 51.73.\n- **Exit:** the bar of 2024-04-14, [[t:2024-04-14T00:00Z@65661.84]]: the line fell to 48.83.\n- **Result:** bought at the next open, 43,302.71, sold at the next open, 65,661.85: +$5,131.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| bullish: entry | `ta.crossover(finalRsi, 50)` | \"RSI KNN\" Crossing Up 50, once per bar close |\n| bearish: exit | `ta.crossunder(finalRsi, 50)` | \"RSI KNN\" Crossing Down 50, once per bar close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 237 histories of BTCUSDT 1D, each cut at a different bar: 196 spread from the window's start, 2022-12-03, to the last bar, plus the 41 entry bars. Its trades up to each cut were compared with the full run: 15,317 trade comparisons, 0 differences (run run_381a206b). The two crossings, exported through hidden `plot` lines of the rule, gave 30,734 signal comparisons and 0 differences. For example, the history cut at [[t:2025-11-30T00:00Z@90360]] holds the same signals and trades as the full run.\n\nFrom the code:\n\n- **What the line depends on.** No `request.security`, `varip` or `timenow`. The KNN looks back over the last 100 bars and normalizes each feature over 100 bars, so a bar depends on about 200 bars before it, not on where the chart starts. The filter is an EMA that forgets its start within a few dozen bars.\n- **The table lags.** It is rewritten only on bars whose `bar_index` is a multiple of 10 (line 450). On the last bar it can show the state of up to 9 bars before: in this run the last bar is number 3,394, so the table shows the bar of 2026-11-28. The line and the bar colors are current.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% of signals and trades |\n| delay to final value | 0 bars: final at the daily close |\n| code findings | the table updates every 10 bars; the line does not repaint |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the rule entered 41 times in the 4 years [[range:2022-12-03T00:00Z..2026-12-02T00:00Z]] (run run_5648a7bd). By entry year, December 2022 had 1, 2023 had 11, 2024 had 8, 2025 had 11 and 2026 had 10. The line was above 50 on 811 of the 1,461 days. The last entry was [[trade:41]] on 2026-09-21, closed on 2026-10-13. At the last close, [[t:2026-12-02T00:00Z@58934.83]], the line is 35.1 and no position is open.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0.85 entries |\n| last 12 months | 10 trades closed, none open |\n| whole Binance history (from 2017-08) | 85 trades |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after \"RSI KNN\" closes a daily bar above 50, crossing up. Sell at the next open after it closes below 50, crossing down. All inputs are the defaults. Both sides come from the author's own split of the line at 50 into \"Bullish Trend\" and \"Bearish Trend\", so the exit is the opposite signal.\n\n**Long only:** the account is a spot account, so the cross down only closes the long.\n\n**The rule file** is the author's code with the declaration changed to `strategy()` and the two crossings turned into orders at the end, plus three hidden plots of the crossings and the line. Its trades are the markers on the chart, for example [[trade:13]].\n\n| metric | value |\n|---|---|\n| rule | long while RSI KNN is above 50 |\n| entry | the line crosses above 50 on a closed daily bar → next bar's open |\n| exit | the line crosses below 50 on a closed daily bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 4 years [[range:2022-12-03T00:00Z..2026-12-02T00:00Z]] costs came to −$1,083 on 41 trades (run run_5648a7bd). Before costs the trades made +$13,457.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 4 years | −$1,083 (41 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. All 41 entries were $10,000 (run run_5648a7bd). The exit is a signal at the next open, not a resting stop order, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The evaluation window is 4 years, longer than 2, so it also stands for the whole history: [[range:2022-12-03T00:00Z..2026-12-02T00:00Z]] on BTCUSDT 1D, 41 trades, +$12,374 after costs (run run_5648a7bd). Before costs it was +$13,457.\n\n- **Best trade:** [[trade:13]], 2024-01-30 → 2024-04-15, entry 43,302.71, exit 65,661.85, +$5,131.\n- **Worst trade:** [[trade:5]], 2023-04-28 → 2023-05-13, entry 29,472.77, exit 26,795.01, −$933.\n\n12 trades won $23,889 and 29 lost $11,516. Five long rides made $19,583: [[trade:13]], [[trade:12]] (+$4,883, 2023-10 → 2024-01), [[trade:19]] (+$4,326, 2024-10 → 2024-12), [[trade:2]] (+$2,821, 2023-01 → 2023-02) and [[trade:25]] (+$2,422, 2025-04 → 2025-06). The other 36 trades lost $7,209.\n\nBy entry year: 2023 +$6,984 on 11, 2024 +$7,074 on 8, 2025 −$917 on 11, 2026 −$84 on 10. Buy & hold over the same 4 years made +$24,481 (17,092.13 → 58,934.83), twice the rule.\n\nFor reference, over all the daily bars from 2017-08-17 the rule made 85 trades, +$57,035 (run run_893a38f4).\n\n| metric | value |\n|---|---|\n| net $ | +$12,374 |\n| trades | 41 |\n| average trade | +$302 |\n| winners | 29% |\n| max drawdown | $2,848 |\n| period | 2022-12-03 → 2026-12-02 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 4 years",
+   "md": "The evaluation window is the last 4 years [[range:2022-12-03T00:00Z..2026-12-02T00:00Z]]: 41 trades, +$12,374 (run run_5648a7bd). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe last 12 months [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] hold 10 of the trades: −$84, of which +$176 before costs. Buy & hold lost $3,543 over the same months (91,277.88 → 58,934.83). The rule was out of the market on 219 of the 365 days.\n\n| metric | 4 years | last 12 months |\n|---|---|---|\n| net $ | +$12,374 | −$84 |\n| trades | 41 | 10 |\n| average trade | +$302 | −$8 |\n| winners | 29% | 30% |\n| max drawdown | $2,848 | $1,390 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1D with the same rule code and the same costs, from its first Binance daily bar, and counted over the same 4 years as the window [[range:2022-12-03T00:00Z..2026-12-02T00:00Z]] of C2 (run run_5ae6cb22). Every coin was listed before the window starts.\n\n9 of the 10 markets are positive after costs. The best was SOL (+$34,090 on 37), the worst LTC (−$12,893 on 49). DOT ended near zero (+$148). As on BTC, the long rides of 2023–2024 carry the results.\n\n| market | net $ 4y | trades |\n|---|---|---|\n| ETHUSDT | +$9,069 | 34 |\n| SOLUSDT | +$34,090 | 37 |\n| BNBUSDT | +$15,014 | 33 |\n| XRPUSDT | +$16,000 | 40 |\n| ADAUSDT | +$7,986 | 39 |\n| DOGEUSDT | +$23,934 | 26 |\n| AVAXUSDT | +$21,089 | 39 |\n| LINKUSDT | +$10,117 | 38 |\n| LTCUSDT | −$12,893 | 49 |\n| DOTUSDT | +$148 | 36 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2022-12-03T00:00Z..2026-12-02T00:00Z]] (run run_49404057):\n\n- **Entries:** on flat bars, with probability p = 41 / 650 flat bars = 0.0631 per bar.\n- **Exit:** the same cross below 50 at the next open, as in the rule.\n- **Trades:** 30.4 per random run on average, against the rule's 41.\n\nEach random run is the random copy of the script: the rule's exit with a seeded `math.random` entry. The rule's +$12,374 is above 310 of the 1,000 random runs, which puts it at percentile 31, against the 95 that YES needs. The random median is +$14,613; the middle 90% of random runs lies between +$6,858 and +$21,371, and 1,000 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 4 years made +$24,481.\n\nEvery random run is positive because BTC rose over these 4 years, and a long held until the line crosses below 50 earns from that whatever the entry. The random runs trade less (30.4 against 41), so they pay about $276 less in costs; with that added back, the random median is still above the rule, by about $1,960. The rule's entries add nothing that random entries at the same rate do not.\n\n| metric | value |\n|---|---|\n| rule | +$12,374 |\n| random median | +$14,613 |\n| rule percentile | 31 |\n| buy & hold | +$24,481 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 49 calendar months of the window (the first and the last partial), 20 were losing, 11 positive and 18 closed no trade (run run_5648a7bd). The worst was 2024-08, −$1,449, from two trades: [[trade:15]] −$693 and [[trade:16]] −$756. The best was 2024-04, +$5,131, from [[trade:13]].\n\nThe longest losing streak was 7 trades, [[trade:28]] to [[trade:34]], from 2025-08 to 2026-03. The account peaked at +$13,916 after [[trade:19]] on 2024-12-24. It fell $2,848 below that peak by [[trade:39]] on 2026-08-13, and at the last bar it is still $1,542 below it, 708 days later. Of the 44 six-month spans, 29 made money and 15 lost; the worst, from 2024-05, lost $1,841.\n\n| metric | value |\n|---|---|\n| losing months | 20 of 49 (18 without a closed trade) |\n| worst month | 2024-08 −$1,449 |\n| losing streak | 7 trades |\n| longest drawdown | below the 2024-12-24 peak for 708 days and counting, at most $2,848 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 4-year net on BTCUSDT 1D over [[range:2022-12-03T00:00Z..2026-12-02T00:00Z]] under changed conditions, with the number of trades in brackets (run run_893a38f4). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the eight numeric inputs that move the line, each changed by ±30% (whole numbers rounded), and all of them together. The 70 / 30 levels are left out because they do not move the line.\n- **2-bar delay:** every fill one bar later, with the order size fixed at the signal bar's close. The same formula without the shift gives the engine's +$12,374 to the cent.\n\nNo variant turns the result negative; they range from +$10,918 to +$16,495.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$12,374 (41) | — |\n| costs ×2 | +$11,290 (41) | yes |\n| RSI Length 14 → 10 | +$12,645 (45) | yes |\n| RSI Length 14 → 18 | +$15,497 (35) | yes |\n| MA Length 3 → 2 | +$13,359 (42) | yes |\n| MA Length 3 → 4 | +$13,275 (39) | yes |\n| ALMA Sigma 4 → 3 | +$12,787 (40) | yes |\n| ALMA Sigma 4 → 5 | +$13,401 (42) | yes |\n| K - Number of Neighbors 5 → 4 | +$13,645 (40) | yes |\n| K - Number of Neighbors 5 → 7 | +$14,391 (40) | yes |\n| Historical Period for KNN 100 → 70 | +$14,709 (40) | yes |\n| Historical Period for KNN 100 → 130 | +$15,989 (42) | yes |\n| ML Weight vs Standard RSI 0.4 → 0.28 | +$14,641 (39) | yes |\n| ML Weight vs Standard RSI 0.4 → 0.52 | +$10,918 (44) | yes |\n| Number of Features 3 → 2 | +$16,495 (37) | yes |\n| Number of Features 3 → 4 | +$14,833 (42) | yes |\n| Smoothing Parameter 0.3 → 0.21 | +$14,913 (33) | yes |\n| Smoothing Parameter 0.3 → 0.39 | +$14,676 (44) | yes |\n| all inputs −30% | +$14,584 (37) | yes |\n| all inputs +30% | +$15,992 (51) | yes |\n| 2-bar execution delay | +$11,465 (41) | yes |\n\nThe switches and lists of the inputs are not part of the check (section 9 moves numeric inputs only); they are shown for reference. With the KNN part off, the line is the smoothed RSI with the same filter, and the same rule made +$18,674 on 30 trades, more than with it.\n\n| switch | net $ (trades) | positive |\n|---|---|---|\n| KNN off: the smoothed RSI alone, same filter | +$18,674 (30) | yes |\n| no Kalman filter | +$13,061 (62) | yes |\n| filter DoubleEMA | +$15,958 (42) | yes |\n| filter ALMA | +$11,356 (54) | yes |\n| RSI MA: EMA | +$14,823 (36) | yes |\n| RSI MA: SMA | +$13,402 (38) | yes |\n| no MA on the RSI | +$14,391 (44) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 4 years [[range:2022-12-03T00:00Z..2026-12-02T00:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$22,374** (run run_5648a7bd). No position is open.\n\n| metric | value |\n|---|---|\n| account | $22,374 |\n| change | +$12,374 |\n| open position | none |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 4 years [[range:2022-12-03T00:00Z..2026-12-02T00:00Z]] on BTCUSDT 1D, longs while \"RSI KNN\" is above 50 made +$12,374 on 41 trades, half of buy & hold. 9 of the 10 other markets are positive and no C6 variant turns the result negative. But random entries held to the same exit made a median +$14,613: the rule is at percentile 31, short of the 95 that YES needs.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | yes (+$12,374) |\n| C3 ≥ 6/10 | 9/10 |\n| C4 ≥ 95 | no: 31 |\n| C7 > $10,000 | yes ($22,374) |\n| C6 no sign flip | yes: stays positive |\n| trades in 4 years ≥ 30 | 41 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 4 years [[range:2022-12-03T00:00Z..2026-12-02T00:00Z]], the middle of the distribution is −$315 to $0 (run run_5648a7bd). The average is about +$253 a month, carried by the few months in which a long ride closed. In the last 12 months the rule made −$84.\n\nThese numbers do not show an edge. Random entries held to the same exit made more than the rule (C4, percentile 31), so the monthly profit comes from BTC rising over the window, not from when the alerts fire.\n\n| metric | value |\n|---|---|\n| expected per month | −$315 … $0 |\n| evidence of an edge | none: percentile 31 against random entries (C4) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 4-year result is +$13,457 before costs and +$12,374 after $1,083 of costs (run run_5648a7bd); doubled costs give +$11,290.\n\n- **Sideways and falling markets:** trades entered in 2025 lost $917 and those of 2026 lost $84, with 7 losses in a row from 2025-08 to 2026-03 (C5). The line hovers near 50 in a range, and each pair of crossings costs $26 plus the move between them.\n- **Few large winners:** five long rides made $19,583, and the other 36 trades lost $7,209. Missing the best one takes away 41% of the result.\n- **Shorter bars:** over the last 12 months, against −$84 on 1D, the rule made on 15m, 1h and 4h −$29,911 on 984 trades, −$8,449 on 233 and −$3,662 on 61 (A0).\n- **Markets:** LTC lost $12,893 (C3).\n- **Worst period:** [[range:2024-12-24T00:00Z..2026-08-13T00:00Z]], −$2,848 from the peak.\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tested |\n| negative markets | 1 of 10 |\n| result before costs, 4 years | +$13,457 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over six months the rule makes about five trades, and its result depends on catching one long rally. 29 of its 41 trades lost, and half of those losers ended within a week, each paying $26 for a crossing of 50 that turned back. Over 4 years it made half of what holding BTC made, and the KNN part, the reason for the script, makes the line cross 50 more often and the result smaller. The account has been below its peak of December 2024 ever since.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the checks of D1, recomputed on the 4 years ending 2027-06-03, still fail.\n\n**Becomes YES:** over 6 months (to 2027-06-03) the paper result is above +$1,000 with at least 4 positive months, and all checks of D1 pass on the window ending then, with at least 30 trades in it.\n\n| metric | value |\n|---|---|\n| condition for NO | a D1 check still fails on the window ending 2027-06-03 |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-03) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the history ends with the bar [[t:2026-12-02T00:00Z@58934.83]], so there are no new bars yet.\n\nNo position is open: the last exit was on 2026-10-13, and the line is 35.1 at the last close. The next entry comes at the next open after the line closes above 50.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | none |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-03: 0 trades, $0. The main number C7 is $22,374 over the 4 years [[range:2022-12-03T00:00Z..2026-12-02T00:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The D5 check is on 2027-06-03, in 182 days.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the D5 check | 182 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

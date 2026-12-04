@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "the-mayan-calendar",
+  "title": "The Mayan Calendar",
+  "kind": "indicator",
+  "subcategory": "calendar",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "BarefootJoey",
+  "tvUrl": "https://www.tradingview.com/script/8moPa8K8-The-Mayan-Calendar/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a table with today's date in the Maya calendar, computed from the clock (timenow); it reads no price and has no plot, alertcondition or alert()"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 day. The same coin on Binance spot is BTCUSDT, so the run uses BTCUSDT 1D over the usual 12 months, [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] (365 bars). The script never reads the chart's prices, so the table is the same on any symbol and any timeframe.\n\n**Holding time** and **frequency**: none, because the script gives no signal that an alert can watch (A2).\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's CRYPTO:BTCUSD on Binance spot) |\n| history | 2025-12-03 → 2026-12-02, 365 bars |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "Today's date in three Maya calendars, written to a 2 × 4 table in the top right corner on the last bar. Every value comes from the clock, `timenow`; no price is read:\n\n- **Day count** (lines 21–27): the Julian Day Number, `int(timenow / 86,400,000 + 2,440,588)`, minus 584,283, the creation date 4 Ajaw 8 Kumk'u of the usual GMT correlation. The comment on line 16 calls that day \"August 11, 3114 BCE in Julian calendar\", but 11 August 3114 BCE is the date in the proleptic Gregorian calendar. In the Julian calendar the same day is 6 September 3114 BCE. Only the comment is wrong; the number is right.\n- **Long Count** (lines 30–45): the day count split into baktun (144,000 days), katun (7,200), tun (360), uinal (20) and kin.\n- **Tzolk'in** (lines 48–54): a number 1–13, `(days + 3) % 13 + 1`, and one of 20 day names, `(days + 159) % 20`.\n- **Haab'** (lines 57–62): the day of the 365-day year, `(days + 348) % 365`, as a day 0–19 and one of 18 months or Wayeb'.\n- **No alerts:** there is no `plot`, `alertcondition` or `alert()`.\n\nPyneCore sets `timenow` to the last bar's time. For the run it was set three times (run run_7e4173a7):\n\n| `timenow` | Long Count | Tzolk'in | Haab' |\n|---|---|---|---|\n| 2026-12-02, the last bar [[t:2026-12-02T00:00Z@58934.83]] | 13.0.14.2.14 | 2 Ix | 7 Mak |\n| 2026-12-03, today on TradingView | 13.0.14.2.15 | 3 Men | 8 Mak |\n| 2012-12-21, the end of the 13th baktun | 13.0.0.0.0 | 4 Ajaw | 3 K'ank'in |\n\nThe last row is the known date 13.0.0.0.0 4 Ajaw 3 K'ank'in. A separate count from the calendar date gives the same three rows, and the script's day formula matched it on 100,000 random times. The description presents the table for \"symbolic traders, astro enthusiasts, or anyone interested in ancient timekeeping systems\" and names no trading use. The script was published on 2025-04-21 (Pine v5) under MPL-2.0.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Long Count | 94–95 | table cell, last bar | the day count since the Maya epoch |\n| Tzolk'in | 96–97 | table cell, last bar | the 260-day cycle |\n| Haab' | 98–99 | table cell, last bar | the 365-day cycle |\n| category | indicator · calendar |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The table is written on the last bar [[t:2026-12-02T00:00Z@58934.83]] and nothing is a `plot`. A TradingView alert therefore has no value to watch, and the script has no `alertcondition` or `alert()`.\n\n**The edited copy.** The description names no entry. A rule built on a Tzolk'in day or a Haab' month would be the agent's rule, not the author's, so nothing was added. D4 measures such a rule anyway.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| none | the date exists only in the table | impossible: no plot or alertcondition |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. These findings come from the code and were not measured on TradingView:\n\n- **`timenow`, not the bar.** The table shows the date of the latest calculation, not the date of any bar. On TradingView that is the current moment. The run sets it to the last bar [[t:2026-12-02T00:00Z@58934.83]], so the run shows 2 Ix 7 Mak while TradingView shows 3 Men 8 Mak today.\n- **The day changes at 00:00 UTC.** At 2026-12-02 23:59:59 the table shows 2 Ix; at 00:00:00 it shows 3 Men. The table changes only when the script recalculates, on a new tick or a reload.\n- **No history.** Earlier bars keep no value, so the chart never shows the Maya date of a past bar such as [[t:2025-12-03T00:00Z]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| code findings | reads the clock, not the bar; drawn on the last bar only |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: there is no signal an alert can watch. Over the 365 bars of [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] the script made no trade and no plot (run run_7e4173a7). With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 tradeable |\n| history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script is a table with today's date in the Maya calendar, computed from the clock. On the last bar [[t:2026-12-02T00:00Z@58934.83]] it reads 13.0.14.2.14, 2 Ix, 7 Mak. It reads no price, has no alert and names no entry or exit.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a table on the last bar) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. There is no rule to put money on, and the date carries no edge on BTC.\n\n- **Same value everywhere.** The table reads the same on every symbol and every timeframe, because it depends only on the clock.\n- **Day names do not sort BTC days.** On the whole Binance history (3,395 days, 2017-08-17 → 2026-12-02), the mean daily return (close / open − 1) was split by Tzolk'in day name. The best name was Ix (+0.75%, 170 days) and the worst Ik' (−0.48%). A gap of 1.23 points between the best and the worst of 20 groups appears in 12.7% of 2,000 random shuffles of the same returns.\n- **Day numbers do not sort them either.** By the Tzolk'in number 1–13, the gap is 0.74 points, and 41.2% of shuffles give as much.\n\nThe last bar was 2 Ix, the best name of those nine years. That is a coincidence of 20 equal groups: shuffled data produces as good a \"best\" name about one time in eight.\n\n| metric | value |\n|---|---|\n| bet | no |\n| best / worst day name, 2017–2026 | Ix +0.75% / Ik' −0.48% a day |\n| shuffles with a wider gap | 12.7% (names), 41.2% (numbers) |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with an entry and an exit, either as an `alertcondition` or as orders. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an entry and an exit |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-02T00:00Z@58934.83]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

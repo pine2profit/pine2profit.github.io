@@ -1,0 +1,31 @@
+{
+ "head": {
+  "id": "ce-42macro-equity-factor-table",
+  "title": "CE - 42MACRO Equity Factor Table",
+  "kind": "indicator",
+  "subcategory": "macro",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "Celestial-Eye",
+  "tvUrl": "https://www.tradingview.com/script/b3PcU8qn-CE-42MACRO-Equity-Factor-Table/",
+  "cycleStart": "2026-12-04",
+  "reason": "cannot be evaluated: every value, the implied-trend signal included, comes from the daily closes of 19 US-listed equity ETFs (SPY, QQQ, IWM, VO and others) that the data source does not have"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on CRYPTO:BTCUSD, 1D. The chart here is BTCUSDT on Binance spot over the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T00:00Z]].\n\n**What it computes.** The description calls it \"Part 1 of 2 from the 42MACRO Recreation Series\", a version of 42MACRO's \"GRID\" equity model. The script reads the daily close of 19 equity ETFs listed in the US, through `request.security` (lines 29–47): SPY, QQQ, IWM, VO, SPHD, EEM, DXJ, EWZ, EWU, IWF, INDA, FXI, SPLV, ACWX, EZU, QUAL, SPHB, MTUM and OEF. From them it builds:\n\n- **The performance table** (lines 449–572, on by default): each ETF's 14-day rate of change minus the average of all 19 (lines 52–70, 107–127), or a Sharpe ratio instead.\n  - It scores four regimes, Goldilocks, Reflation, Inflation and Deflation, by counting which ETFs lead and which lag (lines 398–401).\n  - It names the leading regime and \"RISK ON\" (Goldilocks or Reflation) or \"RISK OFF\" (lines 405–429).\n- **The correlation table** (lines 251–363, on by default):\n  - the 14-bar correlation of the chart's close with each ETF's close (lines 152–170);\n  - each ETF's \"trend\", +1 or −1, from a normalized KAMA oscillator by IkkeOmar (lines 175–219);\n  - their product, the \"implied trend\" for the chart's asset, and its average over the 19 ETFs (lines 222–241).\n- **Optional plots, all off by default:**\n  - the average implied trend as columns, raw or normalized once or twice over 50 and 40 bars (lines 366–377), green above +0.1 and red below −0.1;\n  - a 3-bar Hull average of it (lines 389–394), with a background colour when the Hull average crosses 0 (line 395);\n  - bar colours (line 384);\n  - a ±1 \"Risk on / Risk off\" line (line 431).\n\nThe description presents the implied trend as the signal: \"Reading a signal only over a certain threshold\", \"Double Normalization of Signal for more Speed... ideal for the Crypto Market\", \"Additional simple Background coloring to get a Signal from the HMA\". It says the table \"provides valuable insights about probabilistically likely Movement of the Asset\". It also warns that \"the outcomes are more accurate over longer Chart Timeframes (Week to Months)\". There is no `alertcondition` or `alert()`. MPL-2.0; published 2023-08-23, last update 2023-08-25 (\"updated picture\"), 572 lines, 649 likes.\n\n**Why it cannot be evaluated.** The data source of this project carries Binance spot crypto pairs only, and none of the 19 ETFs is in it. The script requests them without `ignore_invalid_symbol`. Every output, the tables, the regime, the implied trend and its Hull signal, is built from them. pine2pyne converts the source; it warns that `ta.roc` sits inside a condition (lines 109–127), and the code is kept as on TradingView. The generated Python, run on BTCUSDT 1D (365 bars up to [[t:2026-12-03T00:00Z@52853.16]]), stops on the first request: \"`request.security` needs the data of VO on the D timeframe, and none was given\". No value and no signal is produced.\n\n**Why no substitute and no edited copy.** Daily ETF closes from another provider would differ from TradingView's in sessions, adjustments and holidays. A run on them would not be this script, and the rules allow no approximation of missing data. Section 6 allows an edited copy with an alert where the author's words name one: here that would be the Hull average's background colour. But that copy would still need the same 19 ETFs, so nothing was added.\n\n**Notes from the code.**\n\n- The correlations are taken on price levels, not on returns (lines 152–170). Two series that both trend over 14 bars correlate strongly whether or not their daily moves are related.\n- On a crypto chart the ETFs have no weekend bars. With `barmerge.gaps_off` their last close repeats on Saturday and Sunday, so each 14-bar window of a 1D BTC chart holds about four flat days of every ETF.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| performance table: regimes, Risk On / Off | 449–572 | table, last bar | the market's macro regime |\n| correlation table: correlation, trend, implied trend | 251–363 | table, last bar | the expected direction of the chart's asset |\n| implied trend columns (raw / normalized / double) | 366–377 | plot, off by default | the signal, read beyond ±0.1 |\n| Hull average and its background | 389–395 | plot, background, off by default | an earlier signal when it crosses 0 |\n| what is missing | 29–47 | data | daily closes of 19 US equity ETFs: not in the data source |\n| category | indicator · macro |  |  |"
+  }
+ ]
+}

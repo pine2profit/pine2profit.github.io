@@ -1,0 +1,30 @@
+{
+ "head": {
+  "id": "sk-system-manual-unofficial-tool-for-crypto-wall-street-fans",
+  "title": "SK-System Manual (unofficial tool for Crypto Wall Street fans)",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "HYPEUSDT",
+  "timeframe": "1D",
+  "author": "stahmann_falk",
+  "tvUrl": "https://www.tradingview.com/script/VSjJuoDA-SK-System-Manual-unofficial-tool-for-Crypto-Wall-Street-fans/",
+  "cycleStart": "2026-12-01",
+  "reason": "cannot be evaluated: the sequence and its alerts come from two candles the user picks by hand and are computed on the last bar only; the default picks lie before HYPEUSDT's Binance history, so nothing is drawn"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on BINGX:HYPEUSDT, 1D; the same coin on Binance spot is HYPEUSDT, which trades there since 2026-09-24. The chart here is its whole Binance history, 68 daily bars [[range:2026-09-24T00:00Z..2026-11-30T00:00Z]].\n\n**What it computes.** The script is a drawing tool for the \"SK system\" of Stefan Kassing, made by a fan. The user clicks two candles when adding it: candle 1 is the 0 point, candle 2 the A point (`input.time` / `input.price` with `confirm = true`, lines 37–40). From them it plays a sequence forward: the SK box at 0.5–0.667 of 0 → A, the B point, the activation above A, the extension box 1.618–2 from B and the GKL box, and it marks the sequence confirmed, activated, failed, complete or invalid before moving to the next larger one (lines 573–1080). It does this on the last bar only (`barstate.islast`, line 1082), on up to 1,000 candles of each of 1m, 5m, 15m, 30m, 1h, 4h, 1D and 1W read with `request.security` and stitched together (lines 858–865, 1091–1114). Its alerts are `alert()` calls on that last bar: a sequence event (line 1209) and the price coming near the 0.5 level of the current box (line 1238).\n\n**Why it cannot be evaluated.** Every level and every alert follows from the two candles a person picks; which two to pick is the trader's decision, and any choice made by the audit would test the audit's own idea, not the script. The default picks are 2025-01-01 and 2025-01-02, before HYPEUSDT's Binance history. A run on HYPEUSDT 1D with the eight timeframes' candles (68 bars) drew nothing; a line logged in a scratch copy shows the script's own message: \"Candle 1 (2025-01-01 00:00) lies before the candles loaded here (from 2026-09-24 00:00) - pick it again\" (lines 1121–1122). And because the sequence is computed on the last bar only, the history holds no record of past alerts even with a pick: a backtest would have to replay the script bar by bar from a chosen pair of candles. The last bar is [[t:2026-11-30T00:00Z@68.04]].\n\n**The edited copy.** Before leaving UNKNOWN, the audit looked for an entry and an exit in the author's words to add to a copy of the source (PLAN section 6). The description says how to pick the candles (\"first the candle for 0, then the candle for A\") but not which ones, and names no trade; the alerts are already there. So nothing was added.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| SK-Sequence events (confirmed, activated, 1.618 reached, failed, complete, invalid) | 1206–1210 | `alert()`, last bar | the state of the picked sequence |\n| price near 0.5 (0.559 / 0.618 / 0.667 / 0.786 optional) | 1211–1238 | `alert()`, last bar | the retracement levels of the current box |\n| SK box, extension, GKL box, B, C, trend break line, status box | 573–1205 | boxes, lines, labels, table | the sequence drawn on the chart |\n| what blocks the evaluation | 37–40, 1082 | input; last-bar engine | two candles picked by hand; defaults before the market's history |\n| category | indicator · structure (SK sequence) |  |  |"
+  }
+ ]
+}

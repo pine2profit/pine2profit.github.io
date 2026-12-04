@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "machine-learning-adaptive-supertrend-algoalpha",
+  "title": "Machine Learning Adaptive SuperTrend [AlgoAlpha]",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "NO",
+  "main": -3992,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -818,
+   101
+  ],
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "3h",
+  "license": "MPL-2.0",
+  "author": "AlgoAlpha",
+  "tvUrl": "https://www.tradingview.com/script/CLk71Qgy-Machine-Learning-Adaptive-SuperTrend-AlgoAlpha/",
+  "cycleStart": "2026-12-03",
+  "percentile": 56,
+  "reason": "12 months on BTCUSDT 3h, long from a Bullish to a Bearish Trend Shift: −$3,992 on 39 trades (one more open), −$2,982 before costs; 28 of 39 trades lost; 0/10 markets positive; percentile 56 against random entries; no setting turns it positive; the ordinary SuperTrend 10 × 3 lost $4,542 on the same bars"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on KUCOIN:BTCUSDT at 3 hours. Binance spot has the same pair, so the audit runs on BTCUSDT **3h**. Binance has no 3-hour candles, so each 3h bar is built from three Binance 1-hour candles, starting at 00:00 UTC as TradingView's 3h bars do. The data source holds the 1-hour candles from 2021-08-29, and every run starts there.\n\n**Window.** In the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T21:00Z]] the rule closed 39 trades and has one more open, so the evaluation window is the last 12 months (run run_475c87e9).\n\n**Other timeframes.** The same rule was run on 15m, 1h, 4h and 1D, each over the shortest window with at least 30 trades (run run_fc6bbd66). 15m and 1h reach 30 trades in 12 months, 4h in 2 years; all three lose. 1D makes only 25 trades in 5 years, +$1,159. The author's 3h stays the timeframe of the audit.\n\n**Holding time.** The median trade lasts 30 bars, 90 hours, and 80% of trades end within 50 bars, about 6 days. Winners lasted 50 bars at the median, losers 23.5. 3 of the 39 trades closed within a day. Hold is **days**; the longest, [[trade:13]], took 94 bars, almost 12 days.\n\n**Frequency.** 40 entries in 12 months, about 3.3 a month.\n\n| timeframe | window | net $ | trades | median hold |\n|---|---|---|---|---|\n| 3h (author) | 12 months | −$3,992 | 39 | 30 bars, 90 h |\n| 15m | 12 months | −$11,432 | 441 | 28 bars, 7 h |\n| 1h | 12 months | −$7,082 | 114 | 25 bars, 25 h |\n| 4h | 2 years | −$3,806 | 53 | 32 bars, 128 h |\n| 1D | 5 years (fewer than 30 trades) | +$1,159 | 25 | 24 bars, 576 h |\n\n| metric | value |\n|---|---|\n| run on | 3h, BTCUSDT (the author's KUCOIN:BTCUSDT on Binance spot) |\n| evaluation window | 12 months (39 closed trades, 1 open) |\n| expected hold | 90 h median, about 6 days p80 → days |\n| expected signals per month | 3.3 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A SuperTrend whose ATR is replaced by the centre of one of three volatility groups:\n\n- **ATR and its range:** ATR 10 (line 39); its highest and lowest value over the last 100 bars (lines 41–42). The starting guesses for the three groups are 75%, 50% and 25% of that range (lines 44–46).\n- **k-means:** each pass puts every one of the last 100 ATR values into the group whose centre is nearest (lines 67–78) and moves each centre to the mean of its group (lines 80–82), until no centre moves (line 63). It starts again from the guesses on every bar.\n- **Cluster:** the group whose centre is nearest to the current ATR: 0 high, 1 medium, 2 low (line 106). Its centre, not the ATR, goes into a SuperTrend with factor 3 on hl2 (lines 18–37, 109).\n- **Drawing:** the SuperTrend line, green under the price and red above it (lines 110–111), with fills to the candle bodies (114–115); \"▲\" and \"▼\" where the direction turns (117–118); on every bar a label with the level 3, 2 or 1 (line 120; the last 500 stay); a table on the last bar (lines 122–158).\n- **Alerts:** \"Bullish Trend Shift\" and \"Bearish Trend Shift\" on the direction turns, and \"High\", \"Medium\" and \"Low Volatility\" when the cluster changes (lines 161–166).\n\nOver the window [[range:2025-12-03T00:00Z..2026-12-02T21:00Z]] the current ATR was nearest the high centre on 753 of the 2,920 bars, the medium on 1,149 and the low on 1,012; on 6 bars there was no cluster (see below). The centre used in place of the ATR was within 10% of the ATR on 1,975 bars, and between 0.62 and 1.60 times it at the extremes. A Python copy of the k-means, written from the Pine code, gives the same cluster as the run on all 2,920 bars, including the six without one.\n\nThe description says the script \"employs k-means clustering to categorize market volatility into high, medium, and low levels, enhancing the traditional SuperTrend strategy\". Published on 2024-08-07, updated on 2024-10-03 (Pine v5), under MPL-2.0.\n\nCode findings:\n\n- **The table swaps the group sizes.** The \"Cluster Size\" of the row \"3 (High)\" is the size of the low group, and that of \"1 (Low)\" the size of the high group (lines 137 and 139). At the last bar [[t:2026-12-02T21:00Z@58934.83]] the table reads 51 for High and 19 for Low; the groups hold 19 high, 30 medium and 51 low values.\n- **One empty group erases all three.** A pass assigns a value only if it is strictly nearer to one centre than to both others. If a group ends a pass empty, its mean is na; in Pine every comparison with na is false, so the next pass assigns no value at all and all three centres become na. On 2026-08-20 the 06:00 bar closed at 71,592.10 and lifted the ATR to 993.46, a new 100-bar high; the first pass put 6 values into the high group, none into the medium and 94 into the low. For six bars, 06:00 to 21:00, there was no cluster and the SuperTrend got na in place of an ATR. On the 09:00 bar `na(atr[1])` (line 30) set the direction to bearish: a \"Bearish Trend Shift\" with no move of the price behind it. The rule sold [[trade:29]] on it at 71,927.07 and bought again at 79,258.02 the next day.\n- **\"Low Volatility\" is declared twice** (lines 165 and 166), so the alert list shows it twice.\n- **\"Current Volatility\" prints the same ATR in all three rows**; only the background marks the current level.\n- **`import TradingView/ta/7` (line 6) is not used:** every `ta.` call in the script is a built-in.\n- **The level labels sit at `ST ± ta.atr(7)`, with the call inside both branches of `dir > 0 ? … : …` (line 120).** Pine runs a branch only on the bars where it is chosen, so each of the two ATRs is fed only by bars of one direction; the converter flags both calls. It moves only the labels.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| SuperTrend up / down | 110–111 | lines, fills | trend and trailing level |\n| Bullish Trend, Bearish Trend | 117–118 | plotshape ▲ ▼ | trend turns |\n| level labels | 120 | labels | volatility level 3 / 2 / 1 |\n| table | 122–158 | table | centres, sizes, current level |\n| alerts | 161–166 | alertcondition ×6 | trend shifts, volatility levels |\n| category | indicator · trend (SuperTrend) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The script declares the alerts the rule needs. \"Bullish Trend Shift\" is `ta.crossunder(dir, 0) and barstate.isconfirmed`: the 3h bar has closed above the upper band and the SuperTrend turned from red to green. \"Bearish Trend Shift\" is the opposite turn. Both are final at the bar's close. The three volatility alerts say which group the ATR is in, not which way to trade, so the rule does not use them; in the window they would have fired 89 times for High, 171 for Medium and 87 for Low.\n\nA winning trade, [[trade:33]]:\n\n- **Signal:** the bar of 2026-09-18 12:00, [[t:2026-09-18T12:00Z@80937.83]]: the close turned the SuperTrend green, with the line at 76,807.38.\n- **Exit:** the bar of 2026-09-24 03:00, [[t:2026-09-24T03:00Z@83978.02]]: the close of 83,978.02 under the line at 86,841.24 turned it red.\n- **Result:** bought at the next open, 80,937.83, sold at the next open, 83,978.02: +$349.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| bullish: entry | `ta.crossunder(dir, 0) and barstate.isconfirmed` | \"Bullish Trend Shift\" |\n| bearish: exit | `ta.crossover(dir, 0) and barstate.isconfirmed` | \"Bearish Trend Shift\" |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 236 histories of BTCUSDT 3h, each cut at a different bar: 196 spread from the window's start, 2025-12-03, to the last bar, plus the 40 entry bars. Its trades up to each cut were compared with the full run: 38,657 trade comparisons, 0 differences (run run_8e659d5c). The two direction turns, exported through hidden `plot` lines of the rule, gave 77,186 signal comparisons and 0 differences. For example, the history cut at [[t:2026-09-02T06:00Z@76854.1]] holds the same signals and trades as the full run.\n\nFrom the code:\n\n- **What a bar depends on.** No `request.security`, `varip` or `timenow`. The k-means looks at the last 100 values of ATR 10, an average that forgets its start within a few dozen bars. The SuperTrend carries its bands from bar to bar, but they restart at each turn of the direction, so where the chart starts matters only until the first turn.\n- **The last bar.** The labels and the table follow the live bar until it closes; both alerts require `barstate.isconfirmed`, so they fire only at the close.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% of signals and trades |\n| delay to final value | 0 bars: final at the 3h close |\n| code findings | the table swaps the group sizes; one empty group gives a bearish turn with no price reason |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 3h the SuperTrend turned green 40 times and red 40 times in the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T21:00Z]], and the rule entered on every green turn: 39 trades are closed and one is open (run run_475c87e9). By full month the entries run from 2 to 6; July 2026 had the most. The last entry, [[trade:40]], came on 2026-12-01 at 60,901.62. At the last close, [[t:2026-12-02T21:00Z@58934.83]], the line is green at 58,678.82, just under the price, and the ATR is in the low group.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 3h (the author's KUCOIN:BTCUSDT on Binance spot) |\n| signals per month | 3.3 green turns, 3.3 entries |\n| last 12 months | 39 trades closed, 1 open |\n| whole history (from 2021-08-29) | 183 closed trades |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after a 3h bar closes with \"Bullish Trend Shift\". Sell at the next open after a bar closes with \"Bearish Trend Shift\". All inputs are the defaults. Both are the author's own alerts, and the exit is the opposite signal.\n\n**Long only:** the account is a spot account, so the bearish turn only closes the long.\n\n**The rule file** is the author's code with the declaration changed to `strategy()` and the two alerts turned into orders at the end, plus four hidden plots: the two turns, the cluster and the SuperTrend. Its trades are the markers on the chart, for example [[trade:33]].\n\n| metric | value |\n|---|---|\n| rule | long while the SuperTrend is green |\n| entry | \"Bullish Trend Shift\" on a closed 3h bar → next bar's open |\n| exit | \"Bearish Trend Shift\" on a closed 3h bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-12-03T00:00Z..2026-12-02T21:00Z]] costs came to −$1,010 on 39 trades (run run_475c87e9). Before costs the trades lost $2,982.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$1,010 (39 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. All 40 entries were $10,000 (run run_475c87e9). The exit is a signal at the next open, not a resting stop order, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The whole history is every 3h bar the data source can build, [[range:2021-08-29T00:00Z..2026-12-02T21:00Z]], a little over 5 years. Over it the rule closed 183 trades for +$2,395 after $4,767 of costs (run run_2c1412db).\n\n- **Best trade:** 2023-01-02 09:00 → 2023-01-30 21:00, entry 16,733.71, exit 22,697.83, +$3,533.\n- **Worst trade:** 2022-11-10 21:00 → 2022-11-14 06:00, entry 18,105.16, exit 15,863.25, −$1,262.\n\nBy entry year: 2021 +$743 on 9, 2022 −$6,746 on 36, 2023 +$6,081 on 33, 2024 +$6,148 on 35, 2025 −$395 on 35, 2026 −$3,437 on 35. The gains of 2023 and 2024, two rising years, are all the history has. The maximum drawdown on closed trades was $7,879. Buy & hold over the same bars made +$2,053 (48,895.35 → 58,934.83).\n\n| metric | value |\n|---|---|\n| net $ | +$2,395 |\n| trades | 183 |\n| average trade | +$13 |\n| winners | 36.6% |\n| max drawdown | $7,879 |\n| period | 2021-08-29 → 2026-12-02 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The evaluation window is the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T21:00Z]]: 39 closed trades, −$3,992 after costs, −$2,982 before them (run run_475c87e9). The parameters are the script's defaults; nothing was fitted on these bars. The cumulative result never rose above zero.\n\n- **Best trade:** [[trade:29]], 2026-08-17 15:00 → 2026-08-20 12:00, entry 63,902.63, exit 71,927.07, +$1,228. Its exit is the bearish turn made by the empty group (A1).\n- **Worst trade:** [[trade:7]], 2026-02-06 18:00 → 2026-02-11 15:00, entry 70,753.53, exit 66,584.61, −$614.\n\n11 trades won $3,320 and 28 lost $7,312. Buy & hold over the same months lost $3,543 (91,277.88 → 58,934.83). The rule was out of the market on 1,526 of the 2,920 bars. The open position [[trade:40]] is not counted.\n\n| metric | last 12 months |\n|---|---|\n| net $ | −$3,992 |\n| trades | 39 closed, 1 open |\n| average trade | −$102 |\n| winners | 28% |\n| max drawdown | $3,992 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 3h, built from its Binance 1-hour candles in the same way, with the same rule code and the same costs, and counted over the same 12 months as the window [[range:2025-12-03T00:00Z..2026-12-02T21:00Z]] of C2 (run run_352cc69f).\n\n0 of the 10 markets are positive after costs. The smallest loss was LTC (−$1,889 on 30), the largest AVAX (−$11,694 on 41).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$6,822 | 40 |\n| SOLUSDT | −$4,869 | 36 |\n| BNBUSDT | −$4,545 | 38 |\n| XRPUSDT | −$6,078 | 38 |\n| ADAUSDT | −$2,321 | 33 |\n| DOGEUSDT | −$7,834 | 33 |\n| AVAXUSDT | −$11,694 | 41 |\n| LINKUSDT | −$4,794 | 36 |\n| LTCUSDT | −$1,889 | 30 |\n| DOTUSDT | −$5,371 | 32 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-12-03T00:00Z..2026-12-02T21:00Z]] (run run_184e0294):\n\n- **Entries:** on flat bars, with probability p = 40 / 1,526 flat bars = 0.0262 per bar.\n- **Exit:** the same \"Bearish Trend Shift\" at the next open, as in the rule.\n- **Trades:** 31.6 per random run on average, against the rule's 39.\n\nEach random run is the random copy of the script: the rule's exit with a seeded `math.random` entry. The rule's −$3,992 is above 562 of the 1,000 random runs: percentile 56, against the 95 that YES needs. The random median is −$4,268; the middle 90% of random runs lies between −$6,843 and −$1,237, and 7 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $3,543.\n\nThe random runs share the rule's exit, so they differ only in when they buy. In a year when BTC fell 35%, almost any entry held to the next \"Bearish Trend Shift\" lost money; the \"Bullish Trend Shift\" entry lost $276 less than the random median, which leaves it in the middle of the distribution: the green turn adds no measurable edge over a random entry with the same exit.\n\n| metric | value |\n|---|---|\n| rule | −$3,992 |\n| random median | −$4,268 |\n| rule percentile | 56 |\n| buy & hold | −$3,543 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 13 calendar months of the window (the first and the last partial), 8 were losing, 4 positive and 1 closed no trade (run run_475c87e9). The worst was 2026-11, −$1,220, with three losses: [[trade:37]], [[trade:38]] and [[trade:39]]. The best was 2026-08, +$941, carried by [[trade:29]].\n\nThe longest losing streak was 6 trades, [[trade:23]] to [[trade:28]], from 2026-07-10 to 2026-08-10. The account never rose above its start: the drawdown is the whole result, $3,992 by [[trade:39]] on 2026-11-29. All 8 six-month spans lost; the worst, from 2026-02, lost $2,395.\n\n| metric | value |\n|---|---|\n| losing months | 8 of 13 (1 without a closed trade) |\n| worst month | 2026-11 −$1,220 |\n| losing streak | 6 trades |\n| longest drawdown | the whole window, at most $3,992 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 3h over [[range:2025-12-03T00:00Z..2026-12-02T21:00Z]] under changed conditions, with the number of trades in brackets (run run_2c1412db). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the eight numeric inputs, each changed by ±30% (whole numbers rounded; Transparency 2 stops at its maximum, 100), and all of them together. The two transparencies only colour the drawing, so their rows equal the base.\n- **2-bar delay:** every fill one bar later, with the order size fixed at the signal bar's close. The same formula without the shift gives the engine's −$3,992 to the cent.\n\nNo variant turns the result positive; they range from −$5,484 to −$2,547.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$3,992 (39) | — |\n| costs ×2 | −$5,002 (39) | yes |\n| ATR Length 10 → 7 | −$4,926 (44) | yes |\n| ATR Length 10 → 13 | −$5,484 (41) | yes |\n| SuperTrend Factor 3 → 2.1 | −$3,969 (61) | yes |\n| SuperTrend Factor 3 → 3.9 | −$4,141 (27) | yes |\n| Training Data Length 100 → 70 | −$4,428 (40) | yes |\n| Training Data Length 100 → 130 | −$4,520 (40) | yes |\n| High volatility guess 0.75 → 0.525 | −$3,826 (38) | yes |\n| High volatility guess 0.75 → 0.975 | −$3,364 (39) | yes |\n| Medium volatility guess 0.5 → 0.35 | −$2,587 (37) | yes |\n| Medium volatility guess 0.5 → 0.65 | −$4,358 (40) | yes |\n| Low volatility guess 0.25 → 0.175 | −$2,547 (37) | yes |\n| Low volatility guess 0.25 → 0.325 | −$4,603 (40) | yes |\n| Transparency 1 70 → 49 | −$3,992 (39) | yes |\n| Transparency 1 70 → 91 | −$3,992 (39) | yes |\n| Transparency 2 95 → 67 | −$3,992 (39) | yes |\n| Transparency 2 95 → 100 | −$3,992 (39) | yes |\n| all inputs −30% | −$3,637 (62) | yes |\n| all inputs +30% | −$3,992 (27) | yes |\n| 2-bar execution delay | −$2,962 (39) | yes |\n\nFor reference, outside the check: the same rule with an ordinary SuperTrend, the current ATR 10 in place of the cluster centre, made −$4,542 on 39 trades over the same months. The k-means changes which bars turn the line, not the result's sign."
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T21:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$6,008** in closed trades (−$3,992, run run_475c87e9). The open position [[trade:40]] adds −$349 unrealized at the last close.\n\n| metric | value |\n|---|---|\n| account | $6,008 |\n| change | −$3,992 |\n| open position | [[trade:40]], −$349 at the last close |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-12-03T00:00Z..2026-12-02T21:00Z]] on BTCUSDT 3h, longs from a \"Bullish Trend Shift\" to a \"Bearish Trend Shift\" lost $3,992 on 39 trades, $2,982 of it before costs: 28 trades lost. None of the 10 other markets is positive, no setting of C6 turns the result positive, and against random entries with the same exit the rule sits at percentile 56.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$3,992) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | no: 56 |\n| C7 > $10,000 | no ($6,008) |\n| C6 no sign flip | yes: stays negative |\n| trades in 12m ≥ 30 | 39 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T21:00Z]] the middle of the distribution runs from −$818 to +$101 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5 (run run_475c87e9). The average month lost $307.\n\nThere is no edge to measure: the rule lost money before costs (−$2,982) and after them (−$3,992), none of the 10 markets in C3 was positive, and against random entries with the same exit it sits at percentile 56 (random median −$4,268). The ordinary SuperTrend 10 × 3 lost $4,542 on the same bars, so the k-means choice of the ATR changed the loss by $550, not its sign.\n\n| metric | value |\n|---|---|\n| expected per month | −$818 … +$101 |\n| evidence of an edge | none: percentile 56 |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$2,982 before costs and −$3,992 after $1,010 of costs (run run_475c87e9); doubled costs give −$5,002.\n\n- **A falling or sideways market:** BTC fell 35% over the window. 28 of the 39 green turns failed, losers after 23.5 bars at the median, and each cost $26 plus the move back to the line.\n- **Few winners:** the five best trades made $2,447, the other 34 lost $6,438. The best, +$1,228, owes its exit to the empty group of A1.\n- **Shorter bars:** on 15m the rule lost $11,432 on 441 trades and on 1h $7,082 on 114 (A0).\n- **The whole history:** it made money only in 2023 and 2024, two rising years (C1).\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tested |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$2,982 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over the last year every six-month span lost, and 28 of 39 trades lost. The k-means is computed correctly, but it only swaps the ATR for the centre of its group, a value within 10% of the ATR on two bars out of three; the ordinary SuperTrend lost about as much. One bar of fast volatility can empty a group and fire a bearish turn without a price move.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-03-03) is below +$302, three months at the upper quartile of the monthly results of C5 over [[range:2025-12-03T00:00Z..2026-12-02T21:00Z]] (+$101).\n\n**Becomes YES:** the paper result over 6 months (to 2027-06-03) is above +$1,000, with at least 4 positive months and at least 30 trades in the evaluation window, and the checks of D1 pass when recomputed then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$302 (2027-03-03) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-03) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the history ends with bar [[t:2026-12-02T21:00Z@58934.83]], so there are no new bars yet.\n\nOne position from the backtest is still open: [[trade:40]], long since 2026-12-01 09:00 at 60,901.62, −$349 at the last close. Its signal was the close of 60,901.61 on the bar of 06:00, which turned the SuperTrend green at 58,160.53. It was entered before the cycle start, so it is not part of the paper journal.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes, from the backtest |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-03: 0 trades, $0. The main number C7 is −$3,992 over the 12 months [[range:2025-12-03T00:00Z..2026-12-02T21:00Z]], about −$333 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$333 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-03-03: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

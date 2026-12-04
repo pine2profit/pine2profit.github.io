@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "ichimoku-cloud-indicator-dots3red",
+  "title": "Ichimoku Cloud Indicator [Dots3Red]",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "UNKNOWN",
+  "main": -2316,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "Dots3Red",
+  "tvUrl": "https://www.tradingview.com/script/nwcYrDdJ-Ichimoku-Cloud-Indicator-Dots3Red/",
+  "cycleStart": "2026-12-01",
+  "percentile": 17,
+  "reason": "14 trades in 5 years on BTCUSDT 1D, fewer than 30: −$2,316 after costs (−$1,955 before) while buy & hold made +$387; 3 of 14 reached the 2 ATR target; 2/10 markets positive; percentile 17 against random entries with the same exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 day, an index of BTC prices. The same coin on Binance spot is BTCUSDT, and every number below is computed there on **1D**.\n\nIn the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] the rule made 2 trades, in 2 years 7, in 3 years 10, in 4 years 13 and in 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] 14: fewer than 30, so the window is 5 years and the verdict is UNKNOWN (run run_611642db). The daily history from 2017-08-17 before the window warms up the indicator.\n\n**Other timeframes.** The same rule was run on 4h, 12h and 1W, each over the shortest window with 30 trades (run run_866f2123). The author recommends 1 hour through daily.\n\n**Holding time.** The median trade lasts 3 days, and 80% close within 11 days. Hold is **days**. A trade of typical length: [[trade:5]], 3 days.\n\n**Frequency.** 0.2 entries a month; 47 of the 60 months closed no trade. \"Strong Bullish TK Cross\" fired 14 times in the 5 years, each time while the rule was flat, so the rule took all 14.\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 4h | 2 years | −$2,216 | 42 |\n| 12h | 4 years | +$2,120 | 35 |\n| 1D (author) | 5 years | −$2,316 | 14, fewer than 30 |\n| 1W | 5 years | +$4,872 | 3, fewer than 30 |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's BTCUSD on Binance spot) |\n| evaluation window | 5 years, fewer than 30 trades: 14 (2 in the last 12 months) |\n| expected hold | 3 days median, 11 days p80 → days |\n| expected signals per month | 0.2 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws the standard Ichimoku cloud and grades its signals on the chart's own history:\n\n- **Lines:** Tenkan-sen, the midpoint of the 9-bar high and low; Kijun-sen, the same over 26 bars; Senkou Span A, their average; Senkou Span B, the 52-bar midpoint (lines 58–64).\n- **Cloud at the present bar:** the spans computed 25 bars earlier, the part of the cloud drawn above the current bar (lines 66–69).\n- **Signals:** a Tenkan/Kijun cross, split by where the close is against the cloud, and a close crossing out of the cloud (lines 71–77).\n- **Grading:** from the signal bar's close a target 2 ATR(14) in the signal's direction and a stop 1 ATR against it; the signal \"worked\" if the target comes first within 30 bars, and failed on the stop, on both in one bar, or at 30 bars. One signal of each type is graded at a time (lines 79–118).\n- **Display:** the lines, the cloud, the Chikou span, labels and a table with the share of signals that worked for each of the six types (lines 120–196).\n\nThe alerts are four `alertcondition`s (lines 202–205). The source has no license header.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Strong Bullish TK Cross | 202 | `alertcondition` | Tenkan crosses above Kijun with the close above the cloud |\n| Strong Bearish TK Cross | 203 | `alertcondition` | Tenkan crosses below Kijun with the close below the cloud |\n| Kumo Breakout | 204 | `alertcondition` | the close crosses above the cloud |\n| Kumo Breakdown | 205 | `alertcondition` | the close crosses below the cloud |\n| lines, cloud, labels, table | 120–196 | plots, drawings, table | the system and its statistics |\n| category | indicator · trend (Ichimoku) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The cross and the cloud position use the bar's own high, low and close, so on a live bar a cross can appear and disappear; the author grades and labels only confirmed bars. At the close of the bar the signal is final, so the alert is set to fire once per bar close.\n\nThe biggest trade, [[trade:1]]:\n\n- **Signal:** the bar of 2022-03-24, [[t:2022-03-24T00:00Z@43991.46]], closed at 43,991.46. Tenkan-sen, 41,524.68, crossed above Kijun-sen, 41,200.00, with the close above the cloud top of 39,369.08: \"Strong Bullish TK Cross\". ATR(14) was 1,979.16, so the target was 47,949.77 and the stop 42,012.30.\n- **Exit:** the target was reached on 2022-03-28.\n- **Result:** bought at the next open, 43,991.46, sold at the target, 47,949.78: +$873.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `tk_up and close > c_top` (line 202) | \"Strong Bullish TK Cross\", Once Per Bar Close |\n| exit | target `close + 2 × ATR`, stop `close − 1 × ATR` of the signal bar, 30 bars (lines 93–118) | orders placed with the entry |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1D, each cut at a different bar of the 5 years (186 spread over the window and 14 on the entry bars). Its trades up to each cut were compared with the full run: 2,829 trade comparisons, 0 differences (run run_bb58f762).\n\nThe strong bullish and bearish crosses were exported through `plot` lines added to a scratch copy of the rule: 7,669 signal comparisons, 0 differences. For example, the history cut at [[t:2025-08-22T00:00Z@116936]] holds the same signals and trades as the full run.\n\nFrom the code: the cloud at the present bar is read 25 bars back, from data known then; the forward shift of the cloud and the backward shift of the Chikou span are display offsets only. The grading runs on confirmed bars (line 100); `barstate.islast` only fills the table (line 141).\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the bar's close |\n| code findings | the cloud offsets are display only; grading on confirmed bars |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the rule entered 14 times in the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], twice in the last 12 months (run run_611642db). No position is open: the last trade, [[trade:14]], closed on 2026-10-08.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0.2 |\n| last 12 months | 2 trades |\n| whole history | 14 trades in 5 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open on \"Strong Bullish TK Cross\"; sell at the target 2 ATR(14) above the signal close, at the stop 1 ATR(14) below it, or after 30 bars. This is the exit the author uses to grade every signal (lines 93–118), so it is the author's exit, not one chosen here.\n\n**Long only:** the account is a spot account, so the bearish signals open nothing; a new bullish cross while a trade is open is ignored, as in the author's grading.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:1]].\n\n| metric | value |\n|---|---|\n| rule | long on Strong Bullish TK Cross; +2 ATR target, −1 ATR stop, 30-bar limit |\n| entry | `tk_up and close > c_top` on a closed 1D bar → next bar's open |\n| exit | target or stop from the signal close; else at the next open after 30 bars |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] costs came to −$361 on 14 trades (run run_611642db). Before costs the trades lost $1,955.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$361 (14 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. All 14 entries were $10,000 (run run_611642db).\n\nThe rule has a stop, so the variant that risks $100 per trade was computed too: the stop lies a median 3.2% below the signal close, so $100 of risk is about $3,143 of notional. Each trade of the main run was scaled to that size: the 5 years give −$616 instead of −$2,316.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100 risk per trade | −$616 (median $3,143 notional) |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window is 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], on BTCUSDT 1D; the history from 2017-08-17 before it warms up the indicator. Over the window the rule made 14 trades for −$2,316 after costs (run run_611642db); before costs it lost $1,955.\n\n- **Best trade:** [[trade:1]], 2022-03-25 → 2022-03-28, entry 43,991.46, exit 47,949.78 at the target, +$873.\n- **Worst trade:** [[trade:5]], 2024-03-30 → 2024-04-02, entry 69,850.53, exit 66,207.14 at the stop, −$547.\n\nThe cumulative result peaked at +$873 after the first trade and fell to −$2,423 by 2025-10-07, a maximum drawdown of $3,296. Buy & hold over the same 5 years made $387 (57,776.25 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | −$2,316 |\n| trades | 14 |\n| average trade | −$165 |\n| winners | 21% |\n| max drawdown | $3,296 |\n| period | 2021-11-30 → 2026-11-29 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]]: 14 trades, −$2,316 (run run_611642db), fewer than the 30 a verdict needs. The parameters are the script's defaults; nothing was fitted on these bars.\n\n3 trades reached the target, +$873, +$477 and +$430; 11 hit the stop, each losing $241 to $547, and none ran out the 30 bars. With a target twice the stop a third of the trades must win to break even before costs; 21% did. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] the rule made 2 trades for +$107 while BTC fell from 90,802 to 60,013 and buy & hold lost $3,391.\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | −$2,316 | +$107 |\n| trades | 14 | 2 |\n| average trade | −$165 | +$53 |\n| winners | 21% | 50% |\n| max drawdown | $3,296 | $323 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1D with the same rule code and the same costs, over the same 5 years as the window [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] of C2, on its whole Binance history from listing or 2017-08-17 (run run_6bf350fa).\n\n2 of the 10 markets are positive after costs. The results range from −$2,950 (AVAX) to +$2,115 (LINK); each made 7 to 19 trades.\n\n| market | net $ 5y | trades |\n|---|---|---|\n| ETHUSDT | −$2,709 | 16 |\n| SOLUSDT | −$1,558 | 11 |\n| BNBUSDT | −$1,064 | 18 |\n| XRPUSDT | −$1,756 | 14 |\n| ADAUSDT | +$918 | 11 |\n| DOGEUSDT | −$265 | 8 |\n| AVAXUSDT | −$2,950 | 16 |\n| LINKUSDT | +$2,115 | 14 |\n| LTCUSDT | −$842 | 19 |\n| DOTUSDT | −$100 | 7 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] (run run_390ffc75):\n\n- **Entries:** on flat bars, with probability p = 14 / 1,744 flat bars = 0.0080 per bar.\n- **Exit:** the same +2 ATR target, −1 ATR stop from the entry signal's close, or 30 bars, as in the rule.\n- **Trades:** 14.1 per random run on average, against the rule's 14.\n\nThe exit depends on the entry, so each random run is a full run of a copy of the script with random entries in place of the cross. The rule's −$2,316 is above 173 of the 1,000 random runs: percentile 17. The random median is −$478, and the middle 90% of random runs lies between −$3,569 and +$2,939; 407 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 5 years made $387.\n\n| metric | value |\n|---|---|\n| rule | −$2,316 |\n| random median | −$478 |\n| rule percentile | 17 |\n| buy & hold | +$387 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 60 months 10 were losing, 3 positive and 47 closed no trade (run run_611642db). The worst was 2024-10, −$719, two stops; the best was 2022-03, +$873.\n\nAfter the first trade the rule lost eight in a row, from 2023-02 to 2025-06, and never got back above its first result: from +$873 in 2022-03 it fell to −$2,423 by 2025-10 and ended at −$2,316. Of the 55 six-month spans, 9 made money, with a median of −$301; the worst lost $1,270.\n\n| metric | value |\n|---|---|\n| losing months | 10 of 60 (47 without a closed trade) |\n| worst month | 2024-10 −$719 |\n| losing streak | 8 trades |\n| longest drawdown | from 2022-03 to the end of the window, at most $3,296 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 1D over [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] under changed conditions, with the number of trades in brackets (run run_f81fcf74). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the four Ichimoku lengths, the ATR length, the target, the stop and the bar limit, each moved by ±30% (integers rounded), and all together.\n- **2-bar delay:** a copy of the rule that sends the entry one bar later, so it fills two bars after the signal, with the signal's target and stop.\n\nThe sign flips with a Tenkan length of 6 (+$1,291), a Kijun length of 34 (+$1,169) and all inputs −30% (+$956): with 12 to 22 trades one or two more targets turn the total.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$2,316 (14) | — |\n| costs ×2 | −$2,678 (14) | yes |\n| Tenkan length 9 → 6 | +$1,291 (16) | no |\n| Tenkan length 9 → 12 | −$1,591 (16) | yes |\n| Kijun length 26 → 18 | −$2,080 (19) | yes |\n| Kijun length 26 → 34 | +$1,169 (12) | no |\n| Senkou B length 52 → 36 | −$1,328 (16) | yes |\n| Senkou B length 52 → 68 | −$2,316 (14) | yes |\n| displacement 26 → 18 | −$2,770 (15) | yes |\n| displacement 26 → 34 | −$2,804 (15) | yes |\n| ATR length 14 → 10 | −$2,450 (14) | yes |\n| ATR length 14 → 18 | −$2,206 (14) | yes |\n| target 2.0 ATR → 1.4 | −$1,431 (14) | yes |\n| target 2.0 ATR → 2.6 | −$3,377 (14) | yes |\n| stop 1.0 ATR → 0.7 | −$1,173 (14) | yes |\n| stop 1.0 ATR → 1.3 | −$1,939 (14) | yes |\n| max bars 30 → 21 | −$2,052 (14) | yes |\n| max bars 30 → 39 | −$2,316 (14) | yes |\n| all inputs −30% | +$956 (22) | no |\n| all inputs +30% | −$216 (14) | yes |\n| 2-bar execution delay | −$3,245 (14) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$7,684** (run run_611642db). No position is open at the last close.\n\n| metric | value |\n|---|---|\n| account | $7,684 |\n| change | −$2,316 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** The rule made only 14 trades in 5 years on BTCUSDT 1D, short of the 30 a verdict needs. They lost $2,316, $1,955 of it before costs, while buy & hold made $387: 3 of the 14 reached the target. 2 of the 10 other markets are positive, and random entries with the same exit put the rule at percentile 17.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | no (−$2,316) |\n| C3 ≥ 6/10 | 2/10 |\n| C4 ≥ 95 | 17 |\n| C7 > $10,000 | no ($7,684) |\n| C6 no sign flip | no: Tenkan 6, Kijun 34, all −30% |\n| trades in 5 years ≥ 30 | 14 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] the middle of the distribution is $0 to $0: 47 of 60 months had no closed trade (run run_611642db). Over the 5 years the rule lost about $39 a month on average.\n\nAt percentile 17 against random entries with the same exit (random median −$478), the 14 crosses give no sign of an edge.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | none (percentile 17, 14 trades) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is −$1,955 before costs and −$2,316 after $361 of costs (run run_611642db); the signal loses before costs. Doubled costs give −$2,678.\n\n- **Late crosses:** the strong cross comes after a rise has already lifted the price above the cloud, and a pullback of 1 ATR stops it out: 8 of the 11 stops were hit within four days of the entry.\n- **Markets:** 8 of the 10 other markets lose, AVAX the most, −$2,950 (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | Tenkan 6, Kijun 34, all inputs −30% |\n| negative markets | 8 of 10 |\n| result before costs, 5 years | −$1,955 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over six months the rule makes one or two trades, and 9 of the 55 six-month spans made money. The trades lost before costs, on BTC and on 8 of the 10 other markets.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window; at about three trades a year that takes years, so the follow-up records each new signal.\n\n**Becomes NO:** at 30 or more trades in the 5-year window, any check of D1 fails.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades in 5 years and a D1 check fails |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-01 and the history ends with the bar [[t:2026-11-29T00:00Z@60013.02]], so there are no new bars yet.\n\nNo position is open; the last trade, [[trade:14]], hit its stop on 2026-10-08. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-01: 0 trades, $0. The main number C7 is $7,684 over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]].\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The follow-up counts the new trades toward the 30.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no (first iteration) |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  }
+ ]
+}

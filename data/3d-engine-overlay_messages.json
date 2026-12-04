@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "3d-engine-overlay",
+  "title": "3D Engine Overlay",
+  "kind": "indicator",
+  "subcategory": "visualization",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "XRPUSDT",
+  "timeframe": "10",
+  "license": "MPL-2.0",
+  "author": "The_Peaceful_Lizard",
+  "tvUrl": "https://www.tradingview.com/script/gaTNbZEC-3D-Engine-Overlay/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: draws a wireframe 3D model (a ball, a pin or a spaceship) over the price on the live bar only; no plot, alertcondition or alert(), and the description names no entry or exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the script on BINANCE:XRPUSDT at 10 minutes, a Binance spot pair, although the code opens with \"USE 1W TIME FRAME OR GREATER\" (line 3) and the description says: \"It is recommended to use this indicator with a time frame of 1 week or greater.\" The page shows **XRPUSDT 10m**, the author's chart, over the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:50Z]], 52,560 bars. Binance has no 10-minute candles, so each bar is built from two 5-minute bars aligned to 00:00 UTC (open of the first, highest high, lowest low, close of the second, summed volume); none was incomplete in the window.\n\n**Holding time** and **frequency**: none. The script draws a picture on the live bar and gives no signal (A2).\n\n| metric | value |\n|---|---|\n| run on | 10m, XRPUSDT (the author's chart) |\n| history | 2025-12-04 → 2026-12-03, 52,560 bars |\n| expected hold | none: no entry or exit |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A small 3D renderer. The author: \"The Overlay 3D Engine is an advanced and innovative indicator designed to render 3D objects on a trading chart using Pine Script language.\"\n\n- **Models** (lines 319–790): four built-in meshes of vertices and triangles, chosen by \"3D Scene\" (line 792): \"Ball\" (default, 23 vertices, 28 triangles), \"Pin\" (34, 64), \"Arwing\" (a spaceship, 123, 178) and \"Pin and Ball\".\n- **Transform** (lines 133–198, 794–829): position, rotation and scale (0.5 by default) of the object; a camera at (0, 0, −2) with a field of view of 45° (lines 808–821).\n- **Projection** (lines 210–234): each vertex divided by its distance from the camera; x is divided and y multiplied by a \"true range\" (lines 222–223), then the shape is centred vertically.\n- **Drawing** (lines 300–317): on `barstate.islast` every triangle becomes three `line.new` with `xloc.bar_time`, centred on the last bar's time and its open; `if barstate.isconfirmed` the lines are deleted.\n- **\"True range\"** (lines 203–208, 301): the description calls it an EMA; the code's `ema()` uses the weight 2 / (count + 1) with a count that never stops growing, which is a linearly weighted average of high − low over every bar the chart has loaded.\n- **No `plot`, `alertcondition` or `alert()`** (a `plot(ratio)` is commented out, line 845).\n\n**Source.** MPL-2.0, © peacefulLizard50262 in the header (the account now named The_Peaceful_Lizard), Pine v5, declared as \"3D Engine\", 884 lines, published 2023-04-17, updated 2023-05-08, 380 likes.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| wireframe model | 308–314 | `line`, live bar | \"a unique perspective on market trends\" |\n| alerts | none | none | none |\n| category | indicator · visualization |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script only draws lines, which an alert cannot watch, and the author offers the picture as \"a valuable tool for traders and analysts seeking a unique perspective on market trends\", with no level, entry or exit, so no edited copy with a rule was made.\n\n**Runs** on XRPUSDT 10m, 52,560 bars up to [[t:2026-12-03T23:50Z@0.8506]]:\n- the author's script (run run_48869bae): no plot, no alert, and no line left after the last bar. Counting the calls shows why: on the last bar of a history `barstate.islast` and `barstate.isconfirmed` are both true, so the lines are drawn and deleted on the same bar; on a live chart the bar that is still forming is not confirmed and the model stays until it closes.\n- each scene, with the calls to `line.new` counted (run run_d1b788c4):\n\n| scene | lines drawn | width, bars from the last bar | height around the open 0.85360 |\n|---|---|---|---|\n| Ball | 84 | -12.67 … +12.67 | ±0.00338 |\n| Pin | 192 | -3.84 … +3.84 | ±0.00341 |\n| Arwing | 534 | -464.06 … +463.65 | ±0.03620 |\n| Pin and Ball | 276 | -52.47 … +12.67 | ±0.00341 |\n\nHalf of each model lies to the right of the last bar, in future time.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| the model | lines on the live bar | not possible: no alert can watch a line |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The code and the runs show how the picture behaves:\n\n- **Only the live bar.** The model is drawn on the last bar and deleted when it closes (lines 308–317); past bars keep nothing.\n- **The size depends on the loaded history.** The width in bars is fixed (25.34 bars for the ball in every run): the \"true range\" divides x and is multiplied back in line 312. The height is 1.509 times the \"true range\", and that average covers every loaded bar (run run_1ff70714): 0.00598 with the last 7 days, 0.00617 with 30, 0.00657 with 90 and 0.00676 with 12 months, the same chart drawn 13% taller. So the claim that objects \"ensuring that the rendered objects appear correctly sized and positioned on the chart, regardless of the time frame or trading pair being analyzed\" holds for the width in bars, not for the height.\n- **All faces, not the visible ones.** The description: \"These polygons represent the visible faces of the 3D objects and are drawn using lines that connect the transformed vertices.\" `make_poly` (lines 261–290) turns every triangle into three lines, with no test for faces turned away, so the model is a wireframe with its back edges, and an edge shared by two triangles is drawn twice.\n- **The spaceship is cut.** \"Arwing\" has 178 triangles, 534 lines, more than `max_lines_count = 500` (line 5): PyneCore keeps the newest 500 (run run_1ff70714), as TradingView removes the oldest drawings past the limit, so 34 lines of the model are missing. Its nose comes within 0.18 of the camera (z from −1.82 at scale 0.5 against the camera at −2), so it is drawn 928 bars wide.\n- **Left and right swapped.** The horizontal unit is `time[1] − last_bar_time` (line 303), one bar with a minus sign on the last bar: in \"Pin and Ball\" the pin, placed one unit to the right of the ball (line 828), is drawn to its left, ending 52 bars before the last bar.\n- **Inputs that do nothing.** The camera target (`x_look`, `y_look`, `z_look`), `near` and `far` (lines 812–819) are stored and never read, and `chart.left_visible_bar_time` / `right_visible_bar_time` (lines 304–305) are read for a centring that is commented out (line 306). The rotation inputs are radians, not degrees (lines 156–185).\n- **500 deletions a bar.** `array.new<line>(500)` (line 302) starts with 500 empty slots before the model's lines, and the loop at line 316 deletes them on every confirmed bar: 26,280,084 calls to `line.delete` in this run, harmless but wasted.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measured: no tradeable signal |\n| delay to final value | none final: redrawn on the live bar |\n| code findings | live bar only; height set by the loaded history; all faces drawn; Arwing over the 500-line limit; x mirrored; camera target, near, far unused |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal. With nothing to trade there is no basis for money figures over the 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:50Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | XRPUSDT 10m |\n| signals per month | 0 |\n| last 12 months | no alert, no plot (52,560 bars) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through alerts. The script draws a 3D wireframe model over the price on the live bar. It has no rule and no alert (A2).\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings only) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. There is nothing to trade: the script gives no entry and no exit.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with an entry and an exit of its own, signalled at bar close. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional rule and an alert |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T23:50Z@0.8506]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal of its own.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

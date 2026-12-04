@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "ichimoku-oscillator",
+  "title": "Ichimoku Oscillator",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "NO",
+  "main": -7615,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -1178,
+   41
+  ],
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "LonesomeTheBlue",
+  "tvUrl": "https://www.tradingview.com/script/ypZ7TSjN-Ichimoku-Oscillator/",
+  "cycleStart": "2026-12-04",
+  "percentile": 42,
+  "reason": "12 months on BTCUSDT 30m, long from \"Buy / Main\" to \"Close Position\": −$7,615 on 262 trades, −$804 before costs; 195 of 262 lost; 0/10 markets positive; percentile 42 against random entries; no setting turns it positive; over the whole history since 2021-08 −$27,620 on 1,466 trades"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 30 minutes, Binance spot itself, so the audit runs on BTCUSDT **30m**. The data source holds the 30-minute candles from 2021-08-29. The main run starts there; the series of C4 and C6 and the repaint check start 2,000 bars (about 42 days) before the window, since runs started 500, 1,000, 2,000 or 5,000 bars before it give the same 262 trades as the run from 2021-08-29 (A3).\n\n**Window.** In the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]] the rule closed 262 trades, so the evaluation window is the last 12 months (run run_6b34da81).\n\n**Other timeframes.** The same rule was run on 15m, 1h, 4h and 1D, each over the shortest window with at least 30 trades (run run_afbaf125). 15m, 1h and 4h reach 30 trades in 12 months and all three lose. 1D makes only 22 trades in 5 years, +$13,760. The author's 30m stays the timeframe of the audit.\n\n**Holding time.** The median trade lasts 22 bars, 11 hours, and 80% of trades end within 42 bars, 21 hours; 85% close within a day. Winners lasted 54 bars at the median, losers 15. Hold is **hours**; the longest, [[trade:186]], took 129 bars, about 2.7 days.\n\n**Frequency.** 262 entries in 12 months, about 22 a month (17 to 26 in each full month).\n\n| timeframe | window | net $ | trades | median hold |\n|---|---|---|---|---|\n| 30m (author) | 12 months | −$7,615 | 262 | 22 bars, 11 h |\n| 15m | 12 months | −$16,619 | 562 | 19.5 bars, 4.875 h |\n| 1h | 12 months | −$5,193 | 138 | 23 bars, 23 h |\n| 4h | 12 months | −$2,496 | 30 | 21.5 bars, 86 h |\n| 1D | 5 years (fewer than 30 trades) | +$13,760 | 22 | 26.5 bars, 636 h |\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (the author's market) |\n| evaluation window | 12 months (262 closed trades) |\n| expected hold | 11 h median, 21 h p80 → hours |\n| expected signals per month | 22 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "An Ichimoku cloud turned into four stacked layers and a trend score from −4 to +4:\n\n- **Ichimoku lines** (lines 49–53): the midpoints of the last 8 bars' range (Conversion), 13 bars (Base) and 26 bars (Leading Span B); Leading Span A is the average of Conversion and Base. The cloud the price is compared with is the two leading spans of 12 bars ago (`[displacement - 1]`, lines 60–61).\n- **Main trend** (line 63): +1 once a close is above the cloud, −1 once a close is below it, unchanged while the close is inside.\n- **Layers** (lines 66–77): the distance from the close to the cloud's near edge; plus the distance from the close to the cloud of 12 bars before that, when it agrees with the main trend; plus Conversion − Base, when it agrees; plus Span A − Span B, when it agrees. Drawn as four area plots in the script's own pane, with an EMA 9 of the outer layer.\n- **Trend score** (lines 86–109): in a main uptrend, on a close above the cloud, the score is 1 + one point for each of: the close above the cloud of 12 bars before, Conversion ≥ Base with one of them rising, Span A ≥ Span B. At **4** every layer agrees. Once at 4 it stays there until the main trend turns down (a close under the cloud) or Conversion falls more than 2 × ATR(9) under Base (line 98). The same mirrored for −4. The background is coloured by the score.\n- **Alerts** (`alert()`, lines 128–186): \"Buy / Main\" when the score becomes 4 and \"Sell / Main\" when it becomes −4, at bar close (default \"Once Per Bar Close\", line 41); \"Close Position\" when the score leaves 4 or −4; \"Take Partial Profit\" when Conversion and Base cross against the trend, or the EMA crosses the outer layer; both at \"Once Per Bar\" by default (line 46). \"Buy / Additonal\" and \"Sell / Additonal\" need \"Bounce Off Support/Resistance\", off by default.\n\nOver the window [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]] the score was 4 on 7,195 of the 17,520 bars and −4 on 7,139. \"Buy / Main\" fired 262 times, \"Sell / Main\" 275, \"Close Position\" 263 times from a 4 (one from a long opened before the window), \"Take Partial Profit\" 950 times while the score was 4. Every one of the 263 ends of a 4 came from a close under the cloud. A Python copy of lines 48–109, written from the Pine code, gives the same score and main trend as the run on all 19,520 bars from 2025-10-23.\n\nThe description: \"If all layers are visible maning that positive according to the main trend, you can take long/short position and when main trend changed then you should close the position\"; partial profits \"if Conversion and base lines cross\" or \"when EMA line crosses Fourth layer\"; the ATR is \"for protection from whipsaws. you can use it to stay on the trend longer time.\" Published 2024-02-14, version 1.0 (Pine v5), under MPL-2.0.\n\nCode findings:\n\n- **\"Close Position\" fires inside the bar by default.** Its frequency input (line 46) defaults to \"Once Per Bar\", so on a live bar it fires at the first price update where the score leaves 4, even if the bar closes with the score back at 4. Replayed on the 1-minute closes inside each 30m bar of the window (Binance BTCUSDT 1m, all 30 minutes present in every bar), it would have fired on 479 of the 7,196 bars that started at 4; on 216 of them the bar closed at 4 again (A3, C6).\n- **\"Take Partial Profit\" ignores the profit.** The script computes `profitable` (line 169) but uses it only for the colour of the small cross (lines 171–176); the alert (lines 179–186) fires on every cross. Of its 950 alerts during a 4, 354 came with the close at or below the price where the score became 4.\n- **The whipsaw protection never ends a long here.** With Mult 2.0 the reset of line 98 needs Conversion more than 2 × ATR under Base; in the window the close fell under the cloud first every time. ATR Length 6 or 12 gives the same trades, Mult 1.4 changes one (C6).\n- **`ta.atr` inside `useatr ? … : 0`** (line 84): pine2pyne warns that a call in a condition keeps its own history; `useatr` is an input, the same on every bar, so the ATR runs on every bar or on none, and the warning has no effect here.\n- **\"Additonal\"** is misspelt in both default messages of the additional alerts (lines 39–40).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| four layers, EMA | 119–122, 161 | area plots, line | trend strength per Ichimoku feature |\n| background | 116 | bgcolor | trend score |\n| ▲ / ▼, ✕ | 129–150, 178 | plotshape | entries, closes, partial profits |\n| Buy / Sell Main | 140–157 | alert(), once per bar close | entry |\n| Close Position | 130–131 | alert(), once per bar | exit |\n| Take Partial Profit | 185–186 | alert(), once per bar | partial exit |\n| category | indicator · trend (Ichimoku) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The script sends its own alerts with `alert()`; a TradingView alert on \"Any alert() function call\" delivers them. \"Buy / Main\" fires at the close of the 30m bar on which the score becomes 4 and is final there. \"Close Position\" is computed from the same score: on a closed bar it is final too, and the rule reads it there. At its default \"Once Per Bar\" it can arrive earlier, inside the bar (A1, A3). The short side, \"Sell / Main\", does not apply to a spot account. \"Take Partial Profit\" is tested as a variant in C6.\n\nThe best trade, [[trade:186]]:\n\n- **Signal:** the bar of 2026-08-19 12:30, [[t:2026-08-19T12:30Z@64882.15]]: it closed at 64,882.15, above the cloud of 12 bars before (64,350.03 … 64,494.00), with Conversion 64,674.35 over Base 64,621.50 and Span A 64,647.93 over Span B 64,577.00. The score went from −4 straight to 4, so \"Close Position\" (for the short) and \"Buy / Main\" fired on the same bar.\n- **Exit:** the bar of 2026-08-22 05:00, [[t:2026-08-22T05:00Z@77305.15]]: it closed at 77,305.15, under the cloud's bottom at 77,501.86; the main trend turned down and the score left 4.\n- **Result:** bought at the next open, 64,882.15, sold at the next open, 77,305.15: +$1,886 in 129 bars.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `trend == 4 and ta.change(trend) != 0` (line 134) | \"Buy / Main\", any alert() call |\n| exit | `ta.change(trend) != 0 and math.abs(trend[1]) == 4` with `trend[1] == 4` (line 128) | \"Close Position\", any alert() call |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 30m, each cut at a different bar: 180 spread from the window's start, 2025-12-04, to the last bar, plus 20 entry bars. Its trades up to each cut were compared with the full run: 32,652 trade comparisons, 0 differences (run run_78c58911). The entry and exit signals, exported through hidden `plot` lines of the rule, gave 65,206 signal comparisons and 0 differences. For example, the history cut at [[t:2026-09-03T05:30Z@77809.9]] holds the same signals and trades as the full run.\n\nFrom the code:\n\n- **What a bar depends on.** No `request.security`, `varip` or `timenow`. The score is a `var` carried from bar to bar, but it is rebuilt from the cloud whenever the main trend turns; runs started 500, 1,000, 2,000 and 5,000 bars before the window give the same 262 trades as the run from 2021-08-29.\n- **Inside the bar.** \"Buy / Main\" waits for the bar's close. \"Close Position\" does not by default: replayed on the 1-minute closes inside each bar that started at 4, it would have fired on 479 bars. On 263 the bar closed with the score off 4, the same exits as the rule, reached at the median after 7 minutes. On 216 the bar closed at 4 again: the bar-close signal stays long, a live alert has already closed the position. The 1-minute closes show only part of the price updates, so a live alert fires at least this often.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% of signals and trades at bar close |\n| delay to final value | 0 bars: final at the 30m close |\n| code findings | \"Close Position\" fires inside the bar by default, 216 times with no exit at the close |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 30m \"Buy / Main\" fired 262 times in the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]], and the rule entered on every one: all 262 trades are closed (run run_6b34da81). By full month the entries run from 17 to 26; August 2026 had the most. The score reached 4 from 3 on 131 entries, from 2 on 62, and straight from −4 on 43. The last trade, [[trade:262]], ran from 2026-12-01 02:30 to 21:30 and lost $31. At the last close, [[t:2026-12-03T23:30Z@52853.16]], the score is −4: the price is under the cloud (53,299.12 … 54,815.82) and the rule is flat.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m (the author's BINANCE:BTCUSDT) |\n| signals per month | 22 entries |\n| last 12 months | 262 trades closed, none open |\n| whole history (from 2021-08-29) | 1,466 closed trades |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after a 30m bar closes with \"Buy / Main\". Sell at the next open after a bar closes with \"Close Position\" while the score was 4. All inputs are the defaults. Both are the author's own alerts, and the exit is the one the author names: close when the main trend changes.\n\n**Long only:** the account is a spot account, so \"Sell / Main\" is not traded.\n\n**The rule file** is the author's code with the declaration changed to `strategy()` and the two alerts turned into orders at the end, read on closed bars, plus hidden plots of the signals, the score, the main trend and the other alerts. Its trades are the markers on the chart, for example [[trade:186]].\n\n| metric | value |\n|---|---|\n| rule | long while the score holds 4 |\n| entry | \"Buy / Main\" on a closed 30m bar → next bar's open |\n| exit | \"Close Position\" from 4 on a closed 30m bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]] costs came to −$6,811 on 262 trades (run run_6b34da81). Before costs the trades lost $804.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$6,811 (262 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. All 262 entries were $10,000 (run run_6b34da81). The exit is a signal at the next open, not a resting stop order, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The whole history is every 30m bar of the data source, [[range:2021-08-29T00:00Z..2026-12-03T23:30Z]], a little over 5 years. Over it the rule closed 1,466 trades for −$27,620 after $38,129 of costs; before costs they made +$10,509 (run run_cb074b4b).\n\n- **Best trade:** 2023-03-12 17:30 → 2023-03-14 19:00, entry 20,636.84, exit 24,987.84, +$2,080.\n- **Worst trade:** 2022-05-11 10:30 → 13:00, entry 31,708.50, exit 29,329.30, −$775.\n\nBy entry year: 2021 −$3,450 on 97, 2022 −$8,983 on 263, 2023 +$39 on 297, 2024 −$1,889 on 285, 2025 −$7,716 on 285, 2026 −$5,620 on 239. The account never closed a trade above its start, so the maximum drawdown on closed trades is the whole loss, $27,620. Buy & hold over the same bars made +$809 (48,895.35 → 52,853.16).\n\n| metric | value |\n|---|---|\n| net $ | −$27,620 |\n| trades | 1,466 |\n| average trade | −$19 |\n| winners | 26.3% |\n| max drawdown | $27,620 |\n| period | 2021-08-29 → 2026-12-03 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The evaluation window is the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]]: 262 closed trades, −$7,615 after costs, −$804 before them (run run_6b34da81). The parameters are the script's defaults; nothing was fitted on these bars. The cumulative result never rose above zero.\n\n- **Best trade:** [[trade:186]], 2026-08-19 13:00 → 2026-08-22 05:30, entry 64,882.15, exit 77,305.15, +$1,886.\n- **Worst trade:** [[trade:142]], 2026-06-25 05:30 → 14:00, entry 61,613.99, exit 58,291.70, −$565: the bar of 13:30 closed at 58,290.17, already $2,456 under the cloud's bottom at 60,746.20, so the exit came a bar after the fall.\n\n67 trades won $11,334 and 195 lost $18,949. The five best made $3,985; the other 257 lost $11,600. Buy & hold over the same months lost $4,343 (93,429.95 → 52,853.16). The rule was out of the market on 10,324 of the 17,520 bars.\n\n| metric | last 12 months |\n|---|---|\n| net $ | −$7,615 |\n| trades | 262 closed |\n| average trade | −$29 |\n| winners | 26% |\n| max drawdown | $7,615 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on its Binance 30m candles from 2024-08-29, with the same rule code and the same costs, and counted over the same 12 months as the window [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]] of C2 (run run_d8c9f173).\n\n0 of the 10 markets are positive after costs. The smallest loss was XRP (−$1,883 on 249), the largest LTC (−$13,337 on 281).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$6,795 | 273 |\n| SOLUSDT | −$7,406 | 268 |\n| BNBUSDT | −$9,151 | 285 |\n| XRPUSDT | −$1,883 | 249 |\n| ADAUSDT | −$10,635 | 273 |\n| DOGEUSDT | −$10,196 | 274 |\n| AVAXUSDT | −$12,391 | 269 |\n| LINKUSDT | −$8,753 | 276 |\n| LTCUSDT | −$13,337 | 281 |\n| DOTUSDT | −$13,220 | 266 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]] (run run_1578fcb0):\n\n- **Entries:** on flat bars, with probability p = 262 / 10,324 flat bars = 0.0254 per bar.\n- **Exit:** the same \"Close Position\" from 4 at the next open, as in the rule. A random entry made while the score is not 4 waits for the next 4 to end.\n- **Trades:** 189.1 per random run on average, against the rule's 262.\n\nEach random run is the random copy of the script: the rule's exit with a seeded `math.random` entry, started 2,000 bars before the window like the rule's series. The rule's −$7,615 is above 418 of the 1,000 random runs: percentile 42, against the 95 that YES needs. The random median is −$7,253; the middle 90% of random runs lies between −$10,139 and −$4,309, and 0 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $4,343.\n\nThe random runs share the rule's exit, so they differ only in when they buy. In a year when BTC fell 43%, almost any entry held to the next \"Close Position\" lost money: none of the 1,000 random runs is positive. A random entry made while the score is not 4 waits for the next 4 to end, so the random runs hold longer and trade less: 189 trades on average against the rule's 262. Per trade the rule lost $29 and the random runs $39, but the rule's 73 extra trades cost about $1,900 more, and its total falls below the random median, at percentile 42.\n\n| metric | value |\n|---|---|\n| rule | −$7,615 |\n| random median | −$7,253 |\n| rule percentile | 42 |\n| buy & hold | −$4,343 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 13 calendar months of the window (the first and the last partial), 9 were losing and 4 positive (run run_6b34da81). The worst was 2026-06, −$2,439, with [[trade:142]] the worst single trade. The best was 2026-08, +$1,120, carried by [[trade:186]].\n\nThe longest losing streak was 18 trades, [[trade:166]] to [[trade:183]], from 2026-07-29 to 2026-08-16, −$964 together. The account never rose above its start: the drawdown is the whole result, $7,615 by [[trade:262]] on 2026-12-01. All 8 six-month spans lost; the worst, from 2026-01, lost $4,156.\n\n| metric | value |\n|---|---|\n| losing months | 9 of 13 |\n| worst month | 2026-06 −$2,439 |\n| losing streak | 18 trades |\n| longest drawdown | the whole window, at most $7,615 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 30m over [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]] under changed conditions, with the number of trades in brackets (run run_cb074b4b). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the six numeric inputs the rule reads, each changed by ±30% (whole numbers rounded), and all of them together. EMA Length feeds only \"Take Partial Profit\", and the colour and alert inputs change no trade.\n- **Use ATR off:** the reset of line 98 at Conversion under Base with no tolerance; the longs end sooner and there are more of them.\n- **Half out:** half of the position is sold at the first \"Take Partial Profit\" during a long, the rest at \"Close Position\", as the description suggests.\n- **2-bar delay:** every fill one bar later, with the order size fixed at the signal bar's close. The same formula without the shift gives the engine's −$7,615 to the cent.\n\nNo variant turns the result positive; they range from −$14,426 to −$7,066.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$7,615 (262) | — |\n| costs ×2 | −$14,426 (262) | yes |\n| Conversion Line Length 8 → 6 | −$7,346 (270) | yes |\n| Conversion Line Length 8 → 10 | −$7,398 (257) | yes |\n| Base Line Length 13 → 9 | −$8,398 (270) | yes |\n| Base Line Length 13 → 17 | −$7,479 (263) | yes |\n| Leading Span B Length 26 → 18 | −$9,365 (327) | yes |\n| Leading Span B Length 26 → 34 | −$7,066 (230) | yes |\n| Lagging Span 13 → 9 | −$7,569 (322) | yes |\n| Lagging Span 13 → 17 | −$7,658 (234) | yes |\n| ATR Length 9 → 6 | −$7,615 (262) | yes |\n| ATR Length 9 → 12 | −$7,615 (262) | yes |\n| ATR Mult 2.0 → 1.4 | −$7,642 (262) | yes |\n| ATR Mult 2.0 → 2.6 | −$7,615 (262) | yes |\n| all six inputs −30% | −$10,378 (399) | yes |\n| all six inputs +30% | −$7,203 (207) | yes |\n| Use ATR off | −$10,688 (412) | yes |\n| half out on the first \"Take Partial Profit\" | −$7,233 (262) | yes |\n| 2-bar execution delay | −$7,615 (262) | yes |\n\nFor reference, outside the check: with \"Close Position\" at its default \"Once Per Bar\", a live alert sells at the first update where the score leaves 4. Replayed on the 1-minute closes (A3) and filled at that minute's close, the same 262 entries give −$6,827: 119 trades end on a bar that closes back at 4 (−$3,737), the other 143 on the break itself (−$3,091). Selling early costs less than waiting for the next open, and the result stays negative."
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$2,385** (−$7,615, run run_6b34da81). No position is open at the last close.\n\n| metric | value |\n|---|---|\n| account | $2,385 |\n| change | −$7,615 |\n| open position | none |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]] on BTCUSDT 30m, longs from \"Buy / Main\" to \"Close Position\" lost $7,615 on 262 trades, $804 of it before costs: 195 trades lost. None of the 10 other markets is positive, no setting of C6 turns the result positive, against random entries with the same exit the rule sits at percentile 42, and the whole history since 2021-08 lost $27,620.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$7,615) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | no: 42 |\n| C7 > $10,000 | no ($2,385) |\n| C6 no sign flip | yes: stays negative |\n| trades in 12m ≥ 30 | 262 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]] the middle of the distribution runs from −$1,178 to +$41 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5 (run run_6b34da81). The average month lost $586.\n\nThere is no edge to measure: the rule lost money before costs (−$804) and after them (−$7,615), none of the 10 markets in C3 was positive, and against random entries with the same exit it sits at percentile 42, below the random median of −$7,253. Buying on \"Buy / Main\" lost less per trade than a random entry, but traded so often that the costs took more than the timing saved.\n\n| metric | value |\n|---|---|\n| expected per month | −$1,178 … +$41 |\n| evidence of an edge | none: percentile 42 |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$804 before costs and −$7,615 after $6,811 of costs (run run_6b34da81); doubled costs give −$14,426.\n\n- **Costs against small moves:** a trade lasts 11 hours at the median and the $26 of costs eat almost all of what the trades make before them. Over the whole history the trades made +$10,509 before costs and −$27,620 after.\n- **Breakouts that fail:** the entry needs a close over the cloud and the exit a close under it, so every failed break pays the cloud's width on the way out; 195 of 262 trades lost, after 15 bars at the median.\n- **Shorter bars:** on 15m the rule lost $16,619 on 562 trades (A0).\n- **The whole history:** five of six years lost; 2023, the best, made $39 (C1).\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tested |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$804 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over the last year every six-month span lost, and three trades in four lost. The score does what the description says, long while all four Ichimoku layers agree and out when the close falls under the cloud, but on 30-minute BTCUSDT those breaks give back about what they make before costs, and the costs decide the sign, as they did in five of the last six years.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-03-04) is below +$123, three months at the upper quartile of the monthly results of C5 over [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]] (+$41).\n\n**Becomes YES:** the paper result over 6 months (to 2027-06-04) is above +$1,000, with at least 4 positive months and at least 30 trades in the evaluation window, and the checks of D1 pass when recomputed then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$123 (2027-03-04) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-04) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-04 and the history ends with bar [[t:2026-12-03T23:30Z@52853.16]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:262]], closed on 2026-12-01 at 21:30; since then the close has stayed under the cloud and the score is −4, so the rule waits for a close over the cloud with all layers agreeing.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | none |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-04: 0 trades, $0. The main number C7 is −$7,615 over the 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]], about −$635 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$635 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-03-04: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

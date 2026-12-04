@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "machine-learning-using-neural-networks",
+  "title": "Machine Learning using Neural Networks | Educational",
+  "kind": "indicator",
+  "subcategory": "tool",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "Alien_Algorithms",
+  "tvUrl": "https://www.tradingview.com/script/lxhedC8E-Machine-Learning-using-Neural-Networks-Educational/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: a teaching example that trains a tiny neural network on one bar, the last closed one, and draws its output next to that bar's own close; no plot and no alert, and the author calls it educational, not a trading tool"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the script on BNC:BLX at 1 day. BLX is Brave New Coin's Bitcoin Liquid Index, a bitcoin price in dollars, and TradingView marks it as discontinued. The same coin on Binance spot is BTCUSDT, so the page shows all 3,396 daily bars of BTCUSDT [[range:2017-08-17T00:00Z..2026-12-03T00:00Z]] on **1D**.\n\n**Holding time** and **frequency**: none. The script has no plot and no alert. It draws once, on the last closed bar.\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's BNC:BLX, a bitcoin index) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a teaching example. It builds a very small neural network in Pine and trains it in front of the user, as the description says: \"The purpose here is educational, rather than providing a ready tool\".\n\n- **The network** (lines 20–21, 57–74): two inputs, two hidden neurons and one output, all with a sigmoid. That makes 6 weights, in two matrices `w1` (2×2) and `w2` (1×2).\n- **Inputs and target** (lines 133–137): the two previous closes, `close[1]` and `close[2]`, and as the target the bar's own close. All three are divided by the highest high so far (lines 16–17, 49–51), so they lie between 0 and 1.\n- **Starting weights** (lines 26–39): random numbers between 0 and 1 from `math.random` with seed 1337 + i + j × rows, set on the first bar.\n- **Training** (lines 109–129, 139–147): only on the last confirmed bar (`barstate.islastconfirmedhistory`), 60 passes (\"Epochs\") at a learning rate of 0.1 over that one example. Each pass writes two log lines.\n- **Drawing** (lines 150–187), on that bar:\n  - a purple line and label \"Predicted Output\", the network's output turned back into a price;\n  - a green line and label \"Actual Output\", the bar's close;\n  - a grey label \"MSE Loss\" between them;\n  - the loss curve of the 60 passes as a polyline in a box, 100 bars to the right.\n- **No output for alerts:** there is no `plot`, `alertcondition` or `alert()`.\n\nThe source is under CC BY-NC-SA 4.0. Version 3.0 (2026-05-27) adds, as comments, how to build the same network with the author's NeuraLib library (lines 190–215).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| \"Predicted Output\" | 153–154 | line and label, last closed bar | the network's price |\n| \"Actual Output\" | 156–157 | line and label, last closed bar | the price it aims at |\n| \"MSE Loss\" | 159–163 | label | error of the prediction |\n| loss curve | 165–187 | polyline and box | loss over the 60 passes |\n| category | indicator · tool (education) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script has no `plot`, `alertcondition` or `alert()`. Everything it shows is a drawing made once, on the last closed bar.\n\n**Setup.**\n\n- The script was converted with pine2pyne and run on BTCUSDT 1D over the whole history, 3,396 bars up to [[t:2026-12-03T00:00Z@52853.16]].\n- In PyneCore, `barstate.islastconfirmedhistory` is never true on a run over closed bars (`docs/pynecore_vs_pine.md`, section 3), so the converted script draws nothing. A probe copy trains under `barstate.islast` instead, which is the same bar when the data's last bar is closed. It also prints the six weights before and after training.\n- A Python rebuild of the training from the same starting weights gives the same weights and the same output to within 3e-17.\n\n**The run on the last bar, [[t:2026-12-03T00:00Z@52853.16]]:**\n\n- **Inputs:** the closes of [[t:2026-12-02T00:00Z@58934.83]] and [[t:2026-12-01T00:00Z@59696.32]], divided by the highest high, 126,199.63 of [[t:2025-10-06T00:00Z@124658.54]].\n- **Target:** that bar's close, 52,853.16.\n- **Output:** before training, the network gives 90,039.16. After the 60 passes it gives **55,375.40**, 4.77% above the close.\n- **Loss:** from 0.0868 at the first pass to 0.000437 at the 60th.\n  - The label shows the loss measured before the last weight update, about $2,639 in price terms. The drawn output is after it, $2,522 away.\n\n**The output is a fit, not a forecast.** The network is trained on one example: the closes of the two days before, and the close of the bar itself as the answer. It is then asked about the same example. With more passes or a larger step it simply learns that one number:\n\n| setting | output |\n|---|---|\n| default: 60 passes, rate 0.1 | 55,375.40 |\n| 60 passes, rate 1.0 | 52,853.16 |\n| 1,000 passes, rate 0.1 | 52,853.16 |\n| \"Simple Backpropagation\", 60 passes, rate 0.1 | 55,787.90 |\n\nThe output reaches the close to the cent, which is what the description means by the two values converging. The author says as much: the prediction \"is on historical data\", and the check on unseen data was left out. No value for the next bar is ever drawn.\n\n**The starting weights.**\n\n- **PyneCore** creates the generator of a `math.random` call at its first use and seeds it once, with 1337; the other seeds are ignored. Each of the two calls of `fillMatrixRandomly` gets its own generator, so `w2` repeats the first row of `w1`:\n  - `w1` = 0.6599, 0.6892 / 0.8833, 0.8985;\n  - `w2` = 0.6599, 0.6892.\n- **If every call were seeded with its own seed**, each weight would be the first draw for seeds 1337 to 1340. With this kind of generator (`pynecore/core/random.py`), neighbouring seeds give almost the same first draw: the four lie between 0.6597 and 0.6602. The network would start almost symmetric and give 55,830.71.\n- Which of the two TradingView does was not checked. In both cases the author's aim, different starting values \"to induce asymmetry\", is only partly met.\n- With 1,000 random starts between 0 and 1, the default training ends between 53,707.15 and 60,497.34 (median 55,772.43). The start moves the drawn output by thousands of dollars.\n\n**Code findings.**\n\n- Both training versions leave out the slope of the output sigmoid, and both compute the step of `w1` with `w2` already updated (lines 77–106). \"Simple Backpropagation\" also leaves out the slope of the hidden sigmoids. With the exact gradient, 60 passes at rate 0.1 end at 73,929.11 and 1,000 passes at 52,853.97.\n- On a live chart, `barstate.islastconfirmedhistory` is true on one bar only, the last closed one when the script loads. The drawings are not redone as new bars close.\n- The highest high is taken over the loaded history only (line 17). Here it is the high of [[t:2025-10-06T00:00Z@124658.54]], which any history longer than 14 months includes.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description names no entry or exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| \"Predicted Output\" | drawn on the last closed bar | not possible |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The network is trained once, on the last closed bar when the script loads. On a reload a day later it is trained again on the new last bar, and the old drawing is gone.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | not applicable |\n| code findings | trained and drawn once, on the last closed bar |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal. With no trades there is no basis for money figures over the last 12 months or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 |\n| last 12 months | 0 trades |\n| last 2 / 5 years | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: there are none. The script trains a six-weight network on the last closed bar and draws its output next to that bar's close. The output is a fit of a price the network was given, not a forecast: with more training it equals the close to the cent. The author presents it as a lesson in code, not as a trading tool.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (no plot, no alert) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a directional alert, final at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T00:00Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

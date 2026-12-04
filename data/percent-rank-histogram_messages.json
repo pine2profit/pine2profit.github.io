@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "percent-rank-histogram",
+  "title": "Percent Rank Histogram",
+  "kind": "indicator",
+  "subcategory": "macro",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "VanHe1sing",
+  "tvUrl": "https://www.tradingview.com/script/hcOKNCdK-Percent-Rank-Histogram/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: a panel of 60-bar percent ranks for ten symbols, drawn as line columns and labels on the last bar only; no plot, alertcondition or alert(), no entry or exit, and its first symbol, CRYPTOCAP:TOTAL, is not in the data source"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1D; here that is Binance spot BTCUSDT 1D, 12 months [[range:2025-12-04T00:00Z..2026-12-03T00:00Z]], 365 bars. The chart's timeframe matters: every symbol is requested on the chart's own timeframe (the empty `\"\"` in line 27), so the percent rank looks back 60 chart bars, 60 days at 1D. The chart's own coin plays no part in the panel unless it is one of the ten symbols.\n\n**Holding time** and **frequency**: none, because the script gives no signal that an alert can watch (A2).\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's CRYPTO:BTCUSD) |\n| history | 2025-12-04 → 2026-12-03, 365 bars, after 300 bars of warm-up from 2025-02-07 |\n| percent rank | 60 bars of the chart's timeframe, for 10 symbols |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A panel of ten columns, one per symbol, drawn in the indicator's pane on the last bar only.\n\n- **Symbols** (lines 14–23): Ticker 1 is **CRYPTOCAP:TOTAL**, TradingView's total crypto market cap (\"to show overal trend of crypto market\"), then nine coins: BTCUSD, ETHUSD, BNBUSD, SOLUSD, XRPUSD, ADAUSD, AVAXUSD, DOGEUSD, LINKUSD (\"Top 9 Coins by market cap\"). The nine have no exchange in the defaults; here they are Binance spot USDT pairs.\n- **Percent rank** (lines 7, 26–29): `request.security(symbol, \"\", ta.percentrank(close, 60))` for each symbol: the share of the previous 60 closes that are at or below the current close, from 0 to 100, and a red-to-green colour for it.\n- **Columns** (lines 32–37, 102–112): on the last bar, each symbol gets 7 overlapping vertical lines from 0 up to its rounded percent rank, 25 bars apart; widths grow and opacity falls with i = 2…8 (\"Columns Width\", 15 by default).\n- **Desk and scale** (lines 41–73): six lines 265 bars long at −2, 2, 50 and 100 with three fills.\n- **Labels** (lines 76–85, 115–124): two per symbol: the name after \":\" and \"NN% ▲\" or \"NN% ▼\". The arrow is meant to show \"whether the percent rank is increasing or decreasing\" over 50 bars; the text is green above 50 and red at or below it. The name is `str.split(symbol, \":\").get(1)`, so it needs an exchange in the symbol: with a bare \"BTCUSD\" the split has one part and the script stops. The chart engine on this page stops there on the last bar with \"Index 1 is out of bounds, array size is 1\"; the author's screenshots show the names, so TradingView evidently resolves the bare defaults to a full ticker.\n- **Reading** given by the author: \"When Percent Rank above middle scale line (50) usually it signaling about asset trending up and below 50 asset trending down.\"\n- **Nothing else:** no `plot`, `alertcondition` or `alert()`. The script was published on 2024-02-08 (Pine v5, 126 lines, MPL-2.0).\n\n**The run.** With the author's defaults and the nine coins on Binance spot, the Python run stops on the first bar (2025-02-07, the start of the warm-up): \"`request.security` needs the data of CRYPTOCAP:TOTAL on the 1D timeframe, and none was given\" (run run_746212da). The data source has Binance spot coins only, no market-cap index, so the first column has no value here.\n\n**The nine coin columns** were computed apart: a probe with the author's `request()` for the nine Binance pairs (run run_61a73a72), and the same percent rank in plain Python from the closes. Both agree on every coin. On the last bar [[t:2026-12-03T00:00Z@52853.16]]:\n\n| coin | percent rank | day before | close | lowest close of the previous 60 days | close below all 60 |\n|---|---|---|---|---|---|\n| BTC | 0 | 0 | 52,853.16 | 58,934.83 | yes |\n| ETH | 0 | 1.67 | 1,614.46 | 1,623.09 | yes |\n| BNB | 0 | 16.67 | 519.16 | 540.84 | yes |\n| SOL | 0 | 10 | 68.76 | 68.88 | yes |\n| XRP | 0 | 5 | 0.8506 | 0.9107 | yes |\n| ADA | 0 | 1.67 | 0.1407 | 0.1431 | yes |\n| AVAX | 0 | 0 | 6.239 | 6.377 | yes |\n| DOGE | 10 | 18.33 | 0.05643 | 0.05439 | no |\n| LINK | 1.67 | 5 | 8.598 | 8.545 | no |\n\nSeven of the nine coins closed below every one of their previous 60 daily closes, so their columns have zero height; all nine are under 50, the author's \"trending down\".\n\n**What PyneCore draws.** To see the drawings, the script was run once more with Ticker 1 set to Binance BTCUSDT, only to give it a value; that column is not TOTAL (run run_7165b35e). The last bar creates 76 lines (6 for the desk and scale, 7 × 10 for the columns) and 20 labels, more than the `max_lines_count = 72` and `max_labels_count = 15` of line 5. PyneCore keeps the newest 72 lines and 15 labels: the four oldest desk lines go, and with them two of the three fills; the name and value labels of Ticker 1 and of BTC go, and ETH keeps its value without its name. TradingView calls these limits approximate (\"more drawings than the specified count may be displayed\"), so this was not checked on TradingView.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| columns | 32–37, 102–112 | 70 lines on the last bar | percent rank of each symbol |\n| labels | 76–85, 115–124 | 20 labels on the last bar | name, rank and ▲ / ▼ |\n| desk and scale | 41–73 | 6 lines, 3 fills | the 50 and 100 marks |\n| category | indicator · macro |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The only reading is whether a column stands above or below 50, and the author says only that this \"usually\" means a trend up or down. There is no entry or exit, and nothing an alert can watch: no `plot`, `alertcondition` or `alert()`, and the columns exist only on the last bar.\n\n**The edited copy.** An `alertcondition` on the chart coin's percent rank crossing 50 would be a rule the author does not give: which symbol, which side of 50 to buy, and when to sell. That is beyond the author's words, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| column above 50 | `pr > 50`, label colour (line 84) | impossible: no plot or alertcondition, drawn on the last bar only |\n| ▲ / ▼ | `ta.change(pr, 50) >= 0` (line 81) | impossible: label text; see A3 |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, and the author's run stops on the first bar, so the comparison of cut histories was not run. What was found:\n\n- **No look into the future.** `request.security` uses the chart's timeframe and the default `lookahead_off` (line 27); the percent rank of a closed bar does not change later.\n- **Only the last bar is drawn.** All columns and labels are made under `barstate.islast` (line 100), so the chart never shows what the panel said on an earlier day.\n- **The arrow is always ▼.** `ta.change(pr, 50)` sits inside `lbl()`, which runs only on the last bar, so it has no 50 bars of its own history and returns na; na `>= 0` is false, so every label says \"▼\". In the probe run run_61a73a72 the same call made only on the last bar gave na, while the change of BTC's rank over 50 days, computed on every bar, was −61.67. On TradingView that is a code finding: the function only gains history on new real-time bars, so the arrow could show ▲ only after 50 of them with the chart left open.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| code findings | no lookahead; drawn on the last bar only; the ▲ / ▼ arrow is na on history, so always ▼ |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never as a trade: there is no signal an alert can watch, and the author's run stops on the first bar (2025-02-07, the start of the warm-up) for want of CRYPTOCAP:TOTAL (run run_746212da). With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 tradeable |\n| history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws, on the last bar only, how high each of ten symbols closes within its last 60 bars; on 2026-12-03 all nine coins were below 50 and seven at 0. There is no entry, no exit and nothing an alert can watch, and its first symbol, the total crypto market cap, is not in the data source [[range:2025-12-04T00:00Z..2026-12-03T00:00Z]].\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (columns and labels on the last bar) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. A panel drawn on the last bar cannot raise an alert; the same held for other scripts that only draw shapes or tables, e.g. `dominance-pie-chart`, which also needs CRYPTOCAP data.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with an alert on one symbol, long only, with an entry and an exit. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a one-symbol alert, entry and exit |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-04 and the chart ends with bar [[t:2026-12-03T00:00Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

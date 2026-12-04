@@ -1,0 +1,30 @@
+{
+ "head": {
+  "id": "voltex",
+  "title": "Voltex",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "BTCUSDT",
+  "timeframe": "15m",
+  "author": "OngeanLogic",
+  "tvUrl": "https://www.tradingview.com/script/K27gyq93-Voltex/",
+  "cycleStart": "2026-12-01",
+  "reason": "cannot be evaluated: both lines come from request.footprint, TradingView's classified buy and sell volume inside each bar, which the data source does not have"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on BINANCE:BTCUSDT at 15 minutes, and the chart here is that market over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]].\n\n**What it computes.** For each candle `request.footprint` (line 33) returns the volume TradingView classifies as bought and as sold inside it. The script sums both over the last 14 candles and draws each as a share of their total, two lines that add up to 100%, with dotted references at 20% and 80% (lines 35–110); a window with a missing footprint leaves a gap. The script has no `alertcondition` or `alert()`. The source is under the Mozilla Public License 2.0. The author: \"It is designed as a minimal visual comparison of volume balance, not an entry system\", and the 20/80 references \"indicate volume-share extremes, not overbought or oversold conditions\".\n\n**Why it cannot be evaluated.** The data source of this project has open, high, low, close and volume for each candle, not the buy and sell volume inside it. The generated Python runs over all 35,040 bars of 15 minutes, but `request.footprint` returns nothing, so both lines are empty on every bar; the last bar of the chart is [[t:2026-11-29T23:45Z@60013.02]].\n\n**Why no substitute.** A buy share guessed from the candle's shape or from lower-timeframe closes would be another indicator, not this script's classified volume. Without it there is no value to watch, no rule, no trade and no money figure; the author names no buy or sell either.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Buy Share %, Sell Share % | 98–110 | `plot` | the balance of classified buy and sell volume over 14 candles |\n| 20% and 80% references | 81–91 | `hline` | volume-share extremes |\n| what is missing | 33 | data | `request.footprint`: intrabar buy / sell volume, not in the data source |\n| category | indicator · volume (order-flow balance) |  |  |"
+  }
+ ]
+}

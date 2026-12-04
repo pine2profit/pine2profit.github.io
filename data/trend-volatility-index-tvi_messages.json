@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "trend-volatility-index-tvi",
+  "title": "Trend Volatility Index (TVI)",
+  "kind": "indicator",
+  "subcategory": "volatility",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "XAUTUSDT",
+  "timeframe": "18m",
+  "license": "MPL-2.0",
+  "author": "chikaharu",
+  "tvUrl": "https://www.tradingview.com/script/U55O07q4/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a volatility gauge, the mean distance between four SMAs of the close, drawn as candles; it is the same in a rise and in a fall, has no alertcondition or alert(), and the author says it cannot tell the trend's direction"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BYBIT:XAUTUSDT.P, a perpetual on Tether Gold (XAUT), at 18 minutes. The same coin on Binance spot is XAUTUSDT, listed there on 2026-03-26. Binance has no 18-minute candles, so each 18m bar here is built from six 3m bars, aligned to 00:00 UTC (80 bars a day), as TradingView builds 18m for a market that trades around the clock. The page shows the whole Binance history [[range:2026-03-26T14:06Z..2026-12-02T23:42Z]], 20,113 bars, about 8 months; the first, incomplete 18m bar of the listing was left out.\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can watch (A2).\n\n| metric | value |\n|---|---|\n| run on | 18m, XAUTUSDT (the author's BYBIT:XAUTUSDT.P) |\n| history | 2026-03-26 → 2026-12-02, 20,113 bars |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A measure of how far apart four moving averages are, drawn as candles in a pane below the chart:\n\n- **Averages** (lines 16–19): SMA 10, 20, 40 and 70 of the close (\"Base Price\"). The comments next to them say 8, 16, 31 and 65.\n- **TVI** (lines 23–33): the mean of the six absolute differences between the four averages, the Gini mean difference the description names. It is in price units: dollars for XAUTUSDT. It is the same whether the short averages are above the long ones or below them.\n- **Candles** (lines 49–92): the TVI candle's close is this bar's TVI and its open the previous bar's; the high and low add TVI rounded up and down to the \"Step Factor\", 1.0. Green when TVI rose, red when it fell. A Heikin-Ashi version is an option, off by default.\n- **Reference areas** (lines 38–46): ATR(14) and the 14-bar mean of high − low, titled \"ATR (28)\" and \"High-Low Range MA (28)\".\n- **No alerts:** there is no `alertcondition` or `alert()`.\n\nThe description calls TVI \"a volatility oscillator designed to measure the strength and emergence of price trends\". Under \"What can't it do?\" it lists \"Predict trend direction before confirmation\", and it says: \"TVI does not predict price. It is a structural indicator designed to support discretionary judgment.\" The script was published on 2025-05-16; the header carries the Mozilla Public License 2.0.\n\nOn XAUTUSDT 18m [[range:2026-03-26T14:06Z..2026-12-02T23:42Z]] (run run_e5763043) TVI had a median of $7.06. Its two highest values came in opposite moves: 63.66 at [[t:2026-04-08T01:30Z@4759.46]], with SMA 10 $111.63 above SMA 70 in a rise, and 66.71 at [[t:2026-11-20T04:48Z@3523.54]], with SMA 10 $118.03 below SMA 70 in a fall. The TVI candle was green on 8,726 of 20,043 bars.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| TVI candles | 92 | `plotcandle` in its own pane | dispersion of the four SMAs, green when rising |\n| \"ATR (28)\" | 45 | area | ATR(14), for reference |\n| \"High-Low Range MA (28)\" | 46 | area | mean bar range over 14 bars, for reference |\n| category | indicator · volatility |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None with a side. A TradingView alert could watch the TVI candle values, but TVI only says how far apart the averages are: the same reading comes in a rise and in a fall, as at [[t:2026-04-08T01:30Z@4759.46]] and [[t:2026-11-20T04:48Z@3523.54]] (A1). The script has no `alertcondition` or `alert()` and marks no entry.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description says TVI can \"Detect trend breakouts and volatility expansions\" and \"Detect early signs of new trends\", but also that it cannot \"Predict trend direction before confirmation\", and it names no threshold, no entry and no exit. A long or a short would need a direction the script does not give, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| TVI rising (green candle) | `cl > op` (line 88), no direction of price | possible on the candle plot, but it is not a buy or a sell |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. Code findings, not measured on TradingView:\n\n- **Closed bars only.** TVI is made of SMAs of the close and the previous bar's TVI, with no `request.security`, `lookahead`, `varip` or `barstate` checks; on a closed bar its value is final.\n- **The live bar moves.** While the bar forms, the close and so the four SMAs move, and the TVI candle with them.\n- **Heikin-Ashi option.** With \"Heikin-Ashi\" chosen, the candle's open is carried from bar to bar (`var`, lines 55–64), so its colour turns later; the author's tooltip says so.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | 0 bars: final at the bar close |\n| code findings | none that would make a signal |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: there is no signal with a side. Over the 20,113 bars of [[range:2026-03-26T14:06Z..2026-12-02T23:42Z]] the script made no trade (run run_e5763043). With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | XAUTUSDT 18m |\n| signals per month | 0 tradeable |\n| history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. TVI measures how far apart four SMAs of the close are; it rises in a strong move up and in a strong move down alike, and the author says it does not predict price or direction. It has no alert and no entry or exit [[range:2026-03-26T14:06Z..2026-12-02T23:42Z]].\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a volatility reading without a side) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. A dispersion of averages can only tell how strong a move is, not which way to trade it; other scripts that measure volatility without a side were not tradeable for the same reason, e.g. `kinetic-slippage-index-ksi`.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with an entry and an exit, as an `alertcondition` or orders, with a direction. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional entry and an exit |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-02T23:42Z@3635.15]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

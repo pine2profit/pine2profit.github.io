@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "supertrend-orbitone",
+  "title": "SuperTrend [OrbitOne]",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "NO",
+  "main": -10720,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -1933,
+   -67
+  ],
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "SOLUSDT",
+  "timeframe": "15m",
+  "license": "MPL-2.0",
+  "author": "orbitonetv",
+  "tvUrl": "https://www.tradingview.com/script/NE2rgyKY-SuperTrend-OrbitOne/",
+  "cycleStart": "2026-12-01",
+  "percentile": 32,
+  "reason": "12 months −$10,720 on 410 SuperTrend flips on SOLUSDT 15m: −$61 before costs, $10,660 of costs; 0/10 markets positive; percentile 32"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on MEXC:SOLUSDT.P at 15 minutes, a perpetual contract; the same coin on Binance spot is SOLUSDT, and every number below is computed there on **15m**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the rule made 410 trades, so the evaluation window is the last 12 months (run run_33b1fcbd).\n\n**Other timeframes.** The same rule was run on 5m, 1h and 4h, each over the shortest window with 30 trades (run run_6de111de).\n\n**Holding time.** The median trade lasted 28.5 bars, 7 hours, and 80% ended within 16 hours. Hold is **hours**. A trade of typical length: [[trade:192]], 7 hours.\n\n**Frequency.** 34 entries a month: the SuperTrend flipped up 410 times in the 12 months, and every flip found the rule flat, since a down flip comes before the next up flip.\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 5m | 12 months | −$39,232 | 1392 |\n| 15m (author) | 12 months | −$10,720 | 410 |\n| 1h | 12 months | −$5,963 | 112 |\n| 4h | 2 years | −$4,034 | 50 |\n\n| metric | value |\n|---|---|\n| run on | 15m, SOLUSDT (the author's SOLUSDT.P on Binance spot) |\n| evaluation window | 12 months, 410 trades |\n| expected hold | 7 hours median, 16 hours p80 → hours |\n| expected signals per month | 34 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is the classic SuperTrend with options:\n\n- **Line:** ATR(10) by Wilder's RMA, bands at hl2 ± 3 ATR; in an uptrend the lower band only rises, in a downtrend the upper band only falls, and a close through the active band flips the trend (lines 9–15, 77–105).\n- **Signals:** \"Buy\" when the trend flips up, \"Sell\" when it flips down, on closed bars by default (\"Wait for bar close\", line 19), with optional filters that are all off by default: an EMA 200 trend filter, ADX(14) ≥ 20, volume above its 20-bar average, and agreement with a higher-timeframe SuperTrend (lines 23–31, 112–121).\n- **Higher timeframes:** the SuperTrend can be computed on a higher timeframe, and the filter and the dashboard read 1H, 4H and 1D, all through `request.security` with the previous bar and `lookahead_on` (lines 91–110).\n- **Display:** the line, Buy / Sell labels, trend-start circles, retest diamonds, a dashboard and text in eight languages (lines 6–75, 134–185).\n\nThe alerts are five `alertcondition`s, \"Buy signal\", \"Sell signal\", \"Any signal\", \"Trend direction change (unfiltered)\" and \"Line retest\", and `alert()` calls in the chosen language (lines 187–199). The source is under the Mozilla Public License 2.0.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Buy signal | 188 | `alertcondition` | the trend flips up |\n| Sell signal | 189 | `alertcondition` | the trend flips down |\n| any signal, unfiltered change, line retest | 190–192 | `alertcondition` | the other events |\n| line, labels, circles, dashboard | 134–185 | plots, drawings, table | the SuperTrend and its context |\n| category | indicator · trend (SuperTrend) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "With \"Wait for bar close\" on, its default, the signals are taken only on confirmed bars (`okBar`, line 115), and the `alert()` calls use `alert.freq_once_per_bar_close` (line 195).\n\nThe best trade, [[trade:94]]:\n\n- **Signal:** the bar of 2026-02-24 16:00–16:15 UTC, [[t:2026-02-24T16:00Z@77.94]], closed at 77.94, above the down line of 77.451: the trend flipped up, \"Buy signal\".\n- **Exit:** the bar of 2026-02-25 23:30, [[t:2026-02-25T23:30Z@87.18]], closed at 87.18, below the up line of 88.439: \"Sell signal\".\n- **Result:** bought at the next open, 77.94, sold at the next open, 87.19: +$1,159.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `buySig` (line 188) | \"Buy signal\", Once Per Bar Close |\n| exit | `sellSig` (line 189) | \"Sell signal\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The script is heavy on 15m (a run over 15 months with its higher timeframes takes over a minute), so the rule was run on 50 histories of SOLUSDT 15m, each cut at a different bar of the 12 months (45 spread over the window and 5 on entry bars). Its trades up to each cut were compared with the full run: 15,301 trade comparisons, 0 differences (run run_fc826a6d).\n\nThe Buy and Sell signals were exported through `plot` lines added to a scratch copy of the rule: 30,626 signal comparisons, 0 differences. For example, the history cut at [[t:2026-08-30T17:45Z@106.42]] holds the same signals and trades as the full run.\n\nFrom the code: the chart's SuperTrend uses the previous close for the bands and the current close for the flip, final at the close; the higher timeframes read their previous bar with `lookahead_on` (lines 91–110), the standard non-repainting form, as the author says.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 15m close |\n| code findings | higher timeframes through `[1]` and `lookahead_on` |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On SOLUSDT 15m the rule entered 410 times in the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] (run run_33b1fcbd). No position is open.\n\n| metric | value |\n|---|---|\n| market / timeframe | SOLUSDT 15m |\n| signals per month | 34 |\n| last 12 months | 410 trades |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open on \"Buy signal\" and sell at the next open on \"Sell signal\": the script's own pair of alerts, with the default inputs and the filters off.\n\n**Long only:** the account is a spot account, so the Sell signal only closes the long.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:94]].\n\n| metric | value |\n|---|---|\n| rule | long on Buy signal, out on Sell signal |\n| entry | `buySig` on a closed 15m bar → next bar's open |\n| exit | `sellSig` on a closed 15m bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] costs came to −$10,660 on 410 trades (run run_33b1fcbd). Before costs the trades lost $61.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$10,660 (410 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 (run run_33b1fcbd). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window is the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]], on SOLUSDT 15m; three months before it warm up the higher timeframes. The rule made 410 trades for −$10,720 after costs (run run_33b1fcbd); before costs −$61.\n\n- **Best trade:** [[trade:94]], 2026-02-24 → 2026-02-25, entry 77.94, exit 87.19, +$1,159.\n- **Worst trade:** [[trade:205]], 2026-06-05 → 2026-06-06, entry 65.35, exit 61.70, −$584.\n\n114 trades won, +$24,573 together, an average win of $216; 296 lost, −$35,293. The cumulative result peaked at +$998 and fell to −$11,479 by 2026-11-19; the maximum drawdown was $12,477. Buy & hold over the same 12 months lost $4,748 (135.92 → 71.39).\n\n| metric | value |\n|---|---|\n| net $ | −$10,720 |\n| trades | 410 |\n| average trade | −$26 |\n| winners | 28% |\n| max drawdown | $12,477 |\n| period | 2025-11-30 → 2026-11-29 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The evaluation window is the same 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]]: 410 trades, −$10,720 (run run_33b1fcbd). The parameters are the script's defaults; nothing was fitted on these bars.\n\nBefore costs the flips break even, −$61 on 410 trades; the costs, $26 a trade, are the whole loss. On 15m the SuperTrend flips 34 times a month, and the winners, 28% of trades, are only about twice the size of the losers.\n\n| metric | value |\n|---|---|\n| net $ | −$10,720 |\n| trades | 410 |\n| average trade | −$26 |\n| winners | 28% |\n| max drawdown | $12,477 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, with BTC in place of SOL. Each was run on 15m with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] of C2, with 3 months of warm-up (run run_f3ce027f).\n\n0 of the 10 markets are positive after costs. The results range from −$15,626 (LTC) to −$5,426 (XRP); each made 390 to 444 trades.\n\n| market | net $ | trades |\n|---|---|---|\n| ETHUSDT | −$9,607 | 402 |\n| BTCUSDT | −$11,074 | 430 |\n| BNBUSDT | −$10,797 | 444 |\n| XRPUSDT | −$5,426 | 390 |\n| ADAUSDT | −$9,729 | 393 |\n| DOGEUSDT | −$12,722 | 405 |\n| AVAXUSDT | −$10,245 | 411 |\n| LINKUSDT | −$9,380 | 394 |\n| LTCUSDT | −$15,626 | 429 |\n| DOTUSDT | −$12,564 | 404 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] (run run_aa9e9f0c):\n\n- **Entries:** on flat bars, with probability p = 410 / 18,387 flat bars = 0.0223 per bar.\n- **Exit:** the same \"Sell signal\" at the next open, as in the rule.\n- **Trades:** 313.2 per random run on average, against the rule's 410.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the Sell signals of one run of the script; the replay reproduces the rule's 410 trades to the cent. The rule's −$10,720 is above 321 of the 1,000 random runs: percentile 32. The random median is −$9,590, and the middle 90% of random runs lies between −$13,537 and −$5,549; 0 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $4,748.\n\n| metric | value |\n|---|---|\n| rule | −$10,720 |\n| random median | −$9,590 |\n| rule percentile | 32 |\n| buy & hold | −$4,748 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 12 months 9 were losing and 3 positive (run run_33b1fcbd). The worst was 2026-10, −$2,525; the best 2026-08, +$883.\n\nThe loss grows steadily, about $900 a month, with the longest losing streak 16 trades. All 7 six-month spans of the window lost, the median $6,218.\n\n| metric | value |\n|---|---|\n| losing months | 9 of 12 |\n| worst month | 2026-10 −$2,525 |\n| losing streak | 16 trades |\n| longest drawdown | from 2026-02 to 2026-11, at most $12,477 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on SOLUSDT 15m over [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] under changed conditions, with the number of trades in brackets (run run_6d5dbf66). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the ATR period and multiplier ±30%, and both together; the SMA true range; each of the author's four filters switched on; the SuperTrend computed on 1h.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nOnly the author's higher-timeframe filter turns the result positive: with the 4h SuperTrend required to agree, 20 trades made +$1,403. Every other filter cuts the trades and the loss; none of them makes money.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$10,720 (410) | — |\n| costs ×2 | −$21,380 (410) | yes |\n| ATR period 10 → 7 | −$10,122 (409) | yes |\n| ATR period 10 → 13 | −$8,657 (404) | yes |\n| ATR multiplier 3.0 → 2.1 | −$19,722 (716) | yes |\n| ATR multiplier 3.0 → 3.9 | −$8,306 (278) | yes |\n| all inputs −30% | −$20,303 (721) | yes |\n| all inputs +30% | −$8,886 (280) | yes |\n| ATR as SMA of true range | −$10,525 (433) | yes |\n| trend EMA 200 filter | −$5,409 (103) | yes |\n| ADX 14 at least 20 | −$7,094 (168) | yes |\n| volume above its 20-bar average | −$8,960 (258) | yes |\n| 4h SuperTrend agrees | +$1,403 (20) | no |\n| SuperTrend on 1h | −$5,990 (112) | yes |\n| 2-bar execution delay | −$11,819 (410) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **−$720** (run run_33b1fcbd). No position is open.\n\n| metric | value |\n|---|---|\n| account | −$720 |\n| change | −$10,720 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 12 months on SOLUSDT 15m the SuperTrend's 410 flips lost $10,720, all of it to costs; none of the 10 other markets is positive, and random entries with the same exit did about as well (percentile 32).\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$10,720) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 32 |\n| C7 > $10,000 | no (−$720) |\n| C6 no sign flip | no: the 4h agreement filter, +$1,403 on 20 trades |\n| trades in 12m ≥ 30 | 410 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the middle of the distribution is −$1,933 to −$67 (run run_33b1fcbd).\n\nAt percentile 32 against random entries with the same exit, the Buy flip adds nothing over a random entry.\n\n| metric | value |\n|---|---|\n| expected per month | −$1,933 … −$67 |\n| evidence of an edge | none (percentile 32) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$61 before costs and −$10,720 after $10,660 of costs (run run_33b1fcbd). Doubled costs give −$21,380.\n\n- **Costs on a fast timeframe:** 34 trades a month at $26 each cost $884 a month; the flips themselves earn nothing.\n- **Markets:** all 10 other markets lose, LTC the most, −$15,626 (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | the 4h agreement filter (20 trades) |\n| negative markets | 10 of 10 |\n| result before costs, 12 months | −$61 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Every six-month span of the window lost, and the flips earn nothing before costs.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The paper journal records every trade of the rule from 2026-12-01. The verdict is reviewed on the 12 months ending at each iteration.\n\n**Becomes YES:** all checks of D1 pass on a later 12-month window, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for YES | all D1 checks pass on a later 12-month window |\n| next check | 2027-03-01 |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-01 and the history ends with the bar [[t:2026-11-29T23:45Z@71.39]], so there are no new bars yet. No position is open. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-01: 0 trades, $0. The main number C7 is −$720 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]].\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  }
+ ]
+}

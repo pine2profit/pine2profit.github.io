@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "iq-trend-beams-tradingiq",
+  "title": "IQ Trend Beams [TradingIQ]",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-02",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "Trading-IQ",
+  "tvUrl": "https://www.tradingview.com/script/SG7Vk6uH-IQ-Trend-Beams-TradingIQ/",
+  "cycleStart": "2026-12-02",
+  "reason": "not tradeable: support and resistance trendlines that form, lock and break, with a volume forecast, drawn as lines, labels and polylines, with no plot and no alert; the author: \"not a signal service\""
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P at 30 minutes, the perpetual contract. The same coin on Binance spot is BTCUSDT, shown here on 30m over the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]]. On a 30-minute chart the script reads 3-minute bars of the same coin.\n\n**Holding time** and **frequency**: none, because the script gives no signal that an alert can watch (A2). With the default settings its lines locked 176 times and broke 175 times in those 12 months (A2).\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| expected hold | no tradeable signal |\n| expected signals per month | none (about 15 locks and 15 breaks drawn) |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws two trendlines, a support line under the lows and a resistance line over the highs, and grades them:\n\n- **Forming:** a dotted line re-fitted every bar to the recent swings by a \"perceptual\" score and a swarm of candidate lines (lines 518–645, 691–848, 963–1061).\n- **Locked:** when the line has stayed still for 5 bars, spans at least 12 bars, has at least 2 touches and does not cross the other locked line (Mode Medium), it freezes and gets a ◉ mark (lines 1075–1106, 881).\n- **Broken:** when price closes through a locked line for 4 bars, or its modelled survival falls below 15%, the line is restyled with a ✕ and kept in place (lines 903–928, 885).\n- **Badge and forecast:** a badge with wick-through, survival probability and maturity, and for each live line a band, a reach profile and \"ghost\" levels from the volume of 3-minute bars traded around it (`request.security_lower_tf`, lines 373–412, 892–902, 1107–1270, 1496–1505).\n\nThe script has no `alertcondition` and no `alert()`; its only `plot` is an empty placeholder (`plot(na, \"void\")`, line 1509). The source is under the Mozilla Public License 2.0. The author: \"This is an honest visualization and modeling tool, not a signal service\", \"not a validated strategy\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| support / resistance line, forming, locked, broken | 850–890 | lines | the channel price is in |\n| ◉ lock and ✕ break marks | 881, 885 | labels | when a line froze or failed |\n| audit badge | 892–902, 1326–1328 | label | how the line is holding up |\n| band, reach profile, ghost levels | 1107–1270 | lines, polylines | where the line's volume traded |\n| category | indicator · structure (trendlines) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert can watch a `plot`, an `alertcondition` or an `alert()` call. The script has no alert, and its only plot is `na`, so a lock or a break of a line is visible only as a drawing.\n\nThe script was converted and run on the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]] of BTCUSDT 30m with the 3-minute bars: 17,520 bars in 44 s, the chart ending with the bar [[t:2026-12-01T23:30Z@59696.32]]. In a scratch copy, counters added where a line locks and where it breaks, exported through `plot` lines, give 176 locks and 175 breaks in the 12 months: 86 locks and 86 breaks of the support line, 90 locks and 89 breaks of the resistance line, which still holds at the end.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The author treats a locked line as \"a committed level\" and a broken one as \"a failed level\", but says the tool is \"not a signal service\" and names no entry or exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| a line locks | `sk.state := 1` (line 1082), drawn only | not possible: no `plot` or alert |\n| a line breaks | `ink.state := 2` (line 919), drawn only | not possible: no `plot` or alert |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: a forming line moves every bar by design; once locked its slope and intercept are frozen and never moved, and a broken line keeps its place (lines 1082–1085, 919–920), as the author says. The forecast is rebuilt at the live bar and keeps no history (lines 1242–1270). The 3-minute bars come through `request.security_lower_tf`, so on a live bar the last of them is still forming.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | a lock or a break is final at the close of its bar |\n| code findings | forming lines move by design; the forecast is redrawn at the live bar |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal an alert can watch. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m |\n| signals per month | 0 tradeable (about 15 locks and 15 breaks drawn) |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws and grades trendlines, but it emits no alert and, in the author's words, is \"not a signal service\". There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (lines and labels; the only plot is na) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The locked lines and their breaks can serve a trader who adds an entry and an exit, but the script does not choose a direction an alert can carry.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a directional alert, for example on the break of a locked line, as a plot, an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-02 and the chart ends with bar [[t:2026-12-01T23:30Z@59696.32]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  }
+ ]
+}

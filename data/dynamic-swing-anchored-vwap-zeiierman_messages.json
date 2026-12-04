@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "dynamic-swing-anchored-vwap-zeiierman",
+  "title": "Dynamic Swing Anchored VWAP (Zeiierman)",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "4h",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "Zeiierman",
+  "tvUrl": "https://www.tradingview.com/script/SxgyrEde-Dynamic-Swing-Anchored-VWAP-Zeiierman/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a VWAP re-anchored at the last 50-bar swing whenever the direction flips and smoothed with a 20-bar half-life, drawn as lines with HH/HL/LH/LL labels; no plot and no alert, and the author names pullback entries to the line but no exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on COINBASE:BTCUSD at 4 hours. The same coin on Binance spot is BTCUSDT, and the page shows its last 12 months [[range:2025-12-02T00:00Z..2026-12-01T20:00Z]] (2,190 bars) on **4h**.\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 4h, BTCUSDT (the author's COINBASE:BTCUSD) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws a VWAP that starts again at each new swing and then follows the price with a decay:\n\n- **Swings and direction** (lines 46–50). When a bar's high is the highest of the last 50 bars (\"Swing Period\", line 22), it becomes the swing high, and the script remembers its bar. Lows work the same way. The direction is up when the latest 50-bar high is newer than the latest 50-bar low, and down otherwise. So a new 50-bar high after a 50-bar low turns it up, and a new 50-bar low after a 50-bar high turns it down.\n- **The flip** (lines 81–112). On the bar where the direction changes, the script:\n  - puts a label at the opposite swing: on a flip up at the swing low, marked HL or LL against the previous swing low; on a flip down at the swing high, marked HH or LH (lines 82–88);\n  - restarts the VWAP at that swing, from its low or high times its volume, and recomputes it forward to the flip bar (lines 90–110).\n- **The VWAP** (lines 63–66, 114–123). On each bar, the price × volume sum and the volume sum move toward the bar's hlc3 × volume and volume by alpha = 1 − 2^(−1/APT). APT (\"Adaptive Price Tracking\") is 20 bars by default, so a bar's weight halves every 20 bars. With \"Adapt APT by ATR ratio\", which is off by default, APT is divided by (ATR(50) / its RMA(50)) raised to the \"Volatility Bias\" of 10, and kept between 5 and 300 (lines 54–61).\n- **Display.** The VWAP is drawn as polylines (lines 95–96, 112, 125–127), of which the chart keeps up to 100. It is not a `plot`, so it has no value in the Data Window and cannot be chosen as an alert source.\n\nThe script has no `plot`, no `alertcondition` and no `alert()`. The header carries the Creative Commons BY-NC-SA 4.0 license.\n\nThe description calls the line a \"dynamic fair-value guide\" and says: \"Pullbacks to the VWAP after impulsive moves often provide retest entries\", and \"In trends, the adaptive VWAP will ride closer to price, offering continuation pullbacks\". It names no exit and does not say what counts as a pullback.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| direction from the latest 50-bar extreme | 46–50 | internal variable, not plotted | which swing anchors the VWAP |\n| swing label HH / HL / LH / LL | 82–88 | label at the swing, drawn on the flip bar | market structure |\n| swing-anchored VWAP, half-life 20 bars | 90–127 | polylines | fair value; pullbacks to it as \"retest entries\" |\n| category | indicator · trend |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The VWAP and the labels are drawings, and the direction is not plotted, so a TradingView alert has nothing to watch. The author describes entries on pullbacks to the line, but gives no exit and no condition for a pullback.\n\n**What it shows now.** The source was converted and run on all 11,526 four-hour bars of BTCUSDT, from 2021-08-29 to 2026-12-01 (1.3 s). A scratch copy that plots the direction and the VWAP was checked against a plain recompute in Python:\n\n- the direction agrees on all 11,526 bars;\n- the VWAP agrees on every bar where it is drawn, within a relative 6 × 10⁻¹⁶;\n- the 132 labels agree in bar, price and text.\n\nThis holds when equal highs or lows count from the earliest bar. Counting from the latest bar would change the direction on 2 of the 11,526 bars.\n\nAt the last bar, 2026-12-01 20:00 [[t:2026-12-01T20:00Z@59696.32]], the direction is **down**. It turned down on 2026-10-23 20:00 [[t:2026-10-23T20:00Z@81189.43]], when the low of 80,513 made a new 50-bar low. The VWAP was restarted at the swing high of 84,898 from 2026-10-21 16:00, labelled LH because it was lower than the previous swing high of 87,220. On the last bar the VWAP was at 60,510.60, above the close of 59,696.32; that bar's high of 60,688.74 reached it.\n\nIn the 12 months [[range:2025-12-02T00:00Z..2026-12-01T20:00Z]], the direction flipped 22 times, 11 up and 11 down. The labels read HL 7 times, HH 6, LH 5 and LL 4. The last six flips:\n\n| flip bar | direction | VWAP restarted at | label | bars back | VWAP on the flip bar |\n|---|---|---|---|---|---|\n| 2026-09-03 16:00 [[t:2026-09-03T16:00Z@81755.41]] | up | low 76,264.00, 2026-09-02 08:00 | HL | 8 | 76,914.61 |\n| 2026-09-10 20:00 [[t:2026-09-10T20:00Z@76568.72]] | down | high 82,300.00, 2026-09-03 20:00 | HH | 42 | 79,719.20 |\n| 2026-09-18 12:00 [[t:2026-09-18T12:00Z@80725.6]] | up | low 74,967.97, 2026-09-15 16:00 | LL | 17 | 75,644.07 |\n| 2026-10-07 12:00 [[t:2026-10-07T12:00Z@83454.24]] | down | high 87,220.00, 2026-10-02 12:00 | HH | 30 | 86,276.42 |\n| 2026-10-21 12:00 [[t:2026-10-21T12:00Z@84540.01]] | up | low 79,800.00, 2026-10-15 12:00 | HL | 36 | 81,026.44 |\n| 2026-10-23 20:00 [[t:2026-10-23T20:00Z@81189.43]] | down | high 84,898.00, 2026-10-21 16:00 | LH | 13 | 83,983.66 |\n\n**The author's pullbacks, described.** The flip bars are left out of these counts. The bar's range touched the line on:\n\n- 118 of 1,066 bars of an uptrend (51 separate touches);\n- 98 of 1,096 bars of a downtrend (46 touches).\n\nSix bars (24 hours) after the first bar of a touch, the close had moved in the trend's direction:\n\n- after 27 of 51 touches in an uptrend (53%, median +0.04%);\n- after 31 of 46 in a downtrend (67%, median 0.58% lower).\n\nFor all trend bars the shares are 51% and 51%. This describes the line; it is not a trade. There is no exit, the entry is not defined, and 51 and 46 cases are few.\n\n**The edited copy.** Section 6 allows adding the author's entry and exit when the author's own words name them. Here the words name an entry (\"retest entries\") but no exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| VWAP line | polylines | not possible: no `plot` or alert |\n| direction up / down | `dir`, line 50, not plotted | not possible without editing |\n| pullback entry | not in the code | not possible; and no exit |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. On a closed bar the direction and the VWAP value are final: they use that bar's high, low, close and volume and earlier bars.\n\n**Code findings:**\n\n- **Drawn back at a flip.** The label and the start of the new line are placed at the swing. In the 12 months that swing was 7 to 49 bars before the flip bar (median 30). On a live chart they appear only on the flip bar, so the new line over those bars was not there while they formed.\n- **Two lines over the same bars.** At a flip, the finished line is redrawn with all its points up to the bar before the flip (line 96). Between the new swing and the flip, the old and the new line cover the same bars.\n- **The colours are swapped against the tooltips.** The tooltips give lime \"when in an uptrend\" and red \"in a downtrend\" (t7, t8, lines 16–17).\n  - The line being extended uses `dir > 0 ? R : S` (line 127), so it is red in an uptrend and lime in a downtrend.\n  - At a flip, the finished line is redrawn in the new direction's colour (line 96), so it too has the opposite colour of its own trend.\n  - Only on the flip bar itself does the new line get the colour the tooltips describe (line 112).\n\n  Checked in PyneCore:\n  - the downtrend line from the flip of 2026-10-23 20:00 is red on that bar and lime from 2026-10-24 00:00;\n  - the finished uptrend line from 2026-10-15 12:00 is red;\n  - the downtrend line before it, from 2026-10-02 12:00, is lime.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| drawn back | the label and line start sit 7–49 bars before the flip (median 30) |\n| code finding | line colours swapped against the tooltips |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. The line is restarted at each of the 22 flips of the 12 months [[range:2025-12-02T00:00Z..2026-12-01T20:00Z]], about twice a month. With no trades there is no basis for money figures over this or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 4h |\n| signals per month | 0 tradeable (22 flips in 12 months) |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws a swing-anchored VWAP and labels the swings. It emits no alert and has no plot, and the author's pullback entries have no exit. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a drawn line, no exit) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The touches counted in A2 describe the line. They are 51 and 46 cases with no exit, and they are not evidence of an edge.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with a directional signal and an exit as a plot, an `alertcondition` or an `alert()` at bar close, for example the direction or a touch of the line. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert and an exit, final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-01T20:00Z@59696.32]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

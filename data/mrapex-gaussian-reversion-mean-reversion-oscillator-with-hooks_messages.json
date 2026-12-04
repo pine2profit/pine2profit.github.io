@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "mrapex-gaussian-reversion-mean-reversion-oscillator-with-hooks",
+  "title": "MrApeX Gaussian Reversion - Mean Reversion Oscillator with Hooks",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "NO",
+  "main": -10159,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -884,
+   -411
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "15m",
+  "author": "Mr4peX",
+  "tvUrl": "https://www.tradingview.com/script/Feiybq31-MrApeX-Gaussian-Reversion-Mean-Reversion-Oscillator-with-Hooks/",
+  "cycleStart": "2026-11-30",
+  "percentile": 62,
+  "reason": "12 months −$10,159 on 256 trades: the buy hook wins about half the time, but the wait for the sell hook rides the falls of a year in which BTC lost a third; −$3,508 before costs and $6,651 of costs; 0/10 markets positive; percentile 62"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 15 minutes, the timeframe the default fair-value period was chosen on. Every number below is computed on BTCUSDT at **15m**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the rule made 256 trades, so the evaluation window is the last 12 months (run run_67087454). On 15m the 12 months are also the whole history.\n\nThe table gives the other timeframes for reference, each over the shortest window in which it makes 30 trades.\n\n**Holding time.** The median trade lasts 38.5 bars (9.6 hours), and 80% close within 85 bars (21 hours). 86% close within a day and all within a week. Hold is **hours**. A trade of typical length: [[trade:183]].\n\n**Frequency.** 21 entries a month. The busiest month had 26 (2026-06) and the quietest 17 (2026-07).\n\n| timeframe | net $ | window | entries/month | median hold |\n|---|---|---|---|---|\n| 5m | −$23,798 (892 trades) | 1 year | 74.3 | 37 bars · 3.1 h |\n| 15m (author) | −$10,159 (256 trades) | 1 year | 21.3 | 38.5 bars · 9.6 h |\n| 1h | −$3,729 (65 trades) | 1 year | 5.4 | 49 bars · 2.0 days |\n| 4h | −$629 (31 trades) | 2 years | 1.3 | 39 bars · 6.5 days |\n| 1D | +$7,813 (10 trades, fewer than 30) | 5 years | 0.2 | 44 bars · 44 days |\n\n| metric | value |\n|---|---|\n| run on | 15m, BTCUSDT (the author's market and timeframe) |\n| evaluation window | the last 12 months: 256 closed trades, 1 open |\n| expected hold | 9.6 h median, 21 h p80 → hours |\n| expected signals per month | 21 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script measures how far price has stretched from a smooth fair value, in units of its recent range:\n\n- **Fair value:** a 4-pole Gaussian filter (John Ehlers' public method) of the typical price hlc3, period 64 bars, about 16 hours on 15m (lines 22–34, 40–42).\n- **Range:** the same filter of the true range (line 43).\n- **Stretch line:** (hlc3 − fair value) / range, smoothed by a 2-pole Gaussian filter of period 6 (lines 36–38, 44–45).\n- **Hooks:** a buy hook when the line has dipped to −2.5 or lower and turns up; a sell hook when it has risen to +1.5 or higher and turns down (lines 50–51). The alternative \"reclaim\" trigger fires when the line comes back inside the level instead (lines 52–55); two optional regime filters (lines 46–47, 56–57). No signal during the first 8 × 64 = 512 bars (line 49).\n\nThe alerts are two `alertcondition`s, \"Gaussian Reversion buy\" and \"Gaussian Reversion sell\" (lines 75–76). The author: \"Use the hooks as timing marks, together with your own levels and rules\", and the red triangle \"is not a sell or short signal on its own\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Gaussian Reversion buy | 50, 58, 72, 75 | triangle, `alertcondition` | \"a turn up after the line has reached the buy level\" |\n| Gaussian Reversion sell | 51, 59, 73, 76 | triangle, `alertcondition` | \"a turn down after the line has reached the sell level\" |\n| stretch line in three colours, levels | 61–69 | plots | how far price is from fair value |\n| category | indicator · oscillator (mean reversion) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "Both hooks compare the line on the closed bar with the two bars before it, so they are final at the bar's close. The author: \"For alerts, choose 'Once Per Bar Close' so an alert fires only on a closed candle.\"\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the buy hook fired 733 times and the sell hook 1,425 times; 257 buy hooks came on a flat position and became trades.\n\nExample, [[trade:183]]:\n\n- **Signal:** the line fell to −4.32 on the bar of 2026-08-14 07:00 UTC, below the buy level of −2.5. The bar of 07:15, [[t:2026-08-14T07:15Z@63103.18]], closed at 63,103.18 with the line back at −4.01: \"Gaussian Reversion buy\".\n- **Exit:** the line rose to 2.61 at 16:45, above the sell level of +1.5; the bar of 17:00 closed with it at 2.60: \"Gaussian Reversion sell\".\n- **Result:** bought at the next open, 63,103.18, sold at the open of 17:15, 63,179.76. Price rose 0.12%, and with $26 of costs the trade lost $14.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `longSig` = `hookL` after the warm-up (lines 49–50, 58) | \"Gaussian Reversion buy\", Once Per Bar Close |\n| exit | `shortSig` = `hookS` (lines 51, 59) | \"Gaussian Reversion sell\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 15m, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 38,332 trade comparisons, 0 differences (run run_a3fc4c2f).\n\nThe buy hooks on flat bars and the sell hooks were exported through `plot` lines added to a scratch copy of the rule: 246,592 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-01T06:30Z@78878]] holds the same signals and trades as the full run.\n\nIn the code the filters are recursive averages of the chart's own bars; the hook looks back one and two bars and is drawn on the bar that fires it. There is no `request.security`. The author notes that the newest triangle can change while the live candle is open; at the close it is final.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 15m close |\n| code findings | none: the chart's own closed bars |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 15m the rule entered 257 times in the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]]: 256 trades are closed and one is open since the last hours of 2026-11-29 (run run_67087454).\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 15m (the author's market) |\n| signals per month | 21 entries |\n| last 12 months | 256 closed trades, 1 open |\n| whole history | the same 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open on \"Gaussian Reversion buy\", and sell at the next open on \"Gaussian Reversion sell\". The sell hook is the script's only other alert and marks the opposite stretch; the author says it is not a short signal on its own, and the rule uses it only to close the long.\n\nThe script has no stop and no target; the defaults are used: hook trigger, no regime filter, buy level 2.5, sell level 1.5.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:183]].\n\n| metric | value |\n|---|---|\n| rule | long on the buy hook, out on the sell hook |\n| entry | buy hook on a closed 15m bar → next bar's open |\n| exit | sell hook on a closed 15m bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] costs came to −$6,651 on 256 trades (run run_67087454). Before costs the rule lost $3,508. The median trade moved 0.66%, $66, so $26 takes about 40% of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$6,651 (256 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. All 257 entries were $10,000 (run run_67087454). The rule has no stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 15m the whole history is the last 12 months, [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]], the same as the evaluation window. Over it the rule closed 256 trades on BTCUSDT 15m for −$10,159 after costs (run run_67087454). Before costs it lost $3,508.\n\n- **Best trade:** [[trade:71]], 2026-03-02 14:30 → 16:30, entry 65,589.08, exit 69,383.64, +$552.\n- **Worst trade:** [[trade:50]], 2026-02-04 14:30 → 2026-02-06 06:30, entry 75,298.81, exit 65,841.59, −$1,280.\n\nThe maximum drawdown on closed trades was $10,808. Buy & hold over the same 12 months lost $3,391 (90,802.44 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | −$10,159 |\n| trades | 256 |\n| average trade | −$40 |\n| winners | 49.2% |\n| max drawdown | $10,808 |\n| period | 2025-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The window is the same 12 months as C1, [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]]: 256 trades, −$10,159 after costs (run run_67087454). The parameters are the script's defaults; nothing was fitted on these bars.\n\n126 trades won +$8,885 and 130 lost $19,044. Before costs 159 trades would have won and the median trade made +$25; after costs the median is −$1. The losses come from the tail: with no stop, a long bought on a dip waits for the line to stretch up to +1.5, and in a falling market that can take days. Ten trades lost more than $500 each, $7,094 together; the worst, [[trade:50]], held 40 hours through a 12.6% fall.\n\n| metric | value |\n|---|---|\n| net $ | −$10,159 |\n| trades | 256 |\n| average trade | −$40 |\n| winners | 49.2% |\n| max drawdown | $10,808 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, and BTCUSDT, the author's market, is the main one. Each was run on 15m with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] of C2, with 3 months of warm-up (run run_81e05d5f).\n\nNone of the 10 markets is positive after costs. The results range from −$13,110 (XRP) to −$5,992 (LTC).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$12,471 | 238 |\n| SOLUSDT | −$9,212 | 241 |\n| BNBUSDT | −$7,919 | 271 |\n| XRPUSDT | −$13,110 | 245 |\n| ADAUSDT | −$9,705 | 233 |\n| DOGEUSDT | −$12,446 | 248 |\n| AVAXUSDT | −$6,578 | 243 |\n| LINKUSDT | −$8,010 | 226 |\n| LTCUSDT | −$5,992 | 251 |\n| DOTUSDT | −$12,318 | 242 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] (run run_f7eb91ef):\n\n- **Entries:** on flat bars after the warm-up, with probability p = 257 / 21,412 flat bars = 0.0120 per bar.\n- **Exit:** the same sell hook at the next open, as in the rule.\n- **Trades:** 292.3 per random run on average, against the rule's 256.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the sell hooks of one run of the script; the replay reproduces the rule's 256 trades to the cent. The rule's −$10,159 is above 625 of the 1,000 random runs: percentile 62. The random median is −$10,716, and the middle 90% of random runs lies between −$13,496 and −$7,975; 0 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $3,391.\n\n| metric | value |\n|---|---|\n| rule | −$10,159 |\n| random median | −$10,716 |\n| rule percentile | 62 |\n| buy & hold | −$3,391 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 12 months 11 months were losing and 1 positive, 2025-12 with +$399; months are counted by exit date (run run_67087454).\n\nThe worst month was 2026-11, −$2,931 [[range:2026-11-01T00:00Z..2026-11-29T23:45Z]]: 17 trades, of which 6 won, while BTC fell from about 72,000 to 60,000. The cumulative result peaked at +$514 on 2026-01-15 with [[trade:33]] and never came back: the drawdown has run 319 days to the end of the window. The longest losing streak was 9 trades. None of the seven six-month spans was positive; the best lost $3,568.\n\n| metric | value |\n|---|---|\n| losing months | 11 of 12 |\n| worst month | 2026-11 −$2,931 |\n| losing streak | 9 trades |\n| longest drawdown | 319 days (still running) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 15m over [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] under changed conditions, with the number of trades in brackets (run run_9ceeddc9). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the three numeric inputs, the fair-value period and the two levels, were moved by −30% and +30% (the period rounded to whole bars), one at a time and all together; the reclaim trigger and the two regime filters were tried one at a time.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close. The same formula without the shift gives −$10,158.75, PyneCore's figure to the cent.\n\nNo variant turns the result positive. The smallest loss comes from the \"ich\" regime filter, −$4,360 on 32 trades: it trades only above the Donchian midpoint, and so far less often.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$10,159 (256) | — |\n| costs ×2 | −$16,810 (256) | yes |\n| fair-value period 64 → 45 | −$8,811 (261) | yes |\n| fair-value period 64 → 83 | −$9,086 (233) | yes |\n| buy level 2.5 → 1.75 | −$12,258 (323) | yes |\n| buy level 2.5 → 3.25 | −$6,625 (199) | yes |\n| sell level 1.5 → 1.05 | −$10,070 (275) | yes |\n| sell level 1.5 → 1.95 | −$8,914 (229) | yes |\n| all three inputs −30% | −$12,271 (412) | yes |\n| all three inputs +30% | −$6,410 (183) | yes |\n| trigger: reclaim | −$10,756 (256) | yes |\n| regime filter: fup (slow fair value rising) | −$6,882 (131) | yes |\n| regime filter: ich (close above the Donchian-81 midpoint) | −$4,360 (32) | yes |\n| 2-bar execution delay | −$9,934 (256) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **−$97**: −$10,159 on 256 closed trades and +$62 on the position bought at 22:30 on 2026-11-29 at 59,490.00, valued at the last close of 60,013.02 less the exit cost (run run_67087454). The account would have been wiped out: its losses passed $10,000 on 2026-11-21, and the figure shows what the alerts did.\n\n| metric | value |\n|---|---|\n| account | −$97 |\n| change | −$10,097 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the rule lost $10,159 on BTCUSDT 15m: $3,508 before costs and $6,651 of costs on 256 trades. 11 of 12 months lost. None of the 10 markets is positive after costs, and against random entries with the same exit it sits at percentile 62.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$10,159) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 62 |\n| C7 > $10,000 | no (−$97) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in 12m ≥ 30 | 256 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the middle of the distribution runs from −$884 to −$411 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$707 (run run_67087454).\n\nAt percentile 62 against random entries with the same exit (random median −$10,716), the buy hook shows no edge over entering at random.\n\n| metric | value |\n|---|---|\n| expected per month | −$884 … −$411 |\n| evidence of an edge | none (percentile 62) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$3,508 before costs and −$10,159 after $6,651 of costs (run run_67087454); doubled costs give −$16,810.\n\n- **A falling market:** BTC lost 34% over the window. A long bought on a dip has no stop and waits for the line to stretch to +1.5; ten such waits cost $7,094.\n- **Costs:** 21 round trips a month at $26 each cost about $550 a month, while the median trade moves $66.\n- **Other timeframes:** 5m −$23,798, 1h −$3,729, 4h −$629, 1D +$7,813 on only 10 trades in 5 years (A0).\n- **Markets:** all 10 other markets lose.\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$3,508 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The buy hook catches the bounce about half the time, but each bounce is small next to $26 of costs, and without a stop the misses are large. The author offers the hooks as timing marks for one's own rules, not as a system.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below −$1,233, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] (−$411).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below −$1,233 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:45Z@60013.02]], so there are no new bars yet.\n\nOne position is open: [[trade:257]], bought at 22:30 on 2026-11-29 at 59,490.00 after a buy hook on the bar of 22:15; at the last close, 60,013.02, it is +$62. It closes at the next sell hook. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes, +$62 at the last close |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$97 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]], a change of −$10,097, about −$841 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$841 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

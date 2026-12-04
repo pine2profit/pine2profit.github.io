@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "abaco-ind-previous-ranges-mtf-day-week-month-ohlc",
+  "title": "[Abaco-Ind] Previous Ranges MTF - Day, Week, Month - OHLC",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "ETHUSDT",
+  "timeframe": "4h",
+  "author": "AbacoLab",
+  "tvUrl": "https://www.tradingview.com/script/PCeF3DUB-Abaco-Ind-Previous-Ranges-MTF-Day-Week-Month-OHLC/",
+  "cycleStart": "2026-12-01",
+  "reason": "not tradeable: the previous day, week and month open, high, low and close drawn as levels; the only outputs are a touch code and a tick alert naming the level reached, with no side to trade (the author: levels where price \"reacts, breaks or retests\")"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on COINBASE:ETHUSD at 4 hours. The same coin on Binance spot is ETHUSDT, shown here on 4h over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]]. The script draws the previous day's, week's and month's open, high, low and close as levels and reports when the price reaches one; it names no trade.\n\n**Holding time** and **frequency**: none, because no output says which way to trade.\n\n| metric | value |\n|---|---|\n| run on | 4h, ETHUSDT (the author's ETHUSD on Binance spot) |\n| expected hold | no alertable trades |\n| expected signals per month | none with a side |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is one of the author's six \"Abaco\" level modules:\n\n- **Levels:** the open, high, low and close of the previous candle of three timeframes, the day, the week and the month by default (PDO, PDH, PDL, PDC, PWO … PMC), read through `request.security` from closed candles with `[1]` and `lookahead_on`, fixed while the current period runs (lines 1–15, 32–60, 115–125).\n- **Drawing:** the levels in force as lines with names past the last bar, or every period's levels (lines 126–205).\n- **Touch:** one hidden plot, \"Touch\", in the author's \"touch standard v4\": a code of the level whose band (± a tolerance in ATR(100)) entered the bar's range, signed + when the price came from below and − from above, for the author's Levels Confluence (lines 17–21, 221–310).\n- **Alert:** one `alert()` with `alert.freq_all` naming every level that arrived, \"as it arrives at the tick\" (lines 22–24, 207–219).\n\nThere is no `alertcondition`. The author: the levels are \"where price often reacts, breaks or retests\". As for the author's Fair Value Gap module, the key is `structure`.\n\nA run of the generated Python on ETHUSDT 4h from 2025-08-30 to {LB} (2,742 bars, with the 1D, 1W and 1M files for the levels): in the 12 months a level arrived on 729 of 2,190 bars, 344 times from below and 385 from above.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Touch | 221–310 | hidden `plot` | which level arrived and from which side, for Levels Confluence |\n| level arrivals | 207–219 | `alert()`, every tick | each level named as it is reached |\n| levels and names | 126–205 | lines, labels | the previous ranges in force |\n| category | indicator · structure (previous ranges) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None with a side. \"Touch\" is final at bar close and a plot, so an alert can watch it, and its sign says from which side the price came; but arriving at a level is not a trade: the author lists three outcomes, \"reacts, breaks or retests\", and the script does not say which one to trade. Any choice (buy a previous low reached from above, sell a previous high reached from below, or the opposite breakout) would be the audit's own rule. The `alert()` fires at the tick (`alert.freq_all`), not at the close. The script is therefore not tradeable through its alerts. On the last bar [[t:2026-11-29T20:00Z@1656.21]] the levels in force are drawn.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| a level arrives | Touch ≠ 0, signed by side (line 310) | \"Touch\" not equal 0, Once Per Bar Close; no side to trade |\n| level names | the `alert()` text (line 219) | \"Any alert() function call\", at the tick |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories had nothing to compare and was not run. From the code: the levels come from closed candles of their timeframe (`[1]` with `lookahead_on`, line 121) and do not move during the period; Touch judges each bar against the levels of the bar before; the `alert()` uses `varip` to name each level once per bar at the tick (lines 207–219). The last bar of the chart is [[t:2026-11-29T20:00Z@1656.21]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no signal with a side |\n| delay to final value | the levels: fixed for the whole period |\n| code findings | line 121: closed candles of the higher timeframes; lines 207–219: tick alert with `varip` |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never. A level arrives often (729 of the 2,190 bars of the 12 months), but no output says which way to trade, so there is no basis for money figures over [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]], and blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 4h (the author's ETHUSD on Binance spot) |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script marks where the previous ranges lie and when the price reaches them; it does not say whether to buy or sell there.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (touches without a side) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Yesterday's and last week's highs and lows are useful references, but a reference is not a decision; the module leaves the decision to the trader or to another script.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version whose output names a side to trade at a closed bar; that version would get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a side-specific signal final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-01 and the chart ends with bar [[t:2026-11-29T20:00Z@1656.21]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a side-specific signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  }
+ ]
+}

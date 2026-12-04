@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "liquidation-ranges-volume-oi-dots-kioseff-trading",
+  "title": "Liquidation Ranges + Volume/OI Dots [Kioseff Trading]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "KioseffTrading",
+  "tvUrl": "https://www.tradingview.com/script/lLaopLoy-Liquidation-Ranges-Volume-OI-Dots-Kioseff-Trading/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: volume/OI dots, support and resistance lines, 10x–100x liquidation boxes, a heatmap and tables, all drawn as labels, lines, boxes and table cells; no plot, alertcondition or alert(), so nothing can be placed in an alert; on a crypto chart both parts also need the open-interest series BTCUSDT.P_OI, which the data source does not have"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the script on BINANCE:BTCUSDT.P, the Binance perpetual, at 30 minutes. The page shows the Binance spot pair BTCUSDT at **30m**: the last 12 months, 17,520 bars [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]]. The script declares `calc_bars_count = 10000`, so it computes only the last 10,000 of them, from [[t:2026-05-09T16:00Z@80655.86]].\n\n**Holding time** and **frequency**: none. The script draws levels, boxes and tables and gives no signal (A2).\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (the author's BINANCE:BTCUSDT.P) |\n| bars computed | the last 10,000 (`calc_bars_count`) |\n| expected hold | none: no entry or exit |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The description: \"this indicator replicates the volume dot tools found on various charting platforms and populates a liquidation range on crypto assets!\" The code declares it as \"Volume Dots\".\n\n**Data** (lines 84–89).\n- `request.security_lower_tf` reads the chart symbol's bars of a lower timeframe inside each chart bar: volume, close, high, low, the close change and the time. The timeframe is chosen from the chart's (lines 71–80): 1 minute for a chart of 30 minutes or less.\n- Two more requests read open interest. The ticker is `syminfo.ticker + \".P_OI\"` (lines 44–57), BTCUSDT.P_OI on both BTCUSDT and BTCUSDT.P:\n  - the OI change of every minute and its high, low and open (line 84);\n  - the OI change of each chart bar (line 85).\n\n**Volume/OI dots** (lines 176–575).\n- On a crypto symbol the array the dots are built from is the OI array (`obj`, lines 176–179); a minute is collected only when it has one (line 195). On other markets it is the volume array.\n- With the default \"Find As Many Vol/OI Extremities As Possible\", every minute of the last 4.5 million seconds is collected (line 185): 2,500 bars of 30 minutes, 52 days.\n- On the last bar (line 269), the 250 largest minute volumes are taken (line 297). Those at a percent rank of at least 99.99 become dots \"⬤\", sized by rank, at the minute's close. \"Aggressiveness\" 0.01 is subtracted from 100 (line 14).\n- Lines are drawn from the latest 10 dots to 40 bars ahead (`showl`, lines 405–432).\n- A table shows the 15 largest with volume, price and the OI change (lines 466–518).\n- Options: the visible range of the chart instead of the 52 days, a fixed start, naked levels only, OI instead of volume.\n\n**Liquidation ranges** (lines 584–1440), only on crypto (line 721) and only while there is OI (line 770).\n- A range filter by DonovanWall (lines 584–632) runs on the close. While it stays within one ATR(14) of its previous value, the bars belong to one range (line 778). A larger move starts a new range (line 875).\n- The range's average price is the geometric mean of its closes. The level for leverage L is that average × (1 ± (1/L + 0.004)), for 10x to 100x (lines 660–668). The description: \"Liquidation ranges are calculated using a popular crypto exchange's method\".\n- Boxes are drawn between the levels, with a heatmap of the OI change, or the volume, traded at each level (lines 813–860).\n- A table counts the bars whose high or low passed each level (\"violations\", lines 984–1029, table 1339–1374), and circles mark them.\n- Two lines follow the net longs and net shorts (lines 1376–1450). OI rising on a bar that closes up counts as longs, OI falling on such a bar as shorts, and the opposite on a down bar.\n\n**No alerts:** the script has no `plot`, `alertcondition` or `alert()`.\n\nThe source is under the MPL-2.0 license (Pine v5). Published 2023-07-24. 8 updates, the last on 2026-02-25: \"Fixed failure to return OI data bug\". It imports `PineCoders/Time/4` and `HeWhoMustNotBeNamed/BinaryInsertionSort/1`.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| volume/OI dots | 176–452 | `label`, `line` | minutes of abnormal volume or OI change, and their levels |\n| dot table | 466–518 | `table`, last bar | the largest volumes with price and OI |\n| liquidation boxes and heatmap | 813–960, 1040–1240 | `box` | 10x–100x levels of the current range |\n| violations | 984–1029, 1339–1374 | `label`, `table` | how often price reached each level |\n| net longs / net shorts | 1376–1450 | `line` | OI change split by the bar's direction |\n| category | indicator · volume |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. Everything the script shows is a drawing or a table cell, and an alert cannot watch a drawing. The description names no entry or exit, so no edited copy was made.\n\n**Setup.**\n\n- pine2pyne refuses the source five times: declarations joined by commas, trailing commas, and two `and` lines indented less than their `if`. Once converted, the script also stops on the first bar, because pine2pyne leaves the author's method `equal` called on `syminfo.type` as a call on a string (11 lines).\n- `content/liquidation_ranges_volume_oi_dots_kioseff_trading__v6.pine` fixes both. The line numbers are those of the source; row in `docs/pynecore_vs_pine.md`.\n- The run on BTCUSDT 30m, 17,520 bars up to [[t:2026-12-03T23:30Z@52853.16]], starts at the first of the 10,000 computed bars, [[t:2026-05-09T16:00Z@80655.86]], and stops there: \"`request.security` needs the data of BTCUSDT.P_OI on the 1 timeframe, and none was given\". The data source has no open-interest series, and the rules allow no substitute.\n\n**A scratch copy without OI.** It adds `ignore_invalid_symbol = true` to the two OI requests (lines 84–85), so OI reads na.\n\n- No minute is collected for the dots, because on a crypto symbol they need an OI value (line 195). No liquidation range starts (line 770).\n- On the last bar, after about 6 minutes, the loop over the 250 largest volumes (line 297) reads the first element of an empty array. It stops: \"IndexError: list index out of range\".\n- In Pine, `array.get` outside the array is a runtime error too (TradingView's reference; not measured on TradingView).\n- So on this data the script draws nothing. Both of its parts rest on the OI series.\n\n**The chart on this page** would run the author's script with the site's own Pine engine, not PyneCore. It refuses the two library imports (\"no import resolver is configured\"), so the chart shows only the candles.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| dots, lines, liquidation boxes, tables | drawings | not possible: no alert can watch a drawing |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The code shows how the drawings change after the fact:\n\n- **Dots and their lines:** deleted and drawn again on every new last bar (lines 269–281). They are ranked within the last 52 days, or the visible part of the chart, so a dot can appear or vanish as the window moves.\n- **Liquidation boxes:** they belong to the current range and are cleared when the range filter moves by more than one ATR (lines 875–880). The average price and every level move with each new bar of the range.\n- **Violations and net long/short lines:** recounted on the last bar over the current range.\n\n**Notes from the code.**\n\n- The default mode needs at least 250 collected minutes: the loop on line 297 runs from 0 to 249 without checking the size of the array. With OI that holds on 30 minutes (2,500 bars of 30 minutes each). Without it, or on a short history, the script stops on the last bar.\n- With \"Naked Levels Only?\" and \"Only Show Lines Within a % of Price\" on, line 444 compares the level with `close * (1 + linedist)` by \"greater or equal\". It keeps only levels at least 3% above the price. Lines 415–416, without naked levels, use \"less or equal\" there.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measured: no tradeable signal |\n| delay to final value | none final: the dots are redrawn on every last bar |\n| code findings | the default loop needs 250 minutes; the naked-level % filter keeps only levels 3% above the price |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal. With nothing to trade there is no basis for money figures over the 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:30Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m |\n| signals per month | 0 |\n| last 12 months | no plot, no alert (17,520 bars) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through alerts. The script marks levels of abnormal volume or OI and the prices where 10x–100x positions would be liquidated, and has no rule and no alert. On a crypto chart both parts need open interest, which this data source does not have (A2).\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings only) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. There is nothing to trade: the script gives no entry and no exit.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with an entry and an exit of its own, signalled at bar close. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional rule and an alert |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T23:30Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal of its own.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "volume-footprint-voids-bigbeluga",
+  "title": "Volume Footprint Voids [BigBeluga]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "8h",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "BigBeluga",
+  "tvUrl": "https://www.tradingview.com/script/ZMxB93wD-Volume-Footprint-Voids-BigBeluga/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: a footprint drawn with labels on each candle, the number of 5-minute closes between price levels 0.25% apart, its most-filled row (POC) and its empty rows (voids); no plot and no alert, and the 500-label limit keeps only the last few candles"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 8 hours, Binance spot itself, so the audit shows BTCUSDT **8h** over the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T16:00Z]]: 1,095 candles. The footprint of each candle is built from its 5-minute bars (the \"LTF\" input, default 5), which `request.security_lower_tf` returns: 96 per candle, 105,120 in all, every candle complete.\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 8h, BTCUSDT (the author's market), with 5m bars inside each candle |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A footprint inside every candle, drawn with text labels on the candle itself:\n\n- **Levels** (lines 114–125, 148–149): from the candle's low upward in steps of \"Size\", 0.25% of the low (line 121: low + low × 0.25 × i / 100), until a level reaches the high. Over the 12 months that gives a median of 8 levels per 8h candle (2 to 47). The tooltip calls the input a lot size (\"assign 0.25 lot size\", lines 23–27); it is a percentage of the low.\n- **Counts** (lines 99–111, 152–172): every 5-minute bar of the candle adds 1 to a row's count and its volume, signed by its close against its open, to the row's delta. A middle row counts the 5-minute closes between its level and the next one up (line 167). The top row counts the 5-minute bars whose high passed the second level from the top (line 163), the bottom row those whose low passed under the level above the low (line 171). A 5-minute bar with close = open counts nowhere (lines 129–131).\n- **Drawing** (lines 175–261): at each level up to the high a label with the count, and \"▉\" labels beside it as blocks. In the default \"POC\" window: one grey block for a row at or under the average count, two light-grey blocks above it, three orange blocks for the row with the most closes, the POC. The other windows colour the rows by delta (\"▲▼\"), by net volume (\"Total Volume\"), or make the empty rows, the \"voids\", the largest (\"POC + Gaps\", \"Gaps\").\n- **Only the last candles keep a footprint:** `max_labels_count = 500` (line 10), and a candle takes a median of 18 labels here (up to 105), so the chart keeps about 26 candles (6 to 43). At the end of the run the 500 labels sit on the last 13 candles, the first of them cut to 18 of its 40 labels.\n- **Alerts:** none. The script has no `plot`, `alertcondition` or `alert()`.\n\nPublished on 2024-01-27 (version 1.0, never updated, Pine v5, 261 lines), under CC BY-NC-SA 4.0. The code and its title carry the author's earlier name, StratifyTrade.\n\nThe description: a tool to \"plot different styles of single candle POC\", \"very powerful for scalping and finding very precise entry and exits, spotting potential trapped traders\"; the voids are \"Void or imbalance that price will fill in the future, like FVG\", and in its example a \"POC at the bottom creating a strong support area as price holds\".\n\nA Python copy of lines 114–218, written from the Pine code, gives the same count and the same number of blocks on every row of the 12 complete footprints left on the chart.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| levels | 114–125, 148–149 | 0.25% steps from the low | the rows of the footprint |\n| count and delta per row | 152–172 | from the 5-minute bars | closes and signed volume in each row |\n| POC, voids | 182–261 | \"▉\" labels, 1–3 per row | the busiest and the empty rows |\n| alerts | — | none | — |\n| category | indicator · volume |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script has no plot or alert an alert dialog could watch: the counts, the POC and the voids exist only as label text and colour.\n\n**What it shows on history.** pine2pyne converts the author's file as published. It ran on the 12 months of BTCUSDT 8h [[range:2025-12-04T00:00Z..2026-12-03T16:00Z]] with the 5-minute bars (116.6 s, run run_a96da47a): no plot, no line or box, 500 labels on the last 13 candles. On the last candle, [[t:2026-12-03T16:00Z@52853.16]], 31 rows from 51,169.48 to 55,007.19 in steps of $127.92; the POC is the row at 53,855.88 with 8 five-minute closes; 4 rows are empty.\n\n**On TradingView** a closed candle's footprint depends only on its own 5-minute bars, so it does not change after the close; the open candle's footprint is redrawn with every new 5-minute bar.\n\n**The edited copy.** Section 6 allows an entry where the author's own words put one. The description promises \"very precise entry and exits\" but names no condition, and calls the POC at the bottom a \"support area\" and the voids levels price \"will fill\", with no buy or sell. Nothing was added; the two claims are measured in A3.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| POC, voids, counts per row | label text and colour | not possible: no `plot` or alert |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. A closed candle's footprint is final at its close (A2).\n\n**Code findings** (12 months, 1,095 candles, Python copy):\n\n- **The top row is counted but never drawn.** It lies at or above the high and is drawn only when it equals the high (line 177), but its count, the 5-minute bars that reached it, still enters the average and the maximum. On 19 candles it alone holds the maximum, so no drawn row gets the three orange blocks.\n- **The bottom row counts reaches, the middle rows closes** (lines 163–171). A 5-minute bar can count in the bottom or top row and again in the row of its close: a median of 9 per candle. The bottom row is the POC on 120 candles; counted by closes like the others it would be the POC on 91.\n- **Rows are labelled at their lower edge:** the count at a level is for the closes between it and the next level up (lines 167, 191).\n- **Not counted:** 5-minute bars with close = open, 340 of 105,120 (lines 129–131), and closes exactly on a level (strict comparison, line 167).\n- **\"Total Volume\"** compares each row's signed delta with the average and the maximum of the absolute deltas (lines 251–260), so a row of net selling always gets one block.\n- **Unused:** the `voids` type and the `void` array (lines 75–80, 96); a void is a drawn row with a count of 0.\n\n**The description's claims.** Of the 881 empty rows drawn in the 12 months, 826 (94%) were traded through again later, 364 (41%) by the next candle, after a median of 2 candles; of the 8,076 other rows 97% were, 64% by the next candle, after 1. The voids were filled later than the other rows, not sooner. After the 120 candles with the POC on the bottom row, the next candle's low stayed above the candle's low 71 times (59%), after all candles 575 of 1,094 times (53%).\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | the candle's close |\n| code findings | hidden top row in the POC; bottom row by reach; voids filled later than other rows |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. With no trades there is no basis for money figures over the 12 months [[range:2025-12-04T00:00Z..2026-12-03T16:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 8h |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws a footprint of 5-minute closes inside each candle, with its busiest row and its empty rows, but it emits no alert, has no plot and names no condition to trade. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a drawing) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The two things the description reads into the picture did not hold up on these 12 months: the empty rows were revisited later than the others, and a POC on the bottom row was followed by a higher low a little more often than any candle, on 120 candles (A3). The author's other volume profiles audited here were drawings without alerts as well (`forex-sessions-range-volume-footprint-bigbeluga`, `swing-profile-bigbeluga`, `deltaflow-volume-profile-bigbeluga`).\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a buy or sell signal as a plot, an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-04 and the chart ends with bar [[t:2026-12-03T16:00Z@52853.16]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

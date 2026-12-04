@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "stop-loss-cascades-breakouts-kioseff-trading",
+  "title": "Stop Loss Cascades (Breakouts) [Kioseff Trading]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "NO",
+  "main": -3524,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -616,
+   -187
+  ],
+  "iterations": 1,
+  "updated": "2026-12-02",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "license": "MPL-2.0",
+  "author": "KioseffTrading",
+  "tvUrl": "https://www.tradingview.com/script/CJX3k6l2-Stop-Loss-Cascades-Breakouts-Kioseff-Trading/",
+  "cycleStart": "2026-12-02",
+  "percentile": 15,
+  "reason": "12 months −$3,524 on 30 longs from a large sell-stop cluster triggered to a large buy-stop cluster triggered, on BTCUSDT 1h: −$2,748 before costs, $776 of costs; 27% winners, median hold 4.6 days; 0/10 markets positive; percentile 15 against random entries with the same exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P at 1 hour, the perpetual contract. The same coin on Binance spot is BTCUSDT, and every number below is computed there on **1h**. The script reads 1-minute volume, and the data source's 1-minute candles start on 2025-08-28, so every history here starts on that day. In the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] the rule made 30 trades, so the evaluation window is the last 12 months (run run_5597c421).\n\n**How it was computed (heavy).** PyneCore serves the script's `request.security_lower_tf` by running the script body on every 1-minute bar, and the cost grows with the history: 720 hourly bars take about 80 seconds, and a run over the 15 months had reached only 2026-03-28 after 70 minutes. So the two alert conditions were copied to Python: the zigzag, the clusters of both sides, their triggers and thresholds. On the last 720 bars of BTCUSDT 1h and the last 1,080 of ETHUSDT 1h the copy equals PyneCore on every bar in eight series: both alerts, both trigger sizes, both thresholds, both trigger counts. The orders are filled in Python; on the last 1,080 bars (45 days) the fills reproduce the 3 closed trades and the open position of the PyneCore rule copy to the cent. The copy computes the 15 months in about 3 seconds.\n\n**Other timeframes.** The same rule on 15m and 4h over the same 12 months (run run_356c67e6). On 4h the rule made only 5 trades in 12 months and 10 in the 15 months of 1-minute data, so its window cannot reach 30 trades.\n\n**Holding time.** The median trade lasts 110.5 bars, 4.6 days, and 80% close within 212 bars, 8.8 days; the longest, [[trade:2]], lasted 607 bars, 25 days. Hold is **days**. A trade of typical length: [[trade:24]], 100 bars, about 4 days.\n\n**Frequency.** 2.6 entries a month, 31 in the 12 months. In the same months the script raised \"Large Sell-Stop Cluster Triggered\" on 80 bars and \"Large Buy-Stop Cluster Triggered\" on 83.\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 15m | 12 months | −$1,743 | 106 |\n| 1h (author) | 12 months | −$3,524 | 30 |\n| 4h | 12 months | +$1,735 | 5 |\n\n| metric | value |\n|---|---|\n| run on | 1h, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| evaluation window | the last 12 months: 30 trades |\n| expected hold | 4.6 days median, 8.8 days p80 → days |\n| expected signals per month | 2.6 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script estimates where stop-loss orders may cluster beyond swing highs and lows, and marks when price runs through a large cluster:\n\n- **Swings:** a zigzag that turns when price reverses by 2 × ATR(14) from the last extreme; each confirmed swing high and low is recorded one bar after the turn (`IQZZ(2)`, lines 126–181).\n- **Volume by side:** `request.security_lower_tf` with 1-minute bars (input \"Lower Timeframe Vol. Data\") signs each minute's volume by its close against the previous minute's close: up = \"buy volume\", down = \"sell volume\" (lines 524–548).\n- **Clusters:** when a swing high is confirmed, the sell volume traded since it is attached to a level one tick above that high, with a trigger line a quarter ATR higher; later sell volume keeps adding to the most recent active high. Swing lows collect buy volume the same way, below the low (lines 482–522, 552–595). In the author's naming a **sell-stop cluster** holds the stops of sellers above a high, a **buy-stop cluster** those of buyers below a low.\n- **Triggers:** a bar whose high reaches the trigger line of a sell-stop cluster removes it and plots its volume above zero; a low through a buy-stop cluster plots below zero (lines 1525–1545, 1632–1633).\n- **Large:** a trigger is drawn radiating, and alerted, when it is at least the 50-bar average of the 75th percentile of all earlier sell-side triggers, or at most the 25th percentile of the buy-side ones (lines 1567–1588).\n- **On the last bar:** the active clusters as boxes, the nearest buy-stop and sell-stop clusters with a \"Typical Move\" of similar past triggers, and a ratio meter (lines 1652–1780). A second model, \"Volatility-At-Entry\", spreads volume over ATR distances of six timeframes; it is off by default.\n\nThe declaration has `calc_bars_count = 10000` and imports `TradingView/ta/12`. The source is under the Mozilla Public License 2.0. The description says a run through a large stop concentration \"may produce high-velocity breakout conditions via forced order flow\", and asks to treat the figures \"as a description of history rather than a prediction\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Large Sell-Stop Cluster Triggered | 1585, 1782, 1786 | radiating circle, `alertcondition`, `alert()` | a large stop run above a swing high |\n| Large Buy-Stop Cluster Triggered | 1580, 1781, 1784 | radiating circle, `alertcondition`, `alert()` | a large stop run below a swing low |\n| triggered cluster sizes | 1632–1633 | `plot` circles | size of every trigger |\n| clusters, nearest-cluster table, ratio meter | 1652–1780 | boxes, tables on the last bar | where stops may sit now |\n| category | indicator · volume (stop-cluster model) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "Both alerts are `alertcondition`s (lines 1781–1782) and are final at the close of the hourly bar: a trigger needs the bar's high or low to reach a cluster's trigger line, and the threshold uses closed triggers. The script's own `alert()` calls (lines 1784–1787) use `alert.freq_once_per_bar`, so they can fire inside the bar; the rule uses the close. The side comes from the description: a run through stops \"may produce high-velocity breakout conditions\", so **Large Sell-Stop Cluster Triggered**, a run above a swing high, is the buy signal, and **Large Buy-Stop Cluster Triggered**, a run below a swing low, the opposite one.\n\nThe published script computes only the last 10,000 bars. Started there, on 2025-10-11, its thresholds count fewer past triggers: the Python copy of A0, run from that bar, raises \"Large Sell-Stop\" on 70 bars of the 12 months instead of the 80 of a history from 2025-08-28; \"Large Buy-Stop\" is the same on all 83 bars. The rule drops `calc_bars_count`.\n\nThe best trade, [[trade:21]]:\n\n- **Signal:** the bar of 2026-08-17 18:00, [[t:2026-08-17T18:00Z@64428.87]], ran through a sell-stop cluster of 13,710 BTC of attached sell volume, above the threshold of 11,898.\n- **Exit:** the bar of 2026-08-23 05:00, [[t:2026-08-23T05:00Z@76053.37]], ran through a buy-stop cluster of 16,565 BTC, beyond the threshold of 12,510.\n- **Result:** bought at the next open, 64,428.88, sold at the next open, 76,053.38: +$1,776.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `radiateS`: `offChart.sellStops >= sellThres` (lines 1585–1588) | \"Large Sell-Stop Cluster Triggered\", once per bar close |\n| exit | `radiateB`: `offChart.buyStops <= buyThres` (lines 1580–1583) | \"Large Buy-Stop Cluster Triggered\", once per bar close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The two alerts were compared on 50 cut histories: 45 spread evenly and 5 on entry signals (run run_f700d3af). The script is heavy, so the history is the last 30 days of BTCUSDT 1h (720 bars, about 80 seconds a run) instead of 12 months, and 50 cuts instead of 200. At each cut PyneCore ran the rule copy on the history ending there, and its two alerts on the last 100 bars were compared with the full run: 10,000 comparisons, 0 differences.\n\nFrom the code: a trigger uses the bar's own high or low and the closed 1-minute bars inside it; a swing enters the model one bar after the zigzag turns. The thresholds count every trigger since the first computed bar, so with `calc_bars_count = 10000` the alerts depend on where the chart starts (A2: 70 against 80 entry signals in 12 months).\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the bar's close |\n| code findings | `alert()` once per bar fires intrabar; `calc_bars_count = 10000` moves the thresholds |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1h the rule entered 31 times in the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]], 2.6 a month, from 1 (2026-05) to 4 (2026-02, 2026-09) (run run_5597c421). One position is open at the last bar, [[t:2026-12-01T23:00Z@59696.32]]: [[trade:31]], bought on 2026-11-26 at 60,519.52, −$162 at the last close.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1h |\n| signals per month | 2.6 entries (6.7 large sell-stop triggers) |\n| last 12 months | 30 closed trades and 1 open |\n| whole history | 41 trades since 2025-08-28 (1-minute data) |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after \"Large Sell-Stop Cluster Triggered\" and sell at the next open after \"Large Buy-Stop Cluster Triggered\": the script's own two alerts, with the default inputs. The author describes no entry or exit.\n\n**Long only:** the account is a spot account, so a buy-stop trigger only closes the long.\n\nThe rule is the author's code with the declaration changed to `strategy()`, `calc_bars_count` dropped and the orders added at the end; its trades are the markers on the chart, for example [[trade:21]].\n\n| metric | value |\n|---|---|\n| rule | long on a large sell-stop cluster triggered, out on a large buy-stop cluster triggered |\n| entry | `radiateS` on a closed 1h bar → next bar's open |\n| exit | `radiateB` on a closed 1h bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] costs came to −$776 on 30 trades (run run_5597c421). Before costs the trades lost $2,748: costs are a small part of the loss, because the median trade moved BTC 3.0% between entry and exit.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$776 (30 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time (run run_5597c421). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The whole history is the 15 months of 1-minute data, from 2025-08-28 to 2026-12-01 (run run_5597c421). Over it the rule made 41 trades for −$4,773 after costs, −$3,712 before. Buy & hold over the same span lost $4,635 (111,262.01 → 59,696.32).\n\nIn the last 12 months:\n\n- **Best trade:** [[trade:21]], 2026-08-17 19:00 → 08-23 06:00, entry 64,428.88, exit 76,053.38, +$1,776.\n- **Worst trade:** [[trade:7]], 2026-02-13 16:00 → 02-23 02:00, entry 68,692.12, exit 64,427.64, −$646: a stop run above a high bought ten days before the February fall ended.\n\n| metric | value |\n|---|---|\n| net $ | −$4,773 |\n| trades | 41 |\n| average trade | −$116 |\n| winners | 29% |\n| max drawdown | $4,818 |\n| period | 2025-08-28 → 2026-12-01 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The evaluation window is the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]]: 30 trades, −$3,524 (run run_5597c421). The parameters are the script's defaults; nothing was fitted on these bars.\n\nBefore costs the trades lost $2,748, with 8 of the 30 positive; the $26 a trade added $776. The 8 winners made +$4,176 and the 22 losers lost −$7,701. Buy & hold over the 12 months lost $3,082 (86,286.01 → 59,696.32). The open position, [[trade:31]], is not counted: −$162 at the last close.\n\n| metric | value |\n|---|---|\n| net $ | −$3,524 |\n| trades | 30 |\n| average trade | −$117 |\n| winners | 27% |\n| max drawdown | $3,843 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1h with the same copy of the alerts, the same fills and the same costs, from its own 1-minute data of 2025-08-28, over the same 12 months as the window [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] of C2 (run run_96384911).\n\n0 of the 10 markets are positive after costs. The results range from −$7,590 (DOGE) to −$1,310 (BNB); each made 15 to 29 trades.\n\n| market | net $ | trades |\n|---|---|---|\n| ETHUSDT | −$2,470 | 22 |\n| SOLUSDT | −$3,853 | 21 |\n| BNBUSDT | −$1,310 | 15 |\n| XRPUSDT | −$5,311 | 25 |\n| ADAUSDT | −$4,290 | 29 |\n| DOGEUSDT | −$7,590 | 19 |\n| AVAXUSDT | −$6,278 | 28 |\n| LINKUSDT | −$2,650 | 20 |\n| LTCUSDT | −$5,890 | 21 |\n| DOTUSDT | −$3,898 | 20 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] (run run_c20b7d64):\n\n- **Entries:** on flat bars, with probability p = 31 / 4,234 flat bars = 0.0073 per bar.\n- **Exit:** the same \"Large Buy-Stop Cluster Triggered\" at the next open, as in the rule.\n- **Trades:** 32.0 per random run on average, against the rule's 30.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the exit signal of the Python copy (A0) with the rule's fills. The rule's −$3,524 is above 146 of the 1,000 random runs: percentile 15, short of 95. The random median is −$1,887, and the middle 90% of random runs lies between −$4,453 and +$378; 92 random runs are positive. Entering on the large sell-stop triggers did worse than entering at random.\n\n| metric | value |\n|---|---|\n| rule | −$3,524 |\n| random median | −$1,887 |\n| rule percentile | 15 |\n| buy & hold | −$3,082 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "10 of the 12 months lost (run run_5597c421); the gains came in 2026-04, +$866, and 2026-08, +$1,776, from one trade each. The worst month was 2026-02, −$2,232, four losing longs into the fall from 78,000 to 63,000. The longest losing streak was 7 trades. Of the 7 six-month spans 2 gained, +$833 and +$1,049; the worst lost $3,175. The drawdown reached $3,843, from +$273 after [[trade:2]] to −$3,570 after [[trade:20]].\n\n| metric | value |\n|---|---|\n| losing months | 10 of 12 |\n| worst month | 2026-02 −$2,232 |\n| losing streak | 7 trades |\n| longest drawdown | from 2026-01-16 ([[trade:2]]) to the end of the window, $3,843 at most |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 1h over [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] under changed conditions, with the number of trades in brackets (run run_25723c49). \"Sign kept\" means the result stays negative. The script is heavy, so C6 is the reduced set: costs ×2, the 2-bar delay and the numeric inputs that move entries or exits.\n\n- **Inputs:** none of the four numeric inputs moves an entry or an exit: \"Stop Cluster Buys\", \"Stop Cluster Sells\", \"Old Stop Clusters Buys\" and \"Old Stop Cluster Sells\" (2 each) only set how many clusters the last bar draws (lines 255, 280–281, 370–371). The zigzag's 2 ATR, the quarter-ATR trigger line, the 75th / 25th percentiles and the 50-bar average are constants in the code, not inputs.\n- **2-bar delay:** every fill one bar later, with the order size fixed at the signal bar's close.\n\nNo variant turns the result positive.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$3,524 (30) | — |\n| costs ×2 | −$4,301 (30) | yes |\n| 2-bar execution delay | −$3,409 (30) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$6,476** in closed trades (run run_5597c421). One position is open, [[trade:31]], −$162 at the last close.\n\n| metric | value |\n|---|---|\n| account | $6,476 |\n| change | −$3,524 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 12 months on BTCUSDT 1h, longs from a large sell-stop cluster triggered to a large buy-stop cluster triggered lost $3,524 on 30 trades: −$2,748 before costs and $776 of costs. 0 of the 10 other markets are positive, no variant of C6 turns it positive, and at percentile 15 the entries did worse than random ones with the same exit.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$3,524) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 15 |\n| C7 > $10,000 | no ($6,476) |\n| C6 no sign flip | yes: stays negative |\n| trades in 12m ≥ 30 | 30 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] the middle of the distribution is −$616 to −$187 (run run_5597c421).\n\nAt percentile 15 against random entries with the same exit (random median −$1,887), the stop-run entries show no edge: buying after a large run above a swing high lost more than buying at random.\n\n| metric | value |\n|---|---|\n| expected per month | −$616 … −$187 |\n| evidence of an edge | none (percentile 15) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "It does not work under the conditions tested: −$2,748 before costs and −$3,524 after $776 of costs (run run_5597c421). Doubled costs give −$4,301.\n\n- **Timeframes:** on 15m the rule lost −$1,743 on 106 trades; on 4h it gained +$1,735 on 5 trades in 12 months, but over the 15 months of data its 10 trades lost $875 (A0).\n- **Markets:** all 10 other markets lose, DOGE the most, −$7,590 (C3).\n- **History:** the 15 months since 2025-08-28 lost $4,773 (C1).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 10 of 10 |\n| result before costs, 12 months | −$2,748 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. 10 of 12 months lost, the losses come before costs, and the entries did worse than random ones with the same exit.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the checks of D1, recomputed on the 12 months ending 2027-06-02, still fail.\n\n**Becomes YES:** over 6 months (to 2027-06-02) the paper result is above +$1,000 with at least 4 positive months, and all checks of D1 pass on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | a D1 check still fails on the window ending 2027-06-02 |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-02) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-02 and the history ends with the bar [[t:2026-12-01T23:00Z@59696.32]], so there are no new bars yet.\n\nThe backtest's last position, [[trade:31]], is open since 2026-11-26 at 60,519.52, −$162 at the last close. The paper journal starts empty: it takes the alerts from 2026-12-02 on.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | the backtest's [[trade:31]]; none in the paper journal |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-02: 0 trades, $0. The main number C7 is $6,476 over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The D5 check is on 2027-06-02, in 182 days.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the D5 check | 182 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  }
+ ]
+}

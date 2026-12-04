@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "evar-indicator-and-position-sizing",
+  "title": "EVaR Indicator and Position Sizing",
+  "kind": "indicator",
+  "subcategory": "risk",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "ETHUSDT",
+  "timeframe": "15m",
+  "author": "HenriqueCentieiro",
+  "tvUrl": "https://www.tradingview.com/script/c2fZXJII-EVaR-Indicator-and-Position-Sizing/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a risk line from 0 to 1 that sets a position size; it names no buy or sell, and by its formula the line is the 100-bar average return scaled into its 250-bar range"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BITSTAMP:ETHUSD at 15 minutes. The page uses the Binance spot pair ETHUSDT on **15m** and shows the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:45Z]] (35,040 bars). The run starts at 2024-08-28, so the 100-bar and 250-bar windows are full.\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 15m, ETHUSDT (the author's BITSTAMP:ETHUSD) |\n| expected hold | no tradeable signal |\n| expected signals per month | none with a side |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A risk line and a position-size table. The author: \"This indicator implements EVAR through a q-exponential approach from Tsallis statistics\", and \"Position sizing is automatically calculated using an inverse relationship to EVAR\".\n\n- **Returns** (line 24): `ta.change(close) / close[1]`, the bar's return.\n- **\"EVaR\"** (lines 27–44):\n  - each of the last 100 returns goes through the q-exponential `(1 + (q − 1) × r)^(1/(q − 1))`, with q = 1.5 (\"Q Parameter (Tsallis)\", line 11);\n  - their mean M is the \"moment generating function\";\n  - the value is `abs(ln(M / α) / (2 − q))`, with α = 0.05 (\"Confidence Level\", line 10).\n- **The line** (lines 53–56, 89). \"Normalized EVAR\" is the value's place between its lowest and highest of the last 250 bars, from 0 to 1. It is colored by level (lines 81–82):\n\n  | level | color, table text |\n  |---|---|\n  | above 0.7 | red, \"High\" |\n  | above 0.5 | orange, \"Medium\" |\n  | otherwise | green, \"Low\" |\n\n  Dashed lines mark 0.3, 0.5 and 0.7 (lines 90–92), and the background takes the color (line 93).\n- **Position size** (lines 60–77), for an account of $10,000 and 2% risk per trade:\n  - size = 100% × max(0.1, 1 − line);\n  - the dollar amount and the units for it;\n  - a stop placed so that the stop loses exactly the 2%;\n  - a \"Max Drawdown\" of 2% × the size share.\n- **The table** (lines 96–130) shows these on the last bar.\n\nThere is no `alertcondition` or `alert()`. The author lists uses such as \"Adaptive Risk Management\" and \"Black Swan Detection: Early identification of potential extreme market conditions\", but no entry or exit.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| \"Normalized EVAR\" | 89 | `plot` | risk from 0 to 1 |\n| 0.3 / 0.5 / 0.7 | 90–92 | `hline` | risk zones |\n| background, bar colors (off by default) | 85, 93 | `bgcolor`, `barcolor` | risk zone |\n| position-size table | 96–130 | `table` | size, units, stop, drawdown |\n| category | indicator · risk |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None with a side. \"Normalized EVAR\" is a `plot` and is final at bar close, so an alert such as \"crossing 0.7\" can be placed on it. But a level of risk says neither buy nor sell. The author uses it only to size a position that is opened some other way.\n\n**What the line is.** The script was converted and run in PyneCore on ETHUSDT 15m since 2024-08-28.\n\n- With q = 1.5 the q-exponential is exactly `(1 + 0.5r)² = 1 + r + 0.25r²`. So M = 1 + m + 0.25·m₂, where m is the mean of the last 100 returns and m₂ the mean of their squares. The value is `2 × ln(M / 0.05)`.\n- The run confirms this on all 79,196 bars where the line is defined (the largest difference is 3·10⁻¹⁵).\n- The squared term is small. Its median size is 1.1% of |m|, so the value is about `5.99 + 2m`. Over the 12 months the raw value stayed between 5.9879 and 5.9952.\n- After the 250-bar scaling, the line agrees with the same scaling of the plain mean return to a median 0.0006 (at most 0.011). Its correlation with the scaled 100-bar price change is 0.9998.\n- So \"High risk\" means the price rose over the last 100 bars (25 hours on 15m), and \"Low risk\" means it fell. The line's correlation with the change over the next 100 bars is 0.02.\n\n**Examples.**\n\n- **A rally.** On [[t:2026-08-20T11:30Z@2307.26]] the close of 2,307.26 was 20.23% above the close of 100 bars earlier ([[t:2026-08-19T10:30Z@1918.99]], 1,918.99). The line stood at 1.0 (\"High\"), the table's size was 10% and the stop 20% away.\n- **A drop.** On [[t:2026-02-06T00:00Z@1769.49]] the close of 1,769.49 was 17.06% below the close 100 bars earlier ([[t:2026-02-04T23:00Z@2133.51]], 2,133.51). The line was 0.0 (\"Low\"), the size 100% and the stop 2% away.\n\n**In 12 months** [[range:2025-12-02T00:00Z..2026-12-01T23:45Z]] (35,040 bars):\n\n| zone | bars | share |\n|---|---|---|\n| High (above 0.7) | 10,045 | 28.7% |\n| Medium (0.5 to 0.7) | 7,633 | 21.8% |\n| Low (0.5 and below) | 17,362 | 49.5% |\n| of which below 0.3 | 10,014 | 28.6% |\n\nThe line crossed above 0.7 586 times, about 49 a month.\n\n**Now.** On the last bar [[t:2026-12-01T23:45Z@1663.52]] the line is 0.45 (\"Low\"): a 55% position with a stop 3.61% away.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The words describe sizing (\"contracting during high-risk periods and expanding during low-risk conditions\") and not an entry or exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| risk zone | `normalized_evar > 0.7` (line 81) | on the plot \"Normalized EVAR\", \"Once Per Bar Close\": no direction |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The line uses closed bars only, with no `request.security` and no drawings, so the code gives it no reason to change after the close.\n\nCode findings, from the code and the PyneCore runs (not measured on TradingView):\n\n- **α does nothing.** α only adds the constant `−ln α / (2 − q)` to the value, and the 0-to-1 scaling removes it. With α = 0.01, 0.5 and 0.99 the line differs from the default by less than 5·10⁻¹² on every bar.\n- **q hardly matters.** q divides the value by (2 − q), which the scaling removes as well, and changes only the weight of the small squared term. With q = 1.1, 1.9 and 2.5 the line moves by at most 0.022 (median 0.0012).\n- **q = 2.0 breaks the line.** At line 38 the division is by `2 − q_param`, which is zero, so the value is na and the range check gives 0.5 on every bar. The author recommends q \"between 1.5-2.0\".\n- **Unused code.** The volatility and the \"EVAR to volatility ratio\" (lines 47–50) are computed and never used.\n- **The stop comes from the size, not from the tails.** The stop distance is 2% risk ÷ size share (line 73), between 2% and 20%. The \"Max Drawdown\" is the same 2% times the size share (line 77).\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | at bar close |\n| code findings | the line is the scaled 100-bar mean return; α has no effect; q = 2.0 gives a flat 0.5; unused volatility code |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never as a signal with a side. In the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:45Z]] the line crossed above 0.7 586 times, but that marks a rise over the past 25 hours, not a trade. With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 15m |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades; 586 crosses above 0.7 |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws a risk line and a position size; it names no buy or sell and has no alert. By its formula the line is the average return of the last 100 bars scaled into its 250-bar range: it is high after a rise and low after a fall. Its correlation with the next 100 bars is 0.02.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a risk level without a side) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. As a sizing aid it does not measure tail risk, since the line follows the recent average return (A2). It sizes down after rallies and up after drops, and two of its three parameters barely change it (A3). Earlier risk and sizing tools were not tradeable for the same reason, e.g. `kinetic-slippage-index-ksi` and `trading-activity-index-zeiierman`.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with an entry and an exit tied to the line, as an `alertcondition` or orders. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an entry and an exit |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-01T23:45Z@1663.52]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

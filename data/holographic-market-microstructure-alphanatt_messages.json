@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "holographic-market-microstructure-alphanatt",
+  "title": "Holographic Market Microstructure | AlphaNatt",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "NO",
+  "main": -2013,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -463,
+   120
+  ],
+  "iterations": 1,
+  "updated": "2026-12-02",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "AlphaNatt",
+  "tvUrl": "https://www.tradingview.com/script/0Nz4M9e7-Holographic-Market-Microstructure-AlphaNatt/",
+  "cycleStart": "2026-12-02",
+  "percentile": 83,
+  "reason": "2 years −$2,013 on 34 longs from a Fractal Low to a Fractal High on BTCUSDT 1D: −$1,130 before costs, $882 of costs; 32% winners, median hold 8 days; 2/10 markets positive; percentile 83 against random entries with the same exit; the last 12 months +$3,536 on 15 trades"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 day, TradingView's bitcoin index. The same coin on Binance spot is BTCUSDT, and every number below is computed there on **1D**. The rule made 15 trades in the last 12 months, fewer than 30, so the evaluation window grows to the last 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]], with 34 trades (run run_236c90de).\n\n**Other timeframes.** The same rule on 4h, 12h and 1W (run run_7f73a27d). On 1W it made only 13 trades in 5 years, too few for any window.\n\n**Holding time.** The median trade lasts 8 bars, 8 days, and 80% close within 13 days; the longest, [[trade:25]], lasted 29 days. Hold is **days**. A trade of typical length: [[trade:23]], 8 days.\n\n**Frequency.** 1.5 entries a month: 35 in the 2 years, including the open one. In the same 2 years the script marked 44 Fractal Lows and 46 Fractal Highs.\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 4h | 12 months | −$5,389 | 108 |\n| 12h | 12 months | −$2,649 | 43 |\n| 1D (author) | 2 years | −$2,013 | 34 |\n| 1W | 5 years, fewer than 30 trades | +$14,863 | 13 |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's CRYPTO:BTCUSD on Binance spot) |\n| evaluation window | the last 2 years: 34 trades (15 in 12 months) |\n| expected hold | 8 days median, 13 days p80 → days |\n| expected signals per month | 1.5 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script lays several microstructure estimates over the price:\n\n- **Volume heat map:** the volume of the last 100 bars spread over 10 price rows of their range, drawn as boxes (lines 58–76, 128–137).\n- **Order flow:** each bar's volume split by where the close sits in the range (close − low against high − close), cumulated and compared with its 20-bar average; plotted only with \"Show Order Flow\", off by default (lines 78–82, 144–148).\n- **Liquidity void:** a bar wider than 1.5 ATR on volume under 70% of its 20-bar average, boxed (lines 84–87, 139–142).\n- **Smart money:** \"accumulation\" when the 20-bar change of the close is positive and that of volume above 70%, \"distribution\" when the close fell instead; boxes 20 bars back (lines 89–91, 150–154).\n- **Fractals and structure:** a Fractal High when the high 5 bars back (Fractal Period) is the highest of the 11 bars around it, a Fractal Low for the low; the last three of each are joined into structure lines and counted into a micro trend (lines 93–118, 156–176).\n- **HUD and alerts:** a table with BUYING / SELLING, BULLISH / BEARISH, ACCUM / DISTRIB, void and divergence; a divergence mark when the 20-bar regression slopes of price and volume disagree; five `alertcondition`s (lines 120–123, 178–227).\n\nThe script has no license header. The description presents the tool as reading institutional activity and names no entry or exit.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Fractal Low | 176 | `plotshape`, `offset = -5` | a confirmed swing low |\n| Fractal High | 175 | `plotshape`, `offset = -5` | a confirmed swing high |\n| Liquidity Void, Strong Order Flow, Smart Money Activity, Divergence, Structure Change | 223–227 | `alertcondition` | events, each without a side |\n| heat map, voids, smart-money zones, structure lines, HUD | 128–222 | boxes, lines, table | context |\n| category | indicator · structure (fractals, order flow) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The five alerts have no side: \"Strong Order Flow\" is `math.abs(ofiNormalized) > 2`, \"Smart Money Activity\" is `smartMoneyIndex != 0`, \"Structure Change\" is `microTrend > 3 or microTrend < -3`. The sides the HUD shows exist only in its table on the last bar. The **Fractal Low** and **Fractal High** markers do carry a side and are plots, so an alert can watch them: each is known when the bar 5 bars after the pivot closes and is drawn back on the pivot (`offset = -5`), the same kind of signal as the pivot markers of `blueprint-engineering-drawing-chart-theme`. The rule buys on a Fractal Low and sells on a Fractal High.\n\nThe best trade of the window, [[trade:25]]:\n\n- **Signal:** the bar of 2026-04-03, [[t:2026-04-03T00:00Z@66964.3]], confirmed the low of 2026-03-29, 65,000.00, as a Fractal Low.\n- **Exit:** the bar of 2026-05-02, [[t:2026-05-02T00:00Z@78686.85]], confirmed the high of 2026-04-27, 79,485.66, as a Fractal High.\n- **Result:** bought at the next open, 66,964.29, sold at the next open, 78,686.84: +$1,722.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `fractalLow`: `low[5] == ta.lowest(low, 11)` | the \"Fractal Low\" plot, once per bar close |\n| exit | `fractalHigh`: `high[5] == ta.highest(high, 11)` | the \"Fractal High\" plot, once per bar close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The two markers were compared on 193 cut histories: 180 points spread over the window and 20 entry signals, of which 7 coincided (run run_fbccb1d5). At each cut PyneCore ran the rule copy on the history ending there, and its Fractal Lows and Highs on the last 100 bars were compared with the full run: 38,600 comparisons, 0 differences.\n\nFrom the code: a fractal needs the 5 bars after the pivot, so it is known 5 bars late and is then drawn back on the pivot; the chart shows each marker 5 days before an alert can fire, and the backtest buys at the open after the confirming bar.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 5 bars after the pivot; drawn back on it |\n| code findings | `offset = -5` makes the markers look 5 days early |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the rule entered 35 times in the last 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]], about 1.5 a month, from none (2025-08) to 3 (2025-02) (run run_236c90de). One position is open at the last bar, [[t:2026-12-01T00:00Z@59696.32]]: [[trade:35]], bought on 2026-11-27 at 60,577.18 after the Fractal Low of 2026-11-21 (55,130.00), −$171 at the last close.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 1.5 entries (1.8 Fractal Lows) |\n| last 2 years | 34 closed trades and 1 open (15 in the last 12 months) |\n| whole history | 167 trades since 2017-08-17 |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after a Fractal Low and sell at the next open after a Fractal High: the script's own two markers, with the default Fractal Period of 5. The author describes no entry or exit.\n\n**Long only:** the account is a spot account, so a Fractal High only closes the long.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end; its trades are the markers on the chart, for example [[trade:25]].\n\n| metric | value |\n|---|---|\n| rule | long on a Fractal Low, out on a Fractal High |\n| entry | `fractalLow` on a closed 1D bar → next bar's open |\n| exit | `fractalHigh` on a closed 1D bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest charges it as a 0.13% commission on every fill.\n\nOver the 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] costs came to −$882 on 34 trades (run run_236c90de). Before costs the trades lost $1,130; the median trade moved BTC 3.3% between entry and exit.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 2 years | −$882 (34 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time (run run_236c90de). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "Over the whole history of BTCUSDT 1D, from 2017-08-17 to 2026-12-01, the rule made 167 trades for +$30,673 after costs, +$35,060 before (run run_236c90de). Six of the ten calendar years gained: 2021 the most, +$12,086, and 2025 lost the most, −$5,443. Buy & hold over the same span gained $130,084 (4,261.48 → 59,696.32): $10,000 held in bitcoin did four times better than the rule.\n\nIn the 2-year window:\n\n- **Best trade:** [[trade:25]], 2026-04-04 → 05-03, entry 66,964.29, exit 78,686.84, +$1,722.\n- **Worst trade:** [[trade:7]], 2025-02-24 → 02-27, entry 96,258.00, exit 84,250.09, −$1,272: a Fractal Low bought into the February 2025 fall and sold three days later, 12% lower.\n\n| metric | value |\n|---|---|\n| net $ | +$30,673 |\n| trades | 167 |\n| average trade | +$184 |\n| winners | 39% |\n| max drawdown | $7,398 |\n| period | 2017-08-17 → 2026-12-01 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 2 years",
+   "md": "The evaluation window is the last 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]]: 34 trades, −$2,013 (run run_236c90de). The parameters are the script's defaults; nothing was fitted on these bars.\n\nBefore costs the trades lost $1,130, with 15 of the 34 positive; the $26 a trade added $882. The 11 winners after costs made +$5,725 and the 23 losers lost −$7,737. The two years differ: the first lost $5,549 on 19 trades, the last 12 months gained $3,536 on 15. Buy & hold over the 2 years lost $3,857 (97,185.17 → 59,696.32). The open position, [[trade:35]], is not counted: −$171 at the last close.\n\n| metric | value |\n|---|---|\n| net $ | −$2,013 |\n| trades | 34 |\n| average trade | −$59 |\n| winners | 32% |\n| max drawdown | $5,847 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1D with the same rule and costs, over the same 2 years as the window [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] of C2 (run run_e2d84e53).\n\n2 of the 10 markets are positive after costs: BNB, +$883, and XRP, +$73. The results range from −$17,956 (DOT) to +$883 (BNB); each made 33 to 36 trades.\n\n| market | net $ | trades |\n|---|---|---|\n| ETHUSDT | −$3,381 | 36 |\n| SOLUSDT | −$8,029 | 33 |\n| BNBUSDT | +$883 | 36 |\n| XRPUSDT | +$73 | 35 |\n| ADAUSDT | −$14,682 | 36 |\n| DOGEUSDT | −$13,311 | 36 |\n| AVAXUSDT | −$9,703 | 36 |\n| LINKUSDT | −$2,279 | 34 |\n| LTCUSDT | −$1,355 | 36 |\n| DOTUSDT | −$17,956 | 36 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] (run run_37f1123a):\n\n- **Entries:** on flat bars, with probability p = 35 / 403 flat bars = 0.0868 per bar.\n- **Exit:** the same Fractal High at the next open, as in the rule.\n- **Trades:** 31.1 per random run on average, against the rule's 34.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the Fractal Highs of one run; the replay reproduces the rule's 34 trades to the cent. The rule's −$2,013 is above 827 of the 1,000 random runs: percentile 83, short of 95. The random median is −$4,351, and the middle 90% of random runs lies between −$7,922 and −$369; 35 are positive.\n\n| metric | value |\n|---|---|\n| rule | −$2,013 |\n| random median | −$4,351 |\n| rule percentile | 83 |\n| buy & hold | −$3,857 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "14 of the 24 months lost, 8 gained and 2 had no closed trade (run run_236c90de). The best month was 2026-05, +$1,932, and the worst 2025-02, −$1,588. The longest losing streak was 12 trades, from 2024-12 to 2025-06. Of the 19 six-month spans 7 gained, the best +$4,385, the worst −$3,697. The drawdown reached $5,847, from the start to [[trade:21]] in 2026-01; by the end of the window the rule had recovered $3,834 of it.\n\n| metric | value |\n|---|---|\n| losing months | 14 of 24 |\n| worst month | 2025-02 −$1,588 |\n| losing streak | 12 trades |\n| longest drawdown | from the start to 2026-01-20 ([[trade:21]]), $5,847 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 2-year net on BTCUSDT 1D over [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] under changed conditions, with the number of trades in brackets (run run_390397c7). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** of the numeric inputs only the Fractal Period moves entries or exits; 5 ± 30% rounds to 4 and 7 (minimum 3). The others size the heat map, the order flow, the smart-money test and the structure count, which do not touch the fractals.\n- **2-bar delay:** from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nNo variant turns the result positive: the nets range from −$2,895 to −$472.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$2,013 (34) | — |\n| costs ×2 | −$2,895 (34) | yes |\n| Fractal Period 5 → 4 | −$2,838 (45) | yes |\n| Fractal Period 5 → 7 | −$746 (23) | yes |\n| 2-bar execution delay | −$472 (34) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$7,987** in closed trades (run run_236c90de). One position is open, [[trade:35]], −$171 at the last close.\n\n| metric | value |\n|---|---|\n| account | $7,987 |\n| change | −$2,013 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 2 years on BTCUSDT 1D, longs from a Fractal Low to a Fractal High lost $2,013 on 34 trades, −$1,130 before costs. 2 of the 10 other markets are positive and no variant of C6 turns it positive. At percentile 83 the fractal entries beat most random entries with the same exit, which lose more, but not by the margin the method asks for.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$2,013) |\n| C3 ≥ 6/10 | 2/10 |\n| C4 ≥ 95 | 83 |\n| C7 > $10,000 | no ($7,987) |\n| C6 no sign flip | yes: stays negative |\n| trades in 2 years ≥ 30 | 34 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 24 months of the window [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] the middle of the distribution is −$463 to +$120 (run run_236c90de).\n\nAt percentile 83 against random entries with the same exit (random median −$4,351), buying at a confirmed swing low is better than buying at random, but in a falling market both lose.\n\n| metric | value |\n|---|---|\n| expected per month | −$463 … +$120 |\n| evidence of an edge | some (percentile 83), below the 95 the method asks for |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "It does not work in the 2-year window: −$1,130 before costs and −$2,013 after (run run_236c90de). It made money in rising years: +$30,673 over 2017–2026 with six of ten years positive, while buying and holding made $130,084 (C1).\n\n- **Timeframes:** on 4h the rule lost −$5,389 on 108 trades and on 12h −$2,649 on 43; on 1W it gained +$14,863 on 13 trades in 5 years, too few to judge (A0).\n- **Markets:** 8 of 10 markets lose, DOT the most, −$17,956 (C3).\n- **Period:** the first year of the window lost $5,549, the last 12 months gained $3,536 (C2).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 8 of 10 |\n| result before costs, 2 years | −$1,130 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The rule lost over the window and on 8 of 10 markets, and its long history gained a quarter of what holding bitcoin did; the last 12 months' gain rests on 15 trades.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the checks of D1, recomputed on the window ending 2027-06-02, still fail.\n\n**Becomes YES:** over 6 months (to 2027-06-02) the paper result is above +$1,000 with at least 4 positive months, and all checks of D1 pass on the window ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | a D1 check still fails on the window ending 2027-06-02 |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-02) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-02 and the history ends with the bar [[t:2026-12-01T00:00Z@59696.32]], so there are no new bars yet.\n\nThe backtest's last position, [[trade:35]], is open since 2026-11-27 at 60,577.18, −$171 at the last close. The paper journal starts empty: it takes the alerts from 2026-12-02 on.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | the backtest's [[trade:35]]; none in the paper journal |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-02: 0 trades, $0. The main number C7 is $7,987 over the 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The D5 check is on 2027-06-02, in 182 days.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the D5 check | 182 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  }
+ ]
+}

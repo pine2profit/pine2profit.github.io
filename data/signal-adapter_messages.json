@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "signal-adapter",
+  "title": "Signal Adapter",
+  "kind": "indicator",
+  "subcategory": "tool",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "ETHUSDT",
+  "timeframe": "4h",
+  "license": "MIT",
+  "author": "jason5480",
+  "tvUrl": "https://www.tradingview.com/script/MTpDMwlj-Signal-Adapter/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: an adapter that builds start / end / cancel deals from the plots of other indicators the user picks; with its defaults (every input the close, every value 0, start long when the close crosses above 0) it never fires: 0 marks and 0 alerts on 12 months of ETHUSDT 4h and since 2020"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the script on BINANCE:ETHUSDT at 4 hours, the same Binance spot pair, so the page runs it on ETHUSDT **4h**: the last 12 months, 2,190 bars [[range:2025-12-04T00:00Z..2026-12-03T20:00Z]].\n\n**Holding time** and **frequency**: none of its own. Every condition compares plots of other indicators, picked by the user, with each other or with typed values. With the default inputs nothing fires (A2).\n\n| metric | value |\n|---|---|\n| run on | 4h, ETHUSDT (the author's BINANCE:ETHUSDT) |\n| expected hold | none: the user's own conditions |\n| expected signals per month | none with the default inputs |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script turns conditions over other indicators into a single signal for the author's \"Template Trailing Strategy (Backtester)\". The description: it \"can compose a signal based on inputs from other simple (non-signal) indicators\" and \"allows the user to combine up to eight external inputs and define the conditions that will trigger the start, end, cancel start and cancel end deals\".\n\n- **Inputs** (lines 67–83): eight `input.source` slots, \"External Input1\" … \"External Input8\", each `close` by default, and eight numbers \"Value1\" … \"Value8\", each 0 by default. The user points the slots at plots of indicators on the same chart.\n- **Conditions** (lines 107–137): eight rows, one per deal: Start Long, End Long, Cancel Start Long, Cancel End Long and the same four for Short. Each row is \"input, operator, input or value\". The operators come from the author's `external_input_utils` library: `==`, `<`, `>`, `<=`, `>=`, `!=`, crossover, crossunder, rising, falling, na, not na and noop (always false); cancel rows also have barssince. The cancel rows can test the start or end conditions themselves (lines 167–177).\n- **Defaults:** Start Long when Input1 crosses over Value1, End Long when it crosses under, Start Short when it crosses under, End Short when it crosses over. The four cancel rows are \"noop\", always false.\n- **Signal** (lines 186–198): the eight flags are packed into one number by the author's `tts_convention` library, one channel for long and one for short. That number is the plot \"🔌Signal to TTS\", which the strategy reads as its own external input. On the first bar the plot carries a version handshake instead.\n- **Marks** (lines 201–208): triangles for starts, squares for ends, crosses for cancels.\n- **Alerts** (lines 215–237): eight `alert()` calls with fixed texts, \"Start Long\", \"End Long\", \"Cancel Start Long\" and so on, only on confirmed bars.\n- **Libraries:** `jason5480/external_input_utils/11`, `tts_convention/7` and its `signal_datagram/5`, fetched from pine-facade and converted.\n\nThe description adds that the \"indicator on indicator\" feature it needs is for paid TradingView plans: \"you should be Plus or Premium user to get it's full potential\". The source is under the MIT license. Published 2023-09-06; updates: 2023-09-13 a \"barssince\" option for the cancel conditions, 2024-10-03 library updates and style changes, 2025-01-06 Pine v6 and enums.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| \"🔌Signal to TTS\" | 198 | plot, Data Window only | the signal for the Template Trailing Strategy |\n| Start / End / Cancel marks | 201–208 | `plotshape` | the eight deal conditions |\n| \"Start Long\", \"End Long\", … | 215–237 | `alert()`, confirmed bars | the same eight conditions as text |\n| category | indicator · tool |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None with the default inputs. The alerts fire only when one of the eight conditions holds. By default every condition compares the close with 0: Start Long needs the close to cross above 0, which never happens on a price. The author names no default indicator or level, and the description gives no example setup.\n\n**Setup.**\n\n- pine2pyne converts the script and two of its libraries. It refuses `external_input_utils`: its operator enum has a field named `na` (line 82), which the converter reads as the `na` literal. `content/lib/jason5480/external_input_utils/v11__v6.pine` names that field `isna`, keeping its title 'na', and `content/signal_adapter__v6.pine` uses the new name in its four option lists (lines 108, 112, 124, 128). Each change is marked `// pynecore_vs_pine`.\n- The run covers ETHUSDT 4h, 2,190 bars up to [[t:2026-12-03T20:00Z@1614.46]], and the whole file since 2020-01-01, 15,173 bars.\n\n**What it does when run.**\n\n- **Default inputs:** no mark and no alert, in 12 months or since 2020. \"🔌Signal to TTS\" is 0 on every bar after the first, which the strategy reads as no deal.\n- **A check that the conversion works:** with Value1 set to 3,000, a level chosen only for this test, the marks fall on the bars where the close crosses 3,000, the same bars as a direct check of the closes: 8 Start Long and End Short, 9 End Long and Start Short in 12 months, the first Start Long at [[t:2025-12-21T20:00Z@3002.02]]. That is a test of the code, not a rule.\n\n**The edited copy.** Section 6 allows adding an entry and an exit where the author's own words name them. The author describes an adapter for conditions the user chooses, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| \"Start Long\" … \"Cancel End Short\" | the eight conditions over the chosen inputs, lines 161–195 | by default close vs 0: never fires |\n| a buy or a sell of its own | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The code shows how the adapter behaves:\n\n- **Alerts wait for the close.** Each `alert()` also requires `barstate.isconfirmed` (lines 215–237), so it fires once, when the bar closes.\n- **The marks are drawn one bar late.** The start and end marks use `offset = 1` (lines 201, 202, 205, 206), so each appears on the bar after the condition held, where the strategy would act. The cancel marks have no offset. The alerts are not shifted.\n- **The rest depends on the chosen inputs.** Whether a signal changes after the fact depends on the indicators the user connects.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measured: no tradeable signal |\n| delay to final value | bar close (`barstate.isconfirmed`) |\n| code findings | start and end marks drawn one bar later than the alert (`offset = 1`) |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never with the default inputs. With no signal of its own there is no basis for money figures over the 12 months [[range:2025-12-04T00:00Z..2026-12-03T20:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 4h |\n| signals per month | 0 with the default inputs |\n| last 12 months | 0 marks, 0 alerts (2,190 bars) |\n| since 2020-01-01 | 0 marks, 0 alerts (15,173 bars) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The adapter has no rule of its own. With the default inputs it raises no alert, and with the user's conditions its result is the result of those conditions and of the indicators behind them.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (conditions chosen by the user) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. There is nothing to trade: by default the adapter never signals.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with a default condition of its own, over its own calculation, signalled at bar close. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a default directional rule |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T20:00Z@1614.46]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a default rule of its own.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

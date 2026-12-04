@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "trend-impulse-channels-zeiierman",
+  "title": "Trend Impulse Channels (Zeiierman)",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "NO",
+  "main": -1123,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -395,
+   26
+  ],
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "4h",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "Zeiierman",
+  "tvUrl": "https://www.tradingview.com/script/d3IaFa7c-Trend-Impulse-Channels-Zeiierman/",
+  "cycleStart": "2026-12-03",
+  "percentile": 44,
+  "reason": "2 years −$1,123 on 31 longs from a \"Lower Retest\" triangle (the low crossing under the lower ATR band in a bullish trend) to an \"Upper Retest\" on BTCUSDT 4h: −$317 before costs, $806 of costs; the last 12 months +$1,510 on 13; 3/10 markets positive; percentile 44 against random entries with the same exit; a band multiplier of 2.626 turns it positive"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSD at 4 hours, Binance's BTC/USD book; the data source has Binance spot BTCUSDT, the same exchange's main bitcoin pair, so every number below is computed on BTCUSDT **4h**.\n\n**Window.** In the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T20:00Z]] the rule made 13 trades, fewer than 30; in 2 years [[range:2024-12-03T00:00Z..2026-12-02T20:00Z]] it made 31, so the evaluation window is the last 2 years (run run_f18f7791). Every run starts 3 months before the window, so ATR(200) and the trend line are formed by its first bar.\n\n**Other timeframes.** The same rule was run on 15m, 1h and 1D, each over the shortest window with 30 trades (run run_3e95c1c7). 15m and 1h lose; 1D makes only 9 trades in 5 years, +$14,636, too few to judge. The author's 4h stays the timeframe of the audit.\n\n**Holding time.** Median 54 bars (9 days), 80% of trades within 127 bars (21 days); 16% closed within a day, 42% within a week. Hold is **days to weeks**: [[trade:10]], 61 days.\n\n**Frequency.** 32 entries in 24 months, about 1.3 a month. The script drew 112 \"Lower Retest\" and 92 \"Upper Retest\" triangles in the window; the rule takes the first \"Lower Retest\" while flat and ignores the rest.\n\n| timeframe | window | net $ | trades | median hold |\n|---|---|---|---|---|\n| 4h (author) | 2 years | −$1,123 | 31 | 54 bars, 216 h |\n| 15m | 12 months | −$9,414 | 263 | 41 bars, 10.25 h |\n| 1h | 12 months | −$4,539 | 57 | 58 bars, 58 h |\n| 1D | 5 years | +$14,636 | 9, fewer than 30 | 77 bars, 1848 h |\n\n| metric | value |\n|---|---|\n| run on | 4h, BTCUSDT (the author's BINANCE:BTCUSD) |\n| evaluation window | 2 years (13 trades in 12 months) |\n| expected hold | 9 days median, 21 days p80 → days to weeks |\n| expected signals per month | 1.3 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws a stepped trend line with a channel of ATR around it:\n\n- **Scale:** ATR(200) (line 39); the trigger is 2.86 ATR (line 42).\n- **Trend line:** when the close is more than the trigger above the line, the line jumps to the close and the trend turns bullish; more than the trigger below, it jumps to the close and turns bearish (lines 54–56, 64–69). A jump in the same direction resets the line to the close again.\n- **Between jumps:** the line moves by `min(2.52 ATR + 0.0093 × bars × ATR, Max Step Size × ATR)` per bar in the trend's direction (lines 57, 73). With the default Max Step Size of −0.034 the minimum is always the negative cap, so the line drifts 0.034 ATR per bar *against* the trend: down in a bullish trend, up in a bearish one. This is the \"slight negative slope in an uptrend\" of the description's \"cooling-off\" assumption, and it brings the line toward the price until the next jump.\n- **Channel:** the line ± 2.02 ATR (lines 80–81), filled in the trend's color (lines 88–92).\n- **Retest triangles:** \"Lower Retest\" when the low crosses under the lower band while the trend is bullish, \"Upper Retest\" when the high crosses over the upper band while it is bearish (lines 94–102; \"Filter by Trend\" on by default).\n- **Step circles** (off by default, lines 104–107): with the negative step the line never steps forward between jumps, so they can appear only on a jump bar.\n- No `alertcondition` or `alert()`.\n\n**The jump bar.** When the line jumps to the close, the bands jump with it, and a long bar's own low often lies below the new lower band: the triangle then fires on the bar of the jump itself, not on a later pullback. 27 of the 112 \"Lower Retest\" triangles of the window are on such bars, 12 of them on the bar where the trend turned bullish.\n\nThe description: \"Retest-Based Entries: Wait for pullbacks into the channel and monitor for triangle retest signals. When used in confluence with trend direction, these offer high-quality continuation setups\"; \"Lower Retest → Pullback into support during a bullish trend\"; \"Upper Retest → Pullback into resistance during a bearish trend\". License: CC BY-NC-SA 4.0.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Trend Line | 88 | line, colored by trend | direction |\n| Upper / Lower Band | 89–92 | fills | channel, pullback zones |\n| \"Lower Retest\" ▲ | 101 | shape below the bar | pullback to support in a bullish trend |\n| \"Upper Retest\" ▼ | 102 | shape above the bar | pullback to resistance in a bearish trend |\n| \"Bullish Step\" / \"Bearish Step\" | 104–107 | circles, off | trend steps |\n| category | indicator · trend (ATR step line and channel) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The script has no alert calls, but each triangle is a `plotshape` series that is set only on its bar, so an alert on \"Lower Retest\" or \"Upper Retest\" with \"Once Per Bar Close\" fires once, when the 4-hour bar closes with the triangle. The rule uses the triangles as they are: the author names \"Lower Retest\" the long continuation setup and \"Upper Retest\" its bearish counterpart.\n\nA trade on a pullback inside a bullish trend, [[trade:28]]:\n\n- **Signal:** the bar of 2026-07-06 12:00, [[t:2026-07-06T12:00Z@63546]]: the trend was bullish; the low, 61,306.84, crossed under the lower band, 61,727.02 (line 63,529.25 − 2.02 × ATR 892.19): \"Lower Retest\".\n- **Exit:** the trend turned bearish on 2026-08-28, back to bullish on 2026-09-03 and bearish again on 2026-09-10 08:00; on the bar of 2026-09-11 12:00, [[t:2026-09-11T12:00Z@77732.2]], the high, 79,890.00, crossed over the upper band, 79,624.84: \"Upper Retest\".\n- **Result:** bought at the next open, 63,545.98, sold at the next open, 77,732.25: +$2,203.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| bullish: entry | `ta.crossunder(low, lower) and trendDirection == 1` (lines 98, 101) | \"Lower Retest\", once per bar close |\n| bearish: exit | `ta.crossover(high, upper) and trendDirection == -1` (lines 99, 102) | \"Upper Retest\", once per bar close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 4h, each cut at a different bar: 180 spread from the window's start, 2024-12-03, to the last bar, and 20 entry bars. Its trades up to each cut were compared with the full run: 3,890 trade comparisons, 0 differences (run run_fd2223ea). The two triangle conditions, exported through `plot` lines of the rule, gave 23,425 signal comparisons and 0 differences. For example, the history cut at [[t:2026-05-29T08:00Z@73488]] holds the same triangles and trades as the full run.\n\nFrom the code: no `request.security`, `varip`, `timenow` or plot offset.\n\n- **History start:** the line starts at the first close of the chart and ATR(200) needs 200 bars; after the first jump the line forgets its start, but ATR(200) carries a small trace of it, so a chart that loads fewer bars can move a triangle near the threshold.\n- **Conditional call:** `ta.crossunder` / `ta.crossover` are called inside `if TrendFilter` (lines 97–99); the input is constant, so they run on every bar and the history is the same.\n- **Alert frequency:** with \"Once Per Bar\" instead of \"Once Per Bar Close\" a triangle can appear and vanish while the bar is forming, as the low dips under the band and the trend can still jump on the close.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% of triangles and trades |\n| delay to final value | 0 bars: final at the 4-hour close |\n| code findings | none, given \"Once Per Bar Close\" |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 4h the rule entered 32 times in the 2 years [[range:2024-12-03T00:00Z..2026-12-02T20:00Z]] (run run_f18f7791): 31 trades closed and one is open. The trend was bullish on 2,414 of the 4,380 bars and changed direction 72 times. The last \"Lower Retest\" was on 2026-11-24 00:00, the last \"Upper Retest\" on 2026-11-21 00:00. At the last close, [[t:2026-12-02T20:00Z@58934.83]], the trend is bearish (since 2026-11-24 12:00) and the long of 2026-11-23 is still open.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 4h |\n| signals per month | 1.3 entries |\n| last 12 months | 13 trades closed, 1 open |\n| whole history (2 years) | 31 trades closed, 1 open |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after a \"Lower Retest\" triangle on a closed 4-hour bar; sell at the next open after an \"Upper Retest\" triangle. All inputs are the defaults. The author gives no exit, so the exit is the script's opposite signal (rule (a)).\n\n**Long only:** the account is a spot account, so \"Upper Retest\" only closes the long. A turn of the trend to bearish does not close it by itself: the long waits for the first \"Upper Retest\" of the bearish trend.\n\n**The rule file** is the author's code with the declaration changed to `strategy()` and the two triangle conditions turned into orders at the end (lines 111–124 of the rule), plus hidden plots of the conditions, the trend direction, the line and the ATR. Its trades are the markers on the chart, for example [[trade:28]].\n\n| metric | value |\n|---|---|\n| rule | long on \"Lower Retest\", out on \"Upper Retest\" |\n| entry | \"Lower Retest\" on a closed 4h bar → next bar's open |\n| exit | \"Upper Retest\" on a closed 4h bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 2 years [[range:2024-12-03T00:00Z..2026-12-02T20:00Z]] costs came to −$806 on 31 trades (run run_f18f7791). Before costs the trades lost $317.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 2 years | −$806 (31 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. All 32 entries were $10,000 (run run_f18f7791). The exit is a signal at the next open, not a resting stop order, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The whole history is the last 2 years, the same as the evaluation window: [[range:2024-12-03T00:00Z..2026-12-02T20:00Z]] on BTCUSDT 4h, 31 trades, −$1,123 after costs (run run_f18f7791); before costs −$317.\n\n- **Best trade:** [[trade:10]], 2025-04-09 20:00 → 2025-06-09 20:00, entry 82,332.08, exit 108,565.86, +$3,156: bought at the next open after the bar of 2025-04-09 16:00, where the trend jumped to bullish.\n- **Worst trade:** [[trade:26]], 2026-05-27 16:00 → 2026-06-02 16:00, entry 75,326.02, exit 67,304.29, −$1,090: the trend turned bearish on the next bar, and the \"Upper Retest\" came six days later on a long falling bar, where the line jumped down to the close.\n\n13 trades won $8,560 and 18 lost $9,683; the winners and the losers were held about as long (54 and 56 bars at the median). The first year lost $2,633 on 18 trades, the second made $1,510 on 13. Buy & hold over the same 2 years lost $3,851 (95,840.61 → 58,934.83).\n\n| metric | value |\n|---|---|\n| net $ | −$1,123 |\n| trades | 31 |\n| average trade | −$36 |\n| winners | 42% |\n| max drawdown | $3,571 |\n| period | 2024-12-03 → 2026-12-02 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 2 years",
+   "md": "The evaluation window is the last 2 years [[range:2024-12-03T00:00Z..2026-12-02T20:00Z]]: 31 trades, −$1,123 (run run_f18f7791). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe last 12 months [[range:2025-12-03T00:00Z..2026-12-02T20:00Z]] hold 13 of the trades, +$1,510 with 62% winners, while buy & hold lost $3,543 (91,277.88 → 58,934.83). The year before lost $2,633 on 18 trades. One long is open: [[trade:32]], bought on 2026-11-23 at 61,257.76, at −$405 after costs at the last close.\n\n| metric | 2 years | last 12 months |\n|---|---|---|\n| net $ | −$1,123 | +$1,510 |\n| trades | 31 | 13 |\n| average trade | −$36 | +$116 |\n| winners | 42% | 62% |\n| max drawdown | $3,571 | $1,089 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 4h with the same rule code and the same costs, from 3 months before the window, over the same 2 years as the window [[range:2024-12-03T00:00Z..2026-12-02T20:00Z]] of C2 (run run_20693520).\n\n3 of the 10 markets are positive after costs: SOL (+$4,419), LTC and BNB. ADA lost the most, −$22,313, then DOT (−$14,616) and LINK (−$10,952). All ten coins fell over the window, from 14% (BNB) to 93% (DOT); SOL fell 69% and still gave the best result.\n\n| market | net $ 2y | trades |\n|---|---|---|\n| ETHUSDT | −$5,753 | 28 |\n| BNBUSDT | +$442 | 29 |\n| XRPUSDT | −$9,531 | 29 |\n| ADAUSDT | −$22,313 | 23 |\n| SOLUSDT | +$4,419 | 21 |\n| DOGEUSDT | −$7,709 | 24 |\n| AVAXUSDT | −$6,118 | 24 |\n| LINKUSDT | −$10,952 | 29 |\n| LTCUSDT | +$1,446 | 21 |\n| DOTUSDT | −$14,616 | 23 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2024-12-03T00:00Z..2026-12-02T20:00Z]] (run run_5f23cca6):\n\n- **Entries:** on flat bars, with probability p = 32 / 1,671 flat bars = 0.0192 per bar.\n- **Exit:** the same \"Upper Retest\" at the next open, as in the rule.\n- **Trades:** 36.9 per random run on average, against the rule's 31.\n\nEach random run is the random copy of the script, the rule's exit with a seeded `math.random` entry. The rule's −$1,123 is above 443 of the 1,000 random runs: percentile 44. The random median is −$796, and the middle 90% of random runs lies between −$4,627 and +$2,924; 359 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 2 years lost $3,851. A \"Lower Retest\" was no better an entry than a random bar.\n\n| metric | value |\n|---|---|\n| rule | −$1,123 |\n| random median | −$796 |\n| rule percentile | 44 |\n| buy & hold | −$3,851 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 25 calendar months of the window (the first and the last partial) 12 were losing, 8 positive and 5 closed no trade (run run_f18f7791). The worst was 2025-11, −$2,081: only two trades closed in it, [[trade:16]] −$1,008 and [[trade:17]] −$1,072, both bought in a bullish trend that turned bearish within a day. The best was 2025-06, +$2,383, with [[trade:10]] (+$3,156) in it.\n\nThe longest losing streak was 5 trades, [[trade:16]] to [[trade:20]]. The account was above zero only after [[trade:12]] (+$202, 2025-07-15) and [[trade:15]]; from that peak it fell $3,571 by [[trade:26]] on 2026-06-02, and at the last bar it is still below it, 505 days later. Of the 20 six-month spans, 9 made money and 11 lost; the worst, 2024-12 to 2025-05, lost $3,509.\n\n| metric | value |\n|---|---|\n| losing months | 12 of 25 (5 without a closed trade) |\n| worst month | 2025-11 −$2,081 |\n| losing streak | 5 trades |\n| longest drawdown | below the 2025-07-15 peak for 505 days and counting, at most $3,571 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 2-year net on BTCUSDT 4h over [[range:2024-12-03T00:00Z..2026-12-02T20:00Z]] under changed conditions, with the number of trades in brackets (run run_5af9d2d2). \"Sign kept\" means the result stays at or below zero.\n\n- **Inputs:** the three numeric inputs that move the line and the bands, each by ±30%, and all of them together. Trend Hold is 0 by default, so ±30% leaves it at 0; it is tried at 3 and 6 bars below.\n- **2-bar delay:** every fill one bar later, with the order size fixed at the signal bar's close; the same formula without the shift gives the engine's −$1,123 to the cent.\n\nOne variant turns the result positive: a Band Multiplier of 2.63, +$2,094 on 18 trades. With wider bands a triangle needs a deeper pullback, and the trade count falls from 31 to 18. The results range from −$5,417 to +$2,094; a steeper drift of the line (Max Step Size −0.044) loses $5,417.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$1,123 (31) | — |\n| costs ×2 | −$1,928 (31) | yes |\n| Trigger Threshold 2.86 → 2.00 | −$2,649 (34) | yes |\n| Trigger Threshold 2.86 → 3.72 | −$1,232 (14) | yes |\n| Max Step Size −0.034 → −0.024 | −$827 (32) | yes |\n| Max Step Size −0.034 → −0.044 | −$5,417 (29) | yes |\n| Band Multiplier 2.02 → 1.41 | −$1,969 (36) | yes |\n| Band Multiplier 2.02 → 2.63 | +$2,094 (18) | no |\n| all inputs −30% | −$792 (60) | yes |\n| all inputs +30% | −$3,103 (14) | yes |\n| 2-bar execution delay | −$1,222 (31) | yes |\n\nThe switches and Trend Hold are not part of the check (section 9 moves numeric inputs by ±30%) and are shown for reference.\n\n| choice | net $ (trades) | positive |\n|---|---|---|\n| \"Filter by Trend\" off: triangles in either trend | −$5,651 (85) | no |\n| Trend Hold 0 → 3 bars | −$648 (31) | no |\n| Trend Hold 0 → 6 bars | −$3,394 (31) | no |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 2 years [[range:2024-12-03T00:00Z..2026-12-02T20:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$8,877** (run run_f18f7791). The long of 2026-11-23 is still open at −$405; it is not counted.\n\n| metric | value |\n|---|---|\n| account | $8,877 |\n| change | −$1,123 |\n| open position | yes, from 2026-11-23 at 61,257.76 (−$405) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 2 years [[range:2024-12-03T00:00Z..2026-12-02T20:00Z]] on BTCUSDT 4h, longs from a \"Lower Retest\" triangle to an \"Upper Retest\" lost $1,123 on 31 trades: −$317 before costs and $806 of costs. Only 3 of the 10 other markets are positive, random entries with the same exit did about as well (percentile 44), and a wider band turns the result positive, so even its sign is not stable.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$1,123) |\n| C3 ≥ 6/10 | 3/10 |\n| C4 ≥ 95 | 44 |\n| C7 > $10,000 | no ($8,877) |\n| C6 no sign flip | no: Band Multiplier 2.63 gives +$2,094 |\n| trades in 2 years ≥ 30 | 31 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 2 years [[range:2024-12-03T00:00Z..2026-12-02T20:00Z]] the middle of the distribution is −$395 to +$26 (run run_f18f7791).\n\nAt percentile 44 against random entries with the same exit, the \"Lower Retest\" triangle adds no evidence of an edge over a random entry.\n\n| metric | value |\n|---|---|\n| expected per month | −$395 … +$26 |\n| evidence of an edge | none (percentile 44) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 2-year result is −$317 before costs and −$1,123 after $806 of costs (run run_f18f7791). Doubled costs give −$1,928.\n\n- **Trend turns after the entry:** the exit waits for an \"Upper Retest\", which can come only after the trend has turned bearish and then pulled back up; [[trade:16]] and [[trade:17]] lost $2,081 that way in 2025-11.\n- **The jump bar:** a quarter of the \"Lower Retest\" triangles fire on the bar where the line jumps to the close, not on a pullback (A1); the trend can turn back within a day, as for [[trade:1]], bought after the jump to bullish of 2024-12-05 00:00, when the trend turned bearish 16 hours later.\n- **Choppy and falling markets:** the first year, when BTC rose to 125,411 and fell back to 91,278, lost $2,633; ADA, DOT and LINK, down 65% to 93%, lost $10,952 to $22,313 (C3).\n- **Inputs:** the band width decides the sign (C6); a steeper drift of the line loses more.\n- **Shorter bars:** on 15m and 1h the rule lost $9,414 on 263 trades and $4,539 on 57 in 12 months (A0).\n\n| metric | value |\n|---|---|\n| flips the sign | Band Multiplier 2.63 (+$2,094) |\n| negative markets | 7 of 10 |\n| result before costs, 2 years | −$317 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over 2 years the rule lost money before costs, random entries held to the same exit did as well, and seven of ten other coins lost. The last 12 months were positive, but the open long bought on 2026-11-23 now sits in a bearish trend and will be sold only on the next \"Upper Retest\".\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the checks of D1, recomputed on the 2 years ending 2027-06-03, still fail.\n\n**Becomes YES:** over 6 months (to 2027-06-03) the paper result is above +$1,000 with at least 4 positive months, and all checks of D1 pass on the window ending then, with at least 30 trades in it.\n\n| metric | value |\n|---|---|\n| condition for NO | a D1 check still fails on the window ending 2027-06-03 |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-03) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the history ends with the bar [[t:2026-12-02T20:00Z@58934.83]], so there are no new bars yet.\n\nA long is open: [[trade:32]], bought on 2026-11-23 20:00 at 61,257.76 after the \"Lower Retest\" of the bar before; the trend turned bearish on 2026-11-24 12:00, and at the last close, 58,934.83, the long stands at −$405 after costs. It closes at the next open after an \"Upper Retest\". It was opened before the cycle start, so it is not part of the paper journal, which starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes, from 2026-11-23 at 61,257.76 (−$405) |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-03: 0 trades, $0. The main number C7 is $8,877 over the 2 years [[range:2024-12-03T00:00Z..2026-12-02T20:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The D5 check is on 2027-06-03, in 182 days.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the D5 check | 182 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

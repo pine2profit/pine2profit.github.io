@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "volume-bubbles-quantalgo",
+  "title": "Volume Bubbles [QuantAlgo]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "NO",
+  "main": -4284,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -570,
+   173
+  ],
+  "iterations": 1,
+  "updated": "2026-12-02",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "QuantAlgo",
+  "tvUrl": "https://www.tradingview.com/script/CjNK8au1-Volume-Bubbles-QuantAlgo/",
+  "cycleStart": "2026-12-02",
+  "percentile": 12,
+  "reason": "2 years −$4,284 on 49 longs from a volume cluster classified Buy to one classified Sell, on BTCUSDT 1D (26 trades in 12 months, too few for a 12-month window): −$3,014 before costs, $1,270 of costs; 3/10 markets positive; percentile 12 against random entries with the same exit; a 2-bar delay turns it to +$108 (heavy)"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P at 1 day, the perpetual contract. The same coin on Binance spot is BTCUSDT, and every number below is computed there on **1D**, with the 5-minute bars the script reads for its volume delta on a daily chart. In the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] the rule made 26 trades, fewer than 30, so the evaluation window is the last 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]]: 49 trades (run run_3c0bd406).\n\n**Data.** The 5-minute bars were downloaded from 2024-08-01, so the delta exists on every bar of the window and of the 100 bars before it that fill the longest percentile window.\n\n**Heavy script.** A PyneCore run from 2024-08-01 (853 daily bars, 245,664 five-minute bars) takes 79 seconds. Every series therefore takes its Buy and Sell clusters from PyneCore runs of the author's script, and only the orders are filled in Python; on the 853 bars the Python fills reproduce the PyneCore rule's 55 trades to the cent (A3). C4 replays the exits; A3 is reduced to 50 cuts.\n\n**Other timeframes.** The same rule on 4h (with 1-minute bars, from 2025-08-28), 2D (5-minute bars, from 2024-08-01) and 1W (1-hour bars, from 2021-08-30) (run run_c3f455a0).\n\n**Holding time.** The median trade lasts 5 days, 80% close within 10 days, the longest 21. Hold is **days to two weeks**. A trade of typical length: [[trade:1]], 5 days.\n\n**Frequency.** 2 entries a month. In the 2 years 248 bars carried a cluster: 40 big, 66 medium, 142 small; 88 were classified Buy, 135 Sell and 25 Mixed.\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 4h | 12 months (the 1-minute data starts on 2025-08-28) | −$4,727 | 146 |\n| 1D (author) | 2 years | −$4,284 | 49 |\n| 2D | 2 years 4 months (all the 5-minute data) | +$2,623 | 21 (fewer than 30) |\n| 1W | 5 years | +$14,193 | 10 (fewer than 30) |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's BTCUSDT.P on Binance spot), 5-minute bars inside |\n| evaluation window | the last 2 years: 49 trades (26 in 12 months) |\n| expected hold | 5 days median, 10 days p80 → days to two weeks |\n| expected signals per month | 2 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script marks bars of unusually high volume as bubbles and labels each one as buying or selling:\n\n- **Volume delta:** TradingView's `ta` library (`requestVolumeDelta`, version 12) sums each day's 5-minute volume, signed by close against open (against the previous close when equal); the lower timeframe is chosen from the chart's: 1 minute on intraday charts, 5 minutes on daily ones, 1 hour above (lines 8, 93–103).\n- **Clusters:** the bar's volume and the absolute delta are compared with their 75th, 90th and 97th percentiles over the last 20, 50 and 100 bars; when at least 2 of the 3 windows agree (Majority), the bar is a Small, Medium or Big cluster; by default either volume or delta may qualify it (Volume OR Delta) (lines 41–60, 107–167).\n- **Side:** a cluster is Buy when the candle closed at or above its open and the delta is positive, Sell when it closed below and the delta is negative, Mixed otherwise (Both, lines 44–46, 168–180).\n- **Display:** a circle of three sizes, green for Buy and drawn at the bar's low, red for Sell at the high, yellow for Mixed at the low, with the volume in it and a tooltip (lines 197–284).\n\nThe alerts are three `alertcondition`s: \"Big Cluster\", \"Med+ Cluster\" and \"Any Cluster\" (lines 286–288); none of them carries the side. The source is under CC BY-NC-SA 4.0. The author offers the bubbles as \"a confirmation layer alongside your preferred strategy\" and names no entry or exit.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Small / Medium / Big bubble, Buy / Sell / Mixed colour | 205–207 | `plotshape` | where unusual volume traded, and which side |\n| Big Cluster, Med+ Cluster, Any Cluster | 286–288 | `alertcondition` | a cluster of that size or larger, any side |\n| volume, delta, ratio text and tooltip | 209–284 | labels | the numbers of the cluster |\n| category | indicator · volume (volume and delta clusters) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "A cluster and its side are computed from the closed daily bar and its 5-minute bars, so they are final at the daily close. The alerts say only that a cluster formed; the side is in the bubble: a **Buy cluster** (green, at the low) is the tradeable signal, a **Sell cluster** (red, at the high) the opposite one. On TradingView a bubble at the low can be caught by an alert on each of the three bubble plots, \"Less Than\" close, once per bar close; it also fires on the 25 Mixed bubbles, which sit at the low too, so B1 tests that version as well.\n\nThe best trade, [[trade:10]]:\n\n- **Signal:** the day of 2025-04-21, [[t:2025-04-21T00:00Z@87516.23]]: 31,773 BTC traded, the delta was +5,622.91 BTC and the candle closed above its open: a Medium Buy cluster.\n- **Exit:** the day of 2025-05-12, [[t:2025-05-12T00:00Z@102791.32]]: a Sell cluster, delta −1,687.68 BTC.\n- **Result:** bought at the next open, 87,516.22, sold at the next open, 102,791.32: +$1,717.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `isAnyVisible and isBuy` (lines 172–175, 200) | the bubble plots \"Less Than\" close (also Mixed), once per bar close |\n| exit | `isAnyVisible and isSell` (lines 177–180, 200) | the bubble plots \"Greater Than\" close, once per bar close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The script is heavy, so the check is reduced: 50 cuts, 45 spread over the 2 years and 5 on entry signals (run run_2dcfe385). At each cut PyneCore ran the author's script on the daily bars ending there (the last 150, of which 100 fill the longest window), and its Buy and Sell clusters on the last 50 bars were compared with the full run: 5,000 signal comparisons, 0 differences. For example, the history cut at [[t:2026-06-02T00:00Z@66760.8]] holds the same clusters as the full run.\n\nThe Python fills were checked against the PyneCore rule on the 853 bars from 2024-08-01: the same 55 trades to the cent. One earlier PyneCore run of the rule, made while other downloads loaded the machine, returned 47 trades: some days had lost their 5-minute bars. Every signal run is therefore checked to have a delta on every bar with 5-minute data, and is repeated if not; none needed it.\n\nFrom the code: the percentiles use closed bars and the delta comes from the day's finished 5-minute bars, so a closed day's cluster does not change; on the live day it moves with volume.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the daily close |\n| code findings | the alerts carry no side; Mixed bubbles share the Buy position |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the rule entered 49 times in the last 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]], 2 a month, and 26 times in the last 12 months (run run_3c0bd406). No position is open at the last bar, [[t:2026-12-01T00:00Z@59696.32]].\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 2 entries (3.7 Buy clusters) |\n| last 12 months | 26 trades |\n| whole history | 55 trades since 2024-08-01, when the 5-minute data starts |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after a Buy cluster and sell at the next open after a Sell cluster, of any size: the script's own two sides, with the default inputs. The author describes no entry or exit.\n\n**Alternative:** enter on any bubble at the bar's low, Buy or Mixed, which is what a TradingView alert on the bubble plots can catch: 58 trades in the 2 years, −$4,954.\n\n**Long only:** the account is a spot account, so a Sell cluster only closes the long.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end; its trades are the markers on the chart, for example [[trade:10]].\n\n| metric | value |\n|---|---|\n| rule | long on a Buy cluster, out on a Sell cluster |\n| entry | Buy cluster on a closed daily bar → next day's open |\n| exit | Sell cluster on a closed daily bar → next day's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest charges it as a 0.13% commission on every fill.\n\nOver the 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] costs came to −$1,270 on 49 trades (run run_3c0bd406). Before costs the trades lost $3,014. The median trade moved BTC 3.07% between entry and exit, up or down.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 2 years | −$1,270 (49 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time (run run_3c0bd406). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The script needs 5-minute bars for its delta; those were downloaded from 2024-08-01, so the whole history is 2 years and 4 months, to 2026-12-01, on BTCUSDT 1D. The rule made 55 trades for −$1,584 after costs, −$155 before (run run_3c0bd406); the 6 trades before the window made +$2,699.\n\nIn the 2-year window:\n\n- **Best trade:** [[trade:10]], 2025-04-22 → 2025-05-13, entry 87,516.22, exit 102,791.32, +$1,717.\n- **Worst trade:** [[trade:7]], 2025-03-03 → 2025-03-04, entry 94,269.99, exit 86,221.16, −$879: the Buy cluster was a day up 9.5%, and the next day was a Sell cluster.\n\nBuy & hold over the same span lost $763 (64,628.01 → 59,696.32).\n\n| metric | value |\n|---|---|\n| net $ | −$1,584 |\n| trades | 55 |\n| average trade | −$29 |\n| winners | 35% |\n| max drawdown | $4,284 |\n| period | 2024-08-01 → 2026-12-01 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 2 years",
+   "md": "In the last 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]]: 49 trades, −$4,284 (run run_3c0bd406); in the last 12 months alone 26 trades, −$2,731. The parameters are the script's defaults; nothing was fitted on these bars.\n\n16 trades won, +$7,538; 33 lost, −$11,822. The losses come before costs: −$3,014, with $1,270 of costs on top. The account never stood above its start: the maximum drawdown, $4,284, is the whole loss. Buy & hold over the 2 years lost $3,857 (97,185.17 → 59,696.32).\n\n| metric | value |\n|---|---|\n| net $ | −$4,284 |\n| trades | 49 |\n| average trade | −$87 |\n| winners | 33% |\n| max drawdown | $4,284 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1D with PyneCore's clusters from its own 5-minute bars (downloaded from 2024-08-01), the same fills and the same costs, over the same 2 years as the window [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] of C2 (run run_841e40d6).\n\n3 of the 10 markets are positive after costs: BNB, XRP and DOGE. The results range from −$11,634 (LINK) to +$4,773 (BNB); each made 38 to 53 trades.\n\n| market | net $ | trades |\n|---|---|---|\n| ETHUSDT | −$3,369 | 51 |\n| SOLUSDT | −$714 | 46 |\n| BNBUSDT | +$4,773 | 38 |\n| XRPUSDT | +$3,019 | 43 |\n| ADAUSDT | −$10,330 | 49 |\n| DOGEUSDT | +$235 | 45 |\n| AVAXUSDT | −$7,045 | 51 |\n| LINKUSDT | −$11,634 | 53 |\n| LTCUSDT | −$9,305 | 47 |\n| DOTUSDT | −$8,784 | 48 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] (run run_8386d0db):\n\n- **Entries:** on flat bars, with probability p = 49 / 427 flat bars = 0.1148 per bar.\n- **Exit:** the same Sell cluster at the next open, as in the rule.\n- **Trades:** 48.6 per random run on average, against the rule's 49.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the Sell clusters of one run; the replay reproduces the rule's 49 trades to the cent. The rule's −$4,284 is above 122 of the 1,000 random runs: percentile 12. The random median is −$1,473, and the middle 90% of random runs lies between −$5,353 and +$2,421; 278 of them are positive. Buying after a Buy cluster did worse than buying on most random days.\n\n| metric | value |\n|---|---|\n| rule | −$4,284 |\n| random median | −$1,473 |\n| rule percentile | 12 |\n| buy & hold | −$3,857 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "15 of the 24 months lost (run run_3c0bd406), from +$1,772 (2025-05) to −$897 (2026-02). The longest losing streak was 5 trades. 3 of the 19 six-month spans were positive; they range from +$1,736 to −$2,068. The account never rose above its start, so the drawdown runs from the first trade to the end of the window.\n\n| metric | value |\n|---|---|\n| losing months | 15 of 24 |\n| worst month | 2026-02 −$897 |\n| losing streak | 5 trades |\n| longest drawdown | from the first trade to the end of the window, $4,284 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 2-year net on BTCUSDT 1D over [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] under changed conditions, with the number of trades in brackets (run run_37084bc3). \"Sign kept\" means the result stays negative. The C6 series is reduced for a heavy script: the three percentiles and the three windows are shifted together.\n\n- **Inputs:** Small / Medium / Big Cluster Percentile (75 / 90 / 97; +30% is capped at 100) and Short / Medium / Long Window (20 / 50 / 100). Detection Method, Classification and Consensus Mode are choices, not numbers.\n- **2-bar delay:** from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nThree variants turn the result positive: a 2-bar delay (+$108 on 48 trades), and percentiles +30%, which leave 3 trades. The sign is not stable.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$4,284 (49) | — |\n| costs ×2 | −$5,554 (49) | yes |\n| percentiles −30% (52.5 / 63 / 67.9) | −$7,479 (101) | yes |\n| percentiles +30% (97.5 / 100 / 100) | +$4,952 (3) | no |\n| windows −30% (14 / 35 / 70) | −$4,083 (48) | yes |\n| windows +30% (26 / 65 / 130) | −$3,531 (49) | yes |\n| all −30% | −$5,273 (96) | yes |\n| all +30% | +$5,223 (3) | no |\n| 2-bar execution delay | +$108 (48) | no |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$5,716** (run run_3c0bd406). No position is open.\n\n| metric | value |\n|---|---|\n| account | $5,716 |\n| change | −$4,284 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 2 years on BTCUSDT 1D, longs from a Buy cluster to a Sell cluster lost $4,284 on 49 trades: −$3,014 before costs and $1,270 of costs. 3 of the 10 other markets are positive, the rule sits at percentile 12 against random entries with the same exit, and a 2-bar delay flips the sign.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$4,284) |\n| C3 ≥ 6/10 | 3/10 |\n| C4 ≥ 95 | 12 |\n| C7 > $10,000 | no ($5,716) |\n| C6 no sign flip | no: 3 variants flip it |\n| trades in 12m ≥ 30 | 26 (2-year window: 49) |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]] the middle of the distribution is −$570 to +$173 (run run_3c0bd406).\n\nAt percentile 12 against random entries with the same exit (random median −$1,473), a Buy cluster is a worse day to buy than a random one.\n\n| metric | value |\n|---|---|\n| expected per month | −$570 … +$173 |\n| evidence of an edge | none (percentile 12) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "It does not work under the conditions tested: −$3,014 before costs and −$4,284 after $1,270 of costs (run run_3c0bd406).\n\n- **Timeframes:** on 4h the rule lost −$4,727 on 146 trades in 12 months; 2D (+$2,623) and 1W (+$14,193) are positive on 21 and 10 trades, too few to count (A0).\n- **Markets:** 7 of the 10 other markets lose, LINK the most, −$11,634; BNB, XRP and DOGE gain (C3).\n- **Execution:** one day's delay turns −$4,284 into +$108, so the result rests on single-day moves after the cluster (C6).\n\n| metric | value |\n|---|---|\n| flips the sign | 2-bar delay; percentiles +30% (3 trades) |\n| negative markets | 7 of 10 |\n| result before costs, 2 years | −$3,014 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The rule never stood above its start in two years, it did worse than most random entries with the same exit, and its sign depends on a day's delay.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the checks of D1, recomputed on the 2 years ending 2027-06-02, still fail.\n\n**Becomes YES:** over 6 months (to 2027-06-02) the paper result is above +$1,000 with at least 4 positive months, and all checks of D1 pass on the window ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | a D1 check still fails on the window ending 2027-06-02 |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-02) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-02 and the history ends with the bar [[t:2026-12-01T00:00Z@59696.32]], so there are no new bars yet.\n\nNo position is open. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-02: 0 trades, $0. The main number C7 is $5,716 over the 2 years [[range:2024-12-02T00:00Z..2026-12-01T00:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The D5 check is on 2027-06-02, in 182 days.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the D5 check | 182 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  }
+ ]
+}

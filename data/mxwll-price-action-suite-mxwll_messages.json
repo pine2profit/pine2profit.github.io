@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "mxwll-price-action-suite-mxwll",
+  "title": "Mxwll Price Action Suite [Mxwll]",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "15m",
+  "license": "MPL-2.0",
+  "author": "MXWLL-Capital-Trading",
+  "tvUrl": "https://www.tradingview.com/script/d2nMoLMK-Mxwll-Price-Action-Suite-Mxwll/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: swing labels, BoS/CHoCH, order blocks, fair value gaps, fib levels and a session table drawn as boxes, lines and labels; there is no plot or alert, and the author names no entry or exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BINANCE:BTCUSDT.P at 15 minutes, a perpetual future, so the run uses spot BTCUSDT 15m for the 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:45Z]] (35,040 bars), after 500 bars of warm-up from 2025-11-28 19:00 (run run_c317619a). The script also asks for 1-minute candles of the chart symbol (`request.security_lower_tf`, line 160): the run gives it Binance BTCUSDT 1m. Its daily request (line 59) is never used.\n\n**Holding time** and **frequency**: none. The script draws and has no signal (A1, A2).\n\n| metric | value |\n|---|---|\n| run on | 15m, BTCUSDT (the author's BINANCE:BTCUSDT.P, spot) |\n| history | 2025-12-04 → 2026-12-03, 35,040 bars (+500 warm-up) |\n| requested data | BTCUSDT 1m |\n| expected hold | none: no signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "An overlay of drawings, with every option on by default:\n\n- **External swings** (lines 273–303, 330–386): a bar is a swing high when its high is above the 25 bars that follow it, and swings alternate high and low. Each swing gets an **HH / LH** or **HL / LL** label and an **order block**, a box from the swing's extreme 0.2% into the range (lines 353 and 380). The label and the box are placed back on the swing bar, but they appear only 25 bars (6¼ hours) later.\n- **BoS / CHoCH** (lines 392–419): when a close crosses the last swing high or low, a dashed line runs from the swing to that bar, labelled **BoS** when the cross is in the direction of the previous one and **CHoCH** when it turns.\n- **Internal structure** (lines 576–629): the same with swings of 3 bars, labelled **I-BoS / I-CHoCH**.\n- **Order blocks** (lines 431–455): a high block is removed when a close reaches its top, a low block when a close reaches its upper edge; at most 10 of each are kept.\n- **Fair value gaps** (lines 705–768): after three candles of one colour, the gap between the first candle and the third is boxed until price fills it completely.\n- **Area of interest** (lines 632–697): two boxes at the highest and lowest open or close of the last 50 bars, each extended by one ATR(14).\n- **Auto fibs** (lines 459–573): the 0.236–0.786 levels of the move from the last swing to the extreme since.\n- **Rolling 4-hour and 24-hour high and low** (lines 152–271): from the last 240 and 1,440 one-minute candles, with lines and labels.\n- **Session table** (lines 700–902): the current New York, London or Asia session with countdowns, and the rolling 4-hour and 24-hour volume ranked against all earlier bars. Session backgrounds are drawn with `bgcolor` (lines 921–923).\n- **No `plot`, `alertcondition` or `alert()`.**\n\n**What it shows at the last bar** [[t:2026-12-03T23:45Z@52853.16]] (run run_c317619a):\n\n| drawing | value |\n|---|---|\n| last external swings | LL 50,855.00 (12:45, label from 19:00), LH 55,059.75 (16:00, label from 22:15) |\n| high blocks kept | 10, the nearest 55,059.75–54,949.63, the farthest 65,696.16 (2026-11-16) |\n| low blocks kept | 1: 50,855.00–50,956.71 |\n| fair value gaps open | 59 bearish, the nearest 54,404.01–55,170.00 (09:30), the oldest 96,284.00–96,587.03 (2026-01-15); no bullish |\n| fib levels | 0.236 54,067.43 · 0.382 53,453.54 · 0.5 52,957.38 · 0.618 52,461.21 · 0.786 51,754.82 |\n| areas of interest | 54,682.14–55,432.44 and 50,580.66–51,330.96 (ATR 750.30) |\n| rolling 4h / 24h high | 54,574.01 / 59,639.82 (computed; the lines are gone, see A3) |\n| rolling 4h / 24h low | 51,169.48 / 50,855.00 |\n| 4h / 24h volume | 18,703 BTC / 126,859 BTC, both \"Very High\" (above the 90th percentile, 5,541 / 28,083) |\n| session table | \"Dead Zone\", next \"London\", \"1h:15m\" |\n\nBTC fell from 92,952.99 to 52,853.16 over the 12 months and set its low of the year, 50,855.00, on the last day, [[t:2026-12-03T12:45Z@51433.95]]. A Python computation from the same 15-minute and 1-minute candles gives the same 495 structure labels and lines, the order blocks, the 59 gaps, both areas, the fib levels, the volume percentiles and the table.\n\n**How it was run.** pine2pyne converts the script, but the run stops on the last bar with \"AttributeError: 'str' object has no attribute 'substring'\" (run run_0dddadde): the author names a variable `str` (line 883) and a parameter `str` (line 319), and pine2pyne turns the `str.` functions in the same place into that variable. The port `content/mxwll_price_action_suite_mxwll__v6.pine` names them `strTxt`; nothing else changes (`docs/pynecore_vs_pine.md`). The session table reads the clock (`timenow`); the run sets it to the last bar, as `pyne run` does.\n\nThe description: \"an all-in-one analysis indicator incorporating elements of SMC\"; \"By identifying order blocks and using Fibonacci levels, traders can pinpoint strategic entry and exit points\". Version 4.0 of 2024-04-30 (Pine v5), under MPL-2.0.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| HH / LH / HL / LL | 345, 374 | labels | external swings |\n| BoS / CHoCH, I-BoS / I-CHoCH | 319–327, 392–419, 598–627 | lines and labels | breaks of structure |\n| order blocks | 353, 380, 431–455 | boxes | supply and demand at swings |\n| fair value gaps | 705–768 | boxes | gaps price may return to |\n| area of interest | 632–697 | boxes | \"a bargain long/short/sell area\" |\n| fib levels | 459–573 | lines and labels | retracement levels |\n| rolling 4h / 24h high and low | 79–271 | lines and labels | levels |\n| session table, backgrounds | 700–923 | table, `bgcolor` | session timing and volume |\n| alerts | — | none | — |\n| category | indicator · structure |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. Every output is a box, line, label or table cell, and the script has no `plot`, `alertcondition` or `alert()`: a TradingView alert cannot watch drawings. A break of structure is known at the close of the bar that crosses the swing, but there is nothing an alert dialog can attach to.\n\nThe author's words name no rule either: \"traders can pinpoint strategic entry and exit points\" with order blocks and Fibonacci levels, and the area of interest is where \"traders might consider a bargain long/short/sell area\". There is no side, condition or exit to add.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| none | drawings only | impossible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal. On history the drawings do not change once drawn, but the swing labels and blocks are placed 25 bars back (3 bars for the internal ones), so the chart shows them on the swing while they appeared hours later: the low of [[t:2026-12-03T12:45Z@51433.95]] got its LL label and block at [[t:2026-12-03T19:00Z@51684.16]].\n\n**Code findings:**\n\n- **The order blocks are the swing's extreme plus 0.2%.** A high block spans the swing high and 0.2% below it, a low block the swing low and 0.2% above it (lines 353 and 380); no candle before the move is looked at. In the 12 months 592 high and 591 low blocks were drawn.\n- **High and low blocks are removed by different rules.** A high block is removed when a close reaches its top, the swing high itself; a low block, whose box is drawn upside down (top 50,855.00, bottom 50,956.71), when a close reaches its upper edge, 0.2% above the swing low (lines 439–440). Low blocks lived a median of 40 bars against 54 before a close removed them, and 23 were removed on the bar they appeared. At the last bar 10 high blocks are kept and 1 low block.\n- **\"Swing Order Blocks\" = 10 keeps 9.** When an 11th block arrives, the loop removes the oldest 2 (lines 445–447).\n- **The 4-hour and 24-hour levels and the fib anchor disappear on a long chart.** They are drawn once on the first bars and then moved (lines 114–145, 222–252, 521). With `max_labels_count = 500` and `max_lines_count = 500` (line 4) the oldest drawings are removed; in the run 4,342 structure labels and 3,142 structure lines came after them, so none of the rolling lines or labels is left at the end. The fib lines are still drawn from the anchor line's coordinates, and in PyneCore they match the computation above; whether TradingView still reads a removed line's coordinates is not measured.\n- **The session table never shows Asia.** `timeIsInRange(20, 0, 2, 0)` (line 831) needs an hour after 20 and before 2 at the same time, so from 20:00 to 02:00 New York the table says \"Dead Zone\". From 17:00 to 20:00 it gives \"London\" as the next session, while its countdown points to 20:00, the Asia open (line 848). The countdown takes the day from the exchange's time zone (UTC on Binance), so from 19:00 to 20:00 New York it counts to 20:00 of the next day: a first run at 00:49 UTC (19:49 New York) showed \"24h:10m\" for an open 11 minutes away.\n- **Fair value gaps need three candles of one colour** (line 714). 4,020 bearish and 3,737 bullish triples gave 1,931 and 1,752 real gaps. The others are boxed upside down and removed on the same bar. The median gap was filled within 6 bars. No bullish gap is open at the end, after a 43% fall.\n- **The volume rank depends on the chart's history.** The 4-hour and 24-hour volumes are ranked against every bar since the chart's first bar (lines 854–875), so the words change with how much history is loaded. `log.warning` prints the five thresholds on every last-bar update (line 864).\n- **Unused code:** the daily request of line 59 and `nu2` (lines 883–886).\n\n| metric | value |\n|---|---|\n| signals changed after the fact | no signal |\n| delay to final value | swings 25 bars (internal 3) after the swing bar |\n| code findings | blocks = swing ± 0.2%, low blocks removed early; 10 keeps 9; rolling levels lost to the 500 limit; table never shows Asia; countdown a day off from 19:00 to 20:00 New York |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: over the 35,040 bars of [[range:2025-12-04T00:00Z..2026-12-03T23:45Z]] the script raised no alert (run run_c317619a). In those 12 months it drew 1,183 order blocks and 3,683 fair value gaps, and over the whole run 4,342 structure labels. With no signal there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 15m |\n| signals per month | 0 |\n| last 12 months | 0 alerts (35,040 bars) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: it has none. It draws market structure, blocks, gaps, fibs and session information on BTCUSDT 15m and agrees with a recomputation from the candles, but gives no rule to trade, and its low blocks, rolling levels and session table work differently from the description.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings only) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if a published version added an alert with an entry, for example on a BoS or CHoCH close. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alert |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-04 and the chart ends with bar [[t:2026-12-03T23:45Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether a new version has been published.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

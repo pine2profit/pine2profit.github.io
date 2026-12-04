@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "sharpe-and-sortino-ratios",
+  "title": "Sharpe and Sortino Ratios",
+  "kind": "indicator",
+  "subcategory": "risk",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BNBUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "TradingView",
+  "tvUrl": "https://www.tradingview.com/script/Mi5DL7bi-Sharpe-and-Sortino-Ratios/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: Sharpe and Sortino ratios of up to 60 monthly returns against a 2% risk-free rate, computed on the last bar only; the plotted line is last month's return, and the author names no entry or exit, so nothing is put into an alert"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BINANCE:BNBUSDT at 1 day, a Binance spot pair, so the run uses BNBUSDT 1D: the 12 months [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] (365 bars) that the page shows, and the whole Binance history from 2017-11-06 (3,314 bars), which a TradingView chart of BNBUSDT 1D loads and which feeds the default 60 months. The monthly returns come from the BNBUSDT 1M candles through November 2026 (run run_86c7e886).\n\n**Holding time** and **frequency**: none. The script measures past returns and has no signal (A1).\n\n| metric | value |\n|---|---|\n| run on | 1D, BNBUSDT (the author's BINANCE:BNBUSDT) |\n| history | 2025-12-03 → 2026-12-02, 365 bars; the whole history from 2017-11-06, 3,314 bars |\n| expected hold | none: no signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "Two risk-adjusted performance ratios of the chart's monthly returns:\n\n- **Monthly return** (lines 115–117, 130): on the first daily bar of each month, the last finished month's close against the close before it, from `request.security(..., \"1M\", [close[1], nz(close[2], open[1])], gaps_on, lookahead_on)`; on the other bars of the month the request gives `na`.\n- **Collection** (library `TradingView/RiskMetrics/3`, lines 78–102): each new value is pushed at the start of the month; the newest 60 are kept (input on line 45).\n- **Ratios** (library lines 111–168): Sharpe = (mean monthly return − 2% / 12) / standard deviation of the months; Sortino divides by the downside deviation instead, the squared shortfalls of months under 2% / 12 summed over all months. Both are monthly figures, not scaled to a year, and are computed only on the last bar (`if barstate.islast or forceCalc`, lines 138 and 164).\n- **Outputs:** a line of the last month's return, aqua above zero and orange below, with a zero line and a fill (lines 172–174); a background mark on the main chart on the first bar of each month (line 178); the averages and both ratios in the Data Window (lines 182–185); a table on the last bar (lines 188–203).\n- **No `alertcondition` or `alert()`.**\n\n**What it shows** (run run_86c7e886). On the whole history, at the last bar [[t:2026-12-02T00:00Z@559.0]], the table counts 60 months, 2021-12 to 2026-11: average +0.99% a month, Sharpe **0.05272**, Sortino **0.08385**; 30 of the 60 months rose, the best 2024-03 (+51.90%), the worst 2022-06 (−31.57%). On the 12 months of the page the script sees only 12 months, 2025-12 to 2026-11: average −2.75%, Sharpe −0.21372, Sortino −0.25122. The line ends at November's −21.20%, which arrived on [[t:2026-12-01T00:00Z@565.92]]. A Python recomputation from the 1M candles gives the same ratios to 1e-15 on both spans.\n\n**How it was run.** pine2pyne converts the script and the library unchanged, but PyneCore stops on the first bar: lines 120–121 request the spread symbols BINANCE:BNBUSDT+AMEX:SPY and −AMEX:SPY on every bar, which PyneCore does not build. They feed only the \"Benchmark instrument returns\" mode, so the port `content/sharpe_and_sortino_ratios__v6.pine` leaves them out. PyneCore also returns the monthly request on every day of the month instead of only on its first bar; the port masks those days, as Pine's `gaps_on` does. Without the mask each month's return is compounded about 30 times, and the table read Sharpe 0.14736, Sortino 5,967.38, an average of 331,732.56% a month. Both differences are in `docs/pynecore_vs_pine.md`.\n\nThe description: the indicator \"calculates the Sharpe and Sortino ratios using a chart symbol's periodic price returns, offering insights into the symbol's risk-adjusted performance\". Published on 2024-06-15, version 3 of 2026-01-09 (Pine v6), under MPL-2.0.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| last month's return | 172–174 | plot, fill | the sampled returns |\n| new-month background | 178 | bgcolor | a new value has arrived |\n| Sharpe, Sortino, averages | 182–185 | Data Window plots | the ratios |\n| table | 188–203 | table | periods and ratios |\n| alerts | — | none | — |\n| category | indicator · risk (performance ratios) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script has no `alertcondition` or `alert()`, and the author offers the ratios to judge \"whether the returns justify the risks taken\", not as an entry or an exit. The Sharpe and Sortino plots have a value on the last bar only (1 of 3,314 bars), so a plot alert on them has no history; the return line moves once a month and says only how the last month ended.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| none | performance statistics | impossible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal. On TradingView the ratios are recomputed on each new last bar and the chart keeps no earlier values: the Sharpe and Sortino plots have a value on 1 bar of the 3,314 (run run_86c7e886). Within a month they do not change, because a new monthly return arrives only on the first daily bar of the next month: 12 times in the 12 months of [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]], from 2026-01-01 to 2026-12-01.\n\n**Code findings:**\n\n- **The ratios depend on how much history the chart has.** With the whole history the table uses 60 months (Sharpe 0.05272); the same script on a chart of 12 months uses 12 (−0.21372). The number of months is printed in the table.\n- **The ratios are monthly.** The risk-free 2% a year is divided by 12 (library lines 139 and 165), but the result is not scaled back to a year, so it is about √12 ≈ 3.5 times smaller than an annual Sharpe of the same returns.\n- **Daily periods are described but not in the code.** The description says the indicator tracks \"daily periods if the chart's data spans at least two days but not two months\"; the library v3 collects only calendar months (`time(\"1M\")`, line 85).\n- **The spread requests run in every mode.** Lines 120–121 request two spread symbols on every bar even when the benchmark is the fixed rate, where their values are not used.\n- **The table's \"Calculation base period\" is the text \"1M\"** (line 196), whatever the input.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | no signal |\n| history drawn | ratios on the last bar only; the return line once a month |\n| code findings | history-dependent; monthly, not annual; no daily periods; spread requests always on |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: over the 365 bars of [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] the script raised no alert (run run_86c7e886). The monthly returns it collected over those months:\n\n| month | return |\n|---|---|\n| 2025-12 | −1.26% |\n| 2026-01 | −9.59% |\n| 2026-02 | −21.02% |\n| 2026-03 | +0.05% |\n| 2026-04 | −0.33% |\n| 2026-05 | +15.47% |\n| 2026-06 | −23.08% |\n| 2026-07 | +7.41% |\n| 2026-08 | +17.79% |\n| 2026-09 | +11.26% |\n| 2026-10 | −8.49% |\n| 2026-11 | −21.20% |\n\nWith no signal there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BNBUSDT 1D |\n| signals per month | 0 |\n| last 12 months | 0 alerts (365 bars), 12 new monthly values |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: it has none. It reports correctly computed monthly Sharpe and Sortino ratios of the chart's past returns, a measure of how well the price rewarded its swings, with no rule for trading.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (statistics only) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if a published version added an alert with an entry, for example when the ratio crosses a level. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alert |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-04 and the chart ends with bar [[t:2026-12-02T00:00Z@559.0]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether a new version has been published.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

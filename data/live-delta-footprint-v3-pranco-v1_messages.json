@@ -1,0 +1,30 @@
+{
+ "head": {
+  "id": "live-delta-footprint-v3-pranco-v1",
+  "title": "Live Delta Footprint v3 pranco v1",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "author": "skybu78",
+  "tvUrl": "https://www.tradingview.com/script/yjHUUbdl-Live-Delta-Footprint-v3-pranco-v1/",
+  "cycleStart": "2026-12-01",
+  "reason": "cannot be evaluated: every value comes from request.footprint, TradingView's intrabar buy / sell volume rows, which the data source does not have"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on BINANCE:BTCUSDT at 1 hour, and the chart here is that market over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]].\n\n**What it computes.** A footprint of the last 6 bars: `request.footprint` (line 30) returns, for each bar, rows of price with the volume TradingView classifies as bought and sold, and the script groups them into at most 10 rows a bar, writes each row's delta, buy volume minus sell volume, as a coloured box beside or on the candles, and outlines the row with the most volume (lines 41–96). Two `plot`s go to the data window only: the bar's delta and the midpoint of its point of control (lines 109–110). The script has no `alertcondition` or `alert()` and no license header. The author's own comment: \"Native TradingView footprints require Premium or Ultimate\" (line 3).\n\n**Why it cannot be evaluated.** The data source of this project has open, high, low, close and volume for each candle, not the buy and sell volume inside it. The generated Python runs over all 8,760 hourly bars, but `request.footprint` returns nothing, so the delta and the POC are empty on every bar and no box is drawn; the last bar of the chart is [[t:2026-11-29T23:00Z@60013.02]].\n\n**Why no substitute.** A delta guessed from the candle's shape or from lower-timeframe closes would be another indicator, not this script's footprint. Without it there is no value to watch, no rule, no trade and no money figure; the author names no buy or sell either.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| footprint rows with delta | 41–96 | boxes on the last 6 bars | where buying or selling dominated inside a bar |\n| bar delta, POC midpoint | 109–110 | `plot`, data window only | the bar's net volume and its busiest price |\n| what is missing | 30 | data | `request.footprint`: intrabar buy / sell volume, not in the data source |\n| category | indicator · volume (order-flow footprint) |  |  |"
+  }
+ ]
+}

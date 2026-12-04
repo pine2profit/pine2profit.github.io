@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "first-passage-time-distribution-analysis",
+  "title": "First Passage Time - Distribution Analysis",
+  "kind": "indicator",
+  "subcategory": "statistics",
+  "verdict": "NO",
+  "main": 2310,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -452,
+   492
+  ],
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "4h",
+  "author": "HenriqueCentieiro",
+  "tvUrl": "https://www.tradingview.com/script/NWJy3xPv-First-Passage-Time-Distribution-Analysis/",
+  "cycleStart": "2026-12-03",
+  "percentile": 80,
+  "reason": "3 years +$2,310 on 42 longs of an edited copy on BTCUSDT 4h, in when the Monte Carlo's upside first-hit rate is 85% or more, out at 55% or less: +$3,406 before costs, $1,096 of costs; buy & hold +$5,432; 7/10 markets positive; percentile 80 against random entries with the same exit; the Monte Carlo is random: 20 draws give +$2,310 to +$6,466 (median +$4,190) and percentiles 80 to 99 (median 94, 7 of 20 at 95 or more)"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSD at 4 hours, Binance's bitcoin–dollar pair. The same coin on Binance spot is BTCUSDT, and every number below is computed there on **4h** (history from 2021-08-29). The rule made 13 trades in the last 12 months and 28 in 2 years, fewer than 30, so the evaluation window grows to the last 3 years [[range:2023-12-02T00:00Z..2026-12-01T20:00Z]], with 42 trades (run run_98b8724a).\n\n**How it was computed (heavy).** The script computes only on the last bar: there it runs 1,000 simulated price paths and counts which of the two thresholds, +5% or −5%, each path reaches first. On a live chart every new closed bar is the last bar, so the alert would be evaluated on each one; a backtest has to run that Monte Carlo on every bar as if it were the last. PyneCore takes about 2.5 seconds for one such bar, so 11,526 bars would take about 8 hours per run. The computation was therefore copied to Python (numpy): the same 60-bar volatility and drift, the same paths, thresholds and first-hit count. The copy equals PyneCore's volatility and drift on all 11,526 bars (relative difference below 10⁻¹⁵), and it computes the history in about 10 seconds. The draws are random, so the copy is checked against PyneCore statistically and, with fixed seeds, exactly (A3).\n\n**Other timeframes.** The same rule on 1h and 1D, each with its own window (run run_b5ac03d3). On 1D the rate reached 85% on only 41 bars since 2017, and the rule made 3 trades in 5 years.\n\n**Holding time.** The median trade lasts 41.5 bars, about 7 days, and 80% close within 78 bars, 13 days; the longest, [[trade:3]], lasted 135 bars, 22.5 days. Hold is **days**. A trade of typical length: [[trade:21]], 43 bars, 7 days.\n\n**Frequency.** 1.2 entries a month: 42 in the 3 years, from none in a month (2024-03 and six other months) to 4 (2026-07). The entry condition held on 1,119 of the 6,576 bars of the window (17%), the exit condition on 3,558 (54%).\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 1h | 1 year | −$5,213 | 91 |\n| 4h (author) | 3 years | +$2,310 | 42 |\n| 1D | under 30 trades in 5 years: 5 years | +$3,559 | 3 |\n\n| metric | value |\n|---|---|\n| run on | 4h, BTCUSDT (the author's BINANCE:BTCUSD on Binance spot) |\n| evaluation window | the last 3 years: 42 trades (13 in 12 months, 28 in 2 years) |\n| expected hold | 7 days median, 13 days p80 → days |\n| expected signals per month | 1.2 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script estimates, for the last bar only, how likely the price is to rise by 5% before it falls by 5%, by simulating geometric Brownian motion:\n\n- **Statistics:** the log return of each bar, its standard deviation over 60 bars (volatility) and its 60-bar mean (drift), with the drift mode \"Historical\" (lines 31–37).\n- **Monte Carlo:** on the last bar, 1,000 paths start at the close; each step multiplies the price by exp(drift − ½·volatility² + volatility·z), with z from two `math.random()` draws by the Box-Muller formula, for up to 1,000 steps; each path records the step at which it first reaches close × 1.05 and close × 0.95 (lines 59–150).\n- **First hit rate:** the share of paths that reach +5% before −5%, \"Upside %\", and the reverse, \"Downside %\", shown in the table with the percentiles of the time to each threshold, and as \"Directional Bias\" (Bullish ↑ when the upside share is larger) (lines 204–330).\n- **Display:** two lines at ±5%, gradient boxes as \"risk zones\" and two labels with the median time and the probability, all drawn on the last bar (lines 331–415).\n\nThe script has no license header. It has no `plot`, no `alertcondition` and no `alert()`, and draws nothing on earlier bars: the description says it \"Runs only on last bar—doesn't give historical signals\".\n\n**The edited copy.** The description gives the reading for a trade: \"The indicator shows 85% upside probability with median time of 3.2 days. You can confidently enter long positions with appropriate position sizing\", and for the opposite case \"Indicator shows 55% upside vs 45% downside—nearly neutral. This signals high uncertainty, suggesting reduced position size or wait for better setup\", and \"Reduce exposure when probabilities are near 50/50\". So section 6 applies: `content/first_passage_time_distribution_analysis__author.pine` is the source unchanged with two `alertcondition`s added at the end (lines 416–432), the quotes above them: **entry** when the upside first-hit rate is 85% or more, **exit** when it is 55% or less. Both use the script's own `up_first` and `down_first`.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| First Hit Rate, Upside % / Downside % | 270–285 | table, last bar | \"Which threshold is likely to be hit FIRST\" |\n| Directional Bias | 293–301 | table, last bar | Bullish / Bearish |\n| ±5% lines, risk zones, labels | 331–415 | drawings, last bar | targets and time to them |\n| entry / exit (edited copy) | 424–432 | `alertcondition` | upside ≥ 85% / ≤ 55% |\n| category | indicator · statistics (a Monte Carlo of first passage times) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The edited copy's two conditions are computed at the close of the last bar from the closes up to it, so with \"Once Per Bar Close\" each alert fires at the close of a bar on which the condition holds. The number itself is random: another set of 1,000 paths on the same bar gives a slightly different share (A3).\n\nWhat the 85% means in market terms: the paths move by the last 60 bars' drift, so the rate is high when the last 10 days rose steadily relative to their volatility. At the entry of [[trade:4]] the 60 bars had risen 8.0% with a volatility of 0.84% a bar, and the rate was 87.0%.\n\nThe best trade of the window, [[trade:4]]:\n\n- **Signal:** the bar of 2024-02-27 04:00, [[t:2024-02-27T04:00Z@56059.08]]: 870 paths of 1,000 reached +5% first, 130 reached −5% first: 87.0%.\n- **Exit:** the bar of 2024-03-14 16:00, [[t:2024-03-14T16:00Z@69415.09]]: 534 against 466, 53.4%, after volatility had doubled to 1.67% a bar.\n- **Result:** bought at the next open, 56,059.09, sold at the next open, 69,415.09: +$2,353.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `fptUpRate >= 85` on the last bar (`up_first / (up_first + down_first) × 100`) | \"Edited copy: entry\", once per bar close |\n| exit | `fptUpRate <= 55` on the last bar | \"Edited copy: exit\", once per bar close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "**No history to repaint.** The script draws only on the last bar, so a closed bar keeps no value: the condition an alert saw at a bar's close is the only one there is. What changes is the draw. `math.random()` without a seed gives new paths every time the script runs, so the same bar recomputed can give another rate: with 1,000 paths the standard error is about 1.1 points at 85% and 1.6 points at 50%. Run with 20 different random seeds, the rule's 3-year result ranges from +$2,310 to +$6,466 (median +$4,190) on 38 to 42 trades, 20 of 20 positive (run run_5cc55086). The page uses seed 1, fixed before any run; it turned out the weakest of the 20. Against random entries (C4) the 20 draws reach percentiles 80 to 99, median 94; 7 of 20 reach 95.\n\n**Checks of the copy against PyneCore** (run run_5cc55086):\n\n- **Exact:** a probe with fixed seeds (`math.random(0, 1, 11)` and `math.random(0, 1, 22)`) was run in PyneCore on 40 cut histories, 35 spread over the history and 5 on entry signals; a plain-Python loop with the same two generators gives the same `up_first` and `down_first` on 40 of 40.\n- **Statistical:** the numpy copy, with 20,000 paths on each of the 40 bars, against PyneCore's 1,000: χ² = 38.0 on 40 degrees of freedom, largest |z| 2.37, mean difference +0.04 points.\n- **Fills:** the rule copy (`__rule.pine`: the Monte Carlo on every bar, fixed seeds, orders at the next open) ran in PyneCore on 4 spans of 240 bars; the Python loop reproduces its counts on all 960 bars, and the Python fills reproduce its 9 trades to the cent.\n\n**A PyneCore finding.** Run as published, the two unseeded `math.random()` calls are two generators, each seeded from the clock in milliseconds when first called; both start in the same millisecond, so u1 = u2 on every step. z is then not normal (mean +0.056, standard deviation 1.056), and the upside rate is about 10 points too high: on the last bar 56–58% instead of 47%. Across the 40 cuts the unseeded PyneCore probe matches the numpy copy run with u1 = u2 (χ² = 37.7 on 40). The audit uses independent draws, as the Box-Muller method intends; with u1 = u2 the rule would have made +$4,917 on 40 trades.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | none: no past value is kept |\n| delay to final value | 0 bars: final at the bar's close |\n| random spread | 20 seeds: +$2,310 … +$6,466 over 3 years |\n| code findings | the rate is random (±1.1 points at 85%); PyneCore's unseeded `math.random` makes u1 = u2 |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 4h the rule entered 42 times in the last 3 years [[range:2023-12-02T00:00Z..2026-12-01T20:00Z]], about 1.2 a month (run run_98b8724a). No position is open at the last bar, [[t:2026-12-01T20:00Z@59696.32]]: the last trade, [[trade:42]], closed on 2026-10-01, and the rate on the last bar is 47.2% (472 paths up first, 528 down first).\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 4h |\n| signals per month | 1.2 entries |\n| last 3 years | 42 closed trades (13 in the last 12 months) |\n| whole history | 65 trades since 2021-09-08, the first bar with a 60-bar volatility |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after the entry alert of the edited copy (upside first-hit rate ≥ 85%) and sell at the next open after its exit alert (≤ 55%), with the script's default inputs: threshold 5%, 60-bar volatility, 1,000 simulations, at most 1,000 steps, drift \"Historical\". Between the two levels nothing happens: a long stays open while the rate is between 55% and 85%.\n\n**Long only:** the account is a spot account; a low upside rate only closes the long.\n\nThe numbers come from the numpy copy run on every bar with the rule's fills in Python (A0); the PyneCore rule copy `__rule.pine` does the same in Pine, with fixed seeds, and was used to check the fills (A3).\n\n| metric | value |\n|---|---|\n| rule | long from an upside first-hit rate ≥ 85% to ≤ 55% |\n| entry | rate ≥ 85% at a closed 4h bar → next bar's open |\n| exit | rate ≤ 55% at a closed 4h bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest charges it as a 0.13% commission on every fill.\n\nOver the 3 years [[range:2023-12-02T00:00Z..2026-12-01T20:00Z]] costs came to −$1,096 on 42 trades (run run_98b8724a). Before costs the trades made $3,406.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 3 years | −$1,096 (42 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time (run run_98b8724a). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The BTCUSDT 4h history used here starts on 2021-08-29; the first bar with a 60-bar volatility is 2021-09-08. From then to 2026-12-01 the rule made 65 trades for +$4,372 after costs, +$6,070 before (run run_98b8724a). By calendar year: 2021 (from September) −$94, 2022 −$127, 2023 +$3,091, 2024 +$3,765, 2025 −$1,565, 2026 −$697. Buy & hold over the same span, from 48,895.35 to 59,696.32, gained +$2,209.\n\nIn the 3-year window:\n\n- **Best trade:** [[trade:4]], 2024-02-27 → 03-14, entry 56,059.09, exit 69,415.09, +$2,353.\n- **Worst trade:** [[trade:6]], 2024-04-12 → 04-13, entry 70,904.00, exit 64,788.01, −$887: bought at a rate of 85.7%, out 32 hours later after bitcoin fell from about 70,900 to 64,800.\n\n| metric | value |\n|---|---|\n| net $ | +$4,372 |\n| trades | 65 |\n| average trade | +$67 |\n| winners | 35% |\n| max drawdown | $3,881 |\n| period | 2021-09-08 → 2026-12-01 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 3 years",
+   "md": "The evaluation window is the last 3 years [[range:2023-12-02T00:00Z..2026-12-01T20:00Z]]: 42 trades, +$2,310 (run run_98b8724a). The parameters are the script's defaults and the two levels are the author's numbers; nothing was fitted on these bars.\n\nBefore costs the trades made $3,406, with 16 of the 42 positive; the $26 a trade took $1,096. The 16 winners made +$12,644 and the 26 losers lost −$10,335. Three trades carry the result: [[trade:4]] (+$2,353), [[trade:3]] (+$1,837) and [[trade:14]] (+$1,553), together +$5,743, all in 2024; the other 39 lost $3,433. By year of the window: the first +$5,006 on 14 trades, the second −$1,999 on 15, the last 12 months −$697 on 13. Buy & hold over the 3 years gained +$5,432 (38,682.51 → 59,696.32); the rule was in a position on 1,918 of the 6,576 bars (29%).\n\n| metric | value |\n|---|---|\n| net $ | +$2,310 |\n| trades | 42 |\n| average trade | +$55 |\n| winners | 38% |\n| max drawdown | $3,881 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 4h with the same rule and costs over the same 3 years (run run_e718392e); their files end on 2026-11-29 20:00.\n\n7 of the 10 markets are positive after costs; AVAX, LTC and DOT lose. The results range from −$4,068 (LTC) to +$14,901 (ADA, 14 trades, while ADA itself lost $6,246 per $10,000 held). Like bitcoin, most markets make few trades: 14 to 39 in 3 years.\n\n| market | net $ | trades | buy & hold $ |\n|---|---|---|---|\n| ETHUSDT | +$6,016 | 26 | −$2,065 |\n| SOLUSDT | +$1,400 | 21 | +$1,950 |\n| BNBUSDT | +$2,620 | 39 | +$14,293 |\n| XRPUSDT | +$11,902 | 21 | +$5,336 |\n| ADAUSDT | +$14,901 | 14 | −$6,246 |\n| DOGEUSDT | +$8,501 | 19 | −$3,142 |\n| AVAXUSDT | −$2,251 | 17 | −$7,076 |\n| LINKUSDT | +$1,033 | 18 | −$3,891 |\n| LTCUSDT | −$4,068 | 31 | −$3,900 |\n| DOTUSDT | −$3,868 | 20 | −$8,845 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2023-12-02T00:00Z..2026-12-01T20:00Z]] (run run_90806a10):\n\n- **Entries:** on flat bars, with probability p = 42 / 4,658 flat bars = 0.0090 per bar.\n- **Exit:** the same rate ≤ 55% at the next open, as in the rule.\n- **Trades:** 52.1 per random run on average, against the rule's 42.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the exit signal of the same copy with the rule's fills; the replay reproduces the rule's 42 trades to the cent. The rule's +$2,310 is above 801 of the 1,000 random runs: percentile 80, short of 95. The random median is +$87, and the middle 90% of random runs lies between −$3,830 and +$4,389; 513 are positive. The exit leaves a position open about 7 days in a market that rose 54% over the window, so random entries make money about half the time.\n\n**The draw matters.** The rule's paths are random, so the same test was repeated for 20 draws of the Monte Carlo (seeds 1–20), each against 1,000 random-entry runs on its own exits: the percentile ranges from 80 to 99, with a median of 94; 7 of the 20 draws reach 95. Seed 1, used on this page, is at the bottom of that range; a typical draw sits just below the threshold.\n\n| metric | value |\n|---|---|\n| rule | +$2,310 |\n| random median | +$87 |\n| rule percentile | 80 (20 draws: 80 … 99, median 94) |\n| buy & hold | +$5,432 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "16 of the 36 months lost, 14 gained and 6 had no closed trade (run run_98b8724a). The best month was 2024-03, +$2,353, all of it [[trade:4]], and the worst 2024-04, −$1,596, [[trade:5]] and [[trade:6]]. The longest losing streak was 7 trades, [[trade:34]] to [[trade:40]]. Of the 31 six-month spans 12 gained, the best +$3,294, the worst −$1,800. The drawdown reached $3,881: from +$5,006 after [[trade:14]] (2024-11-26) to +$1,125 after [[trade:40]] (2026-08-12), 21 months in which the rule lost on most trades; [[trade:41]] and [[trade:42]] recovered $1,185 of it.\n\n| metric | value |\n|---|---|\n| losing months | 16 of 36 |\n| worst month | 2024-04 −$1,596 |\n| losing streak | 7 trades |\n| longest drawdown | 2024-11-26 → 2026-08-12 ([[trade:14]] → [[trade:40]]), $3,881 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 3-year net on BTCUSDT 4h over [[range:2023-12-02T00:00Z..2026-12-01T20:00Z]] under changed conditions, with the number of trades in brackets (run run_b260df2f). \"Sign kept\" means the result stays positive. The script is heavy, so C6 is the reduced set: costs ×2, the 2-bar delay and the numeric inputs that move entries or exits, ±30% one at a time and all together.\n\n- **Inputs:** threshold 5% → 3.5% and 6.5%, volatility period 60 → 42 and 78, simulations 1,000 → 700 and 1,300, maximum steps 1,000 → 700 and 1,300. Projection bars, label and table sizes and colours only change the drawing; drift mode and distribution type are strings and are not touched. The 85% and 55% levels are the author's words, not inputs.\n- **2-bar delay:** from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nNo variant turns the result negative. The nets range from +$1,213 to +$8,199.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$2,310 (42) | — |\n| costs ×2 | +$1,213 (42) | yes |\n| threshold 5% → 3.5% | +$3,296 (29) | yes |\n| threshold 5% → 6.5% | +$4,690 (48) | yes |\n| volatility period 60 → 42 | +$2,496 (62) | yes |\n| volatility period 60 → 78 | +$8,199 (22) | yes |\n| simulations 1,000 → 700 | +$3,585 (41) | yes |\n| simulations 1,000 → 1,300 | +$2,459 (40) | yes |\n| maximum steps 1,000 → 700 | +$2,309 (42) | yes |\n| maximum steps 1,000 → 1,300 | +$2,310 (42) | yes |\n| all four −30% | +$2,069 (51) | yes |\n| all four +30% | +$7,874 (28) | yes |\n| 2-bar execution delay | +$1,961 (42) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of the edited copy been placed for the last 3 years [[range:2023-12-02T00:00Z..2026-12-01T20:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$12,310** (run run_98b8724a). No position is open. Holding bitcoin over the same 3 years would have given $15,432. The Monte Carlo is random: the median of 20 draws would have left $14,190, the range is $12,310 to $16,466 (A3).\n\n| metric | value |\n|---|---|\n| account | $12,310 |\n| change | +$2,310 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 3 years on BTCUSDT 4h, longs from an upside first-hit rate of 85% to 55% made $2,310 on 42 trades, less than half of holding bitcoin (+$5,432); 7 of the 10 other markets are positive, but 199 of 1,000 random runs with the same exit do as well or better (percentile 80), three trades of 2024 carry the result, and the last 12 months lost $697. The draw of the Monte Carlo moves the result: over 20 draws the percentile has a median of 94 and reaches 95 in 7 of them, and the last 12 months lose in 17 of 20; the evidence of an edge over random entries is at best borderline.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | yes (+$2,310) |\n| C3 ≥ 6/10 | yes (7/10) |\n| C4 ≥ 95 | no (80; 20 draws: median 94, 7 of 20 at 95 or more) |\n| C7 > $10,000 | yes ($12,310) |\n| C6 no sign flip | yes |\n| trades in 3 years ≥ 30 | 42 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 36 months of the window [[range:2023-12-02T00:00Z..2026-12-01T20:00Z]] the middle of the distribution is −$452 to +$492 (run run_98b8724a): about half the months lose a few hundred dollars, and the gain comes from a few months of 2024.\n\nAt percentile 80 against random entries with the same exit (random median +$87), the 85% entry does better than a random one in four of five cases, but not by the margin the method asks for; in a rising market the exit at 55% makes most entries profitable. Over 20 draws of the Monte Carlo the 3-year result has a median of +$4,190, still below holding bitcoin, and a median percentile of 94.\n\n| metric | value |\n|---|---|\n| expected per month | −$452 … +$492 |\n| evidence of an edge | borderline: percentile 80, median 94 over 20 draws, below the 95 the method asks for |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "It earns when a 10-day rise turns into a longer trend, as in 2024-02 → 03 and 2024-11, and loses a few hundred dollars each time the rise ends right after the rate passes 85%, which happened through 2025 and 2026 (C2, C5) (run run_98b8724a).\n\n- **Timeframes:** on 1h the rule made −$5,213 on 91 trades over 1 year, on 1D +$3,559 on 3 trades in 5 years (A0).\n- **Markets:** 3 of 10 markets lose, LTC the most, −$4,068 on 31 trades (C3).\n- **Randomness:** another random draw gives +$2,310 to +$6,466 over the same 3 years (A3).\n- **The last 12 months:** 13 trades, −$697.\n\n| metric | value |\n|---|---|\n| flips the sign | no input or execution variant |\n| negative markets | 3 of 10 |\n| result without its three best trades, 3 years | −$3,433 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over 3 years the rule made less than holding bitcoin in most draws of its Monte Carlo, its edge over random entries is borderline, and the last 12 months lost money in 17 of 20 draws.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the checks of D1, recomputed on the window ending 2027-06-03, still fail.\n\n**Becomes YES:** over 6 months (to 2027-06-03) the paper result is above +$1,000 with at least 4 positive months, and all checks of D1 pass on the window ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | a D1 check still fails on the window ending 2027-06-03 |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-03) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the history ends with the bar [[t:2026-12-01T20:00Z@59696.32]], so there are no new bars yet.\n\nThe backtest has no open position: its last trade, [[trade:42]], closed on 2026-10-01, and the rate on the last bar is 47.2%. The paper journal starts empty: it takes the alerts from 2026-12-03 on.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | none |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-03: 0 trades, $0. The main number C7 is $12,310 over the 3 years [[range:2023-12-02T00:00Z..2026-12-01T20:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The D5 check is on 2027-06-03, in 182 days.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the D5 check | 182 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

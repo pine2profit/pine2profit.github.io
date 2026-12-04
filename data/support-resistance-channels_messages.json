@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "support-resistance-channels",
+  "title": "Support Resistance Channels",
+  "kind": "indicator",
+  "subcategory": "levels",
+  "verdict": "NO",
+  "main": -10563,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -1456,
+   277
+  ],
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "license": "MPL-2.0",
+  "author": "LonesomeTheBlue",
+  "tvUrl": "https://www.tradingview.com/script/Ej53t8Wv-Support-Resistance-Channels/",
+  "cycleStart": "2026-12-03",
+  "percentile": 46,
+  "reason": "12 months −$10,563 on 318 longs from the \"Resistance Broken\" alert to the \"Support Broken\" alert on BTCUSDT 1h: −$2,298 before costs, $8,265 of costs; 27% winners, median hold 6 hours; 0/10 markets positive; no input variant positive; percentile 46 against random entries with the same exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 1 hour, which is Binance spot BTCUSDT, so every number below is computed on the same pair on **1h**. In the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]] the rule made 318 trades, so the evaluation window is the last 12 months (run run_5b121914).\n\n**Other timeframes.** The same rule was run on 15m, 4h and 1D, each over the shortest window with 30 trades (run run_98eacfc5). The table is for reference only; the author's 1h stays the timeframe of the audit.\n\n- **15m:** 1,297 trades in 12 months, −$36,202, with a median hold of 1.75 hours.\n- **4h:** 84 trades in 12 months, −$1,866; a long is open since 2026-12-01.\n- **1D:** 7 trades in 12 months (+$761), 18 in 2 years (−$1,078), 27 in 3 years (+$4,756), so the window grew to 4 years: 43 trades, +$12,171. Over 5 years, 52 trades, it is +$6,477. A long is open since 2026-11-22.\n\n**Holding time.** The median trade lasted 6 bars, 6 hours, and 80% ended within 17 hours; 88% closed within a day and all within a week. Hold is **hours**. A trade of typical length: [[trade:77]], 6 hours.\n\n**Frequency.** 318 entries in 12 months, 26.5 a month. The script raised \"Resistance Broken\" on 595 bars of the window; 277 of them came while the rule was already long, so the rule took 318. The busiest month, 2026-03, had 35 entries; the quietest full month, 2026-06, had 20.\n\n| timeframe | window | net $ | trades | median hold |\n|---|---|---|---|---|\n| 1h (author) | 12 months | −$10,563 | 318 | 6 bars, 6 h |\n| 15m | 12 months | −$36,202 | 1,297 | 7 bars, 1.75 h |\n| 4h | 12 months | −$1,866 | 84 | 6 bars, 24 h |\n| 1D | 4 years | +$12,171 | 43 | 10 bars, 240 h |\n\n| metric | value |\n|---|---|\n| run on | 1h, BTCUSDT (the author's BINANCE:BTCUSDT) |\n| evaluation window | 12 months, 318 trades |\n| expected hold | 6 hours median, 17 hours p80 → hours |\n| expected signals per month | 26.5 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script builds price channels around clusters of pivot points, draws the strongest six as boxes across the chart, and flags the bar on which the close leaves a channel upwards or downwards:\n\n- **Pivots** (lines 31–34, 46–56): pivot highs of the high and pivot lows of the low with 10 bars on each side (\"Pivot Period\"); each is known 10 bars after the pivot bar. The pivots of the last 290 bars (\"Loopback Period\") are kept.\n- **Channel width** (lines 41–43): at most 5% (\"Maximum Channel Width %\") of the range between the highest high and the lowest low of the last 300 bars.\n- **Channels** (lines 59–76, 88–107): for each kept pivot, all other pivots that fit with it into the width form one channel from the lowest to the highest of them. Its strength is 20 per pivot plus 1 per bar of the last 291 whose high or low lies inside it. A channel of one pivot is a single price: its top and bottom are equal.\n- **Selection** (lines 109–136): on every bar with a new pivot the channels are rebuilt from scratch. The strongest is taken, every other channel with an edge inside it is dropped, and so on, up to 10 channels with a strength of at least 20 (\"Minimum Strength\" 1). The sort that follows (lines 138–143) never swaps, since the channels are already picked strongest first.\n- **Boxes** (lines 162–167): the first six (\"Maximum Number of S/R\") are drawn on the last bar as boxes extended across the whole chart, red when both edges are above the close, green when both are below, grey when the close is inside.\n- **Breaks** (lines 169–187): when the close is outside all six channels, \"Resistance Broken\" is true if the close crossed over the top of any of them from the bar before, and \"Support Broken\" if it crossed under the bottom of any of them.\n- **Alerts** (lines 189–190): `alertcondition` \"Resistance Broken\" and \"Support Broken\"; the triangles of the same conditions (lines 191–192) are off by default (\"Show Broken Support/Resistance\").\n- **Moving averages** (lines 17–28): two optional SMAs or EMAs, off by default.\n\nThe description says: \"if any S/R channel was broken on last move then it gives alert and put shape below/above the candle\". It also lists \"Show S/R on last # Bars\" and \"Start Date\" settings and says the script \"checks old location in the list and adjust them for better visibility\"; the current source, Pine v6, has none of the three. The script was published on 2021-04-08; the source is under MPL-2.0.\n\nIn the 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]] on BTCUSDT 1h, \"Resistance Broken\" fired on 595 bars and \"Support Broken\" on 612. The close was outside all shown channels on 7,231 of the 8,760 bars; a median of 6 channels was shown (at least 3).\n\n| output | line | type | role |\n|---|---|---|---|\n| S/R channels | 162–167 | boxes, last bar, extended both ways | the six strongest channels |\n| \"Resistance Broken\" | 189 | `alertcondition` | the close leaves a channel upwards |\n| \"Support Broken\" | 190 | `alertcondition` | the close leaves a channel downwards |\n| broken triangles | 191–192 | `plotshape`, off by default | the same two conditions |\n| pivot labels | 37–38 | `plotshape`, off by default, drawn 10 bars back | pivots |\n| MA 1, MA 2 | 27–28 | lines, off by default | context |\n| category | — | — | indicator · support / resistance levels |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The author's two `alertcondition`s are the signal:\n\n- **Buy side:** \"Resistance Broken\", the close leaving one of the shown channels through its top.\n- **Sell side:** \"Support Broken\", the close leaving one of them through its bottom.\n\nBoth use the close of the bar and of the bar before, and channels built from pivots confirmed 10 bars earlier, so on a closed bar they are final. An alert with \"Once Per Bar Close\" fires when the hour closes with the condition true.\n\nThe best trade, [[trade:231]]:\n\n- **Signal:** the bar of 2026-08-19 12:00 UTC, [[t:2026-08-19T12:00Z@64882.2]]: the close rose from 64,515.63 to 64,882.15, over the tops of two shown channels, 64,610.01 and 64,826.78, and stayed above both: \"Resistance Broken\".\n- **Exit:** the bar of 2026-08-23 05:00, [[t:2026-08-23T05:00Z@76053.4]]: the close fell from 76,602.00 to 76,053.37, under 76,500, a channel of one pivot: \"Support Broken\".\n- **Result:** bought at the next open, 64,882.15, sold at the next open, 76,053.38, 89 hours later: +$1,693.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `resistancebroken` (line 189; rule line 197) | BTCUSDT 1h, the alert \"Resistance Broken\", Once Per Bar Close |\n| exit | `supportbroken` (line 190; rule line 200) | BTCUSDT 1h, the alert \"Support Broken\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1h, each cut at a different bar: 180 spread over the 12 months and 20 on entry bars. Its trades up to each cut were compared with the full run: 40,670 trade comparisons, 0 differences (run run_321d693b).\n\nThe two alert conditions were also exported through `plot` lines of the rule: 154,454 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-02T05:00Z@77651.1]] holds the same signals and trades as the full run.\n\n**From the code:**\n\n- **Pivots are confirmed late, not redrawn.** A pivot enters the channels on the bar 10 bars after it, and the break checks use only those confirmed pivots.\n- **The boxes show today's channels on the whole chart.** They are deleted and redrawn on every bar with `extend.both`, so the past bars are shown against the current channels, not the ones their signals used; [[trade:57]] was closed under the bottom of a channel, 67,800.00 / 66,670.45, that first appeared on the bar of 2026-02-12 15:00, after the entry, and replaced the one the price was in.\n- **Intrabar.** While the hour forms, the close moves, so a break can appear and vanish before the close. An alert set to Once Per Bar Close takes it only at the close.\n- **Nothing else:** no `request.security`, `lookahead`, `varip`, `timenow` or `calc_on_every_tick`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the hourly close |\n| code findings | the boxes show today's channels, not the historical ones |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1h the rule entered 318 times in the 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]], 26.5 a month (run run_5b121914). No position is open: the last trade, [[trade:318]], closed at the open of 2026-12-01 17:00.\n\nOver the whole hourly history of the project, from 2021-08-29, the rule made 1,531 trades, the first on 2021-09-12 (run run_8f12a194).\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1h |\n| signals per month | 26.5 |\n| last 12 months | 318 trades, none open |\n| whole history | 1,531 trades since 2021-09-12 |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after a \"Resistance Broken\" bar, and sell at the next open after a \"Support Broken\" bar. This is exit (a), the opposite signal: the two alerts are the script's pair of a break upwards and a break downwards. The inputs are the defaults.\n\n**Long only:** the account is a spot account, so \"Support Broken\" only closes the long. \"Resistance Broken\" while long is ignored.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the two orders added at the end (rule lines 195–201). Its trades are the markers on the chart, for example [[trade:231]].\n\n| metric | value |\n|---|---|\n| rule | long from \"Resistance Broken\" to \"Support Broken\" |\n| entry | `resistancebroken` on a closed 1h bar → next bar's open |\n| exit | `supportbroken` on a closed 1h bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]] costs came to −$8,265 on 318 trades (run run_5b121914). Before costs the trades lost $2,298.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$8,265 (318 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. All 318 entries were $10,000 (run run_5b121914).\n\nThe rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The project's hourly BTCUSDT history starts on 2021-08-29; the chart shows its last 12 months. Over the whole of it the rule made 1,531 trades for −$34,129 after costs (run run_8f12a194): +$5,683 before costs and $39,812 of costs. Only 2023 was positive, +$708. The last 12 months hold the same 318 trades as the main run.\n\nIn the last 12 months:\n\n- **Best trade:** [[trade:231]], 2026-08-19 13:00 → 2026-08-23 06:00, entry 64,882.15, exit 76,053.38, +$1,693.\n- **Worst trade:** [[trade:57]], 2026-02-12 14:00 → 17:00, entry 68,376.58, exit 65,863.38, −$393.\n\nOver the whole history the cumulative result peaked at +$629 on 2021-11-14, two months in, and ended at −$34,129; the maximum drawdown is $35,092. Buy & hold over the same period made +$2,053 (48,895.35 → 58,934.83).\n\n| year | trades | net $ |\n|---|---|---|\n| 2021 | 89 | −$1,084 |\n| 2022 | 270 | −$11,212 |\n| 2023 | 263 | +$708 |\n| 2024 | 328 | −$4,961 |\n| 2025 | 292 | −$8,502 |\n| 2026 | 289 | −$9,079 |\n\n| metric | value |\n|---|---|\n| net $ | −$34,129 |\n| trades | 1,531 |\n| average trade | −$22 |\n| winners | 29% |\n| max drawdown | $35,092 |\n| period | 2021-08-29 → 2026-12-02 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The evaluation window is the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]]: 318 trades, −$10,563 (run run_5b121914). The parameters are the script's defaults; nothing was fitted on these bars.\n\n85 trades won, +$11,415 together, an average of $134; 233 lost, −$21,978, an average of −$94. Before costs 108 trades were up. The first trade made $55, the high of the window; the cumulative result went below zero with [[trade:3]] on 2025-12-05 and stayed there, with its low of −$10,896 after [[trade:312]] on 2026-11-25. A $10,000 account would have been empty after [[trade:305]], on 2026-11-12. BTC fell 35% over the window, from 91,277.88 to 58,934.83; holding it would have lost $3,543. No position is open.\n\n| metric | value |\n|---|---|\n| net $ | −$10,563 |\n| before costs | −$2,298 |\n| trades | 318 |\n| average trade | −$33 |\n| winners | 27% |\n| max drawdown | $10,951 |\n| $10,000 account empty | after trade 305 (2026-11-12) |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1h with the same rule code and the same costs, over the 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]] of C2, with 3 months of warm-up (run run_8c1fef36).\n\nNone of the 10 markets is positive after costs. The results range from −$8,792 (LINK) to −$15,009 (AVAX); each made 314 to 349 trades, about as many as on BTC, so the costs alone are about $8,000 to $9,000 on every market.\n\n| market | net $ | trades |\n|---|---|---|\n| ETHUSDT | −$10,305 | 314 |\n| BNBUSDT | −$10,938 | 333 |\n| XRPUSDT | −$10,993 | 338 |\n| ADAUSDT | −$11,098 | 326 |\n| SOLUSDT | −$9,181 | 340 |\n| DOGEUSDT | −$11,644 | 349 |\n| AVAXUSDT | −$15,009 | 345 |\n| LINKUSDT | −$8,792 | 325 |\n| LTCUSDT | −$12,105 | 346 |\n| DOTUSDT | −$14,286 | 314 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs of the `__random` copy that enter at random over the window [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]] (run run_d0f97ac6):\n\n- **Entries:** on flat bars, with probability p = 318 / 4,886 flat bars = 0.0651 per bar.\n- **Exit:** the same \"Support Broken\" at the next open, as in the rule.\n- **Trades:** 266.7 per random run on average, against the rule's 318.\n\nThe rule's −$10,563 is above 460 of the 1,000 random runs: percentile 46, in the middle of random runs with the same exit. The random median is −$10,383, and the middle 90% of random runs lies between −$13,015 and −$7,745; 0 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $3,543.\n\n| metric | value |\n|---|---|\n| rule | −$10,563 |\n| random median | −$10,383 |\n| rule percentile | 46 |\n| buy & hold | −$3,543 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Of the 13 calendar months the window touches, 9 lost and 4 made money (run run_5b121914); months are counted by the exit. The worst was 2026-03, −$2,148 on its 35 entries, the busiest month; 2026-10 and 2026-11 lost $2,077 and $1,673. The best, 2026-08, made +$566, with [[trade:231]] (+$1,693) in it.\n\nThe longest losing streak was 15 trades, ending with [[trade:312]] on 2026-11-25. The cumulative result peaked at +$55 after the first trade, on 2025-12-03, and never came back: the drawdown lasted the rest of the window, 364 days, and reached $10,951 below that peak on 2026-11-25. 8 of the 8 six-month spans lost, the median −$4,222.\n\n| metric | value |\n|---|---|\n| losing months | 9 of 13 (4 positive) |\n| worst month | 2026-03 −$2,148 |\n| losing streak | 15 trades |\n| longest drawdown | 364 days from 2025-12-03, open at the end; deepest −$10,951 on 2026-11-25 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 1h over [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]] under changed conditions, with the number of trades in brackets (run run_dd7d90ea). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** every numeric input that moves the channels, moved by 30% each way: \"Pivot Period\", \"Maximum Channel Width %\", \"Maximum Number of S/R\" and \"Loopback Period\", alone and all four together. \"Minimum Strength\" 1 stays 1 at ±30%, so it was raised to 2 and 3 instead; \"Source\" was switched to Close/Open. The colours, the display switches and the moving averages do not touch the signals.\n- **2-bar delay:** recomputed from the trades of the main run, every fill one bar later, with the order size from the signal bar's close. The same formula without the shift gives the engine's −$10,563 to the cent.\n\nNo variant turns the result positive; they land between −$3,118 (\"Minimum Strength 3\", 172 trades) and −$18,827.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$10,563 (318) | — |\n| costs ×2 | −$18,827 (318) | yes |\n| Pivot Period 10 → 7 | −$9,109 (305) | yes |\n| Pivot Period 10 → 13 | −$12,768 (351) | yes |\n| Maximum Channel Width % 5 → 4 | −$11,267 (346) | yes |\n| Maximum Channel Width % 5 → 7 | −$12,165 (303) | yes |\n| Maximum Number of S/R 6 → 4 | −$6,570 (216) | yes |\n| Maximum Number of S/R 6 → 8 | −$11,790 (394) | yes |\n| Loopback Period 290 → 203 | −$12,008 (376) | yes |\n| Loopback Period 290 → 377 | −$7,449 (273) | yes |\n| all four −30% | −$10,033 (264) | yes |\n| all four +30% | −$13,583 (335) | yes |\n| Source Close/Open | −$10,568 (354) | yes |\n| Minimum Strength 2 | −$7,434 (259) | yes |\n| Minimum Strength 3 | −$3,118 (172) | yes |\n| 2-bar execution delay | −$11,801 (318) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **−$563** (run run_5b121914): the losses are larger than the account, which was empty after [[trade:305]], on 2026-11-12. No position is open.\n\n| metric | value |\n|---|---|\n| account | −$563 |\n| change | −$10,563 |\n| open position | none |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]] on BTCUSDT 1h, longs from \"Resistance Broken\" to \"Support Broken\" lost $10,563 on 318 trades: −$2,298 before costs and $8,265 of costs. None of the 10 other markets is positive, no variant of C6 turns it positive, and random entries with the same exit did better at the median (−$10,383; the rule is at percentile 46).\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$10,563) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 46 |\n| C7 > $10,000 | no (−$563) |\n| C6 no sign flip | yes: stays negative |\n| trades in 12m ≥ 30 | 318 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]], the middle of the distribution is −$1,456 to +$277 (run run_5b121914).\n\nAt percentile 46 against random entries with the same exit, \"Resistance Broken\" adds no evidence of an edge over a random entry.\n\n| metric | value |\n|---|---|\n| expected per month | −$1,456 … +$277 |\n| evidence of an edge | none (percentile 46) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$2,298 before costs and −$10,563 after $8,265 of costs (run run_5b121914). Doubled costs give −$18,827.\n\n- **Costs at this pace:** 318 round trips cost $8,265, more than three times the loss before costs; the median trade moved the price −0.33%, while a round trip costs 0.26%.\n- **Channels close together:** six channels of up to 5% of the 300-bar range, some a single price, sit around the price, so the close that leaves one through its top often leaves another, or the same one, through its bottom a few hours later. [[trade:77]] bought over the top 65,870.00 of a channel 238 dollars wide and sold six hours later under its bottom, 65,631.83: −$69. 166 of the 318 trades lasted 6 hours or less, 151 of them losers; the losers lasted 4 hours at the median, the winners 16.\n- **Few long runs:** the 85 winners made +$11,415, [[trade:231]] alone +$1,693, which did not cover the 233 losers.\n- **Settings:** fewer channels or a higher \"Minimum Strength\" means fewer trades and a smaller loss (\"Minimum Strength 3\": −$3,118 on 172), but no variant is positive (C6). On 1D the same alerts made +$12,171 on 43 trades in 4 years but lost $1,078 over the last 2 (A0).\n- **Markets:** all 10 other markets lose, AVAX the most, −$15,009 (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tested |\n| negative markets | 10 of 10 |\n| result before costs, 12 months | −$2,298 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. On the author's 1h the rule lost the whole account in less than a year, lost before costs too, and lost on every other market and with every setting tried.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the checks of D1, recomputed on the 12 months ending 2027-03-03, still fail, or the paper result over those 3 months is below $0.\n\n**Becomes YES:** over 6 months (to 2027-06-03) the paper result is above +$1,000 with at least 4 positive months, and all checks of D1 pass on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | a D1 check fails on the window ending 2027-03-03, or 3 months of paper below $0 |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-03) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the history ends with the bar [[t:2026-12-02T23:00Z@58934.83]], so there are no new bars yet. No position is open: the last trade, [[trade:318]], closed at the open of 2026-12-01 17:00.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | none |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-03: 0 trades, $0. The main number C7 is −$563 over the 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The first D5 check is on 2027-03-03, in 90 days.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

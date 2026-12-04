@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "fibonacci-sequence-circles-bigbeluga",
+  "title": "Fibonacci Sequence Circles [BigBeluga]",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "SOLUSDT",
+  "timeframe": "1D",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "BigBeluga",
+  "tvUrl": "https://www.tradingview.com/script/x4xoO9ax-Fibonacci-Sequence-Circles-BigBeluga/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: eight ellipses around the last 40-bar pivot high, with half-widths of 2, 3, 5 … 55 times 2 bars and half-heights of the same numbers times half the 500-bar ATR, drawn as polylines; no plot and no alert, and the author names support, resistance and expansion zones without a side"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:SOLUSDT at 1 day, which is already the Binance spot pair. It is shown here on **1D** over the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]].\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 1D, SOLUSDT (the author's chart) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws \"circles\" around an anchor:\n\n- **Anchor:** by default the last pivot high with 40 bars on each side (\"Pivot High\", \"Pivot\" 40). It can also be the last pivot low, or the hlc3 of the first bar of each day, week or month (lines 34–50, 77–94). A pivot is known 40 bars after its bar, and the circles are drawn then.\n- **Sizes:** a sequence that starts at 2 (\"Start\") and continues as 3, 5, 8, 13, 21, 34, 55 (then 89, 144). Circles 1–8 are on and 9–10 are off (lines 104–113).\n- **Shape:** each circle is a closed polyline of 20 segments. For size n it reaches 2 × n bars left and right of the anchor, and n × half of ATR(500) above and below it (lines 37–39, 53–62). It is an ellipse in price and bar units, so it looks round only at one chart scale (\"use simple not logarithmic chart\").\n- **Labels and line:** a label at the right end gives n, which the description calls the diameter in bars, though the circle is 4 × n bars wide. A dashed line runs from the anchor to the current hlc3 (lines 74, 126–129). Each new anchor deletes the previous circles and labels (`p[1]`, lines 72, 74).\n\nThe script has no `plot`, `alertcondition` or `alert()`. Its header carries the CC BY-NC-SA 4.0 license. The description says the circles \"help traders identify potential support and resistance levels, as well as price expansion zones\", and lists \"support/resistance levels, price expansion zones, or trend continuation areas\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| circles 1–8 | 53–74, 115–122 | polylines and labels | support, resistance, expansion zones |\n| anchor cross and dashed line | 102, 126–129 | label, line | the anchor and the way from it |\n| category | indicator · structure |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The circles are polylines, the anchor is a label and the line is a drawing, with no plot or alert an alert dialog could watch. Even as levels they have no side: the author lists support, resistance, expansion and continuation for the same curves.\n\n**What it shows now.** The script was converted and run on the whole SOLUSDT 1D history (2,304 bars, 0.8 s). A scratch copy exported the anchor and the scales.\n- It found 20 pivot highs since 2020. In the last 12 months they were [[t:2026-01-13T00:00Z@148.74]], [[t:2026-05-11T00:00Z@98.41]], [[t:2026-09-27T00:00Z@124.95]]. The same 40 / 40 pivots and ATR(500) recomputed from the candles in Python agree on every bar.\n- The circles on the chart are those of the pivot high of [[t:2026-09-27T00:00Z@124.95]], drawn 40 bars later at [[t:2026-11-06T00:00Z@90.13]]. Half of ATR(500) was then 3.62.\n- The last bar, [[t:2026-12-01T00:00Z@72.49]], is 65 bars after the anchor and 52.46 below it.\n\n| circle | n (label) | half-width, bars | width, bars | half-height | price span |\n|---|---|---|---|---|---|\n| 1 | 2 | 4 | 8 | 7.25 | 117.70 – 132.20 |\n| 2 | 3 | 6 | 12 | 10.87 | 114.08 – 135.82 |\n| 3 | 5 | 10 | 20 | 18.11 | 106.84 – 143.06 |\n| 4 | 8 | 16 | 32 | 28.98 | 95.97 – 153.93 |\n| 5 | 13 | 26 | 52 | 47.10 | 77.85 – 172.05 |\n| 6 | 21 | 42 | 84 | 76.08 | 48.87 – 201.03 |\n| 7 | 34 | 68 | 136 | 123.18 | 1.77 – 248.13 |\n| 8 | 55 | 110 | 220 | 199.26 | −74.31 – 324.21 |\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The words name zones where price may hold, turn or run on, with no side or exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| a circle or the anchor | polylines and labels | not possible: no `plot` or alert |\n| a touch of a circle | not computed | not possible |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: the anchor pivot is known 40 bars after its bar and does not move afterwards. The circles are drawn back from that bar and reach up to 110 bars into the future, so they are projections when drawn. Their height uses ATR(500) of the bar where they are drawn. The dashed line follows the current bar. The chart on this page holds 365 bars, fewer than the 500 that ATR(500) needs, so the site's engine draws the anchor cross and the dashed line but no circles; PyneCore ran the whole history, where ATR(500) has a value from the 500th bar. The last bar of the chart is [[t:2026-12-01T00:00Z@72.49]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | 40 bars (the pivot) |\n| code findings | ellipses in bar and price units; the label shows n while the circle is 4 × n bars wide |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | SOLUSDT 1D |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws Fibonacci-sized ellipses around the last pivot high. It emits no alert, has no plot, and the author gives the curves no side. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings around a pivot) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The circles mark distances from a pivot in bars and in ATR, and a trader of another method can read them as possible turning zones, but the script does not choose one or a direction. Earlier geometric tools were not tradeable for the same reason (`mad-gann-o-maticus`, `hyperfork-matrix`).\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a buy or sell signal, for example a touch of a named circle with a side, as a plot, an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-01T00:00Z@72.49]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

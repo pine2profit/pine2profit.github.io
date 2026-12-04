@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "machine-learning-neural-network-engine",
+  "title": "Machine Learning Neural Network Engine",
+  "kind": "indicator",
+  "subcategory": "signals",
+  "verdict": "UNKNOWN",
+  "main": 787,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-12-02",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "Julien_Exe",
+  "tvUrl": "https://www.tradingview.com/script/7sKZIrbB-Machine-Learning-Neural-Network-Engine/",
+  "cycleStart": "2026-12-02",
+  "percentile": 19,
+  "reason": "14 trades in 5 years on BTCUSDT 1D, fewer than 30: +$787 after costs, from the model's LONG to its CASH; the last three longs lost $5,415 in the last 12 months; random entries with the same exit made more (percentile 19); 2/10 markets positive; the network learns from the first bar, so a later history start changes the trades"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BITSTAMP:BTCUSD at 1 day and built it for daily charts only: on another timeframe it stops with an error unless \"Reject non-Daily charts\" is switched off (line 25). The same coin on Binance spot is BTCUSDT, and every number below is computed there on **1D**.\n\nIn the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] the rule closed 3 trades, in 2 years 4, in 3 years 6, in 4 years 9 and in 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] 14: fewer than 30, so the window is 5 years and the verdict is UNKNOWN (run run_71149af8). The network learns from the first bar of the chart, here BTCUSDT's first daily bar, 2017-08-17.\n\n**Other timeframes.** The same rule, with the daily check switched off, was run on 4h, 12h and 1W, each over the shortest window with 30 trades, or 5 years when there are fewer (run run_d0f6dc74).\n\n**Holding time.** The median trade lasts 41 days, and 80% close within 162 days; the longest was held 287 days. Hold is **weeks to months**. A trade of typical length: [[trade:13]], 46 days.\n\n**Frequency.** 0.2 entries a month: 14 LONG transitions and 15 CASH transitions in the 5 years; the model starts in LONG, so its first switch, on 2021-12-04, was to CASH.\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 4h | 3 years | +$2,262 | 34 |\n| 12h | 5 years | +$5,484 | 17, fewer than 30 |\n| 1D (author) | 5 years | +$787 | 14, fewer than 30 |\n| 1W | 5 years | — | 0 closed; 1 open since 2023-02-06 |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's BITSTAMP:BTCUSD on Binance spot) |\n| evaluation window | 5 years, fewer than 30 trades: 14 (3 in the last 12 months) |\n| expected hold | 41 days median, 162 days p80 → weeks to months |\n| expected signals per month | 0.2 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script holds a state, LONG, WATCH or CASH, decided by a small neural network, a fixed trend score and a crash detector:\n\n- **Features:** six inputs scaled to −1…1: EMA 21 against EMA 55 in ATR units, RSI(14), the distance from a 20-bar linear regression, the 10-bar directional efficiency, ATR against its 100-bar average, and the candle body times relative volume (lines 123–144).\n- **Network:** 6 → 5 → 1 with tanh units, trained online on every closed bar on the features of 8 bars earlier against the 8-bar move in ATR units, with RMS-scaled steps, error clipping and weight decay; the weights start from fixed values on the first bar (lines 60–112, 150–194).\n- **Blend:** the network's output is mixed with a fixed structural score; its weight grows when its recent error is below the structural score's and shrinks otherwise; the mix becomes a \"bull probability\" (lines 196–220).\n- **Crash detector:** a 10-day drop beyond max(6%, 6 × ATR/close) with ATR 1.45 × its average, or a 14% fall from the 63-day high below EMA 120 with ATR 1.25 × its average (lines 222–233).\n- **State:** from LONG, two closed days with bull probability ≤ 0.39 under EMA 120 and EMA 250, or one crash alarm, switch to CASH; from CASH, three days with bull probability ≥ 0.55, the close above EMA 34 and above its level 20 days before or above EMA 120 switch to LONG (Balanced settings; lines 45–52, 235–261).\n\nThe alerts are three `alertcondition`s: \"ML Neural Engine LONG\", \"ML Neural Engine CASH\" and \"crisis stress\" (lines 364–366). The script draws the EMA 34 \"neural axis\" with a halo, colours the candles by state and shows a dashboard with a long/cash comparison against buy & hold from 2015 (lines 263–353). The source has a copyright line and no license header. The author: \"The indicator never takes short positions.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| ML Neural Engine LONG / CASH | 364–365 | `alertcondition` | a confirmed switch of state |\n| crisis stress | 366 | `alertcondition` | the crash detector fired |\n| LONG / CASH pulses | 314–317 | `plot` | the switches on the chart |\n| neural axis, halo, candle colour | 305–313 | `plot`, `fill`, `barcolor` | the current state |\n| dashboard | 319–353 | table | probability, risk, comparison |\n| category | indicator · signals (long/cash state) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "Both transitions use `barstate.isconfirmed` and the day's close, so they are final at the close of the daily bar; an alert on \"ML Neural Engine LONG\" with \"Once Per Bar Close\" fires then.\n\nThe best trade, [[trade:8]]:\n\n- **Signal:** the day of 2023-10-23, [[t:2023-10-23T00:00Z@33069.99]]: the third day of entry evidence, \"ML Neural Engine LONG\".\n- **Exit:** the day of 2024-08-05, [[t:2024-08-05T00:00Z@54018.82]], the crash of early August set off \"ML Neural Engine CASH\".\n- **Result:** bought at the next open, 33,069.99, sold at the next open, 54,018.82: +$6,300.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `transitionLong` (lines 257, 364) | \"ML Neural Engine LONG\", once per bar close |\n| exit | `transitionCash` (lines 258, 365) | \"ML Neural Engine CASH\", once per bar close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1D, each cut at a different bar of the 5 years (180 spread over the window and 20 on the entry bars), each starting from the same first bar. Its trades up to each cut were compared with the full run: 3,231 trade comparisons, 0 differences (run run_2c3075be).\n\nThe LONG and CASH transitions were exported through `plot` lines added to a scratch copy of the rule: 6,539 signal comparisons, 0 differences. For example, the history cut at [[t:2025-08-19T00:00Z@112873]] holds the same signals and trades as the full run.\n\nFrom the code: the network trains only on outcomes already known and the states change on closed bars, no `request.security` (line 12). But the weights are learned from the first bar of the chart, so a chart whose history starts elsewhere, another exchange or a plan with fewer bars, gets other weights and other transitions; C6 shows how much.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% on the same history |\n| delay to final value | 0 bars: final at the daily close |\n| code findings | the network learns from the first bar of the chart: the history's start changes the signals |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the rule entered 14 times in the 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]], 3 of them in the last 12 months (run run_71149af8). No position is open: the model has been in CASH since 2026-11-14, when it sold the long of 2026-09-28.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0.2 |\n| last 12 months | 3 trades |\n| whole history | 14 trades in 5 years; 22 since 2017-08 |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open on \"ML Neural Engine LONG\" and sell at the next open on \"ML Neural Engine CASH\": the script's own pair of alerts and its LONG and CASH states, with the default settings, Balanced response and Balanced selectivity. The \"crisis stress\" alert is part of the CASH switch.\n\n**Long only:** the account is a spot account, and the author: the indicator \"never takes short positions\".\n\n**An edited copy** was looked for before leaving the verdict UNKNOWN: the author's LONG and CASH are already the rule, so nothing was added.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:8]].\n\n| metric | value |\n|---|---|\n| rule | long on LONG, out on CASH |\n| entry | `transitionLong` on a closed daily bar → next bar's open |\n| exit | `transitionCash` on a closed daily bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill. The script's own dashboard assumes 0.07% per side.\n\nOver the 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] costs came to −$365 on 14 trades (run run_71149af8). Before costs the trades made $1,152.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$365 (14 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 (run run_71149af8). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window is 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] on BTCUSDT 1D. Over it the rule closed 14 trades for +$787 after costs (run run_71149af8); before costs +$1,152. Over the whole history from 2017-08 it closed 22 trades for +$30,547 (run run_a850105a): most of it before the window. The script's own dashboard, which compounds and charges 0.07% per side, shows the long/cash equity at ×5.35 since 2017-08 against ×13.93 for buy & hold.\n\n- **Best trade:** [[trade:8]], 2023-10-24 → 2024-08-06, entry 33,069.99, exit 54,018.82, +$6,300.\n- **Worst trade:** [[trade:14]], 2026-09-28 → 2026-11-15, entry 84,472.01, exit 64,150.01, −$2,429.\n\nThe first five trades, in 2022, lost $5,965: the maximum drawdown. The longs of 2023–2025 made it back, and the three of the last 12 months lost $5,415. Buy & hold over the same 5 years made $439 (57,184.07 → 59,696.32).\n\n| metric | value |\n|---|---|\n| net $ | +$787 |\n| trades | 14 |\n| average trade | +$56 |\n| winners | 36% |\n| max drawdown | $5,965 |\n| period | 2021-12-02 → 2026-12-01 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]]: 14 trades, +$787 (run run_71149af8), fewer than the 30 a verdict needs. The parameters are the script's defaults; nothing was fitted on these bars.\n\n5 trades won, +$13,788; 9 lost, −$13,001. The model buys after three days of evidence and sells after two, so in a fall it often buys a bounce and sells it soon after: the nine losers lasted 9 to 48 days. The network adds little: at the 29 switches of the window its live skill against the fixed structural score was between −0.10 and +0.12, and on the last bar it is −0.06, so the structural score carries most of the decision. In the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] the rule closed 3 trades for −$5,415 while buy & hold lost $3,082.\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | +$787 | −$5,415 |\n| trades | 14 | 3 |\n| average trade | +$56 | −$1,805 |\n| winners | 36% | 0% |\n| max drawdown | $5,965 | $5,415 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1D with the same rule code and the same costs, over the same 5 years as the window [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] of C2 (run run_f829f8db). The daily files of these coins start in 2020 (SOL, AVAX and DOT at their listing), so each network learns from there.\n\n2 of the 10 markets are positive after costs. The results range from −$13,566 (LTC) to +$34,242 (SOL); each made 9 to 16 trades, too few to read much into.\n\n| market | net $ 5y | trades | history from |\n|---|---|---|---|\n| ETHUSDT | −$3,371 | 13 | 2020-01-01 |\n| SOLUSDT | +$34,242 | 12 | 2020-08-11 |\n| BNBUSDT | +$4,685 | 11 | 2020-01-01 |\n| XRPUSDT | −$1,154 | 11 | 2020-01-01 |\n| ADAUSDT | −$3,572 | 9 | 2020-01-01 |\n| DOGEUSDT | −$13,043 | 11 | 2020-01-01 |\n| AVAXUSDT | −$7,386 | 16 | 2020-09-22 |\n| LINKUSDT | −$10,722 | 12 | 2020-01-01 |\n| LTCUSDT | −$13,566 | 9 | 2020-01-01 |\n| DOTUSDT | −$4,768 | 9 | 2020-08-18 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] (run run_5a9e02dc):\n\n- **Entries:** on flat bars, with probability p = 14 / 767 flat bars = 0.0183 per bar.\n- **Exit:** the same CASH switch at the next open, as in the rule.\n- **Trades:** 11.2 per random run on average, against the rule's 14.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the CASH switches of one run of the script; the replay reproduces the rule's 14 trades to the cent. The rule's +$787 is above 187 of the 1,000 random runs: percentile 19. The random median is +$5,884, and the middle 90% of random runs lies between −$3,426 and +$13,448; 852 of the 1,000 runs are positive. A random entry is often already long when the model is, and holds through its LONG periods. Buy & hold on $10,000 over the same 5 years made $439.\n\n| metric | value |\n|---|---|\n| rule | +$787 |\n| random median | +$5,884 |\n| rule percentile | 19 |\n| buy & hold | +$439 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 60 months 9 were losing, 5 positive and 46 closed no trade (run run_71149af8). The worst was 2026-11, −$2,429; the best 2024-08, +$6,300.\n\nThe first five trades lost in a row through 2022, $5,965 in all, and the result stayed below zero until 2024-08. The last three trades lost again, from +$6,202 to +$787. Of the 55 six-month spans, 27 made money and 7 closed no trade; the worst lost $3,791.\n\n| metric | value |\n|---|---|\n| losing months | 9 of 60 (46 without a closed trade) |\n| worst month | 2026-11 −$2,429 |\n| losing streak | 5 trades |\n| longest drawdown | from the first trade, 2022-02, to 2024-08, at most $5,965 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 1D over [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] under changed conditions, with the number of trades in brackets (run run_a850105a). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the numeric inputs, the comparison start and the cost per side, feed only the dashboard, so there is nothing to shift by ±30%. The author's two choices, ML response (Fast, Balanced, Smooth) and ML selectivity (Responsive, Balanced, Selective), change the learning speed, the thresholds and the confirmations.\n- **History start:** the network learns from the first bar, so the same rule on bars from 2020-01-01 trains other weights.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nNo variant turns the result negative, but the default settings are the weakest of them: every other choice of the author's made +$5,602 to +$8,592, and a later history start +$7,353. The trades depend on settings and on where the chart begins.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$787 (14) | — |\n| costs ×2 | +$421 (14) | yes |\n| ML response Fast | +$8,592 (9) | yes |\n| ML response Smooth | +$5,602 (12) | yes |\n| ML selectivity Responsive | +$8,053 (17) | yes |\n| ML selectivity Selective | +$7,794 (8) | yes |\n| history from 2020-01-01 instead of 2017-08-17 | +$7,353 (11) | yes |\n| 2-bar execution delay | +$1,067 (14) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$10,787** (run run_71149af8). No position is open.\n\n| metric | value |\n|---|---|\n| account | $10,787 |\n| change | +$787 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** The rule closed only 14 trades in 5 years on BTCUSDT 1D, short of the 30 a verdict needs; they made +$787, and the last three lost $5,415. Random entries held to the same exit made more (percentile 19, random median +$5,884), 2 of the 10 other markets are positive, and the result moves by thousands of dollars with the author's settings and the history's start.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | yes (+$787) |\n| C3 ≥ 6/10 | 2/10 |\n| C4 ≥ 95 | 19 |\n| C7 > $10,000 | yes ($10,787) |\n| C6 no sign flip | yes |\n| trades in 5 years ≥ 30 | 14 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]] the middle of the distribution is $0 to $0: 46 of 60 months had no closed trade (run run_71149af8). Over the 5 years the rule made about +$13 a month on average.\n\nAt percentile 19 against random entries with the same exit (random median +$5,884), the LONG switch shows no edge.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | none (percentile 19, 14 trades) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is +$1,152 before costs and +$787 after $365 of costs (run run_71149af8); doubled costs give +$421.\n\n- **Falls with bounces:** in 2022 and in the last 12 months the model bought bounces and sold them 9–48 days later at a loss: eight trades, −$11,380.\n- **Markets:** 8 of the 10 other markets lose, LTC the most, −$13,566 (C3).\n- **The history:** a chart that starts in 2020 instead of 2017 trades 11 times for +$7,353 (C6): the signals are not the same on every chart.\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 8 of 10 |\n| result before costs, 5 years | +$1,152 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over six months the rule makes one trade or two, its last three lost, random entries with the same exit did better, and the signals change with the chart's history.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window; at about three trades a year that will not happen within the cycle, so the follow-up records each new LONG and CASH; the model is in CASH now.\n\n**Becomes NO:** at 30 or more trades in the 5-year window, any check of D1 fails.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades in 5 years and a D1 check fails |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-02 and the history ends with the day [[t:2026-12-01T00:00Z@59696.32]], so there are no new bars yet.\n\nNo position is open: the last trade, [[trade:14]], bought on 2026-09-28 at 84,472.01 and sold on 2026-11-15 at 64,150.01, −$2,429, after the CASH switch of 2026-11-14. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no; the model is in CASH |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-02: 0 trades, $0. The main number C7 is $10,787 over the 5 years [[range:2021-12-02T00:00Z..2026-12-01T00:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The follow-up counts the new trades toward the 30.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no (first iteration) |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "cointegration-heatmap-spread-table-edgeterminal",
+  "title": "Cointegration Heatmap & Spread Table [EdgeTerminal]",
+  "kind": "indicator",
+  "subcategory": "correlation",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "author": "EdgeTerminal",
+  "tvUrl": "https://www.tradingview.com/script/Vt3jBShj-Cointegration-Heatmap-Spread-Table-EdgeTerminal/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: two tables, a heatmap of 1 / residual std of monthly returns for each pair of eight listed US ETFs and stocks and a Long / Short / Neutral pair signal on the z-score of the last residual; no plot, alertcondition or alert(), the trade needs a short leg, the chart's own coin is in no pair, and the spread tickers are not in the data source"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on CRYPTO:BTCUSD at 30 minutes; here that is Binance spot BTCUSDT 30m, 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:30Z]], 17,520 bars. The chart's timeframe matters little: the script samples its returns on the \"Returns timeframe\", one month by default (one week is the other choice), and its tables change once per new month.\n\n**Holding time** and **frequency**: none, because the script gives no signal that an alert can watch (A2).\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (the author's CRYPTO:BTCUSD) |\n| history | 2025-12-03 → 2026-12-02, 17,520 bars |\n| returns sampled on | 1M (input \"Returns timeframe\") |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "Two tables for a list of symbols the user types in, by default **XLC, FDIS, XRT, FXD, RXI, RSPD, CSCO, STE**: US sector ETFs and two US stocks, no coin.\n\n- **Symbol list** (lines 8, 14): split on commas by `getArrayFromString` from TradingView's ValueAtTime library, version 1.\n- **Returns** (lines 18–28): for each symbol, two `request.security` calls on the spread tickers \"chart + symbol\" and \"chart − symbol\" on the returns timeframe, with `lookahead_on`, reading the previous closed period's close and the one before. Half of (sum − difference) is the symbol's own close, so the spread only lines the symbol's bars up with the chart's; the chart's coin itself drops out and is in no pair. The return is the percent change from `changePercent` of TradingView's `ta` library, version 9.\n- **Return matrix** (lines 31–48): one column per period in which every symbol has a return; \"Max periods\" (off by default, 60) would cap the number of columns.\n- **Heatmap** (lines 51–96): for each pair, a least-squares fit of one symbol's returns on the other's, and the score 1 / (standard deviation of the last 100 residuals), printed as a percentage on a green gradient. The author: \"Any assets with a cointegration value of 25% is something to pay attention to\", \"over 40% will most likely have an extremely strong relationship\".\n- **Spread table** (lines 99–152): for each pair, the last residual (\"Spread\"), the mean of the last 100 residuals (\"Mean\"), their z-score and a \"Signal\" cell: \"Short\" above +2, \"Long\" below −2, otherwise \"Neutral\" (line 143). The cell's tooltip: \"Z > 2: Short quote, Long base / Z < -2: Long quote, Short base / Z ~ 0: Exit / No trade\".\n- **Nothing else:** no `plot`, `alertcondition` or `alert()`; both tables are redrawn on every bar and only the last state is seen.\n\nThe description calls it a tool for \"mean-reversion trades\" and \"pairs trading\" and says: \"You want to take a trade when the z-score is either over +2 or below -2 and exit when z-score returns to near 0.\" Its example: with a z-score below zero, \"the trade would be a long position on stock B and short position on stock A.\" The script was published on 2025-05-18 (Pine v6, 152 lines); the source has no license header.\n\n**The run.** ValueAtTime version 1 was fetched from pine-facade. pine2pyne refuses it: for the calls `valueAtTime(data, eachTime)`, `valueAtTimeOffset(data, timeOffset)` and `valueAtPeriodOffset(data, period)` (lines 332, 370, 416) it picks the overload that returns three values. A copy writes the three as method calls, `data.valueAtTime(eachTime)` and so on, as the library itself does in lines 192, 236 and 299, and converts. PyneCore also runs the library's own demonstration code on every bar, which asks for the chart's symbol on 1D; it was given Binance BTCUSDT 1D. On BTCUSDT 30m [[range:2025-12-03T00:00Z..2026-12-02T23:30Z]] the Python run then stops on the first bar [[t:2025-12-03T00:00Z@91183.20]]: \"`request.security` needs the data of BINANCE:BTCUSDT+XLC on the 1M timeframe, and none was given\" (run run_0be54038). The data source has Binance spot coins only, no spread tickers and no US ETFs or stocks.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| heatmap | 75–96 | table in the middle | pairs with a score above 25% / 40% |\n| spread table | 100–152 | table on the right | Spread, Mean, Z-score, Signal per pair |\n| \"Signal\" | 143 | table text | Long / Short / Neutral for a pair |\n| category | indicator · correlation |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The only signal is the text \"Long\" / \"Short\" in a table cell (line 143), and a TradingView alert cannot watch a table: the script has no `plot`, `alertcondition` or `alert()`.\n\nThe signal is also not a trade of the chart's coin. It is about two symbols of the list, never the chart's own, and it is a pair trade: \"Short quote, Long base\" or \"Long quote, Short base\". One of the two legs is always a short, which a spot account cannot hold (section 2: long only).\n\n**The edited copy.** The description names an entry (|z| above 2) and an exit (\"near 0\", with no number). An `alertcondition` on it would still need a list of coins instead of the author's ETFs and stocks, chosen by the agent; a short leg; and the spread-ticker data the source does not have. That is beyond the author's words, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| pair \"Long\" | `zScore < -2` (line 143), table text | impossible: no plot or alertcondition; long one symbol of the list, short the other |\n| pair \"Short\" | `zScore > 2` (line 143), table text | impossible: the same, sides reversed |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal and the run stops on the first bar, so the comparison of cut histories was not run. Code findings, not measured on TradingView:\n\n- **No look into the future on history.** The two `request.security` calls use `lookahead_on` (lines 26–27) but read `close[1]` and `close[2]` of the returns timeframe, the two last closed periods; this is the usual form that does not take the current month's close early.\n- **Monthly steps.** With `gaps_on`, a return arrives only on the chart bar where a new period starts, so the matrix and the tables change about once a month.\n- **The whole history moves the fit.** With \"Max periods\" off, the regression of every pair uses all the columns since the first one, so the alpha, beta and the residuals behind a past z-score change as months are added.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| code findings | `lookahead_on` with `[1]` (no leak); the fit is redone over all history every month |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never as a trade: there is no signal an alert can watch, and the run stops on the first bar [[t:2025-12-03T00:00Z@91183.20]] for want of the spread tickers (run run_0be54038). With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m |\n| signals per month | 0 tradeable |\n| history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script shows two tables about pairs of US ETFs and stocks: how tightly one's monthly returns follow the other's, and a Long / Short label when the last residual is more than two standard deviations from its mean. There is nothing an alert can watch, each trade needs a short leg, and the chart's own coin is in no pair [[range:2025-12-03T00:00Z..2026-12-02T23:30Z]].\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (table text for a long-short pair) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. A pair signal with a short leg cannot be run on a spot account, and a table cannot raise an alert; the same held for other scripts that only draw tables or shapes, e.g. `dominance-pie-chart`.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with an alert on one symbol, long only, with an entry and an exit. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a one-symbol alert, entry and exit |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-02T23:30Z@58934.83]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

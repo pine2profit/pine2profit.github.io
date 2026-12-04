@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "dominance-pie-chart",
+  "title": "Dominance Pie Chart",
+  "kind": "indicator",
+  "subcategory": "macro",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "fikira",
+  "tvUrl": "https://www.tradingview.com/script/a4lgCDZ1-Dominance-Pie-Chart/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: draws a pie chart of 17 CRYPTOCAP dominance shares with lines, labels and dots, only on the live bar; no alertcondition or alert(), its two plots are constant scale lines at ±44, and the dominance series are not in the data source"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 day (\"Can be used in every timeframe\"). The page uses the Binance spot pair BTCUSDT on **1D** over the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] (365 bars). The chart's own prices are not used: the script reads 18 series of `CRYPTOCAP` market-cap dominance on the chart's timeframe and uses the chart only for its bar numbers.\n\n**Holding time** and **frequency**: none, because the script gives no signal that an alert can watch (A2).\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's CRYPTO:BTCUSD) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A pie chart of crypto market-cap dominance. The author: \"A different type of charting, the pie chart, here for showing the available dominance on one chart, together with the total % dominance per ticker and between brackets the % rise/fall.\"\n\n- **Data** (lines 9–26). 18 `request.security` calls on the chart's timeframe, each with `ignore_invalid_symbol=true`:\n  - the close of the dominance of BTC, ETH, BNB, DOT, ADA, XRP, LTC, LINK, BCH, XLM, EOS, XMR, TRX, BSV, MIOTA, OTHERS and USDT (`CRYPTOCAP:<X>.D`);\n  - the open of BTC.D (line 10), which is requested but not used.\n- **Slices** (lines 29–47). A running sum of the 17 shares, from BTC to USDT, gives each slice's edge in percent.\n- **Circle** (lines 50–102, 210–216). Sine and cosine constants in steps of 3.6° (1%) turn each rounded edge into a point on a circle of radius 40, measured in bars to the left of the last bar and in units of the indicator's scale.\n- **Drawing** (lines 106–108, 271–351, 453–485). Every x-coordinate is `bar_index − n` only while `barstate.isrealtime and not barstate.isconfirmed`, otherwise na. So the picture exists only on the live, unfinished bar:\n  - 17 spokes from the centre to each edge (lines 273–289, each deleted and drawn again on every bar);\n  - 17 labels such as \"BTC 57.3 (+0.5)\": the share and its change in percent from the previous bar, green when it rose, red when it fell (lines 294–311);\n  - 30 leader lines to the labels of ten small slices, XRP to MIOTA (lines 313–351);\n  - 29 `plotchar` dots on the rim, each coloured by whether the slice under it rose, fell or stayed the same since the previous bar (lines 417–485).\n- **Scale** (lines 291–292). Two `plot`s at +44 and −44 (radius × 1.1) with a fully transparent colour keep the circle inside the pane.\n\nThere is no `alertcondition` or `alert()`. The description says nothing about trading.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| slices, spokes, labels | 271–351 | `line`, `label` on the live bar | dominance per coin and its change |\n| rim dots | 453–485 | 29 `plotchar`, live bar only | rise or fall of each slice |\n| scale | 291–292 | 2 transparent `plot`s at ±44 | keep the circle in view |\n| what is not in the data source | 9–26 | data | 17 `CRYPTOCAP:<X>.D` dominance series |\n| category | indicator · macro (crypto market-cap dominance) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert watches a `plot`, an `alertcondition` or an `alert()` call:\n\n- **No `alertcondition` or `alert()`.**\n- **The two `plot`s are constants.** They sit at +44 and −44 on every bar, so an alert on them never fires.\n- **The 29 `plotchar` dots have no value on any finished bar.** Each is na unless the bar is live and unconfirmed. On the live bar its value is a fixed point of the circle, and only its colour follows the dominance; an alert cannot watch a colour.\n- **The lines and labels** are drawings, which no alert can watch.\n\n**The run.** The generated Python was run on BTCUSDT 1D over [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] (run run_04755b7b):\n\n- all 18 `CRYPTOCAP` contexts were ignored, because the data source has no OHLCV for them, and read na;\n- the two scale plots were +44 and −44 on all 365 bars;\n- the 29 dot series were na on all 365 bars, since a run over history has no live bar;\n- no alert and no trade.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description names only a picture of dominance and its change, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| dominance slice rose / fell | `ticker > ticker[1]`, a colour only (lines 218–222, 232) | not possible: no plot value or alert carries it |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. Code findings, not measured on TradingView:\n\n- **Only the live bar.** All drawings and dots need `barstate.isrealtime and not barstate.isconfirmed` (line 106). Nothing stays on closed bars, and the picture changes with every update of the live bar.\n- **The change is against the previous bar.** The brackets show `(max / min − 1) × 100` of the share against its value one bar back (lines 205–208), so on 1D it is the change since yesterday's close, and it depends on the chart's timeframe.\n- **A missing symbol.** The author writes that an unavailable ticker \"giving 0\". The Pine reference says `ignore_invalid_symbol` returns na. An na share makes the running sum na (lines 29–47), so every slice after it would lose its place. In the PyneCore run every share read na (run run_04755b7b).\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | none: nothing is kept on closed bars |\n| code findings | live bar only; change against the previous bar; na from a missing symbol carries into the running sum |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: there is no signal an alert can watch. On the 365 bars of [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] the script kept nothing on closed bars. With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws a pie chart of market-cap dominance for 17 coins and groups on the live bar, with each share's change since the previous bar. It has no alert, its two plots are constants, and it names no entry or exit. The dominance series are also not in the data source, so the run computed nothing [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]].\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a picture on the live bar) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The chart shows at a glance how the market cap is shared and which shares rose since the last bar, but a share's change says nothing about where BTCUSDT goes next. The author's other audited scripts, `prime-numbers-fikira` and `statistics-chi-square-p-value-significance`, are also tools with no alert.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with an entry and an exit, as an `alertcondition` or orders, for example on a change of BTC or USDT dominance. That version would then get a full first iteration with blocks B and C, and would also need the `CRYPTOCAP` dominance series in the data source. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an entry and an exit |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-02T00:00Z@58934.83]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

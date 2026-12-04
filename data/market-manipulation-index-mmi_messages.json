@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "market-manipulation-index-mmi",
+  "title": "Market Manipulation Index (MMI)",
+  "kind": "indicator",
+  "subcategory": "statistics",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "5m",
+  "author": "Tradenometry",
+  "tvUrl": "https://www.tradingview.com/script/EOLvUvxl-Market-Manipulation-Index-MMI/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a 0–1 line of how disorderly the price is, with 0.3 / 0.7 levels; the author calls it a contextual filter, and neither level gives a side to trade"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BINANCE:BTCUSDT at 5 minutes, which is the market and timeframe used here: 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:55Z]], 105,120 bars, computed after 2,016 bars (7 days) of warm-up.\n\n**Holding time** and **frequency**: none, because the line has no side to trade (A2). The line crosses above 0.7 about 46 times a month and below 0.3 about 126 times.\n\n| metric | value |\n|---|---|\n| run on | 5m, BTCUSDT (the author's market) |\n| history | 2025-12-03 → 2026-12-02, 105,120 bars |\n| expected hold | no tradeable signal |\n| crossings of 0.7 up / 0.3 down | 550 / 1,517 in 12 months |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "One line between 0 and 1, the \"Composite Manipulation Index\" (line 70), the average of three ratios smoothed by an EMA of 5 bars (lines 66–67). The author: 0 is \"a highly structured, orderly market\", 1 \"complete structural breakdown or randomness\".\n\n- **\"Adaptive\" window** (lines 12–14): max(10, round(50 × ATR(14) / close)). On BTCUSDT 5m the ATR is a fraction of a percent of the price, so the product is far below 10 and the window is 10 on every bar of the 12 months: it would move only with an ATR above 21% of the price.\n- **Sine component** (lines 23–29): the close's deviation from its 10-bar EMA minus a sine of `bar_index` (period 20) minus its own EMA, squared, smoothed and divided by the 50-bar variance of the close, clipped to 0–1. The sine is in units of 1 and the price deviation in dollars, so this is mostly the price's distance from its 10-bar EMA against its 50-bar variance; average 0.34, at the cap of 1 on 6,896 bars.\n- **Predictability component** (lines 32–53): the close fitted on the two previous closes (no intercept) from 10-bar EMAs of the products; the squared error over the 50-bar variance; average 0.14.\n- **Spectral component** (lines 56–63): the 50-bar variance of close − EMA 8 against that of EMA 34 − EMA 89, as a share; average 0.69, the largest of the three. The description names only the first two; the code (version 2.0) adds this one.\n- **Display** (lines 70–73): the red line, dashed levels 0.3 \"Low MI (Clean)\" and 0.7 \"High MI (Choppy/Manipulated)\", a red background above 0.7 and a green one below 0.3.\n- **No alerts of its own:** there is no `alertcondition` or `alert()`.\n\nOn BTCUSDT 5m (run run_5f062926; the components read from a scratch copy with hidden plots):\n\n| zone | bars | share | next hour, median move | next hour, median efficiency |\n|---|---|---|---|---|\n| < 0.3 \"clean\", green | 30,928 | 29.4% | 0.188% | 0.244 |\n| 0.3–0.7 | 70,148 | 66.7% | 0.190% | 0.249 |\n| > 0.7 \"choppy\", red | 4,044 | 3.8% | 0.268% | 0.251 |\n\nEfficiency is the net move of the next 12 bars divided by the path the close travelled, 1 for a straight line. The median value is 0.374; the highest 0.991 at [[t:2026-01-16T15:30Z]], the lowest 0.040 at [[t:2026-10-30T06:35Z]]; the longest red stretch [[range:2026-10-20T11:45Z..2026-10-20T14:25Z]] (33 bars), the longest green [[range:2026-04-07T21:50Z..2026-04-08T07:40Z]] (119 bars). The script was published on 2025-05-03 (Pine v5, version 2.0 of 2025-05-06) with no license header.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Composite Manipulation Index | 70 | plot | 0 orderly … 1 random |\n| 0.3 / 0.7 | 71–72 | hline | \"Clean\" / \"Choppy/Manipulated\" |\n| background | 73 | bgcolor | green below 0.3, red above 0.7 |\n| category | indicator · statistics |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "A TradingView alert can watch the plot crossing 0.7 or 0.3 at bar close; the first cross above 0.7 in the window is [[t:2025-12-03T14:05Z]]. Neither crossing says which way to trade: the author calls the line \"a contextual filter, helping traders assess whether current market conditions are conducive to structured strategies\", with \"Trend-following or breakout strategies may perform better\" below 0.3 and \"Caution or reduced risk\" in between. A filter needs another signal to filter, and the script has none.\n\n**The edited copy.** There is no entry and no side to add from the author's words, so nothing was added, as for `market-randomness-index-mri`.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| line above 0.7 / below 0.3 | `cmi` crossing the levels (lines 70–72) | on the plot, but with no side: not a trade |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. Code findings and one measurement:\n\n- **No look-ahead.** No `request.security`, `varip` or negative offset; the line uses the close, so on the live bar it moves until the bar closes and is final at the close.\n- **It depends on where the chart starts.** The sine is a function of `bar_index`, so the same bar gets a different value when the chart loads a different number of bars. With the history started 7 bars later the line differs by up to 0.021 ([[t:2026-08-08T07:55Z]]: 0.5753 against 0.5964) and the zone (green / none / red) changes on 193 of the 105,120 bars.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| code findings | final at bar close; value depends on the chart's first bar through `bar_index` |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: no condition has a side. Over [[range:2025-12-03T00:00Z..2026-12-02T23:55Z]] the line crossed above 0.7 550 times and below 0.3 1,517 times (run run_5f062926); none of them is an entry, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 5m |\n| signals per month | 0 tradeable |\n| level crossings | 550 above 0.7, 1,517 below 0.3 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The line rates how disorderly the last bars were, from 0 to 1, and its levels have no side; the author offers it as a filter for other strategies. It ends the window at 0.230 on [[t:2026-12-02T23:55Z@58934.83]].\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a 0–1 line with no side) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on, and the line does not sort the bars the way the description says:\n\n- **\"Clean\" is not followed by order.** After a green bar the next hour's price path had a median efficiency of 0.244, after a red bar 0.251 and after the rest 0.249: the same. Red bars were followed by larger moves (0.268% against 0.188%), with the same efficiency: more volatility, not more fakeouts.\n- **Nothing adapts.** The window meant to follow volatility is 10 on every bar on BTCUSDT 5m.\n- **The value depends on the chart's first bar** (A3).\n\n| metric | value |\n|---|---|\n| bet | no |\n| efficiency of the next hour, green / red | 0.244 / 0.251 |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with an entry and an exit, as an `alertcondition` or orders. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an entry and an exit |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-02T23:55Z@58934.83]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

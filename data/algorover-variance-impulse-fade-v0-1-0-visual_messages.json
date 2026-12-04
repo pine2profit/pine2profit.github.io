@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "algorover-variance-impulse-fade-v0-1-0-visual",
+  "title": "AlgoRover Variance Impulse Fade v0.1.0 Visual",
+  "kind": "strategy",
+  "subcategory": "volatility",
+  "verdict": "NO",
+  "main": -11207,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -2287,
+   -346
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "SUIUSDT",
+  "timeframe": "1h",
+  "author": "AlgoRover",
+  "tvUrl": "https://www.tradingview.com/script/hwEmbIbr-AlgoRover-Variance-Impulse-Fade-v0-1-0-Visual/",
+  "cycleStart": "2026-11-30",
+  "percentile": 99,
+  "reason": "12 months −$11,207 on 733 four-hour longs: +$7,861 before costs, $19,068 of costs; the author's +$111,403 on SUIUSDT needs 0.025% per fill, shorts and 95% of equity; 0/10 markets positive; percentile 99"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the strategy on BINANCE:SUIUSDT.P at 1 hour, a perpetual contract; the same coin on Binance spot is SUIUSDT, and every number below is computed there on **1h**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] the rule made 733 trades, so the evaluation window is the last 12 months (run run_fe80faa9). SUI has traded on Binance spot since May 2023; the history used here starts 3 months before the window.\n\nThe script stops with its own error on any timeframe other than 1 hour (\"Use BINANCE:SUIUSDT.P, standard 1-hour candles\", lines 33–34), so there is no table of other timeframes.\n\n**Holding time.** The strategy closes every position after 4 hourly bars unless the stop or the target comes first; 730 of the 733 trades lasted exactly 4 hours. Hold is **hours**. A trade of typical length: [[trade:733]].\n\n**Frequency.** 61 entries a month over the last 12 months: the strategy decides four times a day, and half of the decisions point long. The busiest month had 73 (2026-08) and the quietest 49 (2026-03).\n\n| metric | value |\n|---|---|\n| run on | 1h, SUIUSDT (the author's SUIUSDT.P on Binance spot) |\n| evaluation window | the last 12 months: 733 closed trades |\n| expected hold | 4 hours (the strategy's own limit) → hours |\n| expected signals per month | 61 entries |\n| other timeframes | the script refuses them (lines 33–34) |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The strategy fades a short-term \"impulse\" of SUI:\n\n- **Returns:** the last 12 hourly log returns, split into an earlier and a later half of six (lines 48–72).\n- **Impulse:** M is the sum of the later six returns, ΔQ the later sum of squared returns minus the earlier one; the raw impulse is M × ΔQ, and the default polarity −1 reverses it (lines 59–73). The author: \"Rising prices with expanding squared-return energy produce a short; rising prices with contracting energy produce a long. Falling prices reverse those directions.\"\n- **Schedule:** decisions only on the hourly bars that open at 03:00, 09:00, 15:00 and 21:00 UTC (`eligible`, line 48).\n- **Orders:** a market entry in the impulse's direction, a stop 5 ATR and a target 8 ATR from the signal bar's close, an exit after 4 hourly bars, on an opposite signal or at the end of the research window (lines 76–97).\n- **Display:** the impulse ×10⁶ in a lower pane, the energy regime as shading, the stop and target lines, V+ / V− marks and a status table (lines 98–119).\n\nThe source is published under the MIT license. It stops with a runtime error on any symbol other than BINANCE:SUIUSDT.P and any timeframe other than 1 hour (lines 33–34).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| strategy orders IMPULSE_MARKET, PROTECT, TIME / OPPOSITE / END | 82, 95–96 | strategy | the trades |\n| V+ / V− | 105–106 | shapes | qualified direction on a decision bar |\n| impulse ×10⁶, regime shading | 98–100 | plot, background | the signal |\n| stop / target references | 103–104 | plots | fixed levels from the signal ATR |\n| category | strategy · volatility (impulse fade) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "A strategy sends its orders as alerts: an alert on the strategy with \"Order fills\" fires on each fill. The decisions are made on confirmed hourly closes (`barstate.isconfirmed`, `calc_on_every_tick=false`); in the rule the orders fill at the next bar's open. The V+ mark can also be alerted on its own.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] there were 1,460 decision bars: 733 pointed long, 722 short and 5 had a zero score. The rule took all 733 longs, since a trade always ends at least 2 hours before the next decision.\n\nExample, [[trade:733]]:\n\n- **Signal:** the bar that opened at 09:00 UTC on 2026-11-29, [[t:2026-11-29T09:00Z@0.6425]], closed at 0.6425. Over the later six hours SUI had fallen 1.27% while the squared-return energy grew: falling prices with expanding energy, so the faded impulse pointed long (V+).\n- **Levels:** ATR was 0.00542, so the stop was set at 0.6153 and the target at 0.6859.\n- **Result:** the trade opened at the next open, 0.6425; neither level was touched, and after 4 bars it closed at the open of 14:00 UTC, 0.6591, for +$232.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `buySignal` on a decision bar, flat (lines 73–95) | strategy alert on order fills, or \"Eligible long impulse\" Once Per Bar Close |\n| exit | 4 bars after the signal, the opposite signal, the stop or the target (lines 79–82, 96) | strategy alert on order fills |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of SUIUSDT 1h, each cut at a different bar of the 12 months (195 spread over the window and 5 on entry bars). Its trades up to each cut were compared with the full run: 106,886 trade comparisons, 0 differences (run run_0572ab4a).\n\nThe long signals on flat bars and the short signals were exported through `plot` lines added to a scratch copy of the rule: 218,856 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-02T13:00Z@0.72]] holds the same signals and trades as the full run.\n\nIn the code everything is computed on confirmed hourly closes (`barstate.isconfirmed`, line 50); the decision hour comes from the bar's open time. There is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the hourly close |\n| code findings | none: confirmed closes only |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On SUIUSDT 1h the strategy made a decision 4 times a day; in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] 733 of them pointed long, and the rule entered 733 times (run run_fe80faa9). All 733 trades are closed.\n\n| metric | value |\n|---|---|\n| market / timeframe | SUIUSDT 1h (the author's SUIUSDT.P on Binance spot) |\n| signals per month | 61 long signals = 61 trades |\n| last 12 months | 733 closed trades |\n| whole history | the same 12 months: on 1h the history is the evaluation window |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** the author's strategy as written, long only: a long at the next open when the faded impulse points up on a decision bar, the author's 5 ATR stop and 8 ATR target, and an exit at the next open after 4 hourly bars or on the opposite signal. Only the size, the costs and the execution are changed to this audit's: $10,000 per trade, 0.13% per side, fills at the next bar's open.\n\nTo run on Binance spot, the rule drops the check that stops the script on any symbol but BINANCE:SUIUSDT.P (the 1-hour check stays), and opens the author's research window (2025-11-23 to 2026-11-23) to the whole data. The explicit order size (`qty=`) and the same-bar close (`immediately=true`) are removed, like `process_orders_on_close`.\n\n**Long only:** the account is a spot account, so the short entries are switched off with `strategy.risk.allow_entry_in`.\n\n**The author's own settings (computed):** on the author's window, 100,000 USDT, 95% of equity per trade, 0.025% per fill, fills at the signal bar's close, long and short, on SUIUSDT spot. They made +$111,403 (+111.4%) on 1,453 trades, 729 long and 724 short, with a profit factor of 1.15 (run run_c34e9702). The author reports +127,981.58 USDT on the perpetual, 1,454 trades and a profit factor of 1.173.\n\n| metric | value |\n|---|---|\n| rule | the author's strategy, long only; $10,000 per trade, 0.13% per side |\n| entry | faded impulse up on a decision bar → next bar's open |\n| exit | after 4 bars or on the opposite signal → next bar's open; stop 5 ATR, target 8 ATR |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill. The author charges 0.025% per fill and no slippage.\n\nOver the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] costs came to −$19,068 on 733 trades (run run_fe80faa9). Before costs the rule made +$7,861: about $11 a trade. The median trade moved 0.82%, about $82.\n\nFrom the author's number to the rule, one change at a time on that window (the author's settings with each step added):\n\n| step | net $ (trades) | change $ |\n|---|---|---|\n| the author's settings | +$111,403 (1,453) | — |\n| long only | +$34,222 (729) | −$77,181 |\n| 0.13% per side instead of 0.025% | −$68,893 (729) | −$103,115 |\n| $10,000 per trade instead of 95% of equity | −$11,465 (729) | +$57,428 |\n| fills at the next open instead of the close | −$11,410 (729) | +$55 |\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$19,068 (733 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. All 733 entries were $10,000 (run run_fe80faa9).\n\nThe stop is 5 ATR below the signal bar's close, a different distance each time, and it closed only 3 of the 733 trades; 730 were closed by the 4-hour clock. A $100-risk variant would size every trade by a stop that almost never acts, so it is not computed.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| stop exits | 3 of 733 |\n| $100-risk variant | not computed: the stop closed 3 of 733 trades |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 1h the whole history is the same 12 months as the evaluation window, [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]], on SUIUSDT 1h. Over it the rule closed 733 trades for −$11,207 after costs (run run_fe80faa9); before costs it made $7,861.\n\n- **Best trade:** [[trade:594]], 2026-09-27 04:00 → 08:00 UTC, entry 1.1705, exit 1.2644, +$775.\n- **Worst trade:** [[trade:119]], 2026-01-31 16:00 → 18:00 UTC, entry 1.1693, exit at the stop 1.0611, −$950.\n\nThe cumulative result peaked at +$254 on 2025-12-19 and fell from there: the maximum drawdown was $12,736. Buy & hold over the same 12 months lost $5,620 (1.4988 → 0.6564).\n\n| metric | value |\n|---|---|\n| net $ | −$11,207 |\n| trades | 733 |\n| average trade | −$15 |\n| winners | 42.8% |\n| max drawdown | $12,736 |\n| period | 2025-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "Over the window [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] the rule closed 733 trades for −$11,207 after costs (run run_fe80faa9). The parameters are the script's defaults; nothing was fitted on these bars.\n\nBefore costs the long side of the fade made money: +$7,861, about $11 a trade, 0.11% of $10,000. A round trip costs $26, so the costs, $19,068, took it all and more. 730 trades ended on the 4-hour clock (−$9,284) and 3 on the stop (−$1,923); the 8 ATR target was never reached in 4 hours, and the opposite signal never came, since the next decision is 6 hours away.\n\n| metric | value |\n|---|---|\n| net $ | −$11,207 |\n| trades | 733 |\n| average trade | −$15 |\n| winners | 42.8% |\n| max drawdown | $12,736 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1h with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] of C2, with 3 months of warm-up (run run_392f48ce). The rule drops the author's SUI-only check, so the strategy runs on any coin as written.\n\n0 of the 10 markets are positive after costs. The results range from −$24,330 (DOGE) to −$16,971 (LTC).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$17,935 | 747 |\n| SOLUSDT | −$18,997 | 740 |\n| BNBUSDT | −$22,946 | 765 |\n| XRPUSDT | −$20,793 | 719 |\n| ADAUSDT | −$19,008 | 727 |\n| DOGEUSDT | −$24,330 | 759 |\n| AVAXUSDT | −$17,990 | 747 |\n| LINKUSDT | −$17,085 | 726 |\n| LTCUSDT | −$16,971 | 749 |\n| DOTUSDT | −$17,685 | 746 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs of a copy that enters at random over the window [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] (run run_4967b1ce):\n\n- **Entries:** on flat bars, with probability p = 733 / 5,835 flat bars = 0.1256 per bar.\n- **Exit:** the author's: 5 ATR stop, 8 ATR target, 4 bars, the opposite signal.\n- **Trades:** 763.2 per random run on average, against the rule's 733.\n\nThe rule's −$11,207 is above 989 of the 1,000 random runs: percentile 99. The random median is −$20,561, and the middle 90% of random runs lies between −$27,109 and −$14,402; 0 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $5,620.\n\nThe random runs make about as many trades and pay about the same costs, and before costs they come out near zero; the rule makes about $11 a trade before costs. So the faded impulse does pick better hours than chance, but by less than half of the $26 a round trip costs.\n\n| metric | value |\n|---|---|\n| rule | −$11,207 |\n| random median | −$20,561 |\n| rule percentile | 99 |\n| buy & hold | −$5,620 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "11 of the 12 months lost; months are counted by exit date (run run_fe80faa9). The worst was 2026-10, −$2,436 [[range:2026-10-01T00:00Z..2026-10-31T23:00Z]]; the only positive month, 2026-09, made $3,510, with the best trade, [[trade:594]].\n\nThe cumulative result peaked at +$254 on 2025-12-19, 345 days before the end of the window, and has not come back. The longest losing streak was 8 trades. None of the seven six-month spans was positive: each lost between $3,105 and $7,897.\n\n| metric | value |\n|---|---|\n| losing months | 11 of 12 |\n| worst month | 2026-10 −$2,436 |\n| losing streak | 8 trades |\n| longest drawdown | 345 days (since 2025-12-19) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on SUIUSDT 1h over [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] under changed conditions, with the number of trades in brackets (run run_5df60dfd). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the return window, the UTC phase, the stop, the target and the maximum hold were moved by −30% and +30% (integers rounded), one at a time and all together; the polarity was switched to +1, the author's own alternative, which follows the impulse instead of fading it. Left out: the quantity step (the rule sizes in dollars), the research dates and the display switches.\n- **2-bar delay:** recomputed from the fills of run run_fe80faa9, every fill one bar later, with the order size fixed at the signal bar's close. The same formula without the shift gives −$11,206.93, six cents from PyneCore's figure.\n\nNo variant turns the result positive. Following the impulse instead of fading it loses most, −$30,678.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$11,207 (733) | — |\n| costs ×2 | −$30,275 (733) | yes |\n| return window 12 → 8 | −$12,975 (686) | yes |\n| return window 12 → 16 | −$14,857 (731) | yes |\n| UTC phase 3 → 2 | −$13,755 (720) | yes |\n| UTC phase 3 → 4 | −$12,700 (711) | yes |\n| stop 5 ATR → 3.5 | −$13,585 (733) | yes |\n| stop 5 ATR → 6.5 | −$10,820 (733) | yes |\n| target 8 ATR → 5.6 | −$10,907 (733) | yes |\n| target 8 ATR → 10.4 | −$11,207 (733) | yes |\n| maximum hold 4 bars → 3 | −$12,758 (733) | yes |\n| maximum hold 4 bars → 5 | −$10,179 (733) | yes |\n| all inputs −30% | −$16,103 (721) | yes |\n| all inputs +30% | −$13,163 (732) | yes |\n| polarity +1: follow the impulse instead of fading it | −$30,678 (721) | yes |\n| 2-bar execution delay | −$10,557 (733) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **−$1,207** (−$11,207 on 733 closed trades, run run_fe80faa9): it would have been empty after [[trade:452]] on 2026-07-26. No position is open.\n\n| metric | value |\n|---|---|\n| account | −$1,207 (empty on 2026-07-26) |\n| change | −$11,207 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not at spot costs. Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] the long side of the strategy made $7,861 before costs on SUIUSDT 1h, about 0.11% a trade, and lost $11,207 after $26 per round trip. The author's +$111,403 rests on 0.025% per fill, on the short side and on 95% of equity per trade. Against random entries with the same exits it sits at percentile 99: the timing is better than chance, by about $11 a trade, less than half the costs. 0 of the 10 other markets are positive.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$11,207) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 99 |\n| C7 > $10,000 | no (−$1,207) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in 12m ≥ 30 | 733 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] the middle of the distribution runs from −$2,287 to −$346 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$1,060 (run run_fe80faa9).\n\nAt percentile 99 against random entries with the same exits (random median −$20,561), the faded impulse picks better entries than chance, but its edge of about $11 a trade is smaller than the $26 a round trip costs.\n\n| metric | value |\n|---|---|\n| expected per month | −$2,287 … −$346 |\n| evidence of an edge | yes (percentile 99), smaller than the costs |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is +$7,861 before costs and −$11,207 after $19,068 of costs (run run_fe80faa9); doubled costs give −$30,275.\n\n- **Costs above about 0.05% a side:** the long side earns about 0.11% a round trip before costs; the author's 0.025% a fill leaves half of it, this audit's 0.13% takes all of it and more.\n- **Following instead of fading:** polarity +1 loses $30,678.\n- **Other coins:** the same rule loses on all ten (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tried |\n| negative markets | 10 of 10 |\n| result before costs, 12m | +$7,861 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The strategy is documented with unusual care, and its long side shows a small edge before costs; but on a spot account a round trip costs more than twice that edge.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below −$1,038, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]] (−$346).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below −$1,038 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:00Z@0.6564]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:733]], bought on 2026-11-29 at 10:00 UTC at 0.6425 and closed 4 hours later at 0.6591, +$232. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$11,207 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]], about −$934 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$934 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

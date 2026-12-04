@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "anchored-vwap-pinch-handoff-intervals-and-signals",
+  "title": "Anchored VWAP Pinch & Handoff, Intervals, and Signals",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "UNKNOWN",
+  "main": -4836,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "allanster",
+  "tvUrl": "https://www.tradingview.com/script/VYu6A3GB-Anchored-VWAP-Pinch-Handoff-Intervals-and-Signals/",
+  "cycleStart": "2026-12-04",
+  "percentile": 37,
+  "reason": "1 closed trade in 5 years on BTCUSDT 1D, fewer than 30: −$4,836, long from the close crossing above the Hi AVWAP on 2022-03-27, held under the Lo AVWAP through the 2022 fall to its cross below on 2023-02-19; long again since 2023-02-27 (+$12,396 open); no signal since 2023-03-13, the close 45% above both lines; random entries percentile 37; 2/10 markets positive"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on COINBASE:BTCUSD at 1 day. The data source has Binance spot only, so every number below is computed on BTCUSDT **1D**, from 2017-08-17.\n\n**Anchors.** The three lines start at fixed dates set in the inputs: \"Event Hi\" 2021-11-10, \"Event Lo\" 2021-09-21, \"HandOff\" 2022-01-24 (A1). The chart engine of this page does not know `__dividends_tickerid` (line 187) and refuses the script, as its message under the chart says, so the chart shows the candles and the trade markers from the run on the full history, without the lines.\n\nIn 5 years [[range:2021-12-04T00:00Z..2026-12-03T00:00Z]] the rule closed **1 trade** and holds a second one since 2023-02-27 (run run_5659a0b7); in the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T00:00Z]] it closed none: fewer than 30 in 5 years, so the window is 5 years and the verdict is UNKNOWN.\n\n**Other timeframes.** The same rule was run on 15m, 1h and 4h over 5 years (run run_79fd128d); none reaches 30 trades. Each closed 2 trades in the window, the same two moves as on 1D: the long from 2022-03-27/28, sold in 2023-02, and a second long from 2023-02-26 that the intraday closes sold on 2023-03-13 or 2023-03-14. On 1W the bars open on Mondays: the Wednesday and Tuesday anchors never match a bar, so the Hi and Lo lines never start and there is no signal. The table is for reference; the author's 1D stays the timeframe of the audit.\n\n**Holding time.** The closed trade lasted 329 days, 2022-03-28 → 2023-02-20, [[trade:1]]; the open one has lasted 1,375 days, [[trade:2]]: hold is **months to years**.\n\n**Frequency.** 2 entries in 5 years, 0.03 a month. In the window the close crossed above the Hi line 7 times and below the Lo line twice, all between 2022-03-27 and 2023-03-13 (A4).\n\n| timeframe | window | net $ | trades | median hold |\n|---|---|---|---|---|\n| 1D (author) | 5 years | −$4,836 | 1 closed + 1 open, fewer than 30 | 329 bars, 7,896 h |\n| 15m | 5 years | −$4,533 | 2 | 16,366 bars, 4,092 h |\n| 1h | 5 years | −$4,567 | 2 | 4,094 bars, 4,094 h |\n| 4h | 5 years | −$4,763 | 2 | 1,024 bars, 4,094 h |\n| 1W | 5 years | no signal | 0 | — |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's COINBASE:BTCUSD) |\n| evaluation window | 5 years, fewer than 30 trades: 1 closed |\n| expected hold | 329 days closed, 1,375 days open → months to years |\n| expected signals per month | 0.03 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "An anchored-VWAP toolbox in three sections; with the default inputs only the first is shown:\n\n- **Pinch & Handoff** (lines 7–9, 34–55, 140–174): three VWAPs of hlc3, each started on the bar whose open time equals its anchor date (`time == anchor`, line 141) and accumulating price × volume over volume from there. \"Event Hi\" is anchored on 2021-11-10, bitcoin's top; \"Event Lo\" on 2021-09-21, a low before it; \"HandOff\" on 2022-01-24. Each has a filled zone: 3% above the Hi line, 3% below the Lo and HandOff lines (the VWAP of the shifted price, so exactly the line × 1.03 or × 0.97).\n- **Intervals** (lines 58–118, 177–218): six VWAPs that restart every 1 day, 2 days, week, month, quarter and year (`timeframe.change`), hidden on timeframes at or above their period (line 177), and three that restart on dividends, earnings and splits (`request.security` of the symbol's dividend, earnings and split series, lines 185–207). All are off by default; a crypto pair has no dividends, earnings or splits.\n- **Auto** (lines 120–135, 221–331): two VWAPs anchored at the highest or lowest source or volume of the last 14 bars, or at the latest pivot, deleted and redrawn every bar with one line per bar (lines 245–248). Off by default; their values are plots shown only in the data window (lines 330–331).\n- **No `alertcondition` or `alert()`.** The description says: \"All of the various types of AVWAP within the indicator should be available as choices within the Alert creation dialog\", that is, alerts on the price crossing a plot.\n\nThe description explains the pinch: \"the upper and lower AVWAPs may act as dynamic support and resistance levels, effectively creating a price range or channel\", and \"the longer the price remains within the range of the two anchored VWAP values, the higher the potential for an explosive breakout\". It names the trade: \"a breakout above the upper anchored VWAP level could trigger a long trade, while a breakdown below the lower anchored VWAP level could signal a short trade\". The HandOff \"is typically set after price has broken through the Pinch, and is used as a new level of support or resistance\". Published 2023-05-26, source version 4.0 of 2023-07-31, Pine v5, MPL-2.0.\n\n**Code notes.**\n\n- With the default anchors the \"upper\" line drops below the \"lower\" one on 2021-12-17 and stays there to the last bar: the Hi line averages only the prices after the top, while the Lo line also holds the rise before it. From then on a close above the Hi line can still be below the Lo line.\n- `time == anchor` must equal a bar's open time. On 1W, with bars opening on Mondays, the Hi and Lo lines never start; on a chart whose first loaded bar comes after an anchor, that line stays empty.\n- Auto2's pivot value reads `source1[barsR2]` (lines 294 and 296) where `source2` is meant; for pivots the anchor bar comes from a separate index, so the slip changes nothing.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Hi VWAP Line, zone 3% above | 160–164 | plot + fill | upper AVWAP of the pinch, from 2021-11-10 |\n| Lo VWAP Line, zone 3% below | 165–169 | plot + fill | lower AVWAP of the pinch, from 2021-09-21 |\n| HO VWAP Line, zone 3% below | 170–174 | plot + fill | handoff AVWAP, from 2022-01-24: support after the breakout |\n| DTD … YTD, DVD, ERN, SPL VWAP Line | 210–218 | plots, off | periodic and event VWAPs |\n| Auto1 / Auto2 VWAP Line | 330–331 | lines + data-window plots, off | VWAP from the latest extreme or pivot |\n| category | indicator · trend (anchored VWAP) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The author's words give the signal: a long on a breakout above the upper AVWAP and a short on a breakdown below the lower one. Both lines are plots, so a TradingView alert on the price crossing up \"Hi VWAP Line\" or crossing down \"Lo VWAP Line\", \"Once Per Bar Close\", gives them without changing the script. On a spot account the short closes the long. The pinch's duration (\"the longer the price remains within the range\") has no threshold and is not part of the rule.\n\nThe edited copy `content/anchored_vwap_pinch_handoff_intervals_and_signals__author.pine` adds the two crossings as `alertcondition`s (lines 335 and 337), each under the author's quoted words. Over the whole daily history its alerts fire on the same 14 bars as the rule's signals (run_fd1574d5).\n\nBecause the Hi line lies under the Lo line from 2021-12-17 (A1), the entry fired inside the band:\n\n- **Signal:** 2022-03-27, [[t:2022-03-27T00:00Z@46827.76]]: the close, 46,827.76, crossed above the Hi line at 45,324.67 and stayed under the Lo line at 48,157.44.\n- **Exit:** 2023-02-19, [[t:2023-02-19T00:00Z@24271.76]]: the close, 24,271.76, crossed below the Lo line at 24,331.06; it had first closed above it on 2023-02-17. The long bought at 46,827.76 was sold at 24,272.51: −$4,836, [[trade:1]].\n- **Second entry:** 2023-02-26, [[t:2023-02-26T00:00Z@23554.85]]: the close, 23,554.85, crossed above the Hi line at 23,271.65; bought at the next open, 23,554.85. It is still open, [[trade:2]].\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| breakout: entry | `ta.crossover(close, vwapH)` | price crossing up \"Hi VWAP Line\", once per bar close |\n| breakdown: exit | `ta.crossunder(close, vwapL)` | price crossing down \"Lo VWAP Line\", once per bar close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 198 histories of BTCUSDT 1D, each cut at a different bar: 196 spread over the 5-year window and the 2 entry bars. Its trades up to each cut were compared with the full run: 531 trade comparisons, 0 differences (run run_2e1b1e45). The crossing conditions, exported through hidden `plot` lines of the rule, gave 2,368 signal comparisons and 0 differences. For example, the history cut at [[t:2025-08-31T00:00Z@108246]] holds the same signals and the same open long as the full run.\n\nFrom the code: the three lines are running sums from fixed dates, so a past value never changes. `request.security` with `lookahead_on` appears only in the dividend, earnings and split VWAPs, which are off and empty on crypto. The Auto VWAPs move their anchor and redraw every bar, but they are off and not in the rule. PyneCore's `ta.vwap` gives na until the first anchor bar; on TradingView the value before the anchor depends on the loaded bars. That only concerns bars before 2021-11-10, and the cross below of 2021-11-22 closes any position, so the window is unaffected. An alert set to \"Once Per Bar\" can fire during the day while the price is across the line for a moment.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% of signals and trades |\n| delay to final value | 0 bars: final at the daily close |\n| code findings | none that move the signal; the lines start only on a bar opening exactly at the anchor |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the rule entered twice in the 5 years [[range:2021-12-04T00:00Z..2026-12-03T00:00Z]]: on 2022-03-28 and 2023-02-27 (run run_5659a0b7). In the window the close crossed above the Hi line 7 times and below the Lo line twice; the last signal was a cross above on 2023-03-13, [[t:2023-03-13T00:00Z@24113.48]], with the long already open. Of the window's 1,826 days the close was above both lines on 1,365 and below both on 436 (run_0f0e13d0).\n\nSince 2023-03-15 no daily close has been below the higher of the two lines; the closest was that day, [[t:2023-03-15T00:00Z@24285.66]], 0.42% above it. At the last close, [[t:2026-12-03T00:00Z@52853.16]], the close is 52,853.16 against 36,122.66 (Hi), 36,504.57 (Lo) and 35,752.15 (HandOff): 44.8% above the Lo line, so the exit needs a fall of 30.9%.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0.03 entries |\n| last 12 months | 0 trades closed; the long from 2023-02-27 open |\n| whole history | 2 closed trades and 1 open: the lines start in 2021-09 and 2021-11 |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next daily open after the close crosses above the Hi VWAP line; sell at the next daily open after the close crosses below the Lo VWAP line. All inputs are the defaults, including the author's anchor dates. The author names the breakdown as the opposite signal, so the exit is rule (a).\n\n**Long only:** the account is a spot account; the breakdown only closes the long.\n\n**The rule file** is the author's code with the declaration changed to `strategy()` and the two crossings turned into orders at the end, plus hidden plots of the crossings. The edited copy of A2 adds the same two crossings as alerts and gives the same signals. The trades are the markers on the chart, [[trade:1]] and [[trade:2]].\n\n| metric | value |\n|---|---|\n| rule | long when the close crosses above the Hi line, out when it crosses below the Lo line |\n| entry | cross above on a closed daily bar → next bar's open |\n| exit | cross below on a closed daily bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill. The closed trade sold 0.21354 BTC at 24,272.51, $5,183 of notional, so its exit cost $7: −$20 in all (run run_5659a0b7). Before costs the trade lost $4,816.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$20 (1 closed trade) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional at entry, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. The first entry bought 0.21354 BTC, the second 0.42454 BTC, each for $10,000 (run run_5659a0b7). The exit is a signal at the next open, not a resting stop order, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "Over all the daily bars from 2017-08-17 the rule closed 2 trades, **−$6,276** after costs (run run_53e74867); the lines only exist from 2021-09-21 and 2021-11-10.\n\n- **Before the window:** 2021-11-15 → 2021-11-23, −$1,440: bought after the close crossed above the new Hi line, sold after the cross below the Lo line on 2021-11-22.\n- **In the window:** [[trade:1]], 2022-03-28 → 2023-02-20, entry 46,827.76, exit 24,272.51, −$4,836. Of the 329 closes from the entry to the exit signal, 327 were below the Lo line, so the exit could not fire while the price fell; at the close of 2022-11-21, [[t:2022-11-21T00:00Z@15781.29]], the position stood at −$6,630 before costs.\n- **Open:** [[trade:2]], since 2023-02-27 at 23,554.85, +$12,396 at the last close after costs.\n\n| metric | value |\n|---|---|\n| net $ | −$6,276 (2 closed) |\n| trades | 2 closed, 1 open |\n| average trade | −$3,138 |\n| winners | 0% |\n| max drawdown | $6,276 on closed trades |\n| period | 2017-08-17 → 2026-12-03 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the last 5 years [[range:2021-12-04T00:00Z..2026-12-03T00:00Z]]: 1 closed trade, **−$4,836** (run run_5659a0b7), far fewer than the 30 a verdict needs. The parameters, anchor dates included, are the script's defaults; nothing was fitted on these bars. Buy & hold over the same 5 years lost $140 (53,601.05 → 52,853.16).\n\nThe last 12 months [[range:2025-12-04T00:00Z..2026-12-03T00:00Z]] closed no trade: the long from 2023-02-27 stayed open, while buy & hold lost $4,343 (93,429.95 → 52,853.16).\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | −$4,836 | $0 |\n| trades | 1 | 0 |\n| average trade | −$4,836 | — |\n| winners | 0% | — |\n| max drawdown | $4,836 | $0 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1D with the same rule code, the same anchor dates and the same costs over the same 5 years [[range:2021-12-04T00:00Z..2026-12-03T00:00Z]] (run run_b91247a2), on its whole Binance daily history. The anchors are bitcoin's top and low of 2021; on another coin they are just dates.\n\n2 of the 10 markets are positive after costs: LINK +$4,873 on 11 trades and XRP +$1,589 on 9. BNB closed no trade: it has been long since 2024-02-15. DOT never signalled. Five markets end with a long open, four of them in a loss.\n\n| market | net $ 5y | closed trades | open at the end | daily history from |\n|---|---|---|---|---|\n| ETHUSDT | −$3,121 | 11 | since 2026-11-05, −$3,206 before costs | 2017-08-17 |\n| SOLUSDT | −$3,505 | 5 | none | 2020-08-11 |\n| BNBUSDT | $0 | 0 | since 2024-02-15, +$6,742 before costs | 2017-11-06 |\n| XRPUSDT | +$1,589 | 9 | none | 2018-05-04 |\n| ADAUSDT | −$2,512 | 5 | since 2025-10-13, −$7,947 before costs | 2018-04-17 |\n| DOGEUSDT | −$642 | 10 | none | 2019-07-05 |\n| AVAXUSDT | −$3,906 | 11 | since 2025-01-22, −$8,277 before costs | 2020-09-22 |\n| LINKUSDT | +$4,873 | 11 | none | 2019-01-16 |\n| LTCUSDT | −$2,239 | 11 | since 2025-11-19, −$5,646 before costs | 2017-12-13 |\n| DOTUSDT | $0 | 0 | none | 2020-08-18 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-12-04T00:00Z..2026-12-03T00:00Z]] (run run_5d701d6a):\n\n- **Entries:** on flat bars, p = 1 / 121 flat daily bars = 0.0165 per bar.\n- **Exit:** the same cross below the Lo line at the next open, as in the rule.\n- **Trades:** 1.03 closed per random run on average; every run closed at least one.\n\nThe rule's −$4,836 is above 370 of the 1,000 random runs: percentile 37. The random median is −$4,502, and the middle 90% lies between −$5,243 and −$1,473; 48 runs are positive. The window has only two exit signals, 2023-02-19 and 2023-02-22, so nearly every random run buys between 2021-12 and 2023-02 and sells on 2023-02-20; only those that bought late in the 2022 fall made money. Buy & hold on $10,000 over the same 5 years lost $140.\n\n| metric | value |\n|---|---|\n| rule | −$4,836 |\n| random median | −$4,502 |\n| rule percentile | 37 |\n| buy & hold | −$140 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 61 calendar months of the window one closed a trade: 2023-02, −$4,836 (run run_5659a0b7). The rule bought at 46,828 in 2022-03 and held through the fall: at the close of 2022-11-21, [[t:2022-11-21T00:00Z@15781.29]], the position was down $6,630 before costs, 66% of its value. It sold in 2023-02 at 24,273 and bought again a week later at 23,555. That long was worth +$42,841 after costs at the close of 2025-10-06, [[t:2025-10-06T00:00Z@124658.54]], and is worth +$12,396 now: $30,445 given back with no signal, since both lines lie about 31% below the price. Of the 56 six-month spans, none made money and 6 lost (those holding 2023-02).\n\n| metric | value |\n|---|---|\n| losing months | 1 of 61 (60 without a closed trade) |\n| worst month | 2023-02, −$4,836 |\n| losing streak | 1 trade |\n| longest drawdown | −$6,630 open at 2022-11-21; $30,445 given back from the 2025-10-06 peak of the open long |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 1D over [[range:2021-12-04T00:00Z..2026-12-03T00:00Z]] under changed conditions, with the number of closed trades in brackets (run run_53e74867). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** no numeric input reaches the two lines: the zone widths (3%) move only the zones, and the other inputs are dates, sources, zone types and colours. The source of both lines was switched from hlc3 to the close.\n- **2-bar delay:** both fills one bar later, with the order size fixed at the signal bar's close; the same formula without the shift gives the engine's −$4,836 to the cent.\n\nNo variant turns the result positive: each keeps the one losing trade. The anchor dates are the user's choice of events; the audit keeps the author's.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$4,836 (1) | — |\n| costs ×2 | −$4,856 (1) | yes |\n| Hi and Lo lines of the close instead of hlc3 | −$4,836 (1) | yes |\n| 2-bar execution delay | −$4,777 (1) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-12-04T00:00Z..2026-12-03T00:00Z]] and executed at the next bar's open with costs of 0.13% per side, a $10,000 account would now hold **$5,164** (run run_5659a0b7). That is one closed trade. The long from 2023-02-27 is still open, +$12,396 at the last close, and is not in this number.\n\n| metric | value |\n|---|---|\n| account | $5,164 |\n| change | −$4,836 |\n| open position | long 0.42454 BTC since 2023-02-27, +$12,396 at the last close |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** Longs from the close crossing above the Hi AVWAP to the close crossing below the Lo AVWAP closed 1 trade in 5 years on BTCUSDT 1D, far short of the 30 a verdict needs: −$4,836, held through the 2022 fall because the default lines are inverted. The edited copy with the author's words as alerts gives the same signals. Random entries with the same exit made a median −$4,502 (percentile 37); 2 of the 10 other markets are positive.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | no (−$4,836) |\n| C3 ≥ 6/10 | 2/10 (BNB without a closed trade, DOT without a signal) |\n| C4 ≥ 95 | 37 |\n| C7 > $10,000 | no ($5,164) |\n| C6 no sign flip | yes: every variant stays negative |\n| trades in 5 years ≥ 30 | 1 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-12-04T00:00Z..2026-12-03T00:00Z]] the middle of the distribution is $0 to $0: 60 of 61 months closed no trade (run run_5659a0b7). On average that is about −$79 a month, all from one trade.\n\nAt percentile 37 against random entries with the same exit (random median −$4,502), one trade gives no evidence of an edge.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | none: percentile 37 on 1 trade |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is −$4,816 before costs and −$4,836 after $20 of costs (run run_5659a0b7); doubled costs give −$4,856. It has not worked on these bars; what drives the result:\n\n- **Inverted lines:** from 2021-12-17 the \"upper\" line lies under the \"lower\" one, so the entry fires inside the band and the exit waits for the close to rise above the higher line first. The 2022 long rode the fall to 15,781.\n- **Old anchors:** the lines are VWAPs of three to five years and lie about 31% under the price; a fall of up to 30% gives no exit, and while the long is open there is no new entry.\n- **Shorter bars:** 15m, 1h and 4h make the same two moves and lose $4,533 to $4,763 (A0).\n- **Other coins:** with bitcoin's anchor dates, 8 of 10 are not positive (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | no C6 variant |\n| negative markets | 6 of 10 (ETH, SOL, ADA, DOGE, AVAX, LTC; BNB and DOT without a closed trade) |\n| result before costs, 5 years | −$4,816 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. With the default anchors the rule made one trade in five years and lost on it; the long it holds now has its exit about 31% below the price. Over six months it most likely does nothing, or sells after a fall of that size. A user who sets new anchors gets a new set of lines that this audit has not tested.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 closed trades in a 5-year window; with one exit in five years that will not happen within the cycle, so the follow-up records each new signal and trade.\n\n**Becomes NO:** at 30 or more trades in the 5-year window, any check of D1 fails.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades in 5 years and a D1 check fails |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-04 and the history ends with the daily bar [[t:2026-12-03T00:00Z@52853.16]], so there are no new bars yet.\n\nA long is open since 2023-02-27 at 23,554.85, +$12,396 at the last close. It closes at the next daily open after a close below the Lo line, 36,504.57 at the last bar; no new entry comes while it is open.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | long since 2023-02-27, +$12,396 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-04: 0 trades, $0. The main number C7 is $5,164 over the 5 years [[range:2021-12-04T00:00Z..2026-12-03T00:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The follow-up counts the new trades toward the 30.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no (first iteration) |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

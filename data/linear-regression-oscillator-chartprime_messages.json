@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "linear-regression-oscillator-chartprime",
+  "title": "Linear Regression Oscillator [ChartPrime]",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "NO",
+  "main": 2813,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -459,
+   364
+  ],
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "12h",
+  "license": "MPL-2.0",
+  "author": "ChartPrime",
+  "tvUrl": "https://www.tradingview.com/script/MyKmv8br-Linear-Regression-Oscillator-ChartPrime/",
+  "cycleStart": "2026-12-03",
+  "percentile": 48,
+  "reason": "50 trades in 3 years on BTCUSDT 12h, long from the oscillator crossing above zero (▲) to crossing below it (▽): +$2,813 after $1,305 of costs, 8/10 markets positive, but acting on each alert one 12-hour bar later turns it into −$732, and random entries held to the same exit made a median +$3,025 (percentile 48); buy & hold made +$4,939"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 12 hours, the market and timeframe of the audit: BTCUSDT **12h** on Binance spot. Every run starts at the 12h bar of 2021-08-28, three months before the 5-year limit; the oscillator needs 118 bars (59 days) before its first value.\n\n**Window.** In the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T12:00Z]] the rule made 10 trades and in 2 years 29, fewer than 30; in 3 years [[range:2023-12-03T00:00Z..2026-12-02T12:00Z]] it made 50 and has one open, so the evaluation window is the last 3 years (run run_d45ba772).\n\n**Other timeframes.** The same rule was run on 15m, 1h, 4h and 1D, each over the shortest window with at least 30 trades (run run_b6d70f4a). 15m, 1h and 4h reach 30 trades in 12 months and all three lose, more the shorter the bar. 1D needs 4 years for 31 trades and made +$17,209. The author's 12h stays the timeframe of the audit.\n\n**Holding time.** The median trade lasts 16 bars, 8 days, and 80% end within 37 bars, about 18 days; 23 of the 50 closed within a week. Winners lasted 36 bars (18 days) at the median, losers 11 (5.5 days). Hold is **days to weeks**; the longest, [[trade:43]], took 74 bars, 37 days.\n\n**Frequency.** 51 entries in 36 months (50 closed, one open), about 1.4 a month.\n\n| timeframe | window | net $ | trades | median hold |\n|---|---|---|---|---|\n| 12h (author) | 3 years | +$2,813 | 50 | 16 bars, 192 h |\n| 15m | 12 months | −$27,054 | 903 | 16 bars, 4 h |\n| 1h | 12 months | −$7,469 | 206 | 18 bars, 18 h |\n| 4h | 12 months | −$4,977 | 57 | 14 bars, 56 h |\n| 1D | 4 years | +$17,209 | 31 | 17 bars, 408 h |\n\n| metric | value |\n|---|---|\n| run on | 12h, BTCUSDT (the author's BINANCE:BTCUSDT) |\n| evaluation window | 3 years (10 trades in 12 months, 29 in 2 years) |\n| expected hold | 8 days median, 18 days p80 → days to weeks |\n| expected signals per month | 1.4 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "An oscillator in its own pane, built from a 20-bar least-squares line through the closes, with marks for its zero crosses and for turns beyond ±1.5:\n\n- **The regression** (lines 35–51): over the last 20 closes, with x = 0 for the current bar and x = 19 for the oldest, the function computes the slope m and the intercept c of the fitted line. c is the fitted value of the current bar; m is the change per bar going back in time.\n- **The value it returns** (line 51) is the line evaluated at x = `bar_index`, multiplied by −1: −(m × bar_index + c). Because x counts bars back, x = bar_index is the chart's first bar, so the \"linear regression\" is the fitted line extended back to where the chart starts. On the last bar, [[t:2026-12-02T12:00Z@58934.83]], m is 60.29 (the fitted line falls $60.29 per 12 hours toward the present), c is 59,503.38, and the value is −291,320: −59,503 from the fitted close and −231,816 from the slope times bar_index 3,845.\n- **Normalization** (line 57): the value minus its 100-bar average, divided by its 100-bar standard deviation. This is the plotted oscillator (line 98), cyan above zero and blue below.\n- **Trend marks:** ▲ under the candle when the oscillator crosses above zero, ▽ over it when it crosses below (lines 60–61, 147–161), and a ◆ on the zero line (lines 133–144).\n- **\"Reversion\" marks:** ◇ and a \"Reversion\" label when the oscillator crosses its own value of two bars earlier while above 1.5 (down) or below −1.5 (up) (lines 63–69, 120–131, 163–179).\n- **Invalidation level** (lines 72–80, 182–197): at each ▽ the highest high of the last 5 bars, at each ▲ the lowest low, drawn on the price chart until the next cross; the description calls it a stop-loss level.\n- **Alerts:** none. The script has no `alertcondition` and no `alert()`.\n\nA Python copy written from the Pine code matches the run on all 3,846 bars (largest difference 2e-15) and gives the same ▲ and ▽ on every bar.\n\nThe description: \"designed to provide insights into potential mean reversion and trend conditions. By calculating a linear regression on the closing prices over a user-defined period, this oscillator helps identify overbought and oversold levels and highlights trend changes.\" Published on 2024-06-10 (version 2.0 of 2024-06-11, Pine v5), under the Mozilla Public License 2.0.\n\nCode findings:\n\n- **It is a slope oscillator, not a distance from the regression line.** Since bar_index is in the thousands, the slope term outweighs the fitted price by a median factor of 6.5 over the window. Over its 2,192 bars the oscillator has the same sign as the 20-bar slope alone, normalized the same way, on 2,190 bars (correlation 0.99996), and 50 of its 51 upward zero crosses are the slope's own. The fitted close alone, negated as in line 51 and normalized the same way, has the same sign on only 862 bars (correlation -0.57).\n- **The value depends on where the chart starts.** bar_index counts from the first loaded bar, so a chart with more history multiplies the same slope by a larger number. Run from Binance's first 12h bar, 2017-08-17 (6,789 bars), the oscillator moves by at most 0.06 over the 3-year window and the 50 trades are the same; over 5 years 75 of 85 trades are the same, and the others differ in 2021–2022, where this file's bar_index was still small.\n- **The diamonds are drawn one bar early.** The ◆ and ◇ marks use `offset = -1` (lines 124, 130, 137, 143), so each sits on the bar before the one where its condition became true. The ▲ / ▽ labels are on the bar itself.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| oscillator | 98 | plot, area | normalized regression value |\n| zero line, ±1.5 bands | 101–110 | plot, fills | trend side, overbought / oversold |\n| ▲ / ▽ | 147–161 | labels on the price chart | trend change |\n| ◆ Reversion / Reversion ◆ | 120–131, 163–179 | marks, labels | mean reversion beyond ±1.5 |\n| invalidation level | 182–197 | line on the price chart | stop-loss level |\n| alerts | — | none | — |\n| category | indicator · oscillator |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The script declares no alerts, but the oscillator is a plot, so TradingView's own alert dialog can watch it: the oscillator Crossing Up the value 0 and Crossing Down 0, once per bar close. These are the ▲ and ▽ of the script (lines 60–61). Line 21 takes the close of the bar once it is confirmed (on a forming bar it takes the previous close), so at the 12h close a cross is final.\n\nThe best trade of the window, [[trade:6]]:\n\n- **Signal:** the bar of 2024-02-27 12:00, [[t:2024-02-27T12:00Z@57037.34]]: the oscillator closed at 0.27, one bar after -0.06: ▲.\n- **Exit:** the bar of 2024-03-15 12:00, [[t:2024-03-15T12:00Z@69499.85]]: the oscillator fell to -0.07 from 0.30: ▽.\n- **Result:** bought at the next open, 57,037.35, sold at the next open, 69,499.84, 34 bars (17 days) later: +$2,156.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| ▲, oscillator above zero: entry | `ta.crossover(linear_regression, 0)` at bar close | plot alert on the oscillator, Crossing Up, value 0, once per bar close |\n| ▽, oscillator below zero: exit | `ta.crossunder(linear_regression, 0)` at bar close | plot alert on the oscillator, Crossing Down, value 0, once per bar close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 247 histories of BTCUSDT 12h, each cut at a different bar: 196 spread from the window's start, 2023-12-03, to the last bar, plus the 51 entry bars. Its trades up to each cut were compared with the full run: 16,184 trade comparisons, 0 differences (run run_455d3513). The two crosses, exported through hidden `plot` lines of the rule, gave 32,232 signal comparisons and 0 differences. For example, the history cut at [[t:2026-02-07T12:00Z@69289.4]] holds the same signals and trades as the full run.\n\nFrom the code:\n\n- **What a bar depends on.** No `request.security`, `varip` or `timenow`. A bar uses the last 20 closes and the last 100 values of the regression, and `bar_index`.\n- **The chart's start** changes the values, not the later bars (A1): the cuts all start at the same bar, so they do not see it. Over the 3-year window a chart from 2017 gives the same trades.\n- **`offset = -1`** on the diamonds (lines 120–144) draws them one bar before the bar where they are known; the ▲ / ▽ labels and the crosses the alerts watch are not shifted.\n- **The last bar.** On a forming bar line 21 uses the previous close; the rule acts only on closed bars.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% of signals and trades |\n| delay to final value | 0 bars: final at the 12h close |\n| code findings | values depend on the chart's first bar; diamonds drawn one bar early |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 12h the oscillator crossed above zero 51 times and below it 50 times in the 3 years [[range:2023-12-03T00:00Z..2026-12-02T12:00Z]], and the rule entered on every upward cross (run run_d45ba772): 3 times in December 2023, 19 in 2024, 19 in 2025 and 10 in 2026. The oscillator was above zero on 1,059 of the 2,192 bars. The last ▽ came on 2026-09-28 and the last ▲ on 2026-11-26 at 12:00; its trade, [[trade:51]], is still open. At the last close, [[t:2026-12-02T12:00Z@58934.83]], the oscillator is 0.84.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 12h (the author's BINANCE:BTCUSDT) |\n| signals per month | 1.4 entries |\n| last 12 months | 10 trades closed, 1 open |\n| whole Binance history (from 2017-08) | 155 trades |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after a 12h bar closes with the oscillator crossing above zero (▲); sell at the next open after a bar closes with it crossing below zero (▽). All inputs are the defaults. The description names the ▲ / ▽ as trend changes and the signals as \"potential entry and exit points\", so the exit is the opposite signal (rule (a)).\n\n**Long only:** the account is a spot account, so ▽ only closes the long.\n\n**Alternative:** the same entries with a stop at the invalidation level drawn at the ▲, the lowest low of the last 5 bars, which the description suggests as a stop-loss: +$4,594 on 50 trades in the 3 years, 22 of them stopped (C6).\n\n**The rule file** is the author's code with the declaration changed to `strategy()` and the two crosses turned into orders at the end, plus three hidden plots: the two crosses and the oscillator. Its trades are the markers on the chart, for example [[trade:6]].\n\n| metric | value |\n|---|---|\n| rule | long from ▲ to ▽ |\n| entry | oscillator above zero on a closed 12h bar → next bar's open |\n| exit | oscillator below zero on a closed 12h bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 3 years [[range:2023-12-03T00:00Z..2026-12-02T12:00Z]] costs came to −$1,305 on 50 trades (run run_d45ba772). Before costs the trades made +$4,119.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 3 years | −$1,305 (50 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. All 51 entries were $10,000 (run run_d45ba772). The exit is a signal at the next open, not a resting stop order, so the variant that risks $100 per trade does not apply to the main rule.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The evaluation window is 3 years, longer than 2, so it is also the whole history: [[range:2023-12-03T00:00Z..2026-12-02T12:00Z]] on BTCUSDT 12h, 50 trades, +$2,813 after costs (run run_d45ba772); before costs +$4,119.\n\n- **Best trade:** [[trade:6]], 2024-02-28 → 2024-03-16, entry 57,037.35, exit 69,499.84, +$2,156.\n- **Worst trade:** [[trade:39]], 2025-11-12 → 2025-11-15, entry 105,020.82, exit 94,594.00, −$1,017.\n\n19 trades won $15,187 and 31 lost $12,374. The five best, [[trade:6]], [[trade:5]] (+$2,125), [[trade:21]] (+$2,082), [[trade:44]] (+$1,283) and [[trade:14]] (+$1,276), made $8,923; the other 45 lost $6,109. By entry year: December 2023 +$5 on 3, 2024 +$3,659 on 19, 2025 −$2,390 on 19, 2026 +$1,540 on 9. Buy & hold over the same 3 years made +$4,939 (39,450.35 → 58,934.83).\n\nFor reference, over all the 12h bars from Binance's first, 2017-08-17, the rule made 155 trades, +$41,096, while buy & hold made +$128,297 (4,261.48 → 58,934.83) (run run_9a169cd4).\n\n| metric | value |\n|---|---|\n| net $ | +$2,813 |\n| trades | 50 |\n| average trade | +$56 |\n| winners | 38% |\n| max drawdown | $4,364 |\n| period | 2023-12-03 → 2026-12-02 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 3 years",
+   "md": "The evaluation window is the last 3 years [[range:2023-12-03T00:00Z..2026-12-02T12:00Z]]: 50 trades, +$2,813 (run run_d45ba772). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe last 12 months [[range:2025-12-03T00:00Z..2026-12-02T12:00Z]] hold 10 of the trades, +$1,814, while buy & hold lost $3,543 (91,277.88 → 58,934.83); the rule was out of the market on 369 of the 730 bars. The open position [[trade:51]] is not counted.\n\n| metric | 3 years | last 12 months |\n|---|---|---|\n| net $ | +$2,813 | +$1,814 |\n| trades | 50 | 10 |\n| average trade | +$56 | +$181 |\n| winners | 38% | 50% |\n| max drawdown | $4,364 | $1,074 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on its Binance 12h candles with the same rule code and the same costs, and counted over the same 3 years as the window [[range:2023-12-03T00:00Z..2026-12-02T12:00Z]] of C2 (run run_b9ef7c8f); every coin was listed before the window starts.\n\n8 of the 10 markets are positive after costs, among them coins that fell over the window: ADA (−64%) +$3,934, AVAX (−71%) +$4,665, DOGE (−33%) +$17,856. The largest results are XRP (+$26,479 on 58) and DOGE; LTC (−$3,823) and DOT (−$212), down 42% and 88%, lost. Every market has a long open at the last bar, not counted.\n\n| market | net $ 3y | trades |\n|---|---|---|\n| ETHUSDT | +$4,906 | 50 |\n| SOLUSDT | +$8,005 | 46 |\n| BNBUSDT | +$5,301 | 50 |\n| XRPUSDT | +$26,479 | 58 |\n| ADAUSDT | +$3,934 | 55 |\n| DOGEUSDT | +$17,856 | 49 |\n| AVAXUSDT | +$4,665 | 53 |\n| LINKUSDT | +$913 | 49 |\n| LTCUSDT | −$3,823 | 50 |\n| DOTUSDT | −$212 | 52 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2023-12-03T00:00Z..2026-12-02T12:00Z]] (run run_2409c99a):\n\n- **Entries:** on flat bars, with probability p = 51 / 1,134 flat bars = 0.0450 per bar.\n- **Exit:** the same ▽ at the next open, as in the rule.\n- **Trades:** 38.2 per random run on average, against the rule's 50.\n\nEach random run is the random copy of the script, the rule's exit with a seeded `math.random` entry. The rule's +$2,813 is above 475 of the 1,000 random runs: percentile 48, short of 95. The random median is +$3,025, and the middle 90% of random runs lies between −$2,652 and +$8,738; 795 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 3 years made +$4,939.\n\nThe rule is flat exactly while the oscillator is below zero, so a random entry buys somewhere in those stretches and is held to the next ▽, through the same up phases the rule rides. In a market that rose 49% over the window, 795 of the 1,000 random runs made money, and their median beat the rule: waiting for the cross above zero added nothing over a random entry in the same stretch.\n\n| metric | value |\n|---|---|\n| rule | +$2,813 |\n| random median | +$3,025 |\n| rule percentile | 48 |\n| buy & hold | +$4,939 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 37 calendar months of the window (the first and the last partial) 18 were losing, 14 positive and 5 closed no trade (run run_d45ba772). The worst was 2024-04, −$1,484, three losses in a row: [[trade:7]] −$579, [[trade:8]] −$489 and [[trade:9]] −$416. The best was 2024-03, +$2,156, [[trade:6]].\n\nThe longest losing streak was 5 trades, [[trade:25]] to [[trade:29]], from 2025-02-16 to 2025-04-07. The account peaked at +$4,563 after [[trade:21]] on 2024-11-27, fell $4,364 by [[trade:43]] on 2026-03-23, and at the last bar is still $1,750 below that peak, 735 days later. Of the 32 six-month spans, 18 made money and 14 lost; the worst, 2025-10 to 2026-03, lost $2,746.\n\n| metric | value |\n|---|---|\n| losing months | 18 of 37 (5 without a closed trade) |\n| worst month | 2024-04 −$1,484 |\n| losing streak | 5 trades |\n| longest drawdown | below the 2024-11-27 peak for 735 days and counting, at most $4,364 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 3-year net on BTCUSDT 12h over [[range:2023-12-03T00:00Z..2026-12-02T12:00Z]] under changed conditions, with the number of trades in brackets (run run_9a169cd4). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** Length is the only numeric input that moves the zero cross; it was moved by ±30%. The thresholds ±1.5 only move the Reversion marks, and the normalization length of 100 is fixed in the code.\n- **2-bar delay:** every fill one bar later, 12 hours after the normal fill, with the order size fixed at the signal bar's close; the same formula without the shift gives the engine's +$2,813 to the cent.\n\n**The delay flips the sign:** the same 50 trades entered and left one 12h bar later lose $732. The inputs keep it positive, from +$1,508 with doubled costs to +$7,281 with Length 14.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$2,813 (50) | — |\n| costs ×2 | +$1,508 (50) | yes |\n| Length 20 → 14 | +$7,281 (70) | yes |\n| Length 20 → 26 | +$4,423 (39) | yes |\n| all inputs −30% (Length 14) | +$7,281 (70) | yes |\n| all inputs +30% (Length 26) | +$4,423 (39) | yes |\n| 2-bar execution delay | −$732 (50) | **no** |\n\nTwo variants from the description, outside the check and shown for reference: the invalidation level as a stop (22 of 50 trades stopped) and the \"Reversion\" marks as entry and exit (◆ Reversion up to Reversion ◆ down).\n\n| variant | net $ (trades) | positive |\n|---|---|---|\n| ▲ to ▽ with a stop at the invalidation level | +$4,594 (50) | yes |\n| Reversion up to Reversion down | −$1,023 (12) | no |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 3 years [[range:2023-12-03T00:00Z..2026-12-02T12:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$12,813** in closed trades (+$2,813, run run_d45ba772). The open position [[trade:51]] adds −$297 unrealized at the last close.\n\n| metric | value |\n|---|---|\n| account | $12,813 |\n| change | +$2,813 |\n| open position | [[trade:51]], −$297 at the last close |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 3 years [[range:2023-12-03T00:00Z..2026-12-02T12:00Z]] on BTCUSDT 12h, longs from ▲ to ▽ made +$2,813 on 50 trades and 8 of the 10 other markets are positive, but the same trades one 12-hour bar later lose $732, and random entries held to the same exit put the rule at percentile 48. Buy & hold made +$4,939 over the same bars.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | yes (+$2,813) |\n| C3 ≥ 6/10 | 8/10 |\n| C4 ≥ 95 | no: 48 |\n| C7 > $10,000 | yes ($12,813) |\n| C6 no sign flip | no: the 2-bar delay gives −$732 |\n| trades in 3 years ≥ 30 | 50 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 3 years [[range:2023-12-03T00:00Z..2026-12-02T12:00Z]] the middle of the distribution is −$459 to +$364 (run run_d45ba772); the average is about +$76 a month, carried by a few months with a long ride.\n\nAt percentile 48 against random entries with the same exit (random median +$3,025), about half of the random runs did better than the rule: the cross above zero shows no edge beyond being long in a rising market, and the result does not survive an entry and exit 12 hours late (C6).\n\n| metric | value |\n|---|---|\n| expected per month | −$459 … +$364 |\n| evidence of an edge | none: percentile 48 |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 3-year result is +$4,119 before costs and +$2,813 after $1,305 of costs (run run_d45ba772); doubled costs give +$1,508.\n\n- **Late execution:** an alert acted on one 12h bar late turns the 50 trades into −$732 (C6). Entering one bar later costs $2,346 over the 50 trades (the price rose in the 12 hours after 30 of the 50 entries), and leaving one bar later another $1,199 (it fell after 24 of the 50 exits).\n- **Few large winners:** the five best trades made $8,923; without them the other 45 lost $6,109.\n- **2025:** the 19 trades entered in 2025 lost $2,390, with 5 losses in a row from 2025-02 to 2025-04 (C5).\n- **Shorter bars:** on 15m, 1h and 4h the rule lost $27,054 on 903 trades, $7,469 on 206 and $4,977 on 57 in 12 months (A0).\n- **Markets:** LTC and DOT lost (C3).\n- **Worst period:** [[range:2024-11-27T00:00Z..2026-03-23T00:00Z]], −$4,364 from the peak.\n\n| metric | value |\n|---|---|\n| flips the sign | 2-bar execution delay |\n| negative markets | 2 of 10 |\n| result before costs, 3 years | +$4,119 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over six months the rule makes about eight trades, and its result rests on catching one or two long rides; 31 of the 50 trades lost, at a median of 5.5 days, each paying $26 a round trip. Over 3 years it made less than holding BTC, and the profit is gone if the alert is executed 12 hours late.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the checks of D1, recomputed on the 3 years ending 2027-06-03, still fail.\n\n**Becomes YES:** over 6 months (to 2027-06-03) the paper result is above +$1,000 with at least 4 positive months, and all checks of D1 pass on the window ending then, with at least 30 trades in it.\n\n| metric | value |\n|---|---|\n| condition for NO | a D1 check still fails on the window ending 2027-06-03 |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-03) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the history ends with the bar [[t:2026-12-02T12:00Z@58934.83]], so there are no new bars yet.\n\nOne position from the backtest is still open: [[trade:51]], long since 2026-11-27 00:00 at 60,577.18, −$297 at the last close. Its signal was the bar of 2026-11-26 12:00, where the oscillator rose to 0.05 from -0.14; the invalidation level drawn there is 57,300.38, and the lowest low since the entry is 57,873.00. It was entered before the cycle start, so it is not part of the paper journal.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes, from the backtest |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-03: 0 trades, $0. The main number C7 is $12,813 over the 3 years [[range:2023-12-03T00:00Z..2026-12-02T12:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The D5 check is on 2027-06-03, in 182 days.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the D5 check | 182 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "head": {
+  "id": "mj-crypto-btc-realized-price",
+  "title": "MJ Crypto | BTC Realized Price",
+  "kind": "indicator",
+  "subcategory": "cycle",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1W",
+  "license": "MPL-2.0",
+  "author": "MBM_Crypto",
+  "tvUrl": "https://www.tradingview.com/script/qr2hkwOq-MJ-Crypto-BTC-Realized-Price/",
+  "cycleStart": "2026-11-30",
+  "reason": "cannot be evaluated: the line needs COINMETRICS:BTC_MARKETCAPREAL and GLASSNODE:BTC_SUPPLY, on-chain series the data source does not have"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on CRYPTO:BTCUSD at 1 week. The same coin on Binance spot is BTCUSDT, and the chart here is that market over the last 12 months [[range:2025-12-01T00:00Z..2026-11-23T00:00Z]].\n\n**What it computes.** One line, Bitcoin's realized price: the realized capitalization from Coin Metrics divided by the BTC supply from Glassnode, read daily (`indicator(..., timeframe = \"1D\")`, lines 5–12). Missing days are filled with the last value (`fixnan`). The line is converted to the chart's quote currency through CRYPTO:USDTUSD or CRYPTO:USDCUSD (lines 14–18) and drawn in orange (line 20). The script has no `alertcondition` or `alert()`. The author uses it \"to put bear-market drawdowns in context\": BTC traded below it before the cycle lows of 2018 and 2022.\n\n**Why it cannot be evaluated.** The data source of this project carries Binance spot crypto pairs only. Realized capitalization (COINMETRICS:BTC_MARKETCAPREAL) and supply (GLASSNODE:BTC_SUPPLY) are on-chain series and are not in it. The two `request.security` calls have no `ignore_invalid_symbol` (lines 8–9), so the generated Python stops at once: \"`request.security` needs the data of COINMETRICS:BTC_MARKETCAPREAL on the 1D timeframe, and none was given\". The last bar of the chart is [[t:2026-11-23T00:00Z@60013.02]].\n\n**Why no substitute.** Realized price values each coin at the price of its last on-chain move. No combination of exchange candles gives that cost basis, and any stand-in would not be this script's line. Without it there is no line to cross, no rule, no trade and no money figure.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| BTC realized price | 20 | `plot` | the market's average cost basis; context for bear-market lows |\n| what is missing | 8–9 | data | COINMETRICS:BTC_MARKETCAPREAL and GLASSNODE:BTC_SUPPLY: not in the data source |\n| category | indicator · cycle (on-chain cost basis) |  |  |"
+  }
+ ]
+}

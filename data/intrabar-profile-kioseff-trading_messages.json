@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "intrabar-profile-kioseff-trading",
+  "title": "Intrabar Profile [Kioseff Trading]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-02",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "KioseffTrading",
+  "tvUrl": "https://www.tradingview.com/script/j38vuAvW-Intrabar-Profile-Kioseff-Trading/",
+  "cycleStart": "2026-12-02",
+  "reason": "not tradeable: a volume or delta profile of each candle from its 1-minute bars, drawn as boxes of text, with no plot and no alert; the author names no buy or sell"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P at 30 minutes, the perpetual contract. The same coin on Binance spot is BTCUSDT, shown here on 30m over the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]]. The profiles are built from 1-minute bars of the same coin (Granularity 1-Minute).\n\n**Holding time** and **frequency**: none, because the script gives no signal that an alert can watch (A2).\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws a small volume profile inside every candle:\n\n- **Lower-timeframe bars:** `request.security_lower_tf` returns the 1-minute bars of each candle with their high, low and volume signed by the direction of their close (lines 8–47, 51); the 5-Minute choice of the Granularity input has no branch in the `switch`, so it leaves the timeframe empty (lines 28–33).\n- **Profile:** the candle's range is cut into 11 rows (Profile Rows); each 1-minute bar spreads its volume evenly over the rows it traded through, giving the volume and the delta per row (lines 53–76).\n- **POC and value area:** the row with the most volume is the point of control; the value area grows from it until it holds 70% of the volume (lines 78–112).\n- **Display:** each row becomes a box of \"█\" characters, longer for more volume (VP) or more absolute delta (Delta, buyers right, sellers left), the value area in colour and the rest in grey, the POC in yellow (lines 114–225). The script computes only the last 500 bars (`calc_bars_count = 500`) and keeps at most 500 boxes, about 45 candles of 11 rows.\n\nThe script has no `plot`, no `alertcondition` and no `alert()`. The source is under the Mozilla Public License 2.0. The author asks \"What happened inside the candle that normal candlesticks do not show?\" and names no buy or sell.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| profile rows of each candle | 207–225 | boxes with text | where volume traded inside the bar |\n| POC and value area | 78–112, 195–203 | box colours | the most traded price and the 70% zone |\n| category | indicator · volume (intrabar profile) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert can watch a `plot`, an `alertcondition` or an `alert()` call, and the script has none of them: the profiles are boxes.\n\nThe script was converted and run on the last 7 days of BTCUSDT 30m with the 1-minute bars; the chart ends with the bar [[t:2026-12-01T23:30Z@59696.32]]. In a scratch copy, `plot` lines added at the end export what the last profile computed: the bar of 2026-12-01 23:30 (open 59,681.34, high 59,752.57, low 59,550.00, close 59,696.32) was built from 30 one-minute bars, its POC at 59,590.51 and its value area about 59,550 to 59,672; all 336 bars of the 7 days got a profile.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The author describes POCs and value areas as \"potential areas of intrabar acceptance or rejection\" and names no buy or sell, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| a candle's POC or value area | box colours (lines 195–203) | not possible: no `plot` or alert |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: a closed candle's profile is fixed once its 1-minute bars are known; on the live candle it grows with every new 1-minute bar, and the 1-second and tick granularities depend on the data of the account's plan.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | the candle's profile is final at its close |\n| code findings | live profile on the forming candle; the 5-Minute granularity has no branch (lines 28–33) |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal an alert can watch. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script shows where volume traded inside each candle, but it emits no alert and names no side. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (boxes of text; no plot or alert) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The per-candle POC can serve a trader of another method, but the script does not choose a direction.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a buy or sell signal, as a plot, an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-02 and the chart ends with bar [[t:2026-12-01T23:30Z@59696.32]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  }
+ ]
+}

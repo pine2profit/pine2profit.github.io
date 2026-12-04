@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "volume-analysis-heatmap-and-volume-profile-lonesometheblue",
+  "title": "Volume Analysis - Heatmap and Volume Profile",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "LonesomeTheBlue",
+  "tvUrl": "https://www.tradingview.com/script/lPEr4QCA-Volume-Analysis-Heatmap-and-Volume-Profile/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a heatmap of up and down 1-minute volume inside the last 9 candles and a volume profile with POC and value area, redrawn on every bar; no plot, alertcondition or alert(), so nothing can be put into an alert"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BINANCE:BTCUSDT at 1 day, which is Binance spot, so the run uses BTCUSDT 1D over the 12 months [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] (365 bars), with Binance BTCUSDT 1-minute candles for its `request.security_lower_tf`.\n\n**Holding time** and **frequency**: none. The script draws the inside of the last candles and has no signal (A1).\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's market) |\n| history | 2025-12-03 → 2026-12-02, 365 bars; intrabars at 1 minute |\n| expected hold | none: no signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A heatmap of each candle's inside. In the author's words, it \"calculates how closing price moves, how much volume on each move and create boxes by the volume/move in each box\", and adds a volume profile with \"Value Area, Value Area High (VAH), Value Area Low (VAL)\" and the POC.\n\n- **Intrabars** (lines 90–119): on the default \"Lower Tier\" plan a daily chart gets 1-minute closes, opens, volumes and times (the info panel reads \"1 Minutes\").\n- **How many candles** (line 65): the 500-box limit, less 32 boxes for the profile, divided by (5 rows + 2 volume bars) × 7 columns, so the last 9 candles.\n- **The grid** (lines 419–466): each candle is cut into 7 time columns (3 h 26 min each on a daily chart) and 5 price rows between its lowest and highest 1-minute close. A minute's volume counts as \"buy\" when its close is above its open, \"sell\" when below; when the close equals the open it is compared with the previous minute's close, and a flat minute keeps the last direction (lines 443–444). A cell is yellow when buying dominates, blue when selling does, brighter for more volume.\n- **Under the grid** (lines 512–546): two volume bars per column, buy and sell; a grey line joins the closes at the end of each column.\n- **Profile** (lines 549–606): 16 rows from the lowest low to the highest high of the 9 candles, buy and sell volume side by side right of the last bar, the 70% value area in brighter colours, and a red POC line in the indicator pane and on the price chart.\n- **Info panel** (lines 609–626) and a bracket under the analysed candles on the price chart (lines 323–341).\n- **No `plot`, `alertcondition` or `alert()`.** Everything is a drawing, deleted and drawn again on every bar.\n\n**What it draws** (run run_6672f0a5), at the last bar [[t:2026-12-02T00:00Z@58934.83]]: the panel reads 9/9 candles, 1 minute, 7 columns, 5 rows, POC 59620.00. The profile covers [[range:2026-11-24T00:00Z..2026-12-02T00:00Z]], 176,566 BTC in 12,960 minutes:\n\n| item | value |\n|---|---|\n| profile range | 57,300.38 – 62,248.91, 16 rows of 309.28 |\n| POC row | 59,465.36 – 59,774.65: 13,751.71 BTC buy, 14,126.00 BTC sell; line at 59,620.00 |\n| value area | rows 6–11, 59,156.08 – 61,011.78, 71.47% of the volume |\n| last candle grid | 58,881.25 – 60,672.15 (its low and high: 58,800.00 and 60,751.05) |\n| last close | 58,934.83, bottom row of the last column, outlined |\n\nAn independent recount from the same 1-minute candles in Python gives the same 16 rows, the same bar lengths, the same POC and the same value area.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| heatmap grid | 506–508 | boxes, last 9 candles | volume and direction inside each candle |\n| volume bars, close line | 512–546 | boxes, lines | buy and sell volume per column |\n| volume profile, POC | 564–606 | boxes, lines | \"Value Area\", \"POC (Point Of Control)\" |\n| info panel | 609–626 | table | candles, timeframe, POC |\n| alerts | — | none | — |\n| category | indicator · volume |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script has no `plot`, `alertcondition` or `alert()`; the grid, the profile and the POC are drawings, which a TradingView alert cannot watch, and the author presents the tool as a way to see volume, not as a rule with an entry and an exit.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| none | drawings only | impossible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal. The grid and the profile cover only the last 9 candles and are deleted and drawn again on every bar: on a live chart the forming candle's cells, the profile and the POC change with every update, and the oldest candle drops out of the picture when a new one opens.\n\n**Code findings:**\n\n- **Closes only.** The rows of each candle span its lowest and highest 1-minute close, not its low and high (lines 434–459): on 2026-12-02 the grid runs 58,881.25–60,672.15, while the candle's low and high are 58,800.00 and 60,751.05.\n- **\"Buy\" and \"sell\" are up and down minutes.** A whole minute's volume goes to one side by the direction of its close (line 443); it is not the volume of buyers and sellers.\n- **Colours swap between the parts.** In the grid and the volume bars buying is yellow and selling blue (lines 22–23, 85), in the profile buying is blue and selling yellow (lines 34–37, 572–573).\n- **Cleanup touches one array.** The old-data cleanup runs five times on the first of five profile arrays (lines 212–216), so data spilled into the other four would never be removed. Not reached here: the 9 daily candles hold 12,960 minutes, 38,880 values, below the 80,000 at which the second array starts (line 408).\n- **The gap removal does nothing here.** The daily request at line 365 closes the gaps of markets that pause; a 24/7 market has none.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | no signal |\n| history drawn | last 9 candles, redrawn on every bar |\n| code findings | closes only; up and down minutes; colours swap; cleanup of one array; gap removal idle on crypto |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: over the 365 bars of [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] the script raised no alert and drew only the last 9 candles and their profile (run run_6672f0a5). With no signal there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 |\n| last 12 months | 0 alerts (365 bars) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: it has none. It is a detailed picture of where volume traded inside the last nine days, redrawn on every bar.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings only) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with an alert at bar close, for example on the close leaving the value area. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alert |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-02T00:00Z@58934.83]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

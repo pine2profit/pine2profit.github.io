@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "estimated-time-at-price-kioseff-trading",
+  "title": "Estimated Time At Price [Kioseff Trading]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "ETHUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "KioseffTrading",
+  "tvUrl": "https://www.tradingview.com/script/r7O3zuLh-Estimated-Time-At-Price-Kioseff-Trading/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: estimates from 1-minute bars how many minutes each candle of the last 501 spent in each of 10 price rows and draws them as boxes, with a \"POC\" line at the busiest row; no plot and no alert, and the author names no entry or exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BYBIT:ETHUSDT.P, an ETH perpetual, at 30 minutes; the screenshot in the description shows the same perpetual on 1D. The same coin on Binance spot is ETHUSDT. The page shows the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]] (17,520 bars) on **30m**. The script reads the 1-minute bars inside every candle (`request.security_lower_tf`, lines 25–26); here they come from the Binance ETHUSDT 1m history.\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 30m, ETHUSDT (spot instead of the author's perpetual), 1m inside |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script estimates how many minutes each candle spent in each part of its range. The author: \"this script looks to estimate the approximate time spent at price blocks; all time estimates are in minute.second format\", and \"The highest estimated block is the highlighted level and a POC line is extended right until violated.\"\n\n- **Data.** For each chart bar, the 1-minute bars inside it (lines 25–26). The estimate uses only their high and low.\n- **Window.** Only the last 501 bars are computed. With the default \"No Recalculation\" the window starts at the bar `last_bar_index - 500` (lines 62–64, 109, 133–157), however long the chart is.\n- **Rows** (default \"Classic Look\", \"Divide Bars Into How Many Rows\" 10). Each bar's range is cut into 10 equal rows from its low (lines 198–216). One more edge at the high adds an eleventh box, from the high up to one row above it (lines 214–215, 230–236).\n- **Minutes per row** (lines 244–282).\n  - A minute whose range covers one or more row edges is split equally among those edges; each edge's share goes to the row above it.\n  - A minute that lies strictly between two edges counts fully for that row.\n  - So the boxes of a bar sum to its 30 minutes.\n- **\"POC\".** The row with the most minutes gets a yellow border, and a line from its middle is drawn with `extend.right` (lines 332–347). A later bar whose range covers the line deletes it (\"Hide Violated Time Lines\", on by default, lines 357–361).\n- **Last bar.** The candles under the boxes are drawn again as lines, so they stay visible (lines 473–480).\n- **Other modes.** Neither is the default, and neither was run:\n  - \"Classic Look\" off places levels every 0.25% from the window's first low and sums each level's minutes right of the last bar (lines 166–188, 373–461);\n  - \"Recalculate\" restarts the window at a chosen interval.\n\nThe header carries the Mozilla Public License 2.0.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| minutes per row | 230–236, 244–282 | `box` with text | estimated time at price |\n| highest row | 332–347 | box border, `line` | \"POC\", extended right until crossed |\n| candles | 473–480 | `line` on the last bar | candles drawn over the boxes |\n| levels and sums (non-classic) | 221–227, 373–461 | `label`, `line`, `box` | time per 0.25% level over the window |\n| category | indicator · volume |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The minutes, the yellow borders and the POC lines are drawings: the script has no `plot`, no `alertcondition` and no `alert()`.\n\n**What it shows now.** The script was converted and run in PyneCore on the last 600 bars of ETHUSDT 30m, with the 1-minute bars of each.\n\n- **Window.** It computed the last 501 bars [[range:2026-11-21T13:30Z..2026-12-01T23:30Z]], from [[t:2026-11-21T13:30Z@1701.77]] to [[t:2026-12-01T23:30Z@1663.52]], and the rows of every bar sum to exactly 30 minutes.\n- **Python check.** A copy of the rule in Python gives the same minutes on 497 bars. On the other 4 the top value differs by at most 0.17 minute, and on one of them the two pick neighbouring rows.\n- **Highest row.** It held a median 7.33 minutes, from 4.25 to 25.00.\n- **Example bar [[t:2026-11-23T13:30Z@1810.16]].** Its range was 1,718.70–1,813.00. The script puts 25.00 of its 30 minutes in the bottom row 1,718.70–1,728.13, and no other row holds more than 0.83.\n\n**Against the real time.** Binance publishes 1-second candles (data.binance.vision, checksums verified), 1,800 for each 30m bar. Placing each second at its 1-second close gives the real minutes per row, compared here with the Python copy's rows:\n\n- **Highest row.** The script's highest row is the row with the most real time in 250 of 501 bars. In 196 it is the neighbouring row, and in 55 it is two to seven rows away.\n- **Time in that row.** In its highest row the script shows a median 7.33 minutes; price spent a median 6.18 minutes there. The script shows more than the real time in 394 of 501 bars.\n- **Error per row.** The median error per row is 0.99 minute, on rows that hold 3 minutes on average.\n- **Example bar.** In the example bar the bottom row held 25.78 real minutes against the script's 25.00.\n\nThe last bar [[t:2026-12-01T23:30Z@1663.52]] (high 1,666.62, low 1,660.53):\n\n| row | price | script, minutes | 1-second time, minutes |\n|---|---|---|---|\n| 10 (above the high) | 1,666.62 – 1,667.23 | 0.25 | 0.00 |\n| 9 | 1,666.01 – 1,666.62 | 1.78 | 0.75 |\n| 8 | 1,665.40 – 1,666.01 | 1.70 | 1.57 |\n| 7 | 1,664.79 – 1,665.40 | 1.70 | 2.55 |\n| 6 | 1,664.18 – 1,664.79 | 2.45 | 1.75 |\n| 5 | 1,663.57 – 1,664.18 | 2.78 | 2.27 |\n| 4 | 1,662.97 – 1,663.57 | 4.33 | 3.93 |\n| 3 (POC) | 1,662.36 – 1,662.97 | 7.08 | 7.05 |\n| 2 | 1,661.75 – 1,662.36 | 5.08 | 4.95 |\n| 1 | 1,661.14 – 1,661.75 | 2.58 | 3.63 |\n| 0 | 1,660.53 – 1,661.14 | 0.25 | 1.55 |\n\n**POC lines.** The 501 bars drew 516 lines: on 14 bars two or three rows had the same top minutes, and each drew a line.\n\n- **Deleted.** A later bar crossed and deleted 502 of them. The median line lived 1 bar; 342 lived at most 1 bar and 425 at most 4.\n- **Longest.** The line from [[t:2026-11-27T14:00Z@1723.99]] at 1,723.99 lived 189 bars, until [[t:2026-12-01T12:30Z@1723.99]].\n- **Left at the last bar.** 14 lines remain, from 1,612.95 to 1,765.95.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description names no condition, and a POC is a level without a side, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| minutes of a row | box text | not possible: no `plot` or alert |\n| \"POC\" row and line | box border, `line` | not possible |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code:\n\n- The minutes of a closed bar come from its own 1-minute bars and are final at its close. The live bar's boxes change with every minute.\n- A POC line is deleted when a later bar crosses it, so the set of lines changes after the fact, by design.\n- The window is fixed when the script loads. After a reload it starts 500 bars before the new last bar, and the older boxes are gone.\n\nCode findings, from the code and the reference (not measured on TradingView):\n\n- **The POC lines are not extended.**\n  - The filter \"Hide 'POC' Lines That Are Far From Price (%) ? -1 = Off\" defaults to −1, divided by 100 (line 45). The script treats it as off only when `percDist != -1 / 100` is false (line 362).\n  - Pine v5 divides two integer constants as integers, so `-1 / 100` is 0. pine2pyne measured this rule on TradingView on 2026-11-16, and its conversion keeps it.\n  - So with the default the filter is on. Its condition, a distance from the close above −1%, holds for every line. On every bar it cuts each line to zero length and removes `extend.right` (lines 363–369).\n  - In the PyneCore run no POC line had any length on any of the 501 bars, while the description says the line \"is extended right until violated\".\n  - The author's 1D screenshot cannot settle it: every POC before its last bar is crossed by a later bar, and the last bar's line would lie on the border of its own box.\n- **Minutes, not minutes and seconds.** The text is formatted \"##.00\" (lines 257, 267, 278), so 7.33 is 7⅓ minutes, 7 minutes 20 seconds. The author's own screenshot reads \"7.33 Minutes\", but the description says \"minute.second format\".\n- **Time above the bar.** The eleventh box starts at the high and lies above the bar. It gets the share of every minute that touched the high: 189.6 of the 15,030 minutes (1.3%), on 482 of the 501 bars, where price never traded.\n- **Drawing limits.** Each bar has 11 boxes against `max_boxes_count = 500` (line 14). So only the newest 45 bars, and part of the 46th, keep their boxes; on the last bar the script redraws those 46 candles as 92 lines.\n\nThe site's chart engine runs the script without 1-minute bars, so it computes no row and draws no box: the chart shows only the candles. The figures in A2 come from the PyneCore run.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | a bar's minutes are final at its close |\n| code findings | POC lines cut to zero length by `-1 / 100`; decimal minutes; minutes above the high; boxes of 45 bars |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 30m |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script estimates the minutes each of the last 501 candles spent in 10 rows of its range and marks the busiest row. It emits no alert, has no plot, and the author names no entry or exit, so there is no buy or sell to test. As an estimate of time at price, its busiest row was the row with the most real time in 250 of 501 bars.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The boxes show where inside each candle the minutes went, but they choose no level or direction, and the POC line is crossed within a bar or two in most cases (A2). Earlier intrabar displays of the same author were not tradeable for the same reason (`intrabar-profile-kioseff-trading`, `focus-bars-kioseff-trading`, `delta-ladder-kioseff-trading`).\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a buy or sell signal, for example a close across a POC line, as a plot, an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-01T23:30Z@1663.52]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

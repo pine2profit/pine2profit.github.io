@@ -1,0 +1,31 @@
+{
+ "head": {
+  "id": "smartphase-analyzer",
+  "title": "SmartPhase Analyzer",
+  "kind": "indicator",
+  "subcategory": "statistics",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "RWCS_LTD",
+  "tvUrl": "https://www.tradingview.com/script/0eNOetmO-SmartPhase-Analyzer/",
+  "cycleStart": "2026-12-03",
+  "reason": "cannot be evaluated: two of the nine default parts of the composite score, Alpha and Beta, need the close of the benchmark INDEX:BTCUSD through request.security, which the data source does not have; the generated Python stops at the first bar"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on CRYPTO:BTCUSD at 1 day, TradingView's composite bitcoin price; the data source has Binance spot BTCUSDT, shown here as its daily bars of the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]].\n\n**What it computes.** A composite score in a separate pane, classified into five regimes:\n\n- **Parts:** thirteen statistics of the close from the author's StatMetrics library (version 1, imported on line 6), most of them over the 50-bar Lookback (lines 34–46), nine of them on by default: Sharpe (mean daily return over its standard deviation), Sortino, Omega, Alpha and Beta against a benchmark, the z-score of the close, PLF (the 50-bar z-score of the close minus its 14-bar z-score, scaled and smoothed by a 3-bar Hull average), SRI (a 14-bar average of the PLF's direction over its deviation), and Momentum Rank (the share of the last 50 closes below the current one); CV, R², Entropy and Max Drawdown are off (lines 15–27).\n- **Benchmark:** `request.security(\"INDEX:BTCUSD\", timeframe.period, close)` (lines 12, 31), the daily close of TradingView's bitcoin index. Alpha is the mean daily return of the chart minus beta times the benchmark's mean return; Beta is the covariance of the two closes over the benchmark's variance (library lines 94–131; lines 38–39 of the script).\n- **Score:** each part is scaled to 0–1 by its own lowest and highest value of the last 50 bars (`sm.normalize`, lines 49–61), and the composite is the mean of the parts that are on (lines 64–107).\n- **Thresholds:** the composite's 100-bar mean and standard deviation: above mean + 1 σ BULL, above the mean ACCUM, above mean − 1 σ NEUTRAL, above mean − 2 σ DISTRIB, else BEAR (lines 109–115, 132–136).\n- **Outputs:** the composite as a histogram coloured by regime, the mean and the three thresholds as lines (lines 118–129), a background in the regime's colour (lines 138–143) and a label with the regime on the last bar (lines 146–161). No `alertcondition` or `alert()`.\n\nThe description names the five regimes, from \"BULL – Strongly bullish\" to \"BEAR – Strongly bearish\", and says: \"Use the composite histogram and regime background for discretionary or systematic analysis\". The only alert TradingView would offer is a cross of the \"Composite Score\" plot with one of the threshold plots.\n\n**Why it cannot be evaluated.** Alpha and Beta are on by default and need the benchmark's close on every bar, and the data source of this audit carries Binance spot candles only, with no INDEX:BTCUSD series. The call has no `ignore_invalid_symbol`, so the generated Python, run on BTCUSDT 1D, stops at the first bar with \"`request.security` needs the data of INDEX:BTCUSD on the 1D timeframe, and none was given\" (run run_f42efbaf).\n\n**The check.** In a scratch copy that only adds `ignore_invalid_symbol = true` to the call and exports the parts, the benchmark, Alpha, Beta and the composite were na on all 365 bars of the last 12 months, while the parts computed from the close alone (Sharpe among them) had values on every bar. With the composite na every comparison with a threshold is false, so the regime falls through to BEAR on all 365 bars: a red background from start to end, the same as at the last bar, [[t:2026-12-02T00:00Z@58934.83]] (run run_ad15bab0).\n\n**Why no substitute and no edited copy.** The data source does not carry INDEX:BTCUSD, and a symbol it does not have stays unmapped: putting BTCUSDT in its place would make Beta about 1 and Alpha about 0 by construction, which is a different score, not the author's. Turning Alpha and Beta off would also change the author's default composite. So there is no rule, no trade and no money figure.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Composite Score | 124 | histogram, coloured by regime | the mean of the normalized parts |\n| Mean / Strong / Weak / Panic | 126–129 | lines | the regime thresholds (100-bar mean, +1 σ, −1 σ, −2 σ) |\n| regime background | 138–143 | `bgcolor` | BULL, ACCUM, NEUTRAL, DISTRIB, BEAR |\n| regime label | 146–161 | label on the last bar | \"Regime: …\" |\n| category | indicator · statistics (composite regime score) |  |  |"
+  }
+ ]
+}

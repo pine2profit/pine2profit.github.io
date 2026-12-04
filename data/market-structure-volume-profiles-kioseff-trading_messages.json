@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "market-structure-volume-profiles-kioseff-trading",
+  "title": "Market Structure Volume Profiles [Kioseff Trading]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "NO",
+  "main": -116583,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -9750,
+   -9163
+  ],
+  "iterations": 1,
+  "updated": "2026-12-02",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "KioseffTrading",
+  "tvUrl": "https://www.tradingview.com/script/shy8kACw-Market-Structure-Volume-Profiles-Kioseff-Trading/",
+  "cycleStart": "2026-12-02",
+  "percentile": 26,
+  "reason": "12 months −$116,583 on 4,324 longs held while the CVD candle (the bar's signed 1-minute volume) is up-coloured, on BTCUSDT 30m: −$4,168 before costs, $112,414 of costs; 14% winners, median hold 1 hour; 0/10 markets positive; percentile 26 against random entries with the same exit; the same trades as CVD Profiles [TradingIQ] (heavy)"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P at 30 minutes, the perpetual contract. The same coin on Binance spot is BTCUSDT, and every number below is computed there on **30m**, with the 1-minute bars the script reads (Lower Timeframe Volume 1). In the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]] the rule made 4,324 trades, so the evaluation window is the last 12 months (run run_8c389361).\n\n**A very heavy script.** PyneCore needs 750 seconds for 480 bars of the converted script, about 7 to 8 hours for the 12 months. The tradeable output, the colour of the CVD candle, is the sign of the bar's net 1-minute volume, the same per-bar delta as `cvd-profiles-tradingiq` computes (the same 1-minute bars and the same sign rule); on the 480 bars of the last 10 days, which include 11 changes of structure, PyneCore gave the same colour on every bar and the CVD's change equalled that delta on every bar. The trades of the rule are therefore those of that page's Python copy, which was checked there against PyneCore to the cent; A3 checks this script's own colours on 50 cuts.\n\n**Other timeframes.** The same rule on 15m, 1h and 4h, still from 1-minute bars (run run_b2995c83).\n\n**Holding time.** The median trade lasts 2 bars, 1 hour, and 80% close within 1 hour 30 minutes; 2,121 of the 4,324 closed after one bar. Hold is **under 2 hours**. A trade of typical length: [[trade:15]], 1 hour.\n\n**Frequency.** 360 entries a month. In the 12 months the CVD candle was up-coloured on 8,603 bars and down-coloured on 8,917, and it turned up 4,325 times.\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 15m | 12 months | −$236,326 | 8,782 |\n| 30m (author) | 12 months | −$116,583 | 4,324 |\n| 1h | 12 months | −$59,193 | 2,170 |\n| 4h | 12 months | −$13,506 | 530 |\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (the author's BTCUSDT.P on Binance spot), 1-minute bars inside |\n| evaluation window | the last 12 months: 4,324 trades |\n| expected hold | 1 hour median, 1 h 30 min p80 → under 2 hours |\n| expected signals per month | 360 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script follows market structure and builds a volume profile of each structural leg from 1-minute bars:\n\n- **Structure:** swing highs and lows (3-bar pivots) of the chart's timeframe, or a higher one chosen in Timeframe, through `request.security` (lines 75–82), and Trading-IQ's ICTlibrary (version 2) give breaks of structure (BoS) and changes of character (CHoCH), drawn as lines and labels (lines 660–1030).\n- **Leg profiles:** `request.security_lower_tf` returns the 1-minute bars with their high, low, volume and the direction of their close against the previous close (bid and ask on tick data) (lines 86–107); they are collected over the leg and, when the leg ends, drawn as a buy / sell volume profile of 20 rows (Stacked), with a mini profile, a value area and an optional POC (lines 156–630).\n- **CVD:** each bar adds its 1-minute buy volume and subtracts its sell volume; the sum is reset at each CHoCH (Reset CVD) and drawn in the script's pane as candles from the previous value to the new one, up-coloured when the CVD rose or held and down-coloured when it fell, with a glowing line (lines 156–175, 1047–1061).\n- **Candle colours:** \"Color Candles by Market Structure\" tints the price bars by the structure's direction; it is off by default (lines 54–56, 1038–1053).\n\nThe declaration has `calc_bars_count = 5000` (about 104 days on 30m). The script has `plot`s and `plotcandle`s and no `alertcondition` or `alert()`. The source is under the Mozilla Public License 2.0. pine2pyne 1.0.1 refuses it: three lines declare two inputs each (lines 24, 26, 27) and a `label.new(...)` call ends with a stray comma (line 307); `content/market_structure_volume_profiles_kioseff__v6.pine` splits those lines and drops the comma, with nothing else changed. The description presents the profiles and the CVD \"by structural leg\" as a reading of how volume developed and names no entry or exit.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| CVD candles, up / down colour, CVD line | 1050–1060 | `plotcandle`, `plot` | buying against selling inside the current leg |\n| BoS / CHoCH lines and labels | 660–1030 | lines, labels | market structure |\n| leg profiles, mini profile, value area, POC | 156–630 | polylines, boxes, lines | where the leg's volume traded |\n| category | indicator · volume (market structure volume profile) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The CVD candle is computed from the bar's finished 1-minute bars, so its colour is final at the close of the 30-minute bar; the structure labels are drawings no alert can watch. The tradeable signal is the change of colour: the CVD candle **turns up**, the CVD rose or held after a bar on which it fell. On TradingView that is an alert on the CVD line, \"Moving Up\" over 1 bar, once per bar close. The CHoCH reset does not change it: the CVD is set to 0 before the bar's volume is added, so the candle still shows the bar's own change.\n\nThe best trade, [[trade:3113]]:\n\n- **Signal:** the bar of 2026-08-19 12:30, [[t:2026-08-19T12:30Z@64882.15]]: its 1-minute bars added +256.93 BTC to the CVD after −24.78 BTC on the bar before; the candle turned up.\n- **Exit:** the bar of 16:30, [[t:2026-08-19T16:30Z@68465.26]], took −172.84 BTC off: the candle turned down.\n- **Result:** bought at the next open, 64,882.15, sold at the next open, 68,465.26: +$526.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `profile.CVD >= profile.pCVD` after a bar where it was below (`colCVD`, lines 1047–1050) | the CVD line \"Moving Up\" over 1 bar, once per bar close |\n| exit | `profile.CVD < profile.pCVD` | the CVD line \"Moving Down\" over 1 bar, once per bar close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The script is very heavy, so the check is reduced: 50 cuts, 45 spread over the 12 months and 5 on entry bars (run run_002d4589). At each cut PyneCore ran the converted script on the 24 bars ending there, and the colour of its CVD candle and the entry flip on the last 12 bars were compared with the full 12-month signals: 1,200 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-01T17:30Z@77265.8]] holds the same colours as the full run.\n\nFrom the code: a closed bar's CVD change is the sum of its closed 1-minute bars and does not change; on a live bar it moves with every minute. The structure swings come through `request.security` without lookahead and use confirmed pivots, but they affect only the drawings and the CVD's level, not its change.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 30m close |\n| code findings | `calc_bars_count = 5000`: on TradingView only the last 104 days are computed |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 30m the rule entered 4,324 times in the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]], 360 a month, from 329 (2026-02) to 378 (2026-08) (run run_8c389361). No position is open at the last bar, [[t:2026-12-01T23:30Z@59696.32]].\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m |\n| signals per month | 360 entries |\n| last 12 months | 4,324 trades |\n| whole history | 4,324 trades in 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open when the CVD candle turns up and sell at the next open when it turns down: the candle's own two colours, with the default inputs. The author describes no entry or exit, and the opposite colour is the script's opposite signal.\n\n**Long only:** the account is a spot account, so a down candle only closes the long.\n\nThe rule is the converted script (the v6 port) with the declaration changed to `strategy()`, `calc_bars_count = 5000` dropped so that it covers the whole window, and the orders added at the end; its trades, computed as A0 explains, are the markers on the chart, for example [[trade:3113]].\n\n| metric | value |\n|---|---|\n| rule | long while the CVD candle is up-coloured |\n| entry | the CVD candle turns up on a closed 30m bar → next bar's open |\n| exit | the CVD candle is down-coloured on a closed bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]] costs came to −$112,414 on 4,324 trades (run run_8c389361). Before costs the trades lost $4,168. The median trade moved BTC 0.16% between entry and exit, up or down.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$112,414 (4,324 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time (run run_8c389361). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The CVD candle needs 1-minute bars, and those of BTCUSDT start on 2025-08-28, so the whole history is 15 months, from 2025-08-28 to 2026-12-01, on BTCUSDT 30m; the chart shows its last 12. The rule made 5,454 trades for −$147,574 after costs, −$5,783 before (run run_8c389361); the 4,324 trades of the last 12 months are those of C2.\n\nIn the last 12 months:\n\n- **Best trade:** [[trade:3113]], 2026-08-19 13:00 → 17:00, entry 64,882.15, exit 68,465.26, +$526.\n- **Worst trade:** [[trade:2453]], 2026-06-25 13:00 → 14:00, entry 61,244.01, exit 58,291.70, −$507; its exit bar summed to −4,697.15 BTC.\n\nThe maximum drawdown over the 15 months is $147,657, almost fifteen times the account. Buy & hold over the same 15 months lost $4,635 (111,262.01 → 59,696.32).\n\n| metric | value |\n|---|---|\n| net $ | −$147,574 |\n| trades | 5,454 |\n| average trade | −$27 |\n| winners | 14% |\n| max drawdown | $147,657 |\n| period | 2025-08-28 → 2026-12-01 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The evaluation window is the same 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]]: 4,324 trades, −$116,583 (run run_8c389361). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe CVD candle changes colour about every second bar, so the rule is in and out every hour. Before costs it lost $4,168, with 1,786 of the 4,324 trades positive; the $26 a trade added $112,414. 621 trades won, +$27,867; 3,703 lost, −$144,450.\n\n| metric | value |\n|---|---|\n| net $ | −$116,583 |\n| trades | 4,324 |\n| average trade | −$27 |\n| winners | 14% |\n| max drawdown | $116,800 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 30m with the same Python rule, its own 1-minute bars and the same costs, over the same 12 months as the window [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]] of C2 (run run_fc0a0147).\n\n0 of the 10 markets are positive after costs. The results range from −$119,402 (LTC) to −$104,414 (AVAX); each made 4,183 to 4,353 trades.\n\n| market | net $ | trades |\n|---|---|---|\n| ETHUSDT | −$115,711 | 4,353 |\n| SOLUSDT | −$113,355 | 4,277 |\n| BNBUSDT | −$111,317 | 4,291 |\n| XRPUSDT | −$108,084 | 4,214 |\n| ADAUSDT | −$114,763 | 4,207 |\n| DOGEUSDT | −$113,664 | 4,243 |\n| AVAXUSDT | −$104,414 | 4,183 |\n| LINKUSDT | −$117,708 | 4,268 |\n| LTCUSDT | −$119,402 | 4,307 |\n| DOTUSDT | −$111,550 | 4,240 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]] (run run_1da8abb8):\n\n- **Entries:** on flat bars, with probability p = 4,324 / 8,918 flat bars = 0.4849 per bar.\n- **Exit:** the same down-coloured CVD candle at the next open, as in the rule.\n- **Trades:** 4,344.1 per random run on average, against the rule's 4,324.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the down-coloured bars of one run; the replay reproduces the rule's 4,324 trades to the cent. The rule's −$116,583 is above 258 of the 1,000 random runs: percentile 26. The random median is −$115,216, and the middle 90% of random runs lies between −$118,635 and −$111,770; none is positive. An up-coloured CVD candle is no better a moment to buy than a random bar.\n\n| metric | value |\n|---|---|\n| rule | −$116,583 |\n| random median | −$115,216 |\n| rule percentile | 26 |\n| buy & hold | −$3,082 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "All 12 months lost (run run_8c389361), from −$8,455 (2026-02) to −$12,167 (2026-06). The longest losing streak was 47 trades. All 7 six-month spans lost, from −$58,176 to −$61,136. On $10,000 the account would have been empty after [[trade:393]] on 2026-01-04, a month in.\n\n| metric | value |\n|---|---|\n| losing months | 12 of 12 |\n| worst month | 2026-06 −$12,167 |\n| losing streak | 47 trades |\n| longest drawdown | from the first trades to the end of the window, $116,800 at most |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 30m over [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]] under changed conditions, with the number of trades in brackets (run run_6b67a741). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** only Lower Timeframe Volume (1 minute) moves the candle's colour; ±30% asks for 42- and 78-second bars, which cannot be built from the 15-second bars the project keeps, so it is left out. Reset CVD (CHoCH, BoS + CHoCH, Day, Week) and the structure Timeframe change the CVD's level, not its change on a bar; the profile settings change only drawings.\n- **2-bar delay:** from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nNo variant turns the result positive.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$116,583 (4,324) | — |\n| costs ×2 | −$228,997 (4,324) | yes |\n| 2-bar execution delay | −$116,506 (4,324) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **−$106,583** (run run_8c389361): it would have been empty after [[trade:393]] on 2026-01-04. No position is open.\n\n| metric | value |\n|---|---|\n| account | −$106,583 (empty on 2026-01-04) |\n| change | −$116,583 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 12 months on BTCUSDT 30m, longs held while the CVD candle is up-coloured lost $116,583 on 4,324 trades: −$4,168 before costs and $112,414 of costs. 0 of the 10 other markets are positive, no variant of C6 turns it positive, and the rule sits at percentile 26 against random entries with the same exit.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$116,583) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 26 |\n| C7 > $10,000 | no (−$106,583) |\n| C6 no sign flip | yes: stays negative |\n| trades in 12m ≥ 30 | 4,324 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]] the middle of the distribution is −$9,750 to −$9,163 (run run_8c389361).\n\nAt percentile 26 against random entries with the same exit (random median −$115,216), the up-coloured candle carries no information about the next hour.\n\n| metric | value |\n|---|---|\n| expected per month | −$9,750 … −$9,163 |\n| evidence of an edge | none (percentile 26) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "It does not work under the conditions tested: −$4,168 before costs and −$116,583 after $112,414 of costs (run run_8c389361). Doubled costs give −$228,997.\n\n- **Timeframes:** on 15m the rule lost −$236,326 on 8,782 trades, on 1h −$59,193 and on 4h −$13,506 on 530 (A0).\n- **Markets:** all 10 other markets lose, LTC the most, −$119,402 (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 10 of 10 |\n| result before costs, 12 months | −$4,168 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Every month lost, the account would have been empty in January, and the up-coloured candle did no better than a random bar.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the checks of D1, recomputed on the 12 months ending 2027-06-02, still fail.\n\n**Becomes YES:** over 6 months (to 2027-06-02) the paper result is above +$1,000 with at least 4 positive months, and all checks of D1 pass on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | a D1 check still fails on the window ending 2027-06-02 |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-02) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-02 and the history ends with the bar [[t:2026-12-01T23:30Z@59696.32]], so there are no new bars yet.\n\nNo position is open. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-02: 0 trades, $0. The main number C7 is −$106,583 over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:30Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The D5 check is on 2027-06-02, in 182 days.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the D5 check | 182 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  }
+ ]
+}

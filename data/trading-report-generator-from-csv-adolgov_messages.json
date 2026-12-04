@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "trading-report-generator-from-csv-adolgov",
+  "title": "Trading Report Generator from CSV",
+  "kind": "strategy",
+  "subcategory": "tool",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "license": "MPL-2.0",
+  "author": "adolgov",
+  "tvUrl": "https://www.tradingview.com/script/OTfw8b2a-Trading-Report-Generator-from-CSV/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a strategy that replays fills pasted from the Trading Panel's CSV export as limit orders, to get a Strategy Tester report of the user's own trades; it has no signal of its own"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the strategy on CRYPTO:BTCUSD at 1 hour. The same coin on Binance spot is BTCUSDT, and the page shows its last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] (8,760 bars) on **1h**.\n\n**Holding time** and **frequency**: none of its own. The script places only the orders the user pastes in, so it has no signal (A2).\n\n| metric | value |\n|---|---|\n| run on | 1h, BTCUSDT (the author's CRYPTO:BTCUSD) |\n| expected hold | none: the user's own trades |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a utility. It is a strategy that replays the user's own fills, so the Strategy Tester can show a performance report for them. In the author's words, it \"parses transactions in csv format from Paper Trading (and it will also work for other brokers) and 'plays' them\".\n\n- **Input.** One text field, \"Transactions CSV\" (line 7). The user pastes the Trading Panel's export of filled orders into it.\n  - The columns must be \"Symbol,Side,Qty,Fill Price,Closing Time\", or the same with \"Commission\" (lines 16–17). Any other header stops the script with an error (line 60).\n  - The Commission column is accepted but not used.\n- **Parsing** (lines 41–67). The text is read once, on the first bar (`var trades = parseTrades()`, line 67):\n  - rows for other symbols are dropped, by comparing them with the chart's `ticker.standard(syminfo.tickerid)` (lines 52, 63);\n  - \"$CASH\" rows are skipped (line 44);\n  - each fill is stored in a map keyed by its time (line 64).\n- **Replay** (lines 83–91). On each bar, every fill whose time falls before the close of the next bar becomes a `strategy.order`. It carries the fill's side and quantity, with a limit at the fill price (line 87), so it can fill on the bar where the trade happened.\n- **Settings.** `margin_long = 0, margin_short = 0` (line 5), so the report has no margin calls.\n\nThe default text holds three CRYPTO:BTCUSD fills from July 2025: buy 200 at 107,900, then sell 100 at 123,000 and 100 at 115,000. The header carries the Mozilla Public License 2.0. The script has no indicator, condition or `alert()`: every order comes from the pasted text.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| limit order per pasted fill | 83–91 | `strategy.order` | a Strategy Tester report of the user's own trades |\n| error on an unknown header or a short row | 37–39, 59–60 | `runtime.error` | input check |\n| category | strategy · tool |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The orders are the user's past trades, typed in beforehand, so there is nothing that an alert could carry forward. On BINANCE:BTCUSDT the default text gives no orders at all, because its rows are for CRYPTO:BTCUSD.\n\n**What it does when run.** The script was converted and run in PyneCore on all 46,101 hourly bars of BTCUSDT, from 2021-08-29 to 2026-12-01.\n\n- **Default text:** 0 orders, because of the symbol filter.\n- **The same three fills with the symbol changed to BINANCE:BTCUSDT:**\n  - the buy of 200 at 107,900 filled in the bar of 2025-07-08 01:00;\n  - the sell of 100 at 123,000 filled in the bar of 2025-07-14 07:00;\n  - the sell of 100 at 115,000 on 2025-07-25 07:00 filled at that bar's open, 115,284.25. A sell limit fills at its price or better, and the bar opened above it.\n\n  So the report shows +$2,248,425, not the +$2,220,000 that the three fills give at their own prices.\n- **A price the chart never reaches:** a buy at 90,000 dated 2025-07-08 stayed pending and filled on 2025-11-18 03:00, when BTCUSDT fell to it. A sell at 200,000 never filled.\n- **Two fills with the same time:** adding a sell of 50 at 2025-07-14 07:00:00 replaced the sell of 100 at the same second. The report sold 50 there and left 50 open.\n\nAll of these dates are before the 12 months shown on the chart, so the page's chart has no trades.\n\n**The edited copy.** Section 6 allows adding an entry and an exit where the author's own words name them. The author describes a report tool and names no trade, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| replayed fill | the pasted text | not a signal: the trades are already known |\n| a buy or a sell of its own | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. By design the script knows every order before its bar: it places each one a bar early, from the pasted text. That suits a report of finished trades, but it is no signal.\n\n**Code findings:**\n\n- **Fills at the same second are lost.** The map is keyed by time (line 64), so of two rows with the same time only the later one remains. Partial fills of one order can share a time. Checked in PyneCore: a second sell at 2025-07-14 07:00:00 replaced the first.\n- **The price can differ from the real fill.** A limit order fills at its price or better (line 87). If the chart's bar opens beyond the fill price, the report uses the open; if the bar never reaches it, the order waits for a later bar. The author assumes the price \"will be within the bar range\", which fails when the chart's feed differs from the broker's.\n- **Time zone.** `timestamp()` is called without a zone (line 35), so the times are read in the chart symbol's exchange time zone. If the export uses another zone, the orders go to other bars.\n- **Commission** in the CSV is not used. The report uses the strategy's own commission setting, which is 0 by default.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no signal of its own |\n| code findings | same-second fills overwritten; time zone of the chart; commission column ignored |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never on its own: every order is a row the user pastes in. With no signal there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1h |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades with the default text on BTCUSDT |\n| whole history | 0 trades with the default text on BTCUSDT |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script turns the user's own past trades into a Strategy Tester report. It has no signal and no alert, and its result is whatever those trades made.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a report of pasted trades) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The tool only reports trades that were already made.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version that makes its own buy or sell decisions and signals them at bar close. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with its own directional signal |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-01T23:00Z@59696.32]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

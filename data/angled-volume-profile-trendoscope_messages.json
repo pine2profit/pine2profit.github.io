@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "angled-volume-profile-trendoscope",
+  "title": "Angled Volume Profile [Trendoscope]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "ETHUSDT",
+  "timeframe": "1h",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "Trendoscope",
+  "tvUrl": "https://www.tradingview.com/script/MgsLckWl-Angled-Volume-Profile-Trendoscope/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a volume profile measured along a sloped line that the user sets by clicking a start point and an end price, drawn once on the last bar as polylines; no plot and no alert, and the author names no entry or exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:ETHUSDT at 1 hour, which is already the Binance spot pair. It is shown here on **1h** over the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]].\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 1h, ETHUSDT (the author's chart) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script builds a volume profile along a sloped line instead of a horizontal one:\n\n- **The line:** on loading, the user clicks a start time and price (\"StartX\", \"StartY\") and an end price (\"EndY\"); the last bar of the chart is the end. All three default to 0 and are asked for on the chart (`confirm = true`, lines 25–28). Every profile level is parallel to the line from the start point to the end price.\n- **Levels:** the step is \"Step Multiplier\" × the minimum tick, 1000 × 0.01 = $10 on ETHUSDT. From the start bar on, each bar's range from low to high is walked in steps, and each price is moved back along the slope to the start bar and cut down to the step. That key names the level (lines 43–47, 76–88).\n- **Volume:** each bar adds its volume divided by `int((high − low) / step)` to every level it crosses (line 84). The walk visits one level more than that divisor, so a bar spread over n steps counts (n + 1) / n of its volume. A bar narrower than one step divides by 0.\n- **Drawing:** once, on the last bar, each level becomes a segment from the start bar whose length is its volume against the largest one, joined into polylines of 999 points (lines 90–118).\n\nThe script has no `plot`, `alertcondition` or `alert()`. It imports the author's library `Trendoscope/LineWrapper/2`, and its header carries the CC BY-NC-SA 4.0 license. The description offers the tool to \"measure the volume levels over trend line\" in trending markets. It says the profile is not updated on new bars until a point is moved. Its \"Max 500 lines\" limit describes lines, while the code draws polylines. It names no entry or exit.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| volume per level parallel to the line | 90–118 | polylines, last bar | volume \"over angled levels\" |\n| start and end points | 62–63 | labels | the line set by the user |\n| category | indicator · volume |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The profile exists only as polylines drawn on the last bar, with no plot or alert an alert dialog could watch.\n\n**What it shows now.** The script was converted and run on the whole ETHUSDT 1h history (46,101 bars). Its line runs from the first bar of the 12 months, [[t:2025-12-02T00:00Z@2795.68]], to the last close, [[t:2026-12-01T23:00Z@1663.52]]: a fall of 1,132.16. A scratch copy exported the levels on the last bar, and the same profile was recomputed from the candles in Python; both runs give the same levels and volumes.\n\n- **At the default step of $10** 2,501 of the 8,760 hourly bars (29%) have a range under $10. Each of them divides its volume by 0, so 145 of the 179 levels hold an infinite volume: the levels from 2,080 to 3,670 at the start bar, the whole middle of the profile. Only the 34 levels at the edges stay finite. On the last bar the length of an infinite level becomes an infinite bar index, and PyneCore stops there (\"An infinite value cannot be converted to an integer\", 0.3 s). What TradingView draws in this case was not measured.\n- **At the smallest multiplier, 10** (a $0.10 step), no bar is narrower than the step, and the run finishes (2.5 s). It gives 17,690 levels. The heaviest are the levels 2,229.0 and 2,229.1, with 17,560.61 ETH each. That is 566.68 below the line; on the last bar that level sits at 1,096.84. Of the volume, 56% traded below the line and 44% above it. The profile adds up to 124.54M ETH against 123.87M traded (+0.54%), because of the extra level of each walk.\n\n| distance from the line, $ | volume | share |\n|---|---|---|\n| 800 … 1,000 | 3.74M | 3.0% |\n| 600 … 800 | 8.24M | 6.6% |\n| 400 … 600 | 17.55M | 14.1% |\n| 200 … 400 | 13.34M | 10.7% |\n| 0 … 200 | 11.89M | 9.6% |\n| −200 … 0 | 19.70M | 15.8% |\n| −400 … −200 | 18.70M | 15.0% |\n| −600 … −400 | 24.36M | 19.6% |\n| −800 … −600 | 6.93M | 5.6% |\n| −1,000 … −800 | 0.08M | 0.1% |\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description names no condition: it offers the profile as a view of volume along a trend line. So nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| volume at a sloped level | none: levels are polyline points | not possible: no `plot` or alert |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: the profile is drawn once, when the script reaches the last bar (`var draw`). New bars add volume but change nothing on the chart until the user moves a point and the script reloads, as the description says. The slope runs to the last bar's index, so a reload with more bars moves every level and redraws the whole profile.\n\nTwo code findings:\n- The volume of a level depends on the step. Where bars are narrower than the step, their volume divided by 0 fills the levels with infinite values, which is the case on this chart at the default step (A2).\n- At the $0.10 step the drawing needs 54 polylines (17,689 levels × 3 points, 999 points each). The script raises `max_lines_count`, not `max_polylines_count`, whose default is 50 by the reference (not measured).\n\nThe site's chart engine refuses the library import (\"no import resolver is configured\"), so the chart on this page shows only the candles.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | the last bar only; redrawn only when a point is moved |\n| code findings | division by 0 on bars narrower than the step; 54 polylines at the finest step against a default limit of 50 |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 1h |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws a volume profile along a line the user clicks on the chart, once, on the last bar. It emits no alert, has no plot, and the author names no entry or exit. There is no buy or sell to test. At the default step on this chart the profile is mostly infinite values.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a last-bar drawing) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The profile shows where volume traded relative to a line the trader chose. It does not choose a level or a direction, and it depends on the clicked points. Earlier volume profiles drawn on the last bar were not tradeable for the same reason (`volume-profile-3d-zeiierman`, `swing-profile-bigbeluga`, `deltaflow-volume-profile-bigbeluga`).\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a buy or sell signal, for example a cross of the heaviest sloped level, as a plot, an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-01T23:00Z@1663.52]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

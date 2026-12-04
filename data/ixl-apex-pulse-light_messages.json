@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "ixl-apex-pulse-light",
+  "title": "IXL Apex Pulse Light",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "NO",
+  "main": -2787,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -638,
+   423
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "15m",
+  "author": "IncognitoXLife",
+  "tvUrl": "https://www.tradingview.com/script/BexQc8kK-ixl-apex-pulse-light/",
+  "cycleStart": "2026-11-30",
+  "percentile": 64,
+  "reason": "2 years −$2,787 on 43 trades (12 months: 25 trades): 26 of 43 won, but two holds through BTC's falls lost $4,931; −$1,671 before costs; 0/10 markets positive; percentile 64"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 15 minutes. Every number below is computed on BTCUSDT at **15m**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the rule made 25 trades, fewer than 30; in 2 years 43, so the evaluation window is the last 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:45Z]] (run run_08f3f120). On 15m the whole history is the last 12 months.\n\nThe table gives the other timeframes over 12 months for reference: the slower the chart, the rarer the crosses.\n\n**Holding time.** The median trade lasts 616 bars (6.4 days), and 80% close within 1,218 bars (12.7 days). 3 of the 43 close within a day and 23 within a week. Hold is **days to two weeks**. A trade of typical length: [[trade:3]].\n\n**Frequency.** 44 entries in 24 months, 1.8 a month; at most 3 in a month, and every month had at least one.\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m (author) | −$2,048 (25 trades) | 2.1 | 768 bars · 8.0 days |\n| 1h | −$1,304 (4 trades, 1 open) | 0.3 | 680 bars · 28.3 days |\n| 4h | +$1,232 (1 trade, 1 open) | 0.1 | 1174 bars · 195.7 days |\n| 1D | $0 (0 trades, 1 open) | 0.0 | — |\n\n| metric | value |\n|---|---|\n| run on | 15m, BTCUSDT (the author's market and timeframe) |\n| evaluation window | the last 2 years: 43 closed trades, 1 open (25 in the last 12 months) |\n| expected hold | 6.4 days median, 12.7 days p80 → days to two weeks |\n| expected signals per month | 1.8 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws an oscillator, the Apex Wave, in its own pane:\n\n- **Wave:** the distance of hlc3 from its EMA(10), in standard deviations over 20 bars, smoothed by an EMA(21) and scaled by 81 to about ±100; a WMA(4) of it is the signal line (lines 67–72).\n- **Levels:** in the default \"Auto (per coin)\" mode the overbought and oversold levels sit at 2.0 times the wave's RMS over the last 500 bars (moderate) and 2.3 times (extreme); the fixed mode uses ±75 / ±85 (lines 17–25, 75–80).\n- **Crosses:** a cross of the wave over its signal line counts only when the signal line is beyond the moderate level: \"Bullish cross in oversold\" and \"Bearish cross in overbought\" (lines 97–100).\n- **Also drawn:** regular divergences from 5 / 3-bar pivots of the wave (lines 107–148), an \"Apex Squeeze\" compression marker (lines 153–159), dots on the candles and a dashboard (lines 161–192).\n\nThe alerts are five `alertcondition`s: the two crosses, the two divergences and \"Squeeze released\" (lines 197–201).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Bullish cross in oversold / Bearish cross in overbought | 97–100, 197–198 | dots, `alertcondition` | a turn of the wave at an extreme |\n| Bullish / Bearish divergence | 107–148, 199–200 | lines, `alertcondition` | price and wave disagree |\n| Squeeze released | 153–159, 201 | dot, `alertcondition` | compression ends |\n| Apex Wave, signal line, zones | 67–95 | plots, fills | the wave itself |\n| category | indicator · oscillator |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The crosses compare the wave and its signal line on the closed bar with the bar before; the levels come from the RMS of past values. Neither uses `barstate.isconfirmed`, so the alert is set Once Per Bar Close, and then it is final at the bar's close.\n\nOver the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:45Z]] the bullish cross in oversold fired 119 times and the bearish cross in overbought 117 times; 44 bullish crosses came on a flat position and became trades.\n\nExample, [[trade:25]]:\n\n- **Signal:** on the bar of 2026-02-28 07:30 UTC, [[t:2026-02-28T07:30Z@64056.29]], the wave rose from −89.47 to −84.87 and crossed its signal line at −87.50, below the oversold level of −75.63: \"Bullish cross in oversold\".\n- **Exit:** on 2026-03-13 at 11:00 the wave fell from 72.98 to 70.27 and crossed under its signal line at 71.36, above the overbought level of 69.14: \"Bearish cross in overbought\".\n- **Result:** bought at the next open, 64,058.04, sold at the open of 11:15, 72,298.43: +$1,259.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `buyCross` (lines 97, 99) | \"Bullish cross in oversold\", Once Per Bar Close |\n| exit | `sellCross` (lines 98, 100) | \"Bearish cross in overbought\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 15m, each cut at a different bar of the 2 years. Its trades up to each cut were compared with the full run: 5,051 trade comparisons, 0 differences (run run_0a1400b5).\n\nThe bullish crosses on flat bars and the bearish crosses were exported through `plot` lines added to a scratch copy of the rule: 19,486 signal comparisons, 0 differences. For example, the history cut at [[t:2026-06-07T15:00Z@61838.5]] holds the same signals and trades as the full run.\n\nIn the code everything comes from the chart's own bars; there is no `request.security`. The divergence lines are drawn back to the pivot 3 bars after it, but they are not part of the rule.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 15m close |\n| code findings | none for the crosses; divergences confirm 3 bars late |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 15m the rule entered 44 times in the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:45Z]]: 43 trades are closed and one is open since 2026-11-27. 25 of the closed trades fall in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] (run run_08f3f120).\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 15m (the author's market) |\n| signals per month | 1.8 entries |\n| last 12 months | 25 closed trades |\n| evaluation window | 43 closed trades in 2 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open on \"Bullish cross in oversold\", and sell at the next open on \"Bearish cross in overbought\", the opposite alert of the same pair. The script has no stop and no target; the defaults are used: automatic levels, crosses only inside the zones.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end; the orders act only on confirmed bars. Its trades are the markers on the chart, for example [[trade:25]].\n\n| metric | value |\n|---|---|\n| rule | long on the bullish cross in oversold, out on the bearish cross in overbought |\n| entry | bullish cross on a closed 15m bar → next bar's open |\n| exit | bearish cross on a closed 15m bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:45Z]] costs came to −$1,116 on 43 trades (run run_08f3f120). Before costs the rule lost $1,671. The median trade moved 3.2%, so $26 is a small part of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 2 years | −$1,116 (43 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. All 44 entries were $10,000 (run run_08f3f120). The rule has no stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 15m the whole history is the last 12 months, [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]]. Over it the rule closed 25 trades on BTCUSDT 15m for −$2,048 after costs (run run_08f3f120); before costs it lost $1,399. 17 of the 25 won.\n\n- **Best trade:** [[trade:25]], 2026-02-28 07:45 → 2026-03-13 11:15, entry 64,058.04, exit 72,298.43, +$1,259.\n- **Worst trade:** [[trade:23]], 2026-01-20 06:00 → 2026-02-13 16:30, entry 91,624.19, exit 69,079.39, −$2,483.\n\nThe maximum drawdown on closed trades was $2,793. Buy & hold over the same 12 months lost $3,391 (90,802.44 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | −$2,048 |\n| trades | 25 |\n| average trade | −$82 |\n| winners | 68% |\n| max drawdown | $2,793 |\n| period | 2025-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 2 years",
+   "md": "Over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:45Z]]: 43 trades, −$2,787 after costs (run run_08f3f120). The parameters are the script's defaults; nothing was fitted on these bars.\n\n26 trades won and 17 lost; the median trade made +$80. Two trades decided the result: [[trade:23]] bought at 91,624 in January 2026 and was sold at 69,079 three weeks later, −$2,483; [[trade:43]] bought at 79,662 on 2026-11-05 and was sold at 60,347 on 2026-11-21, −$2,448. With no stop, a long waits for the wave to reach the overbought zone, and in a falling market that comes only after the fall. By year of exit: 2024 −$722, 2025 +$560, 2026 −$2,624. Buy & hold over the 2 years lost $3,842 (97,460.00 → 60,013.02).\n\n| metric | 2 years | last 12 months |\n|---|---|---|\n| net $ | −$2,787 | −$2,048 |\n| trades | 43 | 25 |\n| average trade | −$65 | −$82 |\n| winners | 60.5% | 68% |\n| max drawdown | $2,793 | $2,793 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, and BTCUSDT, the author's market, is the main one. Each was run on 15m with the same rule code and the same costs, over the same 2 years as the window [[range:2024-11-30T00:00Z..2026-11-29T23:45Z]] of C2, with 3 months of warm-up (run run_a2c465b0).\n\nNone of the 10 markets is positive after costs. The results range from −$8,076 (LTC) to −$850 (DOGE).\n\n| market | net $ 2y | trades |\n|---|---|---|\n| ETHUSDT | −$5,526 | 31 |\n| SOLUSDT | −$3,798 | 24 |\n| BNBUSDT | −$1,063 | 27 |\n| XRPUSDT | −$7,260 | 33 |\n| ADAUSDT | −$7,826 | 26 |\n| DOGEUSDT | −$850 | 31 |\n| AVAXUSDT | −$3,773 | 30 |\n| LINKUSDT | −$4,205 | 29 |\n| LTCUSDT | −$8,076 | 26 |\n| DOTUSDT | −$2,961 | 32 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2024-11-30T00:00Z..2026-11-29T23:45Z]] (run run_141b8e50):\n\n- **Entries:** on flat bars, with probability p = 44 / 36,773 flat bars = 0.00120 per bar.\n- **Exit:** the same bearish cross in overbought at the next open, as in the rule.\n- **Trades:** 45.0 per random run on average, against the rule's 43.\n\nThe rule's −$2,787 is above 644 of the 1,000 random runs: percentile 64. The random median is −$3,662, and the middle 90% of random runs lies between −$7,253 and +$184; 66 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 2 years lost $3,842.\n\n| metric | value |\n|---|---|\n| rule | −$2,787 |\n| random median | −$3,662 |\n| rule percentile | 64 |\n| buy & hold | −$3,842 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 24 months 10 were losing, 13 positive and 1 had no closed trade (run run_08f3f120). The worst was 2026-11, −$2,448 [[range:2026-11-01T00:00Z..2026-11-29T23:45Z]], with [[trade:43]]; the best, 2026-03, +$1,259, with [[trade:25]].\n\nThe cumulative result first rose above zero on 2025-12-09, 375 days into the window, at +$6, and stands $2,793 below that peak now. The longest losing streak was 4 trades. 11 of the 19 six-month spans were positive.\n\n| metric | value |\n|---|---|\n| losing months | 10 of 24 |\n| worst month | 2026-11 −$2,448 |\n| losing streak | 4 trades |\n| longest drawdown | 375 days (2024-11-30 → 2025-12-09) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 2-year net on BTCUSDT 15m over [[range:2024-11-30T00:00Z..2026-11-29T23:45Z]] under changed conditions, with the number of trades in brackets (run run_463130ba). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the six numeric inputs of the wave and the automatic levels were moved by −30% and +30% (integers rounded, within each input's limits), one at a time and all together; the author's two options, fixed levels and a dot on every cross, were tried one at a time.\n- **2-bar delay:** recomputed from the fills of run run_08f3f120, every fill one bar later, with the order size fixed at the signal bar's close. The same formula without the shift gives −$2,786.74, PyneCore's figure to the cent.\n\nNo variant turns the result positive. A dot on every cross trades 5,287 times and loses $139,491; a level of 2.6 × RMS leaves 3 trades.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$2,787 (43) | — |\n| costs ×2 | −$3,903 (43) | yes |\n| base EMA 10 → 7 | −$6,097 (55) | yes |\n| base EMA 10 → 13 | −$3,125 (39) | yes |\n| volatility window 20 → 14 | −$6,895 (43) | yes |\n| volatility window 20 → 26 | −$3,908 (59) | yes |\n| smoothing 21 → 15 | −$6,473 (51) | yes |\n| smoothing 21 → 27 | −$3,193 (40) | yes |\n| signal line 4 → 3 | −$2,594 (44) | yes |\n| signal line 4 → 5 | −$2,857 (41) | yes |\n| auto-level window 500 → 350 | −$2,830 (51) | yes |\n| auto-level window 500 → 650 | −$5,569 (42) | yes |\n| auto moderate level 2.0 × RMS → 1.4 | −$3,556 (267) | yes |\n| auto moderate level 2.0 × RMS → 2.6 | −$1,800 (3) | yes |\n| fixed levels (author's option) | −$4,097 (31) | yes |\n| every cross (author's option) | −$139,491 (5287) | yes |\n| all six inputs −30% | −$11,359 (351) | yes |\n| all six inputs +30% | −$2,919 (2) | yes |\n| 2-bar execution delay | −$2,856 (43) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:45Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$7,161**: −$2,787 on 43 closed trades and −$52 on the position bought on 2026-11-27 at 60,168.67, valued at the last close of 60,013.02 less the exit cost (run run_08f3f120).\n\n| metric | value |\n|---|---|\n| account | $7,161 |\n| change | −$2,839 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:45Z]] the rule lost $2,787 on BTCUSDT 15m: $1,671 before costs and $1,116 of costs on 43 trades. It won 26 times, but two long holds through BTC's falls lost $4,931. None of the 10 markets is positive after costs, and against random entries with the same exit it sits at percentile 64.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$2,787) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 64 |\n| C7 > $10,000 | no ($7,161) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in 2 years ≥ 30 | 43 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:45Z]] the middle of the distribution runs from −$638 to +$423 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is +$26 (run run_08f3f120).\n\nAt percentile 64 against random entries with the same exit (random median −$3,662), the bullish cross shows no edge over entering at random.\n\n| metric | value |\n|---|---|\n| expected per month | −$638 … +$423 |\n| evidence of an edge | none (percentile 64) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 2-year result is −$1,671 before costs and −$2,787 after $1,116 of costs (run run_08f3f120); doubled costs give −$3,903.\n\n- **A falling market:** an oversold cross in a downtrend is bought and held until the wave is overbought; the two such holds of 2026 lost about a quarter each.\n- **More signals:** a dot on every cross instead of only in the zones loses $139,491 on 5,287 trades.\n- **Other timeframes:** over 12 months 1h −$1,304 on 4 trades, 4h +$1,232 on 1, 1D no closed trade (A0).\n- **Markets:** all 10 other markets lose.\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 10 of 10 |\n| result before costs, 2 years | −$1,671 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The oversold cross often catches a bounce, but the rule gives back more in the few trades that buy into a falling market, and on the other ten coins it loses too.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$1,269, three months at the upper quartile of the monthly results of C5 over [[range:2024-11-30T00:00Z..2026-11-29T23:45Z]] (+$423).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months, and the checks of D1 pass when recomputed on the evaluation window ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$1,269 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:45Z@60013.02]], so there are no new bars yet.\n\nOne position is open: [[trade:44]], bought on 2026-11-27 at 15:45 at 60,168.67 after a bullish cross in oversold; at the last close, 60,013.02, it is −$52. It closes at the next bearish cross in overbought. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes, −$52 at the last close |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is $7,161 over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:45Z]], a change of −$2,839, about −$118 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$118 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

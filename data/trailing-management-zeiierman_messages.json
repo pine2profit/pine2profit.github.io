@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "trailing-management-zeiierman",
+  "title": "Trailing Management (Zeiierman)",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "UNKNOWN",
+  "main": 8906,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "4h",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "Zeiierman",
+  "tvUrl": "https://www.tradingview.com/script/p5gGWHl5-Trailing-Management-Zeiierman/",
+  "cycleStart": "2026-12-04",
+  "percentile": 40,
+  "reason": "14 trades in 5 years on BTCUSDT 4h, fewer than 30: +$8,906 after costs, long from a Positive to a Negative Trend triangle, one trade (+$10,040) carrying it; the result depends on the chart's first bar: started on each month from 2017-09 to 2021-12 the same 5 years give −$4,494 … +$6,864 (median −$37); random entries with the same exit: percentile 40; 5/10 markets positive; Trailing Size 14 turns it into a loss"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BITSTAMP:BTCUSD at 4 hours. Binance spot has the same coin, so the audit runs on BTCUSDT **4h**. Binance's 4-hour BTCUSDT starts on 2017-08-17, and every run starts there unless said otherwise.\n\n**Window.** In the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T20:00Z]] the rule made 2 trades, in 5 years [[range:2021-12-04T00:00Z..2026-12-03T20:00Z]] **14** (run run_eef6bc1f): fewer than 30 in 5 years, so the window is 5 years and the verdict is UNKNOWN.\n\n**Other timeframes.** The same rule was run on 15m, 1h and 1D, each over the shortest window with 30 trades (run run_0c32bbfd). 15m lost −$6,958 on 79 trades in 12 months, 1h −$5,077 on 33 in 2 years; 1D made 1 trade in 5 years, +$12,402. The author's 4h stays the timeframe of the audit.\n\n**Holding time.** The median trade lasts 339 bars, 1,356 hours or about 8 weeks, and 80% of trades end within 891 bars, about 5 months. The shortest, [[trade:12]], took 49 bars, about 8 days. Hold is **weeks to months**.\n\n**Frequency.** 14 entries in 5 years, about one every 4 months.\n\n| timeframe | window | net $ | trades | median hold |\n|---|---|---|---|---|\n| 4h (author) | 5 years | +$8,906 | 14, fewer than 30 | 339 bars, 1,356 h |\n| 15m | 12 months | −$6,958 | 79 | 135 bars, 33.75 h |\n| 1h | 2 years | −$5,077 | 33 | 126 bars, 126 h |\n| 1D | 5 years (fewer than 30 trades) | +$12,402 | 1 | 1043 bars, 25032 h |\n\n| metric | value |\n|---|---|\n| run on | 4h, BTCUSDT (the author's BITSTAMP:BTCUSD on Binance spot) |\n| evaluation window | 5 years, fewer than 30 trades: 14 |\n| expected hold | 8 weeks median, 5 months p80 → weeks to months |\n| expected signals per month | 0.23 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "Two price levels, one under and one over the price, that move only when the price touches one of them, and a bias that says which was touched last:\n\n- **Swing sizes** (lines 50–58): the newest bar that is the highest high of the last 20 bars (\"Trailing Size\") and the newest that is the lowest low. When the more recent of the two changes sides, the size of the swing that just ended, as a fraction of its start, is added to a list. The list is never cleared: on the last bar it holds 654 swings, back to 2017-08-17.\n- **Distance:** the median of that whole list (line 63), 9.98% at the last bar and 13.12% at the start of the window.\n- **Levels** (lines 86–99): the lower level is the low minus that distance, the upper the high plus it, both set on the bar where they were last reset. When the low reaches the lower level, both are reset around that bar and the bias becomes **bearish**; when the high reaches the upper level, they are reset and the bias becomes **bullish**. Between touches they stay flat, so the \"trailing\" happens in steps, one per touch.\n- **Drawing:** the two levels in green and red with fills to the close, their middle in blue (lines 106–116); ▲ \"Positive Trend\" where the bias turns bullish and ▼ \"Negative Trend\" where it turns bearish (lines 195–196).\n- **Table and curve** on the last bar only (lines 120–189): Risk/Reward, \"Minimum Winrate\", Reward, Risk and Bias, taking the close as a trade's entry, the level ahead as its target and the one behind as its stop; a \"Break-Even Curve\" with four boxes (\"Zone 1/2/3\", \"The Magic Zone\") 100 to 200 bars to the right, drawn in the lower third of the last 200 bars' range.\n- **No alerts:** no `alertcondition` or `alert()`.\n\nOver the window [[range:2021-12-04T00:00Z..2026-12-03T20:00Z]] the levels were reset 65 times, the bias turned bullish 14 times and bearish 14 times, and it was bullish on 5,813 of the 10,956 bars. The two levels were 27.43% of the price apart at the median.\n\nThe description: the indicator is \"designed for traders who seek an automated and dynamic approach to managing trailing stops\" and \"helps traders make systematic decisions regarding when to enter and exit trades\"; the bias \"helps traders align their trades with the underlying market trend\". Published 2024-04-04, version 2.0 of 2026-05-02 (Pine v6), under CC BY-NC-SA 4.0.\n\nCode findings:\n\n- **The bias is not what the description says.** The description: \"It establishes the direction of the market trend by comparing the index of the highest high and the lowest low within the lookback period.\" In the code that comparison (`dir`, line 54) only decides when a swing joins the list; the bias `pos` comes from the touches of the levels (lines 90–99).\n- **\"Recent\" peaks are all peaks.** The description speaks of \"the median of recent peak differences\"; the list grows from the chart's first bar and is never trimmed, so the distance, and through it every level and signal, depends on where the chart starts (A3).\n- **\"Percentage Step\" acts only with the Percentage method,** and the 200-bar range (lines 41–42) only places the curve.\n- **The copyright line reads \"Â© Zeiierman\"** (line 3): a © saved in the wrong encoding.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| TSL (lower, upper) | 106–107 | lines, fills | trailing stop and target |\n| Mid | 111 | step line | middle of the box |\n| Positive Trend, Negative Trend | 195–196 | plotshape ▲ ▼ | the bias turns |\n| table | 126–140 | table, last bar | risk/reward of an entry at the close |\n| Break-Even Curve, zones | 143–178 | lines, boxes, labels | win rate needed to break even |\n| category | indicator · trend (stepped trailing levels) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The script has no `alertcondition`, but its two triangles are plots: \"Positive Trend\" carries the lower level on the bar where the bias turns bullish and na elsewhere, \"Negative Trend\" the upper level where it turns bearish. A TradingView alert on each of the two plots, \"Once Per Bar Close\", fires on the bar that draws it. The triangle on a closed bar is final: it needs the bar's high or low to have reached a level, and the close does not undo that. These two turns are the tradeable signal; the table, the curve and the zones describe the last bar and name no entry.\n\nThe best trade, [[trade:6]]:\n\n- **Signal:** the bar of 2023-10-23 16:00, [[t:2023-10-23T16:00Z@31354.42]]: its high, 31,440.06, reached the upper level, 31,113.60, while the bias was bearish; the bias turned bullish and the levels were reset to 27,319.72 and 34,971.82.\n- **Exit:** the bar of 2024-03-20 04:00, [[t:2024-03-20T04:00Z@62957.85]]: its low, 60,775.00, reached the lower level, 60,794.91, by then stepped up with the price; the bias turned bearish.\n- **Result:** bought at the next open, 31,354.42, sold at the next open, 62,957.85: +$10,040.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| bias turns bullish: entry | `switchUp and switchDn[1]` (`pos` from −1 to 1) | \"Positive Trend\" plot, once per bar close |\n| bias turns bearish: exit | `switchDn and switchUp[1]` (`pos` from 1 to −1) | \"Negative Trend\" plot, once per bar close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 210 histories of BTCUSDT 4h, each cut at a different bar: 196 spread from the window's start, 2021-12-04, to the last bar, plus the 14 entry bars. Its trades up to each cut were compared with the full run: 4,323 trade comparisons, 0 differences (run run_375aafdc). The two turns, exported through hidden `plot` lines of the rule, gave 8,741 signal comparisons and 0 differences. For example, the history cut at [[t:2025-09-01T00:00Z@107660]] holds the same signals and trades as the full run. Cutting the end changes nothing; moving the start changes everything:\n\n- **The first bar of the chart.** The swing list starts at the chart's first bar and the levels move only on touches, so a chart that starts elsewhere has other levels and other touches, and the chains do not meet again. The rule was run from the first day of every month from 2017-09 to 2021-12, 52 starts: over the same 5 years [[range:2021-12-04T00:00Z..2026-12-03T20:00Z]] they made 13 to 24 trades and between −$4,494 (start 2019-01-01) and +$6,864 (2017-09-01), 25 positive, median −$37. None reached the +$8,906 of the start on 2017-08-17, and at the median they share 2.5 of its 14 trades. A start on 2018-08-01 gives 21 trades and −$1,712.\n- **On TradingView** the first bar is that of the symbol's history or of the bars the plan loads, so the triangles a user sees on BITSTAMP:BTCUSD 4h are another chain again. The chart on this page loads the last 10,000 bars first, from 2022-05-12 08:00; the author's script there starts its list and levels on that bar and draws other triangles than the trade markers, which come from the run on the whole file (from that bar the rule makes 21 trades, +$1,488).\n- **Ties.** The swing list depends on which of two equal highs (or lows) in the 20 bars counts as the newest. An independent Python copy of the levels and the bias, written from the Pine code, equals the run on all 20,359 bars when the oldest of equal values counts, as in PyneCore; counting the newest instead changes the bias on 396 bars.\n- **The live bar.** The levels react to the live bar's high and low, so a triangle can appear during a bar; it stays once the bar closes, since a touch is not undone.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% of signals and trades |\n| delay to final value | 0 bars: final at the 4h close |\n| code findings | the result depends on the chart's first bar (52 starts: −$4,494 … +$6,864); the bias is not the one described |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 4h the bias turned bullish 14 times and bearish 14 times in the 5 years [[range:2021-12-04T00:00Z..2026-12-03T20:00Z]], and the rule entered on every bullish turn: 14 trades, none open (run run_eef6bc1f). In the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T20:00Z]] it entered twice, in 2026-04 and 2026-08. The last signal was the \"Negative Trend\" of 2026-11-08 20:00 at 74,851.44, which closed [[trade:14]]. At the last close, [[t:2026-12-03T20:00Z@52853.16]], the bias is bearish, the lower level is 45,778.01 and the upper 60,260.54: the next entry needs a high 14.0% above the close.\n\nThe table there reads Risk/Reward 1:0.96, Minimum Winrate 51.15%, Reward 13.39%, Risk 14.02%, Bias Bearish: for a short at the close, the target is the lower level and the stop the upper one.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 4h |\n| signals per month | 0.23 bullish turns, 0.23 entries |\n| last 12 months | 2 trades, none open |\n| whole history (from 2017-08-17) | 27 trades |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after a 4h bar closes with a \"Positive Trend\" triangle; sell at the next open after a bar closes with a \"Negative Trend\" triangle. All inputs are the defaults (Trailing Method Auto, Trailing Size 20, bias Auto). The script's own opposite event is the bearish turn, so the exit is rule (a): it is also the touch of the lower level, the trailing stop the script draws.\n\n**Long only:** the account is a spot account; the bearish turn only closes the long.\n\n**The rule file** is the author's code with the declaration changed to `strategy()` and the two turns turned into orders at the end, plus hidden plots of the turns, the bias and the two levels. Its trades are the markers on the chart, for example [[trade:6]].\n\n**No edited copy:** the author's words name only the bias, and the bias is what the rule follows.\n\n| metric | value |\n|---|---|\n| rule | long while the bias is bullish |\n| entry | \"Positive Trend\" on a closed 4h bar → next bar's open |\n| exit | \"Negative Trend\" on a closed 4h bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill. Over the 5 years the 14 trades paid $376, $27 a trade on average, since winners sell more notional than they bought (run run_eef6bc1f). Before costs the rule made $9,282.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$376 (14 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional at entry, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. For example, [[trade:6]] bought 0.31893 BTC at 31,354.42 (run run_eef6bc1f). The exit is a signal at the next open, not a resting stop order at the level, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The whole history is every 4h bar of Binance's BTCUSDT, [[range:2017-08-17T04:00Z..2026-12-03T20:00Z]]. Over it the rule closed 27 trades for **+$50,821** after costs (run run_7299dae8); 48% won.\n\n- **Best trade:** 2020-10-21 04:00 → 2021-01-11 04:00, entry 12,182.30, exit 35,438.23, +$19,039.\n- **Worst trade:** 2018-02-17 08:00 → 2018-03-30 00:00, entry 10,727.87, exit 7,090.16, −$3,412.\n\nBy entry year: 2017 +$10,403 on 2, 2018 −$6,324 on 2, 2019 +$9,792 on 3, 2020 +$25,315 on 2, 2021 +$2,728 on 4, 2022 −$3,502 on 3, 2023 +$9,840 on 3, 2024 +$1,433 on 4, 2025 +$1,572 on 2, 2026 −$436 on 2. The maximum drawdown on closed trades was $6,396. Buy & hold over the same bars made +$114,025 (4,261.48 → 52,853.16). These are the trades of a chart that starts on 2017-08-17; a later start gives others (A3).\n\n| metric | value |\n|---|---|\n| net $ | +$50,821 |\n| trades | 27 |\n| average trade | +$1,882 |\n| winners | 48% |\n| max drawdown | $6,396 |\n| period | 2017-08-17 → 2026-12-03 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the last 5 years [[range:2021-12-04T00:00Z..2026-12-03T20:00Z]]: 14 trades, +$8,906 after costs and +$9,282 before them (run run_eef6bc1f), far fewer than the 30 a verdict needs. The parameters are the script's defaults; nothing was fitted on these bars.\n\n- **Best trade:** [[trade:6]], 2023-10-23 20:00 → 2024-03-20 08:00, entry 31,354.42, exit 62,957.85, +$10,040: more than the whole result. Without it the other 13 lost $1,134.\n- **Worst trade:** [[trade:2]], 2022-03-01 00:00 → 2022-05-05 20:00, entry 43,160.00, exit 36,316.01, −$1,610.\n\n5 trades won $18,106 and 9 lost $9,200. Buy & hold over the same 5 years lost $140 (53,601.05 → 52,853.16). The rule was out of the market on 5,143 of the 10,956 bars. In the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T20:00Z]] it made 2 trades, −$436, while buy & hold lost $4,343 (93,429.95 → 52,853.16).\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | +$8,906 | −$436 |\n| trades | 14 | 2 |\n| average trade | +$636 | −$218 |\n| winners | 36% | 1 of 2 |\n| max drawdown | $4,777 | $1,328 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 4h with the same rule code and the same costs, from the first bar of its file, and counted over the same 5 years [[range:2021-12-04T00:00Z..2026-12-03T20:00Z]] (run run_2b17bac4).\n\n5 of the 10 markets are positive after costs. SOL made +$19,143 on 12, XRP +$13,362 and ETH +$13,160; LTC lost −$10,171 on 18. Every market made 9 to 18 trades, fewer than 30, and each result is one chain of levels from its file's first bar.\n\n| market | net $ 5y | trades | 4h history from |\n|---|---|---|---|\n| ETHUSDT | +$13,160 | 14 | 2020-01-01 |\n| SOLUSDT | +$19,143 | 12 | 2020-08-11 |\n| BNBUSDT | −$2,292 | 16 | 2020-01-01 |\n| XRPUSDT | +$13,362 | 15 | 2020-01-01 |\n| ADAUSDT | −$3,782 | 16 | 2020-01-01 |\n| DOGEUSDT | +$5,155 | 15 | 2020-01-01 |\n| AVAXUSDT | −$1,670 | 12 | 2020-09-22 |\n| LINKUSDT | +$5,133 | 11 | 2020-01-01 |\n| LTCUSDT | −$10,171 | 18 | 2020-01-01 |\n| DOTUSDT | −$3,978 | 9 | 2020-08-18 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-12-04T00:00Z..2026-12-03T20:00Z]] (run run_81066244):\n\n- **Entries:** on flat bars, with probability p = 14 / 5,143 flat bars = 0.0027 per bar.\n- **Exit:** the same \"Negative Trend\" at the next open, as in the rule.\n- **Trades:** 10.9 per random run on average, against the rule's 14.\n\nEach random run is the random copy of the script: the rule's exit with a seeded `math.random` entry. The rule's +$8,906 is above 396 of the 1,000 random runs: percentile 40, against the 95 that YES needs. The random median is +$10,372; the middle 90% of random runs lies between −$1,085 and +$18,213, and 933 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 5 years lost $140.\n\nThe random runs share the rule's exit, so they differ only in when they buy. With the same \"Negative Trend\" exit, 933 of the 1,000 random entries made money and their median, +$10,372, is $1,466 above the rule. Over 5 years in which buy & hold lost $140, the money came from the exit that every random run shares, not from the \"Positive Trend\" entry, which adds nothing over a random one.\n\n| metric | value |\n|---|---|\n| rule | +$8,906 |\n| random median | +$10,372 |\n| rule percentile | 40 |\n| buy & hold | −$140 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 61 calendar months of the window (the first and the last partial), 9 closed a losing trade, 5 a winning one and 47 none (run run_eef6bc1f). The worst was 2022-05, −$1,610, [[trade:2]]; the best 2024-03, +$10,040, [[trade:6]].\n\nThe first four trades lost, 2022-02 to 2023-03: the account fell $4,777 below its start and stayed under it for two years, until [[trade:6]] closed on 2024-03-20. It peaked at +$10,035 after [[trade:11]] in 2025-08 and is $1,129 below that now. Of the 56 six-month spans, 24 made money, 28 lost and the rest closed no trade.\n\n| metric | value |\n|---|---|\n| losing months | 9 of 61 (47 without a closed trade) |\n| worst month | 2022-05, −$1,610 |\n| losing streak | 4 trades |\n| max drawdown | $4,777, 2022-02 → 2023-03 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 4h over [[range:2021-12-04T00:00Z..2026-12-03T20:00Z]] under changed conditions, with the number of trades in brackets (run run_7299dae8). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** \"Trailing Size\" moved by ±30%. \"Percentage Step\" acts only with the Percentage method, so the \"all inputs\" rows equal the Trailing Size rows.\n- **2-bar delay:** every fill one bar later, with the order size fixed at the signal bar's close. The same formula without the shift gives the engine's +$8,906 to the cent.\n\nA Trailing Size of 14 turns the result into **−$321 on 23 trades**; 26 gives +$6,109 on 11. Doubled costs and the delay keep it positive.\n\nOutside the check, the start of the history moves the result more than any input: over 52 monthly starts from 2017-09 to 2021-12 the same 5 years give −$4,494 to +$6,864, median −$37 (A3).\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$8,906 (14) | — |\n| costs ×2 | +$8,530 (14) | yes |\n| Trailing Size 20 → 14 | −$321 (23) | no |\n| Trailing Size 20 → 26 | +$6,109 (11) | yes |\n| all inputs −30% | −$321 (23) | no |\n| all inputs +30% | +$6,109 (11) | yes |\n| 2-bar execution delay | +$8,390 (14) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-12-04T00:00Z..2026-12-03T20:00Z]] and executed at the next bar's open with costs of 0.13% per side, a $10,000 account would now hold **$18,906** (run run_eef6bc1f). That is 14 trades; no position is open. It holds for a chart whose history starts on 2017-08-17.\n\n| metric | value |\n|---|---|\n| account | $18,906 |\n| change | +$8,906 |\n| open position | none |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** Longs from a \"Positive Trend\" to a \"Negative Trend\" triangle made 14 trades in 5 years on BTCUSDT 4h, short of the 30 a verdict needs: +$8,906, more than all of it from one trade, [[trade:6]]. The number belongs to one chart start: from the first day of each month between 2017-09 and 2021-12 the same 5 years give −$4,494 to +$6,864, 27 of them a loss. Random entries held to the same exit: percentile 40. 5 of the 10 other markets are positive, and a Trailing Size of 14 turns the result negative.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | yes (+$8,906) |\n| C3 ≥ 6/10 | 5/10 |\n| C4 ≥ 95 | 40 |\n| C7 > $10,000 | yes ($18,906) |\n| C6 no sign flip | no: Trailing Size 14 −$321 |\n| trades in 5 years ≥ 30 | 14 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-12-04T00:00Z..2026-12-03T20:00Z]] the middle of the distribution is $0 to $0: 47 of 61 months closed no trade (run run_eef6bc1f). On average that is about +$146 a month, and one trade made more than all of it.\n\nThere is no edge to measure. The 14 trades are short of the 30 a verdict needs, and the result depends on the chart's first bar (−$4,494 to +$6,864 over monthly starts, A3). Against random entries with the same exit the rule sits at percentile 40 (random median +$10,372), and one trade, [[trade:6]], made more than the whole result.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | none: percentile 40 on 14 trades |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is +$9,282 before costs and +$8,906 after $376 of costs (run run_eef6bc1f); doubled costs give +$8,530.\n\n- **Another first bar:** the same rule on the same 5 years gives −$4,494 to +$6,864 depending on where the chart starts (A3); a user's TradingView chart starts where the plan's bars begin.\n- **Without the one trend:** the 2023-10 → 2024-03 rise made +$10,040; the other 13 trades lost $1,134 together.\n- **Falling and sideways markets:** the levels sit about 27% apart, so each false bullish turn costs a fall to the lower level: the 9 losers lost $1,022 on average, the first four in a row in 2022–2023.\n- **Shorter bars:** on 15m the rule lost $6,958 on 79 trades in 12 months and on 1h $5,077 on 33 in 2 years (A0).\n- **A smaller Trailing Size:** 14 in place of 20 gives −$321 on 23 trades (C6).\n\n| metric | value |\n|---|---|\n| flips the sign | Trailing Size 14; 27 of 52 chart starts |\n| negative markets | 5 of 10 (BNB, ADA, AVAX, LTC, DOT) |\n| result before costs, 5 years | +$9,282 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Fourteen trades in five years cannot show an edge, the profit is one trade, and the same rule started a month earlier or later gives a different list of trades and, half the time, a loss. Over six months the rule most likely makes one or two trades, and today it waits for a high 14% above the close.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window; at about three a year that will not happen within the cycle, so the follow-up records each new signal and trade.\n\n**Becomes NO:** at 30 or more trades in the 5-year window, any check of D1 fails.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades in 5 years and a D1 check fails |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-04 and the history ends with the 4h bar [[t:2026-12-03T20:00Z@52853.16]], so there are no new bars yet.\n\nNo position is open: the bias has been bearish since 2026-11-08 20:00. The next entry comes at the next open after a bar whose high reaches the upper level, 60,260.54; a low under 45,778.01 resets both levels lower.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | none |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-04: 0 trades, $0. The main number C7 is $18,906 over the 5 years [[range:2021-12-04T00:00Z..2026-12-03T20:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The follow-up counts the new trades toward the 30.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no (first iteration) |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

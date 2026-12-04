@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "market-sessions-and-tpo-forecast",
+  "title": "Market Sessions and TPO (+Forecast)",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "5m",
+  "license": "MPL-2.0",
+  "author": "MXWLL-Capital-Trading",
+  "tvUrl": "https://www.tradingview.com/script/y6jyaS39-Market-Sessions-and-TPO-Forecast/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: New York, London and Asia session boxes with range, volume, delta and OI labels, a TPO profile per session and a forecast of the rest of the session, all drawn as boxes, lines and labels; no plot, alertcondition or alert(), so nothing can be placed in an alert"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the script on BYBIT:BTCUSDT.P, the Bybit perpetual, at 5 minutes. The page runs it on the Binance spot pair BTCUSDT at **5m**: the last 12 months, 105,120 bars [[range:2025-12-04T00:00Z..2026-12-03T23:55Z]].\n\n**Holding time** and **frequency**: none. The script draws sessions, profiles and a forecast and gives no signal (A2).\n\n| metric | value |\n|---|---|\n| run on | 5m, BTCUSDT (the author's BYBIT:BTCUSDT.P) |\n| expected hold | none: no entry or exit |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The description: the indicator \"shows various market sessions alongside a TPO profile (presented as the traditional lettering system or as bars) and price forecast for the duration of the session\". The code declares it as \"Mxwll Sessions\".\n\n- **Sessions** (lines 135–157, New York time): New York 09:30–16:01, London 03:00–11:31 and Asia 20:00–05:01 on charts up to 30 minutes; longer charts use other hours (lines 140–150). Every session gets a box over its high and low and a label (lines 69–133) with \"Range\" (high − low over their mean, in %), \"Vol\" (summed volume), \"∆\" and \"OI\".\n- **Delta** (lines 78–83, 109–114): a bar's whole volume counts as buying when the close is at or above the open, as selling when below.\n- **OI** (lines 24–36): `request.security` of `syminfo.ticker + \".P_OI\"`, the change from bar to bar, summed over the session. The description says \"Binance sourced\"; the ticker in the code has no exchange prefix.\n- **Pre- and post-market** (lines 159–209, 383–434): dashed boxes with \"OPEN\" and \"CLOSE\" labels before New York and London and after them.\n- **TPO profile** (lines 284–381): when a session ends, its range is split into 21 levels. Every half hour that traded at a level adds a bar segment (the default) or a letter there. The level with the most half hours is the POC; its red line runs on until price trades through it (lines 364, 588–607).\n- **Forecast** (lines 441–585): for each session the script stores every bar's close-to-close return and its upper and lower wick, by the bar's place in the session. On the last bar, inside a session, it draws boxes from the median return of each following place and wick lines from the median wicks. \"Use ATR in Projection\" (on by default) adds ATR(14) to the boxes.\n- **No alerts:** the script has no `plot`, `alertcondition` or `alert()`.\n\nThe source is under the MPL-2.0 license (Pine v5). Published 2023-08-12; updates: 2024-04-18 \"Bug Fixes\", 2024-04-19 \"Bug fix + ability to remove box background color\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| session boxes and labels | 69–133 | `box`, `label` | range, volume, delta and OI of each session |\n| pre- and post-market | 159–209, 383–434 | `box`, `label` | \"OPEN\" and \"CLOSE\" around the session |\n| TPO profile and naked POC | 284–381, 588–607 | `box` or `label`, `line` | time at price of the finished session |\n| forecast | 441–585 | `box`, `line` | the rest of the running session |\n| category | indicator · volume |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. Everything the script shows is a drawing, and an alert cannot watch a drawing. The description names no entry or exit, so no edited copy was made.\n\n**Setup.**\n\n- pine2pyne converts the script. It warns that `ta.atr` is called inside a method under a condition (line 446); the call is kept, as on TradingView.\n- The run on BTCUSDT 5m, 105,120 bars up to [[t:2026-12-03T23:55Z@52853.16]], stops on the first bar: \"`request.security` needs the data of BTCUSDT.P_OI on the 5 timeframe, and none was given\". The data source has no open-interest series.\n- A scratch copy adds `ignore_invalid_symbol = true` to line 36, so the OI reads na and only the \"OI\" line of the labels changes. It runs in 33 seconds.\n- The chart engine of this site stops the author's script under the chart with \"Column index 1 is out of bounds, matrix has 0 columns.\" PyneCore runs the same matrix code without that error, so the drawings described below come from PyneCore.\n\n**What it does when run** (the scratch copy).\n\n- **Output:** no plot output. On the last bar there are 119 labels (17 sessions each of New York, London and Asia, and 34 \"OPEN\" / \"CLOSE\"), 500 boxes and 50 lines. 500 is the script's own box limit, so only about the last 7 days of boxes are left.\n- **Labels match the bars.** New York on 2026-12-03, 14:30–21:00 UTC: \"Range: 7.32%\", \"Vol: 33.126K\", \"∆: 4.049K\". The 79 bars give the same: high 55,059.75, low 51,169.48. London gives 10.48%, 74.98K, −8.342K and Asia 13.30%, 41.968K, −11.255K, also as the bars give. \"OI\" reads NaN.\n- **Session boxes include the post-market.** During the post-market the session box also stretches to the post-market high and low (lines 405–413). Its height can then differ from the \"Range\" in its label. 6 of the 21 sessions still drawn differ: New York on 2026-12-02 has a label of 1.63% and a box of 2.35%.\n\n**The TPO profile of that New York session.**\n\n- The 20 bar segments equal an independent count over the session's 13 half hours.\n- Each half hour also takes in the first bar of the next one, 7 bars in all, because the loop on line 47 counts from 0 to 6.\n- The script finds the session's half hours by dividing the bar number by 6 (line 313). That holds here: the history starts at a half hour and has no missing bar.\n- **POC tie.** Levels 3 and 8 tie with 6 half hours each. The script draws the POC at level 3, 51,655.76. Line 340 compares the middle level number (`mid`, line 336) with the count of a level (`mid - bsize.get(i)`) instead of with the level number. A tie is therefore not settled toward the middle: level 8, 52,628.33, is nearer to it.\n\n**The forecast** was checked on the history cut at [[t:2026-12-03T18:00Z@52813.39]], 13:00 in New York, the 42nd bar of the New York session.\n\n- **Drawing:** 27 boxes and 54 wick lines. An independent rebuild from the 365 New York sessions of the 12 months gives the same boxes, to the cent.\n- **ATR outweighs the medians.** The 27 median returns add up to $-9.7 at that price. Each box also moves by one ATR(14), $325.28, in its own direction: 11 up, 16 down. The path ends at 51,174.98, from the previous close 52,810.87. The price 27 bars later, at [[t:2026-12-03T20:15Z@52523.48]], was 52,523.48.\n- **The ATR switch is partial.** With \"Use ATR in Projection\" off, only the first box drops its ATR (line 527). The other 26 add it anyway (lines 559–561), and the path ends at 51,500.20.\n- **The box path is short.** The boxes are 2 bars wide (line 557) and stop after 27 places of the session (line 553). On 5 minutes that is 2 h 15 min of a 6.5-hour session, drawn across 54 bars of the chart. The \"Line\" option draws the rest of the session instead, 38 one-bar segments with no ATR (lines 501–506).\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| session boxes, labels, profile, forecast | drawings | not possible: no alert can watch a drawing |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The code shows how the drawings change after the fact:\n\n- **Session box and label:** they grow with every bar of the session.\n- **Session box after the close:** it keeps stretching through the post-market (lines 405–413).\n- **TPO profile:** drawn once, on the bar that ends the session (line 293).\n- **Forecast:** deleted and drawn again on every new last bar (lines 496–521) and deleted once the session is over (lines 466–481). Each finished session adds a row to the medians.\n- **Cleanup:** on the last bar the script deletes every drawing left of its earliest pre-market box (lines 610–630).\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measured: no tradeable signal |\n| delay to final value | the profile at the session's end; the forecast never final |\n| code findings | the post-market stretches the session box; the ATR switch only reaches the first forecast box; POC ties are not settled toward the middle |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal. With nothing to trade there is no basis for money figures over the 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:55Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 5m |\n| signals per month | 0 |\n| last 12 months | no plot, no alert (105,120 bars) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through alerts. The script draws sessions, a time-at-price profile and a projection, and has no rule and no alert. Its forecast boxes come mostly from one ATR per step, not from the session medians (A2).\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings only) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. There is nothing to trade: the script gives no entry and no exit.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with an entry and an exit of its own, signalled at bar close. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional rule and an alert |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T23:55Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal of its own.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

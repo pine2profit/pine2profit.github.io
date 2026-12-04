@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "ema-trend-trade-planner",
+  "title": "EMA Trend Trade Planner",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "NO",
+  "main": 216,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -145,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "4h",
+  "license": "MPL-2.0",
+  "author": "Thebitcoin37",
+  "tvUrl": "https://www.tradingview.com/script/gAtQOVRu-EMA-Trend-Trade-Planner/",
+  "cycleStart": "2026-11-30",
+  "percentile": 69,
+  "reason": "3 years +$216 on 34 trades with the author's full plan (SL 1.5 ATR, breakeven after 1R, TP3 at 3R): 7 targets, 14 stops, 12 breakevens; 2/10 markets positive; percentile 69; doubled costs and 7 other C6 variants turn it negative"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P, the perpetual contract, at 4 hours. The same coin on Binance spot is BTCUSDT, and every number below is computed there on **4h**.\n\nIn the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] the rule made 11 trades and in 2 years 22. In 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] it made 34, so the evaluation window is the last 3 years (run run_78dd1373). The trend EMA 200 is settled before the window: a run on every 4h bar since 2017 gives the same 34 trades.\n\n**Other timeframes.** The same plan was run on 1h, 12h and 1D, each over the shortest window with 30 trades (run run_afbcb734).\n\n**Holding time.** The median trade lasts 5.5 bars (22 hours), and 80% close within 16 bars (64 hours). Hold is **hours to days**. A trade of typical length: [[trade:29]].\n\n**Frequency.** About one entry a month; 13 of the 36 months closed no trade.\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 1h | 12 months | −$1,342 | 47 |\n| 4h (author) | 3 years | +$216 | 34 |\n| 12h | 5 years | +$1,738 | 16, fewer than 30 |\n| 1D | 5 years | +$1,233 | 9, fewer than 30 |\n\n| metric | value |\n|---|---|\n| run on | 4h, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| evaluation window | the last 3 years: 34 closed trades (11 in the last 12 months) |\n| expected hold | 22 h median, 64 h p80 → hours to days |\n| expected signals per month | about 1 entry |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script turns an EMA crossover into a drawn trade plan, like TradingView's Long / Short Position tool:\n\n- **Signals:** BUY when the EMA 20 crosses above the EMA 50 on a closed bar and the close is above the EMA 200; SELL is the mirror (lines 8–15, 40–51).\n- **Plan:** a stop at the close − 1.5 × ATR(14) (or a swing low), and TP1, TP2, TP3 at 1, 2 and 3 times that risk (lines 17–29, 144–170).\n- **Life of the plan:** after a bar touches TP1 the stop moves to the entry. The plan closes at TP3, at the stop (or breakeven), on the opposite EMA cross, or after 200 bars. If one bar touches both the stop and a target, the stop counts (lines 91–143). Only one plan is tracked at a time.\n- **Display:** the plan's boxes, lines and labels, and a table with the hit rates of each target on the loaded history (lines 144–179, 185–216).\n\nThe alerts are two `alertcondition`s, \"BUY signal\" and \"SELL signal\" (lines 182–183), and an `alert()` once per bar close when a new plan starts, with its entry, SL and three TPs (lines 178–179). The author: \"Signals are confirmed on bar close and do not repaint.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| BUY / SELL with entry, SL, TP1–3 | 144–179 | `alert()`, labels, boxes | a complete trade plan |\n| BUY / SELL signal | 182–183 | `alertcondition` | the crossover alone |\n| hit-rate table | 185–216 | table, last bar | how often each target was reached |\n| category | indicator · trend (EMA crossover planner) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The BUY condition includes `barstate.isconfirmed` (line 50), and the `alert()` with the plan is sent once per bar close. It is final at the close of the 4-hour bar, and its message carries the entry, SL and TP prices. The plan's later events (TP1 touched, stop, target) have no alert: they are orders the trader places from the message.\n\nOver the 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] the BUY plan alert fired 34 times while the rule was flat, and each became a trade.\n\nThe best trade, [[trade:12]]:\n\n- **Signal:** the bar of 2024-11-06 00:00 UTC, [[t:2024-11-06T00:00Z@74348.53]], closed at 74,348.53. The EMA 20 rose to 69,471.60, above the EMA 50 at 69,348.94 (the bar before: 68,958.24 under 69,144.87), and the close was above the EMA 200 of 67,073.49. ATR(14) was 1,352.47: SL 72,319.83, TP1 76,377.23, TP3 80,434.63.\n- **Trade:** bought at the next open, 74,348.53. On 2024-11-10 at 16:00 a bar reached TP3 at 80,434.63: +$792.\n\nA typical trade, [[trade:29]], bought at 81,419.75 on 2026-05-14 20:00 with a stop at 80,065.25, and was stopped 16 hours later: −$192.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `buySig` starting a plan (lines 50, 144–179) | \"Any alert() function call\", Once Per Bar Close; the BUY message |\n| exit | SL / breakeven / TP3 orders from the message; EMA cross down; 200 bars | orders at the broker; the EMA exit and the time limit by hand |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 4h, each cut at a different bar of the 3 years. Its trades up to each cut were compared with the full run: 3,776 trade comparisons, 0 differences (run run_36676cf0).\n\nThe plan entries on flat bars and the EMA crosses down were exported through `plot` lines added to a scratch copy of the rule: 10,419 signal comparisons, 0 differences. For example, the history cut at [[t:2026-03-05T12:00Z@71652.77]] holds the same signals and trades as the full run.\n\nIn the code everything uses the chart's own closes, and the signals wait for `barstate.isconfirmed` (lines 50–51).\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 4h close |\n| code findings | none: closed bars, no `request.security` |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 4h the rule entered 34 times in the 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]], 11 times in the last 12 months (run run_78dd1373). No position is open.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 4h (the author's BTCUSDT.P on Binance spot) |\n| signals per month | about 1 |\n| last 12 months | 11 closed trades |\n| whole history | 34 closed trades in 3 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** the author's own plan. Buy at the next open on the BUY plan alert. Place a stop at the alert's SL and a take-profit at TP3. After a bar touches TP1, move the stop to the entry level. Close at the next open if the EMA 20 crosses under the EMA 50 on a closed bar, or after 200 bars. The levels are the alert's: they are computed from the signal bar's close.\n\n**Long only:** the account is a spot account; SELL plans are not traded.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:12]].\n\n| metric | value |\n|---|---|\n| rule | long on the BUY plan; SL 1.5 ATR, breakeven after 1R, TP3 at 3R |\n| entry | BUY plan alert on a closed 4h bar → next bar's open |\n| exit | SL or breakeven stop, TP3 limit, EMA cross down → next open, or 200 bars |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] costs came to −$885 on 34 trades (run run_78dd1373). Before costs the rule made $1,102. Twelve trades closed at breakeven, and each of them still cost $26.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 3 years | −$885 (34 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. All 34 entries were $10,000 (run run_78dd1373).\n\nThe rule has a stop, so the variant that risks $100 per trade was also computed: each of the 34 trades sized at $100 / (1.5 × ATR / close), its result scaled by that size. The positions range from $3,275 to $11,221, a median of $5,682, and the 3 years give +$113.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | +$113 (positions $3,275–11,221) |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 3 years, so the whole history is the same 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]], on BTCUSDT 4h. Over it the rule closed 34 trades for +$216 after costs (run run_78dd1373). Before costs it made $1,102.\n\n- **Best trade:** [[trade:12]], 2024-11-06 04:00 → 2024-11-10 16:00, entry 74,348.53, TP3 80,434.63, +$792.\n- **Worst trade:** [[trade:4]], 2024-03-25 20:00 → 2024-03-27 12:00, entry 70,960.89, stopped at 68,793.88, −$331.\n\nThe cumulative result fell to −$1,840 on 2024-10-07, the maximum drawdown, then peaked at +$595 on 2025-01-17. Buy & hold over the same 3 years made $5,854 (37,854.65 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | +$216 |\n| trades | 34 |\n| average trade | +$6 |\n| winners | 21% |\n| max drawdown | $1,840 |\n| period | 2023-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 3 years",
+   "md": "The evaluation window is the same 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]]: 34 trades, +$216 (run run_78dd1373). The parameters are the script's defaults; nothing was fitted on these bars.\n\n7 trades reached TP3, +$3,688 together. 14 were stopped and 12 closed at breakeven for −$26 each; with the one EMA exit, the 27 losers came to −$3,471, a median −$143. Ten trades in a row lost from 2023-12 to 2024-10. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] the rule made 11 trades and −$248: one target, three stops, one EMA exit and six breakevens.\n\n| metric | 3 years | last 12 months |\n|---|---|---|\n| net $ | +$216 | −$248 |\n| trades | 34 | 11 |\n| average trade | +$6 | −$23 |\n| winners | 21% | 9% |\n| max drawdown | $1,840 | $748 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, and BTCUSDT is the main one. Each was run on 4h with the same rule code and the same costs, over the same 3 years as the window [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] of C2, with 3 months of warm-up (run run_be162e6b).\n\n2 of the 10 markets are positive after costs: SOL and LINK. The results range from −$4,980 (XRP) to +$4,780 (SOL).\n\n| market | net $ 3y | trades |\n|---|---|---|\n| ETHUSDT | −$1,911 | 32 |\n| SOLUSDT | +$4,780 | 32 |\n| BNBUSDT | −$443 | 42 |\n| XRPUSDT | −$4,980 | 43 |\n| ADAUSDT | −$678 | 34 |\n| DOGEUSDT | −$808 | 26 |\n| AVAXUSDT | −$2,097 | 35 |\n| LINKUSDT | +$2,878 | 32 |\n| LTCUSDT | −$1,300 | 45 |\n| DOTUSDT | −$1,038 | 32 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs of a copy of the rule that enters at random over the window [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] (run run_589623f5):\n\n- **Entries:** on flat bars, with probability p = 34 / 6,248 flat bars = 0.0054 per bar.\n- **Exit:** the same plan, built from the random entry bar's close and ATR: SL 1.5 ATR, breakeven after 1R, TP3 at 3R, the EMA exit and the 200-bar limit.\n- **Trades:** 33.7 per random run on average, against the rule's 34.\n\nThe rule's +$216 is above 692 of the 1,000 random runs: percentile 69. The random median is −$676, and the middle 90% of random runs lies between −$3,404 and +$2,342; 355 of the 1,000 runs are positive. The crossover entry does a little better than a random one with the same plan, but not enough to stand out. Buy & hold on $10,000 over the same 3 years made $5,854.\n\n| metric | value |\n|---|---|\n| rule | +$216 |\n| random median | −$676 |\n| rule percentile | 69 |\n| buy & hold | +$5,854 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 36 months 17 were losing, 6 positive and 13 closed no trade (run run_78dd1373). The worst was 2023-12, −$510; the best was 2025-01, +$915.\n\nThe window began with ten losing trades in a row, down to −$1,840 on 2024-10-07. Four targets in three months then lifted it to +$595 by 2025-01-17, and since then it has drifted down to +$216. Of the 31 six-month spans, 18 made money, with a median of +$98; the worst lost $1,606.\n\n| metric | value |\n|---|---|\n| losing months | 17 of 36 (13 without a closed trade) |\n| worst month | 2023-12 −$510 |\n| losing streak | 10 trades |\n| longest drawdown | from 2025-01-17 to the end of the window |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 3-year net on BTCUSDT 4h over [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] under changed conditions, with the number of trades in brackets (run run_1abeed06). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the three EMA lengths, the ATR length and multiplier, the TP1 (breakeven) and TP3 multiples and the 200-bar limit, each moved by −30% and +30%, and all together.\n- **Options:** the trend filter off, the Swing stop, no move to breakeven, no EMA exit.\n- **2-bar delay:** a scratch copy of the rule that sends the order one bar after the signal, with the plan of the signal bar.\n\nThe sign flips in 8 of the 24 variants: costs ×2, fast EMA 20 → 14, fast EMA 20 → 26, slow EMA 50 → 65, trend EMA 200 → 140, ATR multiplier 1.5 → 1.05, all −30%, trend EMA filter off. A tighter stop (1.05 ATR) loses $1,636; the swing stop makes +$2,786 and dropping the breakeven move +$1,296, so the default plan cuts its winners short.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$216 (34) | — |\n| costs ×2 | −$669 (34) | no |\n| fast EMA 20 → 14 | −$408 (40) | no |\n| fast EMA 20 → 26 | −$259 (29) | no |\n| slow EMA 50 → 35 | +$754 (46) | yes |\n| slow EMA 50 → 65 | −$972 (30) | no |\n| trend EMA 200 → 140 | −$448 (43) | no |\n| trend EMA 200 → 260 | +$339 (32) | yes |\n| ATR length 14 → 10 | +$304 (34) | yes |\n| ATR length 14 → 18 | +$150 (34) | yes |\n| ATR multiplier 1.5 → 1.05 | −$1,636 (34) | no |\n| ATR multiplier 1.5 → 1.95 | +$180 (34) | yes |\n| TP1 1R → 0.7R (breakeven trigger) | +$119 (34) | yes |\n| TP1 1R → 1.3R (breakeven trigger) | +$494 (34) | yes |\n| TP3 3R → 2.1R | +$89 (34) | yes |\n| TP3 3R → 3.9R | +$198 (34) | yes |\n| max bars 200 → 140 | +$216 (34) | yes |\n| max bars 200 → 260 | +$216 (34) | yes |\n| all −30% | −$3,289 (55) | no |\n| all +30% | +$1,514 (25) | yes |\n| trend EMA filter off | −$603 (60) | no |\n| SL method Swing | +$2,786 (34) | yes |\n| no move to breakeven | +$1,296 (34) | yes |\n| no EMA exit | +$101 (34) | yes |\n| 2-bar execution delay | +$133 (34) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$10,216** (+$216 on 34 closed trades, run run_78dd1373). No position is open.\n\n| metric | value |\n|---|---|\n| account | $10,216 |\n| change | +$216 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] the author's full plan made +$216 on 34 trades on BTCUSDT 4h, while buy & hold made $5,854. 2 of the 10 other markets are positive. Against random entries with the same plan it sits at percentile 69, and doubled costs and 7 other C6 variants turn it negative.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | yes (+$216) |\n| C3 ≥ 6/10 | 2/10 |\n| C4 ≥ 95 | 69 |\n| C7 > $10,000 | yes ($10,216) |\n| C6 no sign flip | no (8 variants flip) |\n| trades in 3 years ≥ 30 | 34 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] the 25th and 75th percentiles of the monthly results are −$145 and $0 on $10,000; 13 of the 36 months closed no trade (run run_78dd1373). The average month made +$6. Over any 6 months the middle half of results lies between −$467 and +$513.\n\nAt percentile 69 against random entries with the same plan, the crossover shows no edge.\n\n| metric | value |\n|---|---|\n| expected per month | −$145 … $0 (average month +$6) |\n| 6 months, middle half | −$467 … +$513 |\n| evidence of an edge | none (percentile 69) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 3-year result is +$1,102 before costs and +$216 after $885 of costs (run run_78dd1373). Doubled costs give −$669.\n\n- **Breakevens:** 12 of 34 trades touched 1R, moved the stop to the entry and came back: each cost $26 and gave up the move.\n- **Tighter stops:** an ATR multiplier of 1.05 gives −$1,636 (C6).\n- **Faster settings:** all inputs 30% lower give −$3,289 on 55 trades (C6).\n- **Markets:** 8 of the 10 other markets lose, XRP the most, −$4,980 (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | 8 of 24 C6 variants |\n| negative markets | 8 of 10 |\n| result before costs, 3 years | +$1,102 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Over six months the plan makes six or seven trades, and with one target in five it lands near zero either way; random entries with the same plan have done about as well. The plan itself is tidy, but the EMA cross does not choose the entries better than chance.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$1,000: two to three targets more than stops.\n\n**Becomes YES:** over 6 months (to 2027-05-30) the paper result is above +$1,000 with at least 4 positive months, and the checks of D1 pass when recomputed on the 3 years ending then: at least 6 of 10 markets positive, percentile 95 or more, no C6 variant flipping the sign.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$1,000 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T20:00Z@60013.02]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:34]], bought on 2026-10-21 12:00 at 83,500.01 and closed at breakeven on 2026-10-22, −$26. BTC closed the last bar at 60,013.02, below its EMA 200, so a BUY needs the close back above it. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is $10,216 over the 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]], about +$6 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | +$6 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "markov-chain-3d-fractalyst",
+  "title": "Markov Chain [3D] | Fractalyst",
+  "kind": "indicator",
+  "subcategory": "statistics",
+  "verdict": "NO",
+  "main": -11106,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -1560,
+   -75
+  ],
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "XRPUSDT",
+  "timeframe": "4h",
+  "license": "MPL-2.0",
+  "author": "Fractalyst",
+  "tvUrl": "https://www.tradingview.com/script/yA0KOPDO-Markov-Chain-3D-Fractalyst/",
+  "cycleStart": "2026-12-03",
+  "percentile": 77,
+  "reason": "12 months −$11,106 on 463 longs held while the author's bias is Bull (the last 4h return more than 1/3 standard deviation above its 50-bar mean), the author's own example rule, on XRPUSDT 4h: +$933 before costs, $12,039 of costs; 24% winners, median hold 4 hours; 0/10 markets positive; percentile 77 against random entries with the same exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on COINBASE:XRPUSD at 4 hours. The same coin on Binance spot is XRPUSDT, and every number below is computed there on **4h**. In the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T20:00Z]] the rule made 463 trades, so the evaluation window is the last 12 months (run run_0bcec926).\n\n**Other timeframes.** The same rule on 15m, 1h and 1D is in the first table below (run run_ab4ccb74).\n\n**Holding time.** The median trade lasts 1 bar, 4 hours, and 80% close within 8 hours; 316 of the 463 closed after one bar, none lasted more than 6 bars (24 hours). Hold is **under a day**. A trade of typical length: [[trade:171]], 4 hours, −$40.\n\n**Frequency.** 39 entries a month. In the 12 months the bias was Bull on 689 of 2,190 bars, Neutral on 804 and Bear on 697.\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 15m | 12 months | −$209,377 | 7,966 |\n| 1h | 12 months | −$49,052 | 1,912 |\n| 4h (author) | 12 months | −$11,106 | 463 |\n| 1D | 12 months | −$2,182 | 70 |\n\n| metric | value |\n|---|---|\n| run on | 4h, XRPUSDT (the author's COINBASE:XRPUSD) |\n| evaluation window | the last 12 months: 463 trades |\n| expected hold | 4 hours median, 8 hours p80 → under a day |\n| expected signals per month | 39 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script sorts every closed bar into one of three regimes and draws the transitions between them as a 3D diagram:\n\n- **Regime (the bias):** with the default inputs, the bar's return `(close − close[1]) / close[1]` is compared with the mean and standard deviation of the last 50 returns. A z-score above +1/3 is Bull (+1), below −1/3 Bear (−1), otherwise Neutral (0) (lines 143–172). With \"Enable Custom Indicators\" three chosen sources are z-scored instead, ±1 standard deviation each, and averaged (lines 114–140). The value is kept only on confirmed bars (line 178).\n- **Markov chain:** the regimes of the last 51 bars are counted into a 3 × 3 transition matrix, and the probabilities with Laplace smoothing (+1 per cell) label the arrows (lines 183–250).\n- **Drawing:** on the last bar only, three animated spheres (Bull, Bear, Neutral), arrows between them with the probabilities and moving particles (lines 252–927).\n\nThe transition probabilities are drawn and do not feed back into the regime: the bias of a bar depends only on its return against the last 50.\n\nThe script plots the bias as \"Current Market State\" (+1 / 0 / −1, shown in the Data Window, line 934) and can colour the candles by regime (\"Regime state\", hidden by default); it has no `alertcondition` or `alert()`. The source is under the Mozilla Public License 2.0. The author calls the bias the core output, \"designed for automated, rules-based workflows\", and gives an example strategy: \"long only on Bull, flat otherwise\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Current Market State (+1 / 0 / −1) | 934 | `plot` (Data Window) | the regime bias for a strategy |\n| Regime state | 936 | `plotcandle` (hidden) | candles coloured by regime |\n| spheres, arrows, probabilities | 252–927 | polylines, labels | the transition matrix, last bar only |\n| category | indicator · statistics (Markov regime model) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "\"Current Market State\" is the output an alert can watch, as the author intends (`input.source` in a strategy). It is computed from the bar's close and the 50 closes before it, and the script keeps it only on confirmed bars, so it is final at the close of the 4-hour bar. The tradeable signal is the author's: the bias **becomes Bull** (+1). On TradingView that is an alert on \"Current Market State\", \"Crossing Up\" 0.5, once per bar close, and the exit \"Crossing Down\" 0.5.\n\nThe best trade, [[trade:77]]:\n\n- **Signal:** the bar of 2026-02-05 20:00, [[t:2026-02-05T20:00Z@1.2146]], closed +0.09% after a −6.42% bar; the mean of the last 50 returns was −0.88% and their standard deviation 2.02%, so the z-score was +0.48: Bull.\n- **Exit:** the bar of 2026-02-06 16:00, [[t:2026-02-06T16:00Z@1.4565]], fell 3.74% after a +10.57% bar: z-score −1.14, Bear.\n- **Result:** bought at the next open, 1.2145, sold at the next open, 1.4566: +$1,965 in 20 hours.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `market_state == 1` (lines 143–178) | \"Current Market State\" \"Crossing Up\" 0.5, once per bar close |\n| exit | `market_state != 1` | \"Current Market State\" \"Crossing Down\" 0.5, once per bar close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "198 cuts: 180 spread over the 12 months and 20 on entry bars, two of which coincide (run run_e67704c5). At each cut PyneCore ran the rule on the bars from 2025-09-02 to the cut, and the bias (Bull or not) of the last 100 bars was compared with the full run: 39,600 comparisons, 0 differences.\n\nThe bias was also recomputed in Python from the closes alone (z-score of the 4h return over 50 bars): the same Bull bars as PyneCore on all 2,190 bars of the window.\n\nFrom the code: the script uses no `request.security`, and line 178 keeps the previous value while a bar is open (`barstate.isconfirmed`), as the author writes: \"All regime changes and matrix updates happen only on confirmed (closed) bars\".\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 4h close |\n| code findings | none; the description gives 100 as the default lookback, the code 50 |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On XRPUSDT 4h the rule entered 463 times in the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T20:00Z]], 39 a month, from 32 (2026-04) to 46 (2026-10) (run run_0bcec926). No position is open: the last trade, [[trade:463]], bought on 2026-12-01 at 00:00 at 0.9431 and sold at 08:00 at 0.9553, +$103; the last bar, [[t:2026-12-01T20:00Z@0.9474]], is Bear.\n\n| metric | value |\n|---|---|\n| market / timeframe | XRPUSDT 4h |\n| signals per month | 39 entries |\n| last 12 months | 463 trades |\n| whole history | 925 trades in 2 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** the author's own example: buy at the next open when the bias is Bull and sell at the next open when it is not, with the default inputs. The description: \"Example (long only on Bull, flat otherwise): `if mcBias == 1` … `strategy.entry(\"Long\", strategy.long)` … `else` … `strategy.close(\"Long\")`\".\n\n**Long only:** the account is a spot account and the author's example is long only.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the example's orders added at the end. Its trades are the markers on the chart, for example [[trade:77]].\n\n| metric | value |\n|---|---|\n| rule | long while the bias is Bull |\n| entry | the bias is Bull on a closed 4h bar → next bar's open |\n| exit | the bias is Neutral or Bear on a closed bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-12-02T00:00Z..2026-12-01T20:00Z]] costs came to −$12,039 on 463 trades (run run_0bcec926). Before costs the trades made +$933, $2 a trade. The median trade moved XRP 0.53% between entry and exit, up or down.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$12,039 (463 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time (run run_0bcec926). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 4h the whole history is 2 years, from 2024-12-02 to 2026-12-01, on XRPUSDT 4h; the chart shows its last 12 months. The rule made 925 trades for −$18,677 after costs, +$5,380 before (run run_0bcec926): 462 trades and −$7,571 in the first year, 463 trades and −$11,106 in the last 12 months of C2.\n\nIn the last 12 months:\n\n- **Best trade:** [[trade:77]], 2026-02-06 00:00 → 20:00, entry 1.2145, exit 1.4566, +$1,965.\n- **Worst trade:** [[trade:428]], 2026-11-05 00:00 → 16:00, entry 1.3052, exit 1.2456, −$482.\n\nThe maximum drawdown over the 2 years is $19,365, almost twice the account. Buy & hold over the same 2 years lost $5,870 (2.2937 → 0.9474).\n\n| metric | value |\n|---|---|\n| net $ | −$18,677 |\n| trades | 925 |\n| average trade | −$20 |\n| winners | 29% |\n| max drawdown | $19,365 |\n| period | 2024-12-02 → 2026-12-01 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The evaluation window is the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T20:00Z]]: 463 trades, −$11,106 (run run_0bcec926). The parameters are the script's defaults; nothing was fitted on these bars.\n\nA Bull bar is followed by a 4-hour bar that gained 0.014% on average, against −0.026% for all bars of the window: the bias leans the right way, but by about $2 a trade before costs, +$933 in all, while the costs are $26 a trade, $12,039. 170 of the 463 trades were positive before costs and 111 after; the 111 made +$20,449, the 352 others lost $31,555.\n\n| metric | value |\n|---|---|\n| net $ | −$11,106 |\n| trades | 463 |\n| average trade | −$24 |\n| winners | 24% |\n| max drawdown | $11,999 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, with BTCUSDT in place of XRPUSDT, the main market. Each was run on 4h with the same rule and the same costs, over the same 12 months as the window [[range:2025-12-02T00:00Z..2026-12-01T20:00Z]] of C2 (run run_95826dcb).\n\n0 of the 10 markets are positive after costs. The results range from −$14,861 (LTC) to −$9,937 (ETH); each made 472 to 511 trades. Before costs 5 of the 10 were above zero (ETH, DOGE, ADA, LINK, SOL), the best ETH by $2,338.\n\n| market | net $ | trades |\n|---|---|---|\n| ETHUSDT | −$9,937 | 472 |\n| SOLUSDT | −$12,632 | 501 |\n| BNBUSDT | −$13,142 | 496 |\n| BTCUSDT | −$13,874 | 485 |\n| ADAUSDT | −$11,396 | 478 |\n| DOGEUSDT | −$10,345 | 473 |\n| AVAXUSDT | −$13,102 | 478 |\n| LINKUSDT | −$12,167 | 496 |\n| LTCUSDT | −$14,861 | 511 |\n| DOTUSDT | −$13,066 | 487 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-12-02T00:00Z..2026-12-01T20:00Z]] (run run_52aca3da):\n\n- **Entries:** on flat bars, with probability p = 463 / 1,500 flat bars = 0.3087 per bar.\n- **Exit:** the same bias not Bull at the next open, as in the rule.\n- **Trades:** 465.6 per random run on average, against the rule's 463.\n\nThe rule's −$11,106 is above 770 of the 1,000 random runs: percentile 77. The random median is −$13,188, and the middle 90% of random runs lies between −$17,746 and −$8,679; none is positive. Per trade the rule lost $24 and a random run about $28: the Bull bias picks somewhat better moments than chance, by about $4 a trade, against $26 of costs.\n\n| metric | value |\n|---|---|\n| rule | −$11,106 |\n| random median | −$13,188 |\n| rule percentile | 77 |\n| buy & hold | −$5,332 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "9 of the 12 months lost (run run_0bcec926); 2026-02 made +$553, 2026-04 +$460 and 2026-08 +$219. The worst month was 2026-11, −$3,016; the last trade, on 2026-12-01, made +$103. The longest losing streak was 20 trades. All 7 six-month spans lost, from −$1,617 to −$9,592. The account peaked at +$660 after [[trade:41]] on 2026-01-06; on $10,000 it would have been empty after [[trade:441]] on 2026-11-14.\n\n| metric | value |\n|---|---|\n| losing months | 9 of 12 |\n| worst month | 2026-11 −$3,016 |\n| losing streak | 20 trades |\n| longest drawdown | from 2026-01-06 (+$660) to the end of the window, $11,999 at most |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on XRPUSDT 4h over [[range:2025-12-02T00:00Z..2026-12-01T20:00Z]] under changed conditions, with the number of trades in brackets (run run_f1b4c2a8). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** only Lookback Period (50) moves the bias; ±30% gives 35 and 65. \"Enable Custom Indicators\" switches to another model (three chosen sources, volume by default); Scale Factor, Horizontal Shift, Node Size and the colours change only the drawing.\n- **2-bar delay:** every fill one bar later, with the order size fixed at the signal bar's close.\n\nNo variant turns the result positive.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$11,106 (463) | — |\n| Lookback Period 35 | −$8,894 (459) | yes |\n| Lookback Period 65 | −$10,324 (461) | yes |\n| costs ×2 | −$23,145 (463) | yes |\n| 2-bar execution delay | −$17,235 (463) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T20:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **−$1,106** (run run_0bcec926): it would have been empty after [[trade:441]] on 2026-11-14. No position is open.\n\n| metric | value |\n|---|---|\n| account | −$1,106 (empty on 2026-11-14) |\n| change | −$11,106 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 12 months on XRPUSDT 4h, the author's own rule, long while the bias is Bull, lost $11,106 on 463 trades: +$933 before costs and $12,039 of costs. 0 of the 10 other markets are positive, no variant of C6 turns it positive, and the rule sits at percentile 77 against random entries with the same exit.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$11,106) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 77 |\n| C7 > $10,000 | no (−$1,106) |\n| C6 no sign flip | yes: stays negative |\n| trades in 12m ≥ 30 | 463 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T20:00Z]] the middle of the distribution is −$1,560 to −$75 (run run_0bcec926).\n\nThe Bull bias is better than random entries with the same exit (percentile 77, random median −$13,188), but by about $4 a trade; a position held for 4 hours on a 0.5% move cannot pay $26.\n\n| metric | value |\n|---|---|\n| expected per month | −$1,560 … −$75 |\n| evidence of an edge | before costs only: +$933 on 463 trades, percentile 77 |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "It does not work after costs under the conditions tested: +$933 before costs and −$11,106 after $12,039 of costs (run run_0bcec926). Doubled costs give −$23,145.\n\n- **Timeframes:** on 15m the rule lost −$209,377 on 7,966 trades, on 1h −$49,052 on 1,912 and on 1D −$2,182 on 70 (A0): the finer the bars, the more trades and the larger the loss.\n- **Markets:** all 10 other markets lose, LTC the most, −$14,861 (C3).\n- **Lookback:** 35 and 65 lose too (C6).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 10 of 10 |\n| result before costs, 12 months | +$933 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. 9 of 12 months lost and the account would have been empty in November; the bias earns about $2 a trade before costs, a thirteenth of what each trade costs.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the checks of D1, recomputed on the 12 months ending 2027-06-03, still fail.\n\n**Becomes YES:** over 6 months (to 2027-06-03) the paper result is above +$1,000 with at least 4 positive months, and all checks of D1 pass on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | a D1 check still fails on the window ending 2027-06-03 |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-03) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the history ends with the bar [[t:2026-12-01T20:00Z@0.9474]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:463]], bought on 2026-12-01 at 00:00 at 0.9431 and sold at 08:00 at 0.9553, +$103; the last bar closed 1.1% lower, a Bear bar. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-03: 0 trades, $0. The main number C7 is −$1,106 over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T20:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The D5 check is on 2027-06-03, in 182 days.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the D5 check | 182 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

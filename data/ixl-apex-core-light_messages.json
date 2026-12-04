@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "ixl-apex-core-light",
+  "title": "IXL Apex Core Light",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "NO",
+  "main": -14766,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -1440,
+   -653
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "15m",
+  "author": "IncognitoXLife",
+  "tvUrl": "https://www.tradingview.com/script/MBDOMXGt-ixl-apex-core-light/",
+  "cycleStart": "2026-11-30",
+  "percentile": 52,
+  "reason": "12 months −$14,766 on 434 trades: a 5-bar structure flip on 15m trades 36 times a month, and $11,279 of costs come on top of −$3,487 before costs; 0/10 markets positive; percentile 52"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P, the perpetual future, at 15 minutes. Every number below is computed on the Binance spot pair BTCUSDT at **15m**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the rule made 434 trades, so the evaluation window is the last 12 months (run run_46e57a70). On 15m the 12 months are also the whole history.\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 32 bars (8 hours), and 80% close within 60 bars (15 hours). 94% close within a day and all within a week. Hold is **hours**. A trade of typical length: [[trade:434]].\n\n**Frequency.** 36 entries a month. The busiest month had 41 (2026-09) and the quietest 31 (2026-06).\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m (author) | −$14,766 | 36.1 | 32 bars · 8 h |\n| 1h | −$4,137 (108 trades) | 9.0 | 31.5 bars · 31.5 h |\n| 4h | −$1,234 (22 trades) | 1.8 | 28.5 bars · 4.8 days |\n| 1D | +$965 (4 trades) | 0.3 | 40 bars · 40 days |\n\n| metric | value |\n|---|---|\n| run on | 15m, BTCUSDT (author: BINANCE:BTCUSDT.P) |\n| evaluation window | the last 12 months: 434 closed trades, none open |\n| expected hold | 8 h median, 15 h p80 → hours |\n| expected signals per month | 36 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws a price-action map on the chart timeframe. It computes:\n\n- **Swings:** a swing high or low is confirmed 5 bars after it, with `ta.pivothigh` / `ta.pivotlow` (lines 91–116), and labelled HH, LH, HL or LL against the previous one.\n- **Breaks:** a confirmed close above the last untaken swing high is a bullish break, below the last swing low a bearish one. A break against the current structure is a \"CHoCH\" and flips it; a break with it is a \"BOS\" (lines 118–137).\n- **Zones:** each swing opens a support or resistance zone from the extreme to the candle body, capped at 0.5 × ATR(14). A close through a zone flips its role; up to 3 zones per side (lines 140–265).\n- **Levels and trend:** the previous day's and week's high and low from `request.security` (lines 267–288), a daily VWAP with ±1σ bands (lines 290–298), an EMA 21 / 55 pair (lines 300–308), and a dashboard of structure, trend, distances and bias on the last bar (lines 310–363).\n\nThe author: \"Treat zones and day/week levels as places to watch, not as entry signals.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Bullish / Bearish BOS | 118–123, 367–368 | `alertcondition` | \"a break of the last swing in the direction of the current structure\" |\n| Bullish / Bearish CHoCH | 118–123, 369–370 | `alertcondition` | \"the first break against it\" |\n| Resistance / Support zone touched | 194–265, 371–372 | `alertcondition` | places \"where price may react\" |\n| Resistance flipped to support / Support flipped to resistance | 194–265, 373–374 | `alertcondition` | a zone closed through |\n| PDH / PDL / PWH / PWL, VWAP, EMAs | 274–308 | plots | reference prices and trend |\n| dashboard | 310–363 | table, last bar | structure, trend, distances, bias |\n| category | indicator · structure (SMC) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The breaks require `barstate.isconfirmed` and compare the close with a swing that was confirmed 5 bars after it formed (lines 91–92, 118–119), so \"Bullish CHoCH\", \"Bullish BOS\" and their bearish twins are final at the bar's close. The author: \"Breaks are counted only on candle close, never on a wick.\"\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] on 15m there were 434 bullish CHoCH, 389 bullish BOS, 435 bearish CHoCH and 398 bearish BOS.\n\nExample, [[trade:2]]:\n\n- **Signal:** the swing high of the bar of 2025-12-01 18:15 at 85,555.00 was confirmed 5 bars later. The structure was bearish, and the bar of [[t:2025-12-01T21:00Z@85661.19]] closed above that high at 85,661.19: \"Bullish CHoCH\".\n- **Result:** the trade opened at the next open, 85,661.18. On 2025-12-03 the bar of 14:00 closed at 92,030.58, below the swing low of 11:15 at 92,666.00: \"Bearish CHoCH\". The trade closed at the next open, 92,030.58, for +$717.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: Bullish CHoCH / BOS | `barstate.isconfirmed and close > lastHigh`, the high not yet taken (line 118) | \"Bullish CHoCH\" and \"Bullish BOS\", Once Per Bar Close |\n| exit: Bearish CHoCH / BOS | `barstate.isconfirmed and close < lastLow`, the low not yet taken (line 119) | \"Bearish CHoCH\" and \"Bearish BOS\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 15m, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 63,279 trade comparisons, 0 differences (run run_f87581a2).\n\nThe bullish and bearish breaks were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 187,223 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-01T06:30Z@78878]] holds the same signals and trades as the full run.\n\nIn the code the swings appear 5 bars after the extreme (`ta.pivothigh(high, 5, 5)`, lines 91–92), and the swing labels are drawn back at the extreme with `bar_index - pivLen`. The break itself is a close on the current confirmed bar, so it never changes. The day and week levels use `[1]` with `lookahead_on` (lines 269–270): the previous closed candle.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 15m close (the swing it breaks is 5 bars old at least) |\n| code findings | lines 91–92: swings confirmed 5 bars late, labels drawn back; lines 269–270: previous day / week with `[1]` |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 15m, 434 bullish CHoCH and 389 bullish BOS fired in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]]. The rule entered on 434 of them (run run_46e57a70): every bullish CHoCH, because the rule is flat whenever the structure is bearish, and none of the BOS, which come only while the rule is already long. On 15m the 12 months are the whole history.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 15m (author: BINANCE:BTCUSDT.P 15m) |\n| signals per month | 69 bullish breaks, 36 entries |\n| last 12 months | 434 closed trades |\n| whole history | the same 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** go long at the next bar's open on a bullish break, \"Bullish CHoCH\" or \"Bullish BOS\", and close at the next bar's open on a bearish break, \"Bearish CHoCH\" or \"Bearish BOS\". The author reads \"a series of HH/HL with bullish BOS\" as an uptrend and a CHoCH as the warning \"that the sequence is broken\", so the rule holds the long side of the structure.\n\nIn practice the entry is always a bullish CHoCH and the exit a bearish CHoCH: a bullish BOS needs the structure already bullish, and then the rule is already long.\n\nThe author also says to take the opposite zone as a target and keep the stop beyond the zone; the script gives no rule for which zone, so that plan is not the main rule.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders appended. Its trades are the markers on the chart, for example [[trade:2]].\n\n| metric | value |\n|---|---|\n| rule | long on a bullish break; out on a bearish break |\n| entry | Bullish CHoCH / BOS on a closed bar → next bar's open |\n| exit | Bearish CHoCH / BOS on a closed bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] costs came to −$11,279 on 434 trades (run run_46e57a70). Before costs the rule lost $3,487. The median trade moved 0.64%, about $64, so $26 is 40% of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$11,279 (434 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. All 434 entries of the 12 months were $10,000 (run run_46e57a70). The exit is a close below the last swing low, not a stop order, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop order |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 15m the whole history is the last 12 months, [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]], the same as the evaluation window. Over it the rule closed 434 trades on BTCUSDT 15m for −$14,766 after costs (run run_46e57a70). Before costs it lost $3,487.\n\n- **Best trade:** [[trade:2]], 2025-12-01 21:15 → 2025-12-03 14:15, entry 85,661.18, exit 92,030.58, +$717.\n- **Worst trade:** [[trade:427]], 2026-11-23 14:00 → 19:45, entry 63,840.95, exit 61,034.66, −$465.\n\nThe maximum drawdown on closed trades was $15,466. Buy & hold over the same 12 months lost $3,391 (90,802.44 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | −$14,766 |\n| trades | 434 |\n| average trade | −$34 |\n| winners | 25.8% |\n| max drawdown | $15,466 |\n| period | 2025-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The window is the same 12 months as C1, [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]]: 434 trades, −$14,766 after costs (run run_46e57a70). The parameters are the script's defaults; nothing was fitted on these bars.\n\n112 trades won +$14,760 and 322 lost $29,526. Before costs 151 trades would have won, and the median trade made −$33. A swing needs only 5 bars, 75 minutes, on each side, so the structure flips back and forth within the day: the median trade lasts 8 hours and moves 0.64%. Costs, $26 a trade, then turn a small loss into a large one.\n\n| metric | value |\n|---|---|\n| net $ | −$14,766 |\n| trades | 434 |\n| average trade | −$34 |\n| winners | 25.8% |\n| max drawdown | $15,466 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 15m with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] of C2, with 3 months of warm-up (run run_d57c5b62). Each market's daily and weekly candles feed its previous day / week levels.\n\nNone of the 10 markets is positive after costs. The results range from −$18,681 (LTC) to −$10,875 (AVAX).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$18,594 | 433 |\n| SOLUSDT | −$12,870 | 424 |\n| BNBUSDT | −$13,497 | 437 |\n| XRPUSDT | −$11,895 | 411 |\n| ADAUSDT | −$15,506 | 401 |\n| DOGEUSDT | −$12,089 | 417 |\n| AVAXUSDT | −$10,875 | 396 |\n| LINKUSDT | −$12,407 | 397 |\n| LTCUSDT | −$18,681 | 417 |\n| DOTUSDT | −$18,038 | 411 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] (run run_4ae6c55f):\n\n- **Entries:** on flat bars, with probability p = 434 / 17,974 flat bars = 0.0241 per bar.\n- **Exit:** the same as the rule's: the next open after a bearish break.\n- **Trades:** 459.5 per random run on average, against the rule's 434.\n\nThe rule's −$14,766 is above 519 of the 1,000 random runs: percentile 52. The random median is −$14,858, and the middle 90% of random runs lies between −$18,181 and −$11,479; 0 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $3,391.\n\n| metric | value |\n|---|---|\n| rule | −$14,766 |\n| random median | −$14,858 |\n| rule percentile | 52 |\n| buy & hold | −$3,391 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 12 months 11 months were losing and 1 positive, 2026-08 with +$175; months are counted by exit date (run run_46e57a70).\n\nThe worst month was 2026-06, −$2,893 [[range:2026-06-01T00:00Z..2026-06-30T23:45Z]]: 32 trades, of which 7 won. The cumulative result peaked at +$700 on 2025-12-03 with [[trade:2]] and never came back: the drawdown has run 361 days to the end of the window. The longest losing streak was 16 trades. None of the seven six-month spans was positive; the best lost $5,578.\n\n| metric | value |\n|---|---|\n| losing months | 11 of 12 |\n| worst month | 2026-06 −$2,893 |\n| losing streak | 16 trades |\n| longest drawdown | 361 days (still running) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 15m over [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] under changed conditions, with the number of trades in brackets (run run_4b65d7a3). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the rule depends on one numeric input, the swing strength of 5 bars on each side. It was moved by −30% and +30%, rounded to whole bars (4 and 7). The zone, VWAP, EMA and level inputs do not touch the breaks.\n- **2-bar delay:** recomputed from the fills of run run_46e57a70, with the order size fixed at the signal bar's close. The same formula without the shift gives −$14,765.73, PyneCore's figure to the cent.\n\nNo variant turns the result positive.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$14,766 (434) | — |\n| costs ×2 | −$26,045 (434) | yes |\n| swing strength 5 → 4 bars | −$17,728 (525) | yes |\n| swing strength 5 → 7 bars | −$10,749 (334) | yes |\n| 2-bar execution delay | −$14,900 (434) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **−$4,766** (−$14,766 on closed trades, run run_46e57a70). The account would have been wiped out: at $10,000 per trade it could not have kept trading after its losses passed $10,000 on 2026-08-09, and the figure shows what the alerts did. No position is open.\n\n| metric | value |\n|---|---|\n| account | −$4,766 |\n| change | −$14,766 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the rule lost $14,766 on BTCUSDT 15m: $3,487 before costs and $11,279 of costs on 434 trades. 11 of 12 months lost. None of the 10 markets is positive after costs, and against random entries with the same exit it sits at percentile 52.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$14,766) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 52 |\n| C7 > $10,000 | no (−$4,766) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in 12m ≥ 30 | 434 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the middle of the distribution runs from −$1,440 to −$653 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is −$1,313 (run run_46e57a70).\n\nAt percentile 52 against random entries with the same exit (random median −$14,858), the structure flip shows no edge over entering at random.\n\n| metric | value |\n|---|---|\n| expected per month | −$1,440 … −$653 |\n| evidence of an edge | none (percentile 52) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$3,487 before costs and −$14,766 after $11,279 of costs (run run_46e57a70); doubled costs give −$26,045.\n\n- **Costs on a fast flip:** 36 round trips a month at $26 each cost about $940 a month. The median trade moved 0.64%, $64.\n- **Before costs too:** the bullish CHoCH lost $3,487 over the year while BTC fell 34%, and only 151 of the 434 trades would have won without costs.\n- **Slower charts:** 1h −$4,137 on 108 trades, 4h −$1,234 on 22, 1D +$965 on 4 (A0).\n- **Markets:** 10 of the 10 other markets lose.\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tried |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$3,487 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Trading every change of a 5-bar structure on 15m means 36 round trips a month; the flips were not right often enough to pay even before costs, and the costs alone were more than the account. The author presents the map as context, not as signals.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below −$1,959, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] (−$653).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below −$1,959 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:45Z@60013.02]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:434]], bought on 2026-11-29 at 13:30 at 59,802.89 on a bullish CHoCH and closed at 21:30 at 59,715.58 on a bearish CHoCH, for −$41. On the last bar the structure is bearish; the next bullish CHoCH needs a 15m close above the swing high of 18:15 at 61,000.00. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$14,766 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]], about −$1,230 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$1,230 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

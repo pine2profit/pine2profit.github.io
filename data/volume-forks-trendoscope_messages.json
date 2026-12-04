@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "volume-forks-trendoscope",
+  "title": "Volume Forks [Trendoscope®]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "5m",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "Trendoscope",
+  "tvUrl": "https://www.tradingview.com/script/qAMnMxZI-Volume-Forks-Trendoscope/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: on the last bar it draws pitchforks on the latest ABC swings of a recursive zigzag, each fork as long as the volume traded along it between A and C; no plot, alertcondition or alert(), so nothing can be placed in an alert, and the author names no entry or exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the script on BINANCE:BTCUSDT at 5 minutes, which is already the Binance spot pair. The page shows **BTCUSDT 5m** over the last 12 months, 105,120 bars [[range:2025-12-04T00:00Z..2026-12-03T23:55Z]].\n\n**Holding time** and **frequency**: none. The script draws pitchforks on the last bar and gives no signal (A2).\n\n| metric | value |\n|---|---|\n| run on | 5m, BTCUSDT (the author's chart) |\n| expected hold | none: no entry or exit |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The description: \"The Volume Forks Indicator is a comprehensive research tool that combines two innovative techniques, Recursive Auto-Pitchfork and Angled Volume Profile\". \"Instead of drawing forks based on fib levels, volume distribution over ABC of pitchfork is calculated and drawn in the direction of the handle.\"\n\n**Zigzag** (lines 58–59). `ZigzagLite` v3 runs on each bar's high and low, length 13, keeping the last 50 pivots (\"Depth\"). `nextlevel()` (line 117) builds a higher level from the pivots of the one below.\n\n**Pitchforks**, only on the last bar (line 80). The loop goes up the levels while a level has at least 4 pivots (line 84).\n- \"Use Confirmed Pivots\" is on (line 61), so the newest pivot is skipped. A, B and C are the 3rd, 2nd and 1st pivots before it (lines 88–91).\n- A pitchfork is drawn when C retraced 0.25 to 1 of AB and A to C spans fewer than 500 bars (line 93). The ratio is the zigzag's |C − B| / |A − B|, rounded to 3 decimals.\n- The defaults are \"andrews\" and \"inside\" (lines 41–44). The handle runs from A to C and is extended by its own length (library `Trendoscope/Pitchfork/1`, lines 211–227).\n- 100 forks with ratios 0, 1/99, …, 1 (lines 74–76) start on the segment from C to B. Each runs parallel to the handle, for the handle's length (library lines 230–244).\n\n**Volume** (lines 98–108). For every bar from A to C, each fork's price at that bar is compared with the bar:\n- inside the body, the bar's volume counts twice;\n- inside the wick, once;\n- outside the bar, not at all.\n\nEach fork is then shortened to its volume over the largest one (lines 110–113). With \"Percentile\" on, its percent rank is used instead.\n\n**Drawing** (line 115). Per pitchfork:\n- the median line A–C and the base C–B;\n- the handle's extension and the 100 forks: 103 lines in all.\n\n`max_lines_count = 500` (line 23). \"Please note that, due to pine limitations of 500 lines, if there are too many formations on the chart, volume profile may not appear correctly.\"\n\n**No alerts:** the script has no `plot`, `alertcondition` or `alert()`.\n\n**Source.** The source is under CC BY-NC-SA 4.0. Published 2023-07-03; one update, 2024-11-30: \"Update to V6 and update libraries\". It imports `Trendoscope/Drawing/2`, `ZigzagLite/3` (with `arrays/2`), `Pitchfork/1` and `utils/1`.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| median line A–C, base C–B | 64–65, 115 | `line`, last bar | the pitchfork of the latest ABC on each zigzag level |\n| 101 fork lines | 66, 98–115 | `line`, last bar | volume \"drawn in the direction of the handle\" |\n| alerts | none | none | none |\n| category | indicator · volume |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The pitchforks and their forks exist only as lines drawn on the last bar, and an alert cannot watch a drawing. The description names no entry or exit, so no edited copy was made.\n\n**Setup.**\n\n- pine2pyne converts the script and the four libraries. `Pitchfork/1` was fetched from pine-facade (PUB;79d54d3b…, 2024-11-30, 334 lines). The run stopped on the last bar three times:\n  1. line 94 passes `color =` to the Drawing library's `LineProperties`, whose field pine2pyne renames: \"LineProperties.__init__() got an unexpected keyword argument 'color'\" (the known case in `docs/pynecore_vs_pine.md`);\n  2. the Pitchfork library sets `forkLineProperties.color` (its line 237), and its converted code keeps the name `color`: \"'LineProperties' object has no attribute 'color' and no __dict__ for setting new attributes\";\n  3. the script defines its own method `draw` for the pitchfork drawing (line 63). pine2pyne calls that method for the `.draw()` of the lines inside it (lines 64–66) instead of the library's: \"'Line__ren__' object has no attribute 'medianLine'\".\n- The workarounds keep the line numbers, and each change is marked `// pynecore_vs_pine`:\n  - `content/volume_forks_trendoscope__v6.pine` passes line 94's fields by position. Line 52 renames the variable `extend` so that `extend.none` names the namespace. Line 63 renames the method `drawForks`, with its call on line 115.\n  - `content/lib/Trendoscope/Pitchfork/v1__v6.pine` builds the fork's line properties by position (lines 236–237). It is converted to `scripts/lib/Trendoscope/Pitchfork/v1.py`, the path the import resolves to.\n- The run on BTCUSDT 5m: 105,120 bars in 19 s, up to [[t:2026-12-03T23:55Z@52853.16]]. No plot. On the last bar the script draws 309 lines: 3 pitchforks of 103 lines.\n- An independent rebuild in Python, from the same candles and pivots, gives all 309 lines with a difference of 0.\n\n**What it draws now.**\n\n| zigzag level | A | B | C | C ratio | bars A→C | longest fork, start → end | its volume, BTC (×2 in the body) | shortest fork vs longest |\n|---|---|---|---|---|---|---|---|---|\n| level 0 (50 pivots) | 54,574.01 [[t:2026-12-03T21:20Z@54255.95]] | 53,334.60 [[t:2026-12-03T21:35Z@53582.4]] | 54,348.89 [[t:2026-12-03T22:30Z@54174.8]] | 0.818 | 14 | 53,795.64 → 53,570.52 (ends 12-03 23:10) | 12,460 | 29% |\n| level 1 (18 pivots) | 55,059.75 [[t:2026-12-03T16:05Z@54652.4]] | 51,169.48 [[t:2026-12-03T20:05Z@51725.42]] | 54,574.01 [[t:2026-12-03T21:20Z@54255.95]] | 0.875 | 63 | 51,754.10 → 51,268.36 (ends 12-04 01:35, after the last bar) | 11,759 | 6% |\n| level 2 (4 pivots) | 61,500.00 [[t:2026-12-01T11:05Z@61490.82]] | 59,501.23 [[t:2026-12-02T03:35Z@59668.01]] | 60,751.05 [[t:2026-12-02T08:00Z@60514.18]] | 0.625 | 251 | 60,258.70 → 59,509.75 (ends 12-03 03:15) | 6,358 | 10% |\n\n- On level 0 the newest pivot, skipped as unconfirmed, is 52,710.63 [[t:2026-12-03T23:30Z@53017.79]].\n- Level 2 has 4 pivots, so there is no level 3.\n- Every fork touched some bar between A and C, so none has zero length.\n\n**The chart on this page** would run the author's script with the site's own Pine engine, not PyneCore. It refuses the four library imports (\"no import resolver is configured\"), as its status line shows, so the chart shows only the candles.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| pitchforks and forks | lines on the last bar | not possible: no alert can watch a drawing |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The code shows how the drawing changes after the fact:\n\n- **It exists only on the last bar** (line 80). History keeps no earlier pitchfork, so what the script would have shown on a past bar cannot be read from the chart.\n- **Its points move.** The zigzag uses the live bar's high and low (\"Use Real Time Bars\" on, lines 34 and 55). The skipped newest pivot can still move. When the next pivot forms, A, B and C shift by one and every pitchfork of that level is replaced. On level 0, C [[t:2026-12-03T22:30Z@54174.8]] is 17 bars before the last bar.\n\n**Notes from the code.**\n\n- A bar's volume is counted in full at every fork it touches, twice inside the body (line 107). The lengths compare touches weighted by volume; they are not a split of the traded volume. On level 0 the longest fork totals 12,460, while the 15 bars from A to C traded 7,802 BTC.\n- The fork with ratio 0 starts at C along the handle. So does the handle's extension, which the library adds as the first fork line (library line 227). The two lines coincide.\n- Line 82 empties the `var` array of pitchforks. The Pitchfork library exports a `clear` method for such an array that also deletes each drawing (library line 330); pine2pyne writes the built-in `array.clear`, which only empties it. On history the script draws once, so this run is not affected. Whether a live chart erases the previous bar's forks depends on which of the two TradingView calls; not measured.\n- With the \"inside\" neck, the library sets the neck point's time to the midpoint of A and B, not to C's (library line 215). That point is C's own pivot object. The lines are placed by bar index, so the drawing does not change.\n- Each pitchfork takes 103 lines, so with `max_lines_count = 500` a fifth pitchfork would remove the oldest lines. Here there are 3.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measured: no tradeable signal |\n| delay to final value | none final: redrawn on every last bar |\n| code findings | volume counted at every fork it touches; fork 0 duplicates the handle; `clear` on line 82 converted as the built-in |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal. With nothing to trade there is no basis for money figures over the 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:55Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 5m |\n| signals per month | 0 |\n| last 12 months | no plot, no alert (105,120 bars) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through alerts. The script draws pitchforks on the latest swings of a recursive zigzag and sizes each fork by the volume traded along it. It has no rule and no alert (A2).\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings only) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. There is nothing to trade: the script gives no entry and no exit.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with an entry and an exit of its own, signalled at bar close. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional rule and an alert |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T23:55Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal of its own.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

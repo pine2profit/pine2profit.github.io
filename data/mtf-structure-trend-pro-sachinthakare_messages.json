@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "mtf-structure-trend-pro-sachinthakare",
+  "title": "MTF Structure & Trend Pro [SachinThakare]",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "NO",
+  "main": -16529,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -1761,
+   -994
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "15m",
+  "author": "SachinThakare1971",
+  "tvUrl": "https://www.tradingview.com/script/DXuAB67F-MTF-Structure-Trend-Pro-SachinThakare/",
+  "cycleStart": "2026-11-30",
+  "percentile": 67,
+  "reason": "12 months −$16,529 on 590 trades on BTCUSDT 15m: the weighted trend average swings across its thresholds and the median trade lasts 1.5 hours and moves 0.19%, less than the $26 of costs; −$1,191 before costs; 0/10 markets positive; percentile 67"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 15 minutes, the market and timeframe used here: every number below is computed on BTCUSDT **15m**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the rule made 590 trades, so the evaluation window is the last 12 months (run run_dad19c7d). On 15m the 12 months are also the whole history.\n\nThe table gives the neighbouring timeframes for reference. Each run requests 1m, 3m and 5m data for the lower rows and takes about 11 minutes on 15m, so only 5m and 1h were run, each over 12 months.\n\n**Holding time.** The median trade lasts 6 bars (1.5 hours), and 80% close within 18 bars (4.5 hours); 72 trades closed after a single bar, and 95% within a day. Hold is **hours**. A trade of typical length: [[trade:361]].\n\n**Frequency.** About 49 entries a month, from 31 (2026-01) to 56.\n\n| timeframe | net $ | window | entries/month | median hold |\n|---|---|---|---|---|\n| 5m | −$25,814 (1,015 trades) | 1 year | 84.6 | 9 bars · 45 min |\n| 15m (author) | −$16,529 (590 trades) | 1 year | 49.2 | 6 bars · 1.5 h |\n| 1h | −$7,598 (296 trades) | 1 year | 24.7 | 4 bars · 4 h |\n\n| metric | value |\n|---|---|\n| run on | 15m, BTCUSDT (the author's chart) |\n| evaluation window | the last 12 months: 590 closed trades |\n| expected hold | 1.5 h median, 4.5 h p80 → hours |\n| expected signals per month | about 49 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws a table of trend and structure for up to 15 timeframes and averages them into one bias. The header reads \"© 2026 Sachin Yashwant Thakare — All Rights Reserved\" (lines 3–6).\n\n- **Rows:** 8 timeframes are on by default: 1m, 3m, 5m, 15m, 1h, 4h, 12h and 1D (lines 23–38).\n- **Trend per row, \"Triple Confirmation\":** on that timeframe, EMA 9 against EMA 21, the close against EMA 50, and the side of the last broken 5-bar pivot; the row scores +1, 0 or −1 by the sign of their sum (lines 158–278). A neutral band of 0.5 × ATR(14) in percent zeroes the EMA factors when they are too close (lines 139–157).\n- **Volume filter:** a row counts only when its bar's volume is at least its 20-bar average (lines 602, 740–850).\n- **AVG:** the weighted mean of the counted rows, with weights 1 for 1m–15m, 2 for 30m–4h and 4 for 6h–1M (lines 707–709, 913–916). It reads Strong Up at 0.8 or more, Up at 0.2, Down at −0.2 or less and Strong Down at −0.8 (lines 925–937).\n- **Other columns:** market structure per row (BOS / MSS from pivots, lines 307–575) and a countdown to each candle's close (lines 684–705).\n\nThe alerts are four `alertcondition`s on the AVG states and two on the EMA crosses, which fire only with \"Show EMA System\" on, off by default (lines 1189–1194).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Strong Up / Up / Down / Strong Down | 1189–1192 | `alertcondition` on AVG | the overall bias |\n| Bull Cross / Bear Cross | 1193–1194 | `alertcondition`, stars | EMA 9/21 crosses, off by default |\n| trend, structure and countdown table | 942–1136 | table | the bias per timeframe |\n| category | indicator · trend (multi-timeframe bias) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "\"Strong Up\" is `avg >= 0.8` (line 1190). Its rows are final at the close of the 15-minute bar: the 1m, 3m and 5m rows read their last closed bar inside it, and the 1h to 1D rows read their previous closed bar (`lookahead_on`, lines 623–645). It goes in an alert with Once Per Bar Close; the condition holds on every bar of a strong trend, so a bot acts only when flat.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] AVG was at Strong Up on 7,636 of 35,040 bars (22%), and 590 times it was so on a bar when the rule was flat; each became a trade.\n\nThe best trade, [[trade:439]]:\n\n- **Signal:** on the bar of 2026-08-19 12:00 UTC, [[t:2026-08-19T12:00Z@64505.8]], the weighted average of the counted rows reached Strong Up with BTC at 64,505.80: \"Strong Up\".\n- **Exit:** BTC rose for a week, to 81,272.62. On 2026-08-27 the bar of 00:15 closed at 78,902.00 with the average at Down: \"Down\".\n- **Result:** bought at the next open, 64,505.81, sold at the open of 00:30, 78,902.00: +$2,203.\n\nA typical trade, [[trade:361]], bought at 63,338.44 on 2026-07-04 at 20:15 and sold 90 minutes later at 63,290.97, −$33.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `avg >= 0.8` (line 1190) | \"Strong Up\", Once Per Bar Close |\n| exit | `avg <= -0.2` (lines 1189, 1192) | \"Down\" and \"Strong Down\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The script is heavy on 15m (a run takes about 11 minutes), so the rule was run on 50 histories of BTCUSDT 15m, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 22,727 trade comparisons, 0 differences (run run_bae5e1f7).\n\nThe Strong Up bars while flat and the Down bars were exported through `plot` lines added to a scratch copy of the rule: 629,704 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-02T03:30Z@77552.0]] holds the same signals and trades as the full run.\n\nIn the code the higher timeframes return both the current and the previous bar's values and use the previous one with `lookahead_on`, and the lower ones use the current value only once the chart bar is confirmed (lines 623–645): the author's \"confirmed-bar lock\". The declaration's `calc_bars_count = 5000` (line 9) makes TradingView compute only the last 5,000 bars, about 52 days on 15m; the rule drops it to compute the 12 months.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 15m close |\n| code findings | higher timeframes from the previous closed bar; lower ones from closed intrabars |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 15m the rule entered 590 times in the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]]; all 590 trades are closed (run run_dad19c7d).\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 15m (the author's chart) |\n| signals per month | about 49 entries |\n| last 12 months | 590 closed trades |\n| whole history | the same 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open on \"Strong Up\", and sell at the next open on \"Down\" or \"Strong Down\". The four AVG alerts are one scale; Strong Up is its long state, and the exit is the first down state below neutral (section 8, B1 (a)). The defaults are used: the eight default rows, weights, volume filter and triple confirmation on.\n\n**Alternatives (C6):** the volume filter, the weights and the triple confirmation each off.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` without `calc_bars_count`, and the orders added at the end. Its trades are the markers on the chart, for example [[trade:439]].\n\n| metric | value |\n|---|---|\n| rule | long on Strong Up, out on Down or Strong Down |\n| entry | AVG ≥ 0.8 on a closed 15m bar → next bar's open |\n| exit | AVG ≤ −0.2 on a closed 15m bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] costs came to −$15,338 on 590 trades (run run_dad19c7d). Before costs the rule lost $1,191, about $2 a trade: nearly all of the loss is costs.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$15,338 (590 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. All 590 entries were $10,000 (run run_dad19c7d).\n\nThe exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 15m the whole history is the last 12 months, [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]], the same as the evaluation window. Over it the rule closed 590 trades on BTCUSDT 15m for −$16,529 after costs (run run_dad19c7d). Before costs it lost $1,191.\n\n- **Best trade:** [[trade:439]], 2026-08-19 12:15 → 2026-08-27 00:30, entry 64,505.81, exit 78,902.00, +$2,203.\n- **Worst trade:** [[trade:576]], 2026-11-23 14:00 → 17:45, entry 63,840.95, exit 61,424.26, −$404.\n\nThe first trade lost $29 and the cumulative result never came back above that; it ended at its low, −$16,529, the maximum drawdown. Buy & hold over the same 12 months lost $3,391 (90,802.44 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | −$16,529 |\n| trades | 590 |\n| average trade | −$28 |\n| winners | 15% |\n| max drawdown | $16,529 |\n| period | 2025-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The window is the same 12 months as C1, [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]]: 590 trades, −$16,529 after costs (run run_dad19c7d). The parameters are the script's defaults; nothing was fitted on these bars.\n\n89 trades won, +$8,294 together, a median +$27. 501 lost, −$24,822 together, a median −$38. The median trade moves BTC by 0.19%, $19 on $10,000, less than the $26 it costs. The average leaves Strong Up for Down within one bar 72 times: the rows that pass the volume filter change from bar to bar, and with them the weighted average. With the filter off the rule makes 10 trades in the 12 months (C6).\n\n| metric | value |\n|---|---|\n| net $ | −$16,529 |\n| trades | 590 |\n| average trade | −$28 |\n| winners | 15% |\n| max drawdown | $16,529 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, and BTCUSDT is the main one. Each was run on 15m with the same rule code and the same costs, with the 1m to 1D rows of its own market, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] of C2, with 3 months of warm-up (run run_d9c5addd).\n\nNone of the 10 markets is positive after costs. The results range from −$23,871 (DOT) to −$13,992 (DOGE); every market made 620 to 740 trades.\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$17,968 | 627 |\n| SOLUSDT | −$17,883 | 637 |\n| BNBUSDT | −$21,668 | 734 |\n| XRPUSDT | −$16,123 | 624 |\n| ADAUSDT | −$14,801 | 627 |\n| DOGEUSDT | −$13,992 | 635 |\n| AVAXUSDT | −$19,325 | 637 |\n| LINKUSDT | −$18,861 | 662 |\n| LTCUSDT | −$17,736 | 649 |\n| DOTUSDT | −$23,871 | 631 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] (run run_14ffb81c):\n\n- **Entries:** on flat bars, with probability p = 590 / 22,249 flat bars = 0.0265 per bar.\n- **Exit:** the same \"Down\" or \"Strong Down\" at the next open, as in the rule.\n- **Trades:** 666.6 per random run on average, against the rule's 590.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the down states of one run of the script; the replay reproduces the rule's 590 trades to the cent. The rule's −$16,529 is above 670 of the 1,000 random runs: percentile 67. The random median is −$17,137, and the middle 90% of random runs lies between −$19,332 and −$15,108; 0 of the 1,000 runs are positive. Random entries make 77 more trades; per trade they lose $25.7 on average against the rule's $28. Buy & hold on $10,000 over the same 12 months lost $3,391.\n\n| metric | value |\n|---|---|\n| rule | −$16,529 |\n| random median | −$17,137 |\n| rule percentile | 67 |\n| buy & hold | −$3,391 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 12 months 11 were losing and 1 positive (run run_dad19c7d). The worst was 2025-12, −$2,607; the only positive month was 2026-08, +$794, when BTC rose from 64,000 to 79,000.\n\nThe cumulative result fell from the first trade to the last and never made a new high. The longest losing streak was 28 trades. All seven six-month spans lost money; the worst lost $10,232.\n\n| metric | value |\n|---|---|\n| losing months | 11 of 12 |\n| worst month | 2025-12 −$2,607 |\n| losing streak | 28 trades |\n| longest drawdown | the whole window |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 15m over [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] under changed conditions, with the number of trades in brackets (run run_112aee95). \"Sign kept\" means the result stays negative.\n\n- **Reduced series:** one run takes about 11 minutes on 15m, so C6 follows the rule for heavy scripts (section 9): costs, the delay and the inputs that move entries or exits.\n- **Inputs:** the six numeric inputs of the trend rows, the short and long EMAs, the price-context EMA, the structure pivot length and the ATR length and sensitivity of the neutral band, each moved by −30% and +30%, both EMAs together and all six together. The timeframe toggles, the structure-column (MS Radar) inputs, the countdown and the display inputs only change the table and were left out.\n- **Options:** the volume filter, the timeframe weights and the triple confirmation, each off.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nNo variant turns the result positive. With the volume filter off every row counts on every bar, AVG reaches Strong Up only 10 times in 12 months, the trades last a median 695 bars (7 days), and the result is −$199: the filter is what makes the signal switch so often. With the weights off the rule makes 961 trades and loses $27,970.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$16,529 (590) | — |\n| costs ×2 | −$31,866 (590) | yes |\n| short MA 9 → 6 | −$16,406 (611) | yes |\n| short MA 9 → 12 | −$15,790 (572) | yes |\n| long MA 21 → 15 | −$15,852 (573) | yes |\n| long MA 21 → 27 | −$16,594 (598) | yes |\n| both MAs −30% | −$16,392 (595) | yes |\n| both MAs +30% | −$16,003 (583) | yes |\n| volume filter off | −$199 (10) | yes |\n| timeframe weights off (all 1×) | −$27,970 (961) | yes |\n| triple confirmation off (the MA pair only) | −$10,951 (340) | yes |\n| price-context EMA 50 → 35 | −$15,865 (605) | yes |\n| price-context EMA 50 → 65 | −$15,036 (564) | yes |\n| structure pivot 5 → 4 | −$16,985 (595) | yes |\n| structure pivot 5 → 7 | −$16,231 (580) | yes |\n| neutral-band ATR 14 → 10 | −$16,315 (589) | yes |\n| neutral-band ATR 14 → 18 | −$16,383 (589) | yes |\n| neutral-band sensitivity 0.5 → 0.35 | −$15,351 (595) | yes |\n| neutral-band sensitivity 0.5 → 0.65 | −$15,231 (595) | yes |\n| all six inputs −30% | −$17,743 (628) | yes |\n| all six inputs +30% | −$15,895 (568) | yes |\n| 2-bar execution delay | −$16,658 (590) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **−$6,529**: −$16,529 on 590 closed trades, with no position open (run run_dad19c7d). The loss is larger than the account: the rule keeps trading $10,000 per trade whatever the balance.\n\n| metric | value |\n|---|---|\n| account | −$6,529 |\n| change | −$16,529 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the rule lost $16,529 on BTCUSDT 15m: $1,191 before costs and $15,338 of costs on 590 trades. None of the 10 other markets is positive, against random entries with the same exit it sits at percentile 67, and no variant of C6 turns it positive.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$16,529) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 67 |\n| C7 > $10,000 | no (−$6,529) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in 12m ≥ 30 | 590 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the middle of the distribution runs from −$1,761 to −$994 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5 (run run_dad19c7d).\n\nAt percentile 67 against random entries with the same exit (random median −$17,137), Strong Up shows no edge as an entry: it loses a little less only because it trades a little less.\n\n| metric | value |\n|---|---|\n| expected per month | −$1,761 … −$994 |\n| evidence of an edge | none (percentile 67) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$1,191 before costs and −$16,529 after $15,338 of costs (run run_dad19c7d); doubled costs give −$31,866.\n\n- **Costs:** about 49 round trips a month at $26 each cost about $1,280 a month, while the median trade moves $19.\n- **Timeframes:** 5m −$25,814 on 1,015 trades and 1h −$7,598 on 296: the fewer the trades, the smaller the loss, and both lose (A0).\n- **Markets:** all 10 other markets lose (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$1,191 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The table is carefully built against repainting, but as a trading signal its average switches too often for $26 of costs, and its entries do no better than random ones.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below −$2,982, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] (−$994).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months, and the checks of D1 pass when recomputed on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below −$2,982 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:45Z@60013.02]], so there are no new bars yet.\n\nNo position is open: the last trade, [[trade:590]], closed on 2026-11-29 at 21:30, one bar after its entry, −$69. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$6,529 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]], a change of −$16,529, about −$1,377 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$1,377 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

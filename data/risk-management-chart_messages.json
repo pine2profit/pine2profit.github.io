@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "risk-management-chart",
+  "title": "Risk Management Chart",
+  "kind": "indicator",
+  "subcategory": "risk",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "15m",
+  "license": "MPL-2.0",
+  "author": "NoveltyTrade",
+  "tvUrl": "https://www.tradingview.com/script/Nl9IHqV1-risk-management-chart/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: a Monte Carlo of 40 equity paths over 40 trades with the win probability and risk/reward the user types in; it reads no price and has no entry, exit or alert. It wins 55.5% of trades when set to 55%, draws only 30 of its 40 paths, and its table changes on every reload"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BINANCE:BTCUSDT.P, the perpetual, at **15 minutes**; here that is Binance spot BTCUSDT 15m. The page shows the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:45Z]], 35,040 bars.\n\n**The price plays no part.** The script reads no open, high, low, close, volume or time: its output is the same on any symbol and timeframe. It draws once, on the last bar, over the 40 bars before it, in its own pane.\n\n**Holding time** and **frequency**: none, because the script gives no signal (A2).\n\n| metric | value |\n|---|---|\n| run on | 15m, BTCUSDT (the author's BINANCE:BTCUSDT.P) |\n| history | 2025-12-04 → 2026-12-03: 35,040 bars; only the last one is used |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A Monte Carlo of an account. With the defaults (Start Equity $1,000, Win Probability 55%, Risk/Reward 1.5, 40 trades, 40 variants, Risk per Trade 1%) it builds, on the last historical bar (`barstate.islastconfirmedhistory`, line 35), 40 equity paths of 40 trades each:\n\n- **A trade** (lines 40–41): `rnd = math.round(math.random() * 100)`; if `rnd > 55` the account loses 1% of its current equity, otherwise it gains 1.5%. The stakes compound.\n- **Drawing** (lines 50–71): each path as a polyline over the last 40 bars, drawn three times with growing width and transparency for a \"blurred\" look and coloured from red to blue by its end value; the average of the 40 paths at each trade as a thick line; a dashed grid with trade numbers and dollar labels; a box around it all.\n- **The table** (lines 68–70): \"max profit\" = the highest equity anywhere in the 40 × 40 matrix minus the start; \"avg profit\" = the average end equity minus the start; \"max drawdown\" = the lowest equity anywhere minus the start.\n- **No signal:** no `alertcondition` or `alert()`, no price read. The description: it lets you \"visualize and possible to analyze probability of your risk management\", and \"it uses compound interest for each trade\". Published 2024-03-04, version 1.0, Pine v5, 71 lines, MPL-2.0.\n\n**What the runs show.** PyneCore never sets `barstate.islastconfirmedhistory` in a backtest (its documentation: false on every bar), so the runs use a copy with `barstate.islast`, the same last bar in a backtest, plus hidden plots of the table values and the number of drawings. On the 12 months of BTCUSDT 15m the table read max profit +$378.80, avg profit +$180.29 and max drawdown −$49.01 (run run_4e228b93). Another run gives other numbers: 400 runs (run run_622c98cb) and a Python copy of lines 35–44 and 68–70 over 20,000 reloads (run run_23f4cd94) give this spread:\n\n| table cell | 400 PyneCore runs, mean | Python copy, 20,000 reloads: 5% · median · 95% |\n|---|---|---|\n| max profit | +$382.68 | +$311.72 · +$378.80 · +$463.96 |\n| avg profit | +$166.67 | +$143.71 · +$167.21 · +$190.96 |\n| max drawdown | −$76.68 | −$114.61 · −$72.78 · −$45.11 |\n| paths ending above $1,000 | 38.46 of 40 | 36 · 39 · 40 |\n\nExactly, with the binomial distribution: the average path ends at $1,167.31, the median path (22 wins of 40) at $1,157.94, and 96.5% of paths end above the start, which takes 17 wins or more.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| equity paths | 50–53 | polylines | possible outcomes of 40 trades |\n| average path | 55–57, 71 | polyline, labels | expected equity per trade |\n| grid, labels, box | 58–67 | lines, labels, box | scale |\n| table | 68–70 | table | max profit, avg profit, max drawdown |\n| category | indicator · risk | | a simulator of the user's inputs, without a market reading |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The paths are coin flips with the probability and the risk/reward typed into the settings; nothing in them depends on the market, and the author names no entry, exit or alert. There is no `alertcondition` or `alert()`.\n\n**The edited copy.** There is nothing to turn into an alert: no condition on the price exists in the code or in the author's words, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| none | — | the script draws on the last bar only and reads no price |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, but the drawing itself is not stable, and the code does not do what the settings say:\n\n- **A new picture on every reload.** `math.random()` (line 40) has no seed, so every recalculation (opening the chart, changing an input, a reload) draws other paths and other table numbers. Over 20,000 reloads the \"avg profit\" cell ranges from +$107.05 to +$223.68, the \"max profit\" cell from +$241.87 to +$641.79 (run run_23f4cd94). A seed in `math.random(0, 1, seed)` would make the picture repeatable.\n- **55% wins become 55.5%.** `math.round(math.random() * 100)` takes the 101 values 0 to 100, and a trade loses only when the value is above 55, so it wins when the random number is below 0.555. The average path then ends at $1,167.31, against $1,161.51 at 55%. The 400 runs average $1,166.67 (standard error $0.75): in line with 55.5% and 6.9 standard errors away from 55% (run run_622c98cb).\n- **10 of the 40 paths are not drawn.** Each path makes three polylines and the average line ten, 130 in all, but the declaration allows `max_polylines_count = 100` (line 5); Pine keeps the newest 100, so the first 10 paths disappear while the table still counts them. PyneCore holds 100 polylines after the block in all 400 runs. In the Python copy the \"max profit\" belongs to a path that is not drawn in 5,113 of 20,000 reloads (25.6%) and the \"max drawdown\" in 5,018 (25.1%).\n- **\"max drawdown\" is the lowest point below the start,** not a fall from a peak. The worst fall from a peak within one path is larger in 18,631 of 20,000 reloads (93%); its median is $103.33 against $72.78 in the cell.\n- **The vertical grid lines are slanted:** line 59 draws each from trade k + 2 at the bottom to trade k + 1 at the top.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| the drawing on a reload | new paths and table each time (unseeded `math.random`) |\n| code findings | win rate 55.5% for 55%; 30 of 40 paths drawn; \"max drawdown\" not peak-to-trough; slanted grid |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script simulates trades it invents and has no signal an alert can watch (run run_4e228b93). With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 15m (any market gives the same) |\n| signals per month | 0 tradeable |\n| history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. NoveltyTrade's script draws possible equity paths for a win probability and a risk/reward the user types in. It reads no price and has no entry, exit or alert [[range:2025-12-04T00:00Z..2026-12-03T23:45Z]]. What it shows is arithmetic of the inputs: with 55.5% wins at 1.5 to 1 and 1% risk, a 40-trade account ends above its start 96.5% of the time. It cannot say whether any strategy wins 55% of its trades.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a simulation without price input) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. As a calculator it holds for its own assumptions, independent trades with a fixed win rate. With a 1.5 to 1 reward and 1% compounding risk the break-even win rate is 40.3%. The win rate itself has to come from a tested rule.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version that reads the market and gives an entry, an exit and an alert. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alert, entry and exit |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-04 and the chart ends with bar [[t:2026-12-03T23:45Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

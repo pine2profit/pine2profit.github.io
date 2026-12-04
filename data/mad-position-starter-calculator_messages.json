@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "mad-position-starter-calculator",
+  "title": "[MAD] Position starter & calculator",
+  "kind": "indicator",
+  "subcategory": "risk",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "6h",
+  "license": "MPL-2.0",
+  "author": "djmad",
+  "tvUrl": "https://www.tradingview.com/script/qvCJKcW3-MAD-Position-starter-calculator/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: the user types in the entry box, stop and five targets; the script draws them with P/L ratios and sends alerts when price touches them, and computes no entry of its own"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the script on BYBIT:BTCUSDT.P, 6 hours, a perpetual swap. The audit uses the Binance spot pair, and the page shows **BTCUSDT 6h** over the last 12 months, 1,460 bars [[range:2025-12-04T00:00Z..2026-12-03T18:00Z]]. The release note of 2024-06-16 asks for alerts to be created on \"a very low timeframe (at least 1 minute, preferably 15 seconds)\", with the box set on the analysis timeframe.\n\n**Holding time** and **frequency**: none of its own. The entry zone, the stop and the targets are prices the user types in, and the script only reports when price reaches them (A2).\n\n| metric | value |\n|---|---|\n| run on | 6h, BTCUSDT (the author's 6h; spot instead of the Bybit perpetual) |\n| expected hold | none: the user's trade |\n| expected signals per month | none of its own |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The description: \"The tool you're using is a financial instrument trading planner and analyzer\". \"You can plan your trade entries and exits, calculating potential profits, losses, and their ratio (P/L ratio). You can define up to five target closing prices with varying volumes\". \"Enter your parameters (SL, box left, box right, TP1, TP2, TP3, TP4, TP5) in the direction of the desired trade.\"\n\n**The inputs** (lines 28–56). Prices and times with `confirm = true`, so TradingView asks the user to click them when the script is added: the stop (line 32), the entry box as two time–price corners (lines 34–37) and five targets (lines 41–45). Each target closes 20% (lines 46–50); contracts 1, leverage 20, maximum margin 50% (lines 38–40) feed the liquidation estimate.\n\n**The drawing**, on the last bar (line 266, through the library `Position_control`): the entry box between the two times, lines for the stop, both box edges and the five targets, and labels with the stop distance in percent, the box and its average, and for each target its P/L ratio and the move in percent. An optional table (line 313, off by default) lists the status of the entry, the stop and each target.\n\n**The direction** (lines 271–275): long when the stop is below the box, short when it is above.\n\n**Alerts** (lines 277–308), all `alert()` with `alert.freq_once_per_bar`:\n\n- **entry**: price touches the near edge of the box on a bar strictly after the left time and strictly before the right time;\n- **complete fill**: price reaches the far edge of the box;\n- **stop**: price reaches the stop;\n- **each target**: price reaches TP1 to TP5.\n\nThe texts are inputs with placeholders such as `{{close}}` and `{{tp_number}}` (lines 168–172, 249–260). The description, written for the first version, says the tool \"doesn't offer alerts (for now)\"; the update of 2024-06-16 added them: \"This version includes alerts with freely configurable alert texts.\"\n\n**Source.** MPL-2.0, \"© djmad\"; published 2023-05-10, updated 2023-05-22 (colours) and 2024-06-16 (alerts, version 3.0), 316 lines, 1,292 likes. It imports two libraries of the author: `Position_control/1` (564 lines, the drawing and the P/L arithmetic) and `Mad_Standardparts/1` (101 lines, clearing drawings and the bar time).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| box, lines, labels | 266 | `box`, `line`, `label`, last bar | the planned trade with P/L ratios |\n| status table | 313 | `table`, off by default | which levels were reached |\n| entry / complete fill | 277–293 | `alert()` | price reached the user's entry box |\n| stop / targets | 295–308 | `alert()` | price reached the user's stop or a target |\n| category | indicator · risk |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None of its own. Every alert fires when price touches a level the user typed in; the script decides neither where to enter nor where to exit, so there is no rule to test. The description names no entry or exit of its own, so no edited copy was made.\n\n**Setup.** The two libraries were fetched from pine-facade at version 1, the version imported (published 2023-05-10), into `content/lib/djmad/`. pine2pyne converts the three files; only warnings about inline input titles.\n\n**What it does**, on BTCUSDT 6h (1,460 bars up to [[t:2026-12-03T18:00Z@52853.16]]):\n\n- **With the default inputs** (run_cf0a41ef) the stop, the box and TP1 are all 100, the targets 110 to 140, and both times 2020-02-19. The stop is neither below nor above the box, so no direction is set and no alert fires; the drawing is a box of zero size at 2020-02-19 and labels at prices 100 to 140.\n- **With an example long** (run_fe01c4f5), a setup chosen by this audit, not by the author: entry box 59,000–58,000 from 2026-11-22 00:00 to 2026-11-29 00:00, stop 57,000, targets 60,000 to 64,000 at 20% each, table on. The labels read \"SL @ 57000 = -2.63%\", \"Entry 59000 - 58000, Avg. @ 58500\" and P/L 0.2, 0.53, 1, 1.6 and 2.33 at TP1 to TP5. The alerts:\n\n| bar | high / low | alert text | why |\n|---|---|---|---|\n| 2026-11-22 06:00 [[t:2026-11-22T06:00Z@61062.74]] | 61,365.24 / 58,924.26 | Entry order filled: @ 61062.74 | low 58,924.26 ≤ 59,000, the near edge of the box (TP1 and TP2 on the same bar) |\n| 2026-11-22 06:00 [[t:2026-11-22T06:00Z@61062.74]] | 61,365.24 / 58,924.26 | Price hit TP1: @ 61062.74 | high ≥ 60,000 (TP1) |\n| 2026-11-22 06:00 [[t:2026-11-22T06:00Z@61062.74]] | 61,365.24 / 58,924.26 | Price hit TP1: @ 61062.74 | high ≥ 61,000 (TP2) |\n| 2026-11-23 12:00 [[t:2026-11-23T12:00Z@61674.18]] | 64,603.12 / 61,070.00 | Price hit TP1: @ 61062.74 | high 64,603.12 ≥ 62,000, 63,000 and 64,000 (TP3 to TP5, three alerts) |\n| 2026-11-25 12:00 [[t:2026-11-25T12:00Z@59603.25]] | 59,950.00 / 57,300.38 | Complete order filled: @ 59603.25 | low 57,300.38 ≤ 58,000, the far edge of the box |\n| 2026-12-03 00:00 [[t:2026-12-03T00:00Z@56836.31]] | 59,639.82 / 56,822.00 | Price hit the Stop Loss: @ 56836.31 | low 56,822 ≤ 57,000 |\n\nThe table ends with the status \"SL\" and all five targets \"filled\".\n\n**The chart on this page** would run the author's script with the site's own Pine engine, not PyneCore. It refuses the two library imports (\"no import resolver is configured\"), as its status line shows, so the chart shows only the candles.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry, fill, stop, targets | price against the user's levels | \"Any alert() function call\"; the levels are the user's |\n| a buy or a sell of its own | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal of its own, so the comparison of cut histories was not run. The code shows how the alerts behave:\n\n- **They fire inside the bar.** The conditions read `high` and `low` (lines 279–308), and `alert.freq_once_per_bar` sends an alert on the first tick that meets them, before the bar closes. On a historical run the same alerts land on the bar where the level was touched.\n- **The bar at the left time is skipped.** The entry needs `time > entry_start_time` (line 278). In the example the 2026-11-22 00:00 bar reached 58,768.51, inside the box, and the entry came one bar later.\n\n**Notes from the code.**\n\n- **The alert texts freeze after the first use.** `f_replace_placeholders` keeps its result in a `var` (line 250): the placeholders are filled once per call place and every later call returns the first text. All five target alerts share one call place in a loop (line 307), so TP2 to TP5 repeat \"Price hit TP1: @ 61062.74\", the close of the bar of TP1. The entry alert reports `close`, here 61,062.74, not the price of the box.\n- **The levels are not a position.** After all five targets, 100% of the position, the \"complete fill\" alert still came on 2026-11-25 and the stop alert on 2026-12-03: each level is watched on its own.\n- **The order inside a bar is not checked.** The entry and the targets are tested on the same bar (lines 278–308), so a bar that first reaches a target and then dips into the box gives both alerts. On 2026-11-22 06:00 the bar opened at its low, 58,924.26, inside the box, so there the entry did come first.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measured: no signal of its own |\n| delay to final value | alerts inside the bar, at the first touch |\n| code findings | target texts repeat TP1; levels watched after the position is closed |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Only when price reaches the user's levels: with the defaults never, in the example eight alerts in 12 days. With no rule of its own there is no basis for money figures over the 12 months [[range:2025-12-04T00:00Z..2026-12-03T18:00Z]], so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 6h |\n| signals per month | none of its own |\n| last 12 months | defaults 0 alerts; example 8 (1,460 bars) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through alerts of its own. The script draws a trade the user plans, with the stop distance and the P/L ratio of each target, and sends an alert when price touches one of the user's levels. Where to enter and where to exit stays the user's choice (A2).\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none of its own (the user's levels) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 of its own |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. There is nothing of its own to trade: the script reports on a trade someone else chose.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version that places the box, the stop or the targets itself, from the market, signalled at bar close. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with its own entry rule and an alert |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T18:00Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal of its own.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

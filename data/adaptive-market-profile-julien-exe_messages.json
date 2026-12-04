@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "adaptive-market-profile-julien-exe",
+  "title": "Adaptive Market Profile – Auto Detect & Dynamic Activity Zones",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "Julien_Exe",
+  "tvUrl": "https://www.tradingview.com/script/TMLC5Wma-Adaptive-Market-Profile-Auto-Detect-Dynamic-Activity-Zones/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: on the last bar only, a regression channel (±2 residual SD) over the length from 50 to 400 bars whose closes fit a line best, split into sections that share out each bar's volume, with the two busiest drawn as levels; no plot and no alert, and the author names no entry or exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BITSTAMP:BTCUSD at 1 day. The same coin on Binance spot is BTCUSDT, and the page shows its last 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] (365 bars) on **1D**.\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's BITSTAMP:BTCUSD) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "On the last bar the script fits a regression channel to the recent closes and draws a volume profile inside it:\n\n- **Channel length** (lines 361–432).\n  - On the last closed bar it measures how well the closes fit a straight line for 19 lengths from 50 to 400 bars. The measure is the absolute Pearson R between close and bar position (lines 257–287, 368–386).\n  - It takes the length with the highest R.\n  - Later on a live chart it switches only when another length beats the current one by 0.015 (\"Minimum Pearson improvement before switching\", lines 37–45, 400–426).\n  - With \"Automatically select the most linear period\" off, the length is a manual 200.\n- **Channel** (lines 289–349, 439–480). A least-squares line through the closes of that length, with lines 2 standard deviations of the residuals above and below (\"Deviation multiplier\"). The middle line is hidden by default. The channel can be computed on log prices; that option is off by default.\n- **Profile** (lines 679–833).\n  - The channel is cut into about √length sections, parallel to it: 7 for 50 bars, at most 23.\n  - Each bar's volume is shared among the sections its high–low range overlaps, in proportion to the overlap. This is \"Distributed Volume\"; the \"Touches\" option counts bars instead.\n  - Each section is drawn as a fill from the channel's start, as long as its share of the busiest section times length / 5 bars (lines 936–1030).\n- **Most active levels** (lines 834–934). These are the centre lines of the 2 busiest sections, drawn to the last bar and extended right. A section with less than 10% of the busiest one's volume is not drawn as a level.\n- **Label** (lines 621–668). \"Auto · L=… · R=…\" at the channel's start. \"(range limit)\" is added when the shortest or the longest candidate wins.\n\nEverything is drawn only on the last bar (`validWindow = barstate.islast`, line 433) and drawn again on each new bar. The script has no `plot`, `alertcondition` or `alert()`, and no license header.\n\nThe description lists use cases (\"Trend following and channel trading strategies\", \"Quick identification of dynamic support/resistance and liquidity zones\") and names no entry or exit.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| channel of the best-fitting length, ±2 SD | 361–532 | two lines and a fill, last bar | \"the most relevant trend channel\" |\n| volume profile in sections parallel to the channel | 679–833, 936–1030 | fills, last bar | high-activity price levels |\n| 2 most active levels | 834–934 | lines extended right | \"dynamic support/resistance\" |\n| \"Auto · L · R\" | 621–668 | label | the chosen length and its R |\n| category | indicator · volume |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The channel, the profile and the levels are drawings on the last bar, and there is no `plot`, so a TradingView alert has nothing to watch. The author names use cases but no condition to buy or sell.\n\n**What it shows now.** The source was converted and run on all 3,394 daily bars of BTCUSDT (0.8 s). At the last bar, 2026-12-01 [[t:2026-12-01T00:00Z@59696.32]], it drew the label \"Auto · L=50 · R=0.954 (range limit)\".\n\n- **Length.** It chose 50 days, the shortest candidate, over the channel window [[range:2026-10-13T00:00Z..2026-12-01T00:00Z]]. The next best lengths were 60 days (R 0.943) and 70 days (0.921).\n- **Channel.** It falls by 587.67 a day, from a middle of 86,891.55 on 2026-10-13 [[t:2026-10-13T00:00Z@83169.0]] to 58,095.95 on 2026-12-01. At the last bar the upper line is 63,504.37 and the lower line 52,687.54. The close, 59,696.32, is inside, above the middle.\n- **Profile.** There are 7 sections. Each one's share of the busiest, with its price range on the last bar:\n\n| section | range on 2026-12-01 | volume vs busiest | level |\n|---|---|---|---|\n| 7 (top) | 61,959 – 63,504 | 32% | |\n| 6 | 60,414 – 61,959 | 87% | |\n| 5 | 58,869 – 60,414 | 94% | |\n| 4 | 57,323 – 58,869 | 100% | level 1 |\n| 3 | 55,778 – 57,323 | 93% | |\n| 2 | 54,233 – 55,778 | 98% | level 2 |\n| 1 (bottom) | 52,688 – 54,233 | 52% | |\n\nThe busiest section is the middle one, so the first level is the channel's middle line (58,095.95 on the last bar). The second level is two sections lower (55,005.43).\n\n**Check.** A plain recompute in Python gives the same 19 R values and the same length. It also gives the channel to 10⁻¹⁰, the 7 section volumes and the 18 lines PyneCore drew: the 2 channel lines, the 2 levels and 14 section edges.\n\n**Replayed day by day.** The channel was rebuilt for each day of the 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] as if the chart had been open since 2025-12-02, with the 0.015 rule.\n\n- **Length.** It changed 22 times; without the rule, 30 times. Every candidate except 100, 160 and 220 days was chosen at some point. The most frequent were 200 days (43 days), 50 (40) and 400 (38). On 78 days the choice sat at a range limit.\n- **Jumps.** Five changes jumped by 200 bars or more, for example from 280 to 50 days on 2026-05-10 [[t:2026-05-10T00:00Z@82210.07]].\n- **Direction.** The channel was falling on 306 of the 365 days.\n- **Close against the channel.** The close was above the upper line on 54 days and below the lower line on 26.\n\n**The edited copy.** Section 6 allows adding an entry and an exit where the author's own words name them. The description names none, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| channel and levels | lines and fills on the last bar | not possible: no `plot` or alert |\n| a buy or a sell | none in the code or the description | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The drawings repaint by design: they exist only on the last bar and are rebuilt on each new bar, so nothing from earlier days stays on the chart.\n\n**Code findings:**\n\n- **The chosen length depends on when the chart was opened.** Once chosen, a length switches only when another beats it by 0.015. In the day-by-day replay of the 12 months, the kept length differed from the best one on 142 of the 365 days, and it changed 22 times instead of 30. So two viewers who opened the chart on different days can see different channels on the same bar.\n- **The channel moves with the length.** A switch from 280 to 50 days, as on 2026-05-10, moves its start by 230 bars, and its slope and width change with it.\n- **Range limit.** On 78 of the 365 days the chosen length was the shortest or longest candidate, 50 or 400. A better fit may lie outside that range, which the label marks as \"(range limit)\".\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| drawings | last bar only, rebuilt on every bar |\n| length changes in 12 months | 22 (with the 0.015 rule), 30 (strict maximum) |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws a regression channel and a volume profile on the last bar. It emits no alert and has no plot, and the author names no trade. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (last-bar drawings) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The channel and its levels are redrawn every day, and the channel's length changed 22 times in the 12 months, so a level read today need not be on the chart tomorrow.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with a buy or sell signal as a plot, an `alertcondition` or an `alert()` at bar close, for example a close outside the channel or at a level, with an exit. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert and an exit, final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-01T00:00Z@59696.32]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

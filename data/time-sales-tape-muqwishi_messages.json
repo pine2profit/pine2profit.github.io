@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "time-sales-tape-muqwishi",
+  "title": "Time & Sales (Tape) [By MUQWISHI]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "5m",
+  "license": "MPL-2.0",
+  "author": "MUQWISHI",
+  "tvUrl": "https://www.tradingview.com/script/IZnarK90-Time-Sales-Tape-By-MUQWISHI/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a table on the last bar listing the latest one-second bars (time, up or down against the previous second, close, volume) with a buy-versus-sell volume bar; no plot and no alert, and the author says the values should not be the basis of a trading decision"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 5 minutes, which is already the Binance spot pair. It is shown here on **5m** over the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:55Z]].\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 5m, BTCUSDT (the author's chart) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws a \"time and sales\" table in a corner of the chart, on the last bar only:\n\n- **Data:** by default (\"Lower Timeframe\") it requests one-second bars of the chart symbol with `request.security_lower_tf` (\"1S\"; a lower timeframe input above the chart's falls back to 1S). The request is limited to the last 124 of them (`calc_bars_count = rowLen * 2`, lines 53–57, 138–141).\n- **Rows:** each row is one second with volume: the time (\"HH:mm:ss\" in the chosen time zone, New York by default, through the library `n00btraders/Timezone/1`), a side, the second's close and its volume (or price × volume). The side is ▲ when the second closed above the previous second's close and ▼ when below; an unchanged close keeps the last side (lines 122–135).\n- **Order:** on every chart bar the last 62 of its one-second bars that have volume go to the top of a kept list of 62 (\"Length\" 60 + 2); the table shows all but the last 2 (lines 145–177, 291–330).\n- **Scale bar:** above the rows, the ▲ volume against the ▼ volume of the shown rows, as \"B … ✖ … S\" and two bars of blocks (lines 252–287). The description calls it a way of \"determining dominance … whether buyers or sellers are in control\".\n- **\"Live Tick\" mode:** instead records each live update of the last bar in `varip` arrays, the growth of the bar volume signed by the price change; on history it records nothing (lines 180–218).\n\nThe script has no `plot`, `alertcondition` or `alert()`. Its header carries the Mozilla Public License 2.0. The description ends: \"The values in a table should not be taken as a major concept to build a trading decision.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| time, side, last, volume per second | 291–330 | table, last bar | the tape of executed trades |\n| B ✖ S scale bar | 252–287 | table cells | who is \"in control\" |\n| category | indicator · volume |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The tape and the scale bar are table cells on the last bar, with no plot or alert an alert dialog could watch, and the author advises against trading on them.\n\n**What it shows now.** The script was converted and run on the 12 months of BTCUSDT 5m (105,120 bars). Its one-second bars came from Binance's public archive for the last day, 2026-12-01 (86,400 bars). A scratch copy exported the table, and the same table was rebuilt from the archive in Python; both agree on every value.\n\n- **As TradingView requests it** (the last 124 seconds, from 23:57:56 UTC), the table on the last bar [[t:2026-12-01T23:55Z@59696.32]] has 42 rows, from 18:59:04 to 18:59:59 New York time. Only 44 of the bar's last 62 seconds had volume, and the 2 oldest are not shown. The newest row is 59,696.32 ▼ 0.67202 BTC. The scale bar reads B 1.53505 ✖ 0.94612 S (38 ▲ rows, 4 ▼). For the same seconds the archive's taker volume is 1.64065 bought and 0.84052 sold.\n- **With the whole day of one-second bars** (PyneCore does not apply `calc_bars_count`), the table has 60 rows: those 44 seconds and 16 from the previous bar [[t:2026-12-01T23:50Z@59718.0]], back to 18:54:38 New York time. It skips 238 seconds of the last bar, 158 of them traded (18.38 BTC of the bar's 20.90). The scale bar reads B 6.18591 ✖ 3.25786 S.\n- **The side against the takers.** Across the day's 288 five-minute tables, the ▲ share of the table's volume correlates 0.76 with the taker-buy share of the same seconds. Both name the same majority in 78% of them. Second by second, 81% of the volume was traded by takers on the side the script names. 48% of traded seconds hold both taker buys and taker sells.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description names none and advises against trading on the table, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| a row of the tape | table cells | not possible: no `plot` or alert |\n| B ✖ S \"dominance\" | table cells | not possible |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: the table exists on the last bar only and is rebuilt on every update; history keeps nothing.\n\nCode findings:\n- **The tape is not continuous.** A chart bar adds only its last 62 one-second bars. When fewer of them traded, the kept list holds on to rows of the bar before, and the seconds in between never appear. On 2026-12-01 this was so in 271 of the 288 five-minute bars (median 53 traded seconds of 62). On a live chart the gap opens once the current bar is older than 62 seconds.\n- **The side is not the trade's side.** The description speaks of \"each executed trade\", but a row is a one-second bar marked up or down by its close against the previous second (A2).\n- **A runtime difference.** PyneCore does not apply `calc_bars_count`. The run with the full day therefore differs from what TradingView shows; the 124-second run reproduces TradingView's request. Both are recorded in `docs/pynecore_vs_pine.md`.\n\nThe site's chart engine refuses the library import (\"no import resolver is configured\"), so the chart on this page shows only the candles.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | the last bar only; rebuilt on every update |\n| code findings | gaps in the tape; the side is a one-second tick rule |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:55Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 5m |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script lists the latest one-second bars in a table and adds up their volume by up and down seconds. It emits no alert, has no plot, and the author advises against trading on it. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a last-bar table) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The tape shows the last minute of one-second bars, and its buy-versus-sell bar names the takers' majority side in about four tables of five. It does not choose a level or a direction. The live tick tape of `tick-cvd-kioseff-trading` was not tradeable for the same reason.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a buy or sell signal, for example a B ✖ S share crossing a threshold, as a plot, an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-01T23:55Z@59696.32]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

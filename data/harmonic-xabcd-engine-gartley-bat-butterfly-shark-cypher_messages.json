@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "harmonic-xabcd-engine-gartley-bat-butterfly-shark-cypher",
+  "title": "Harmonic XABCD Engine: Gartley, Bat, Butterfly, Shark, Cypher",
+  "kind": "indicator",
+  "subcategory": "patterns",
+  "verdict": "UNKNOWN",
+  "main": 5172,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1W",
+  "author": "splitmyIVandmelt",
+  "tvUrl": "https://www.tradingview.com/script/voMXw1xq-Harmonic-XABCD-Engine-Gartley-Bat-Butterfly-Shark-Cypher/",
+  "cycleStart": "2026-11-30",
+  "percentile": 76,
+  "reason": "1 trade in 5 years on BTCUSDT 1W (2 since 2017), too few for a verdict: a bullish Shark proven in January 2023, bought at 22,706 and sold at T1 for +$5,172; 1/10 markets positive, 8 with no trade"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 week; the same coin on Binance spot is BTCUSDT, and every number below is computed there on **1W**, with all weekly bars since 2017-08 as history. In 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] the rule made 1 trade, and 2 in the whole Binance history: fewer than 30, so the evaluation window is the last 5 years and the verdict is UNKNOWN (run run_f14fa1d1).\n\nThe table gives the other timeframes the author names for reference, each over the shortest window in which it makes 30 trades (5 years at most).\n\n**Holding time.** The one trade lasted 40 weeks. Hold is **months**. The trade: [[trade:1]].\n\n**Frequency.** 1 entry in 60 months.\n\n| timeframe | net $ | window | entries/month | median hold |\n|---|---|---|---|---|\n| 1h | −$265 (50 trades) | 2 years | 2.08 | 6 bars · 6 h |\n| 4h | +$1,240 (25 trades, fewer than 30) | 5 years | 0.42 | 7 bars · 28 h |\n| 1D | +$2,622 (6 trades, fewer than 30) | 5 years | 0.10 | 7.5 bars · 7.5 days |\n| 1W (author) | +$5,172 (1 trade, fewer than 30) | 5 years | 0.02 | 40 bars · 40 weeks |\n\n| metric | value |\n|---|---|\n| run on | 1W, BTCUSDT (the author's CRYPTO:BTCUSD on Binance spot) |\n| evaluation window | the last 5 years: 1 closed trade (2 since 2017) |\n| expected hold | 40 weeks (one trade) |\n| expected signals per month | 0.02 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a harmonic pattern engine that books its own trades:\n\n- **Pivots:** a ZigZag that turns when price reverses by 2 × ATR(14), confirmed 1 bar later (lines 93–95, 1055–1100).\n- **Patterns:** every X-A-B-C-D sequence of recent pivots is tested against the ratio bands of Gartley, Bat, Butterfly, Shark and Cypher, with 8% tolerance; each fit gets a score, 70% leg fit and 30% placement of D in the reversal zone (lines 98–138, 338–413, 790–848).\n- **Proof:** a pattern is \"proven\" when a bar closes through the opposite extreme of the D bar (lines 935–955).\n- **Trade levels:** an entry 0.5% from D, targets T1 and T2 (for a Shark 0.382 of AD and the C point), invalidation at the zone boundary, an optional stop, and time limits scaled by the pattern's length; patterns scoring under 95 are not entered (lines 141–168, 434–466, 741–773, 927–1040).\n- **Display and stats:** pattern wedges, levels, forming patterns, and a table of T1 / T2 hit rates of proven patterns (lines 523–739, 901–913, 1131–1253).\n\nThe alerts are `alert()` calls with JSON for each step: \"detected\", \"complete\", \"entry\", \"t1\", \"t2\", \"stop\", \"invalidated\", \"timeout\" and \"proof_failed\", sent Once Per Bar for patterns scoring 80 or more (lines 492–521). The author: \"A pattern completing at D is a hypothesis, not a signal: wait for the ✔ proven latch.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| detected / complete (proven) | 790–848, 949–956 | `alert()` | a pattern at D; \"proven\" after the close-through |\n| entry | 980–994 | `alert()` | the limit near D touched |\n| t1 / t2 / stop / invalidated / timeout | 995–1040 | `alert()` | the pattern's trade ends |\n| wedges, levels, stats table | 523–739, 1131–1253 | drawings, table | the pattern and its record |\n| category | indicator · patterns (harmonic) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The alerts are sent Once Per Bar, so they can fire inside a bar; the proof requires `barstate.isconfirmed` (line 937), and the rule acts on the alerts of a closed bar at the next open. For a bullish pattern the entry limit sits 0.5% above D and counts as touched on the first bar whose high reaches it, which is almost always right after D; the \"entry\" alert is held back until the proof and then sent with \"complete\".\n\nOver the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] two bullish patterns sent alerts: the Shark of 2023, which became the trade, and a Shark detected in January 2026 that failed its proof. Since 2017 four bullish patterns were detected.\n\nThe trade, [[trade:1]]:\n\n- **Pattern:** a bullish Shark, score 98.85, with D at the low of the week of 2022-11-21, 15,476.00. The ZigZag confirmed the pivot on 2023-01-09 (\"detected\"); the close of the week of 2023-01-16, [[t:2023-01-16T00:00Z@22707.88]], at 22,707.88, was above the D week's high of 16,812.63: \"complete\", with the replayed \"entry\" (limit 15,553.38).\n- **Levels:** T1 31,854.94 (0.382 of AD), T2 69,000.00 (the C point), invalidation 3,516.39.\n- **Result:** bought at the next open, 22,706.02, 46% above the engine's own entry price. The week of 2023-10-23 reached 35,280.00, above T1: \"t1\". Sold at the next open, 34,525.88: +$5,172.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | the \"entry\" `alert()` of a bullish pattern (lines 949–956, 980–994) | \"Any alert() function call\"; act on `\"action\":\"entry\"`, `\"direction\":\"bullish\"` |\n| exit | \"t1\", \"t2\", \"stop\", \"invalidated\" or \"timeout\" of the same pattern (lines 995–1040) | the same alert; the pattern's `pattern_id` |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1W, each cut at a different week of the 5 years. Its trades up to each cut were compared with the full run: 359 trade comparisons, 0 differences (run run_9f583706).\n\nThe entries on flat bars and the exits were exported through `plot` lines added to a scratch copy of the rule: 672 signal comparisons, 0 differences. For example, the history cut at [[t:2025-07-14T00:00Z@117265]] holds the same signals and trades as the full run.\n\nIn the code the ZigZag pivots are confirmed after the reversal and the pattern is drawn back at D; the proof and the alerts use the closed bar. There is no `request.security`. Inside a bar the \"Once Per Bar\" alerts can fire on a touch that a bar close would not confirm; the rule acts only on closed bars.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | the ZigZag pivot: weeks after D (7 weeks for the trade) |\n| code findings | patterns drawn back at D; the alert comes at the proof |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1W the rule entered once in the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]], in January 2023, and twice since 2017 (run run_f14fa1d1). No position is open.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1W (the author's CRYPTO:BTCUSD on Binance spot) |\n| signals per month | 0.02 entries |\n| evaluation window | 1 closed trade in 5 years |\n| whole Binance history | 2 trades since 2017 |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after a bullish pattern's \"entry\" alert, and sell at the next open after that pattern's first \"t1\", \"t2\", \"stop\", \"invalidated\" or \"timeout\" alert. T1 is the author's \"high-probability target\", and the engine's own record counts a pattern as a success at T1, so the rule takes it. If the entry and an exit alert come on the same bar, as when a pattern reaches T1 before it is proven, there is no trade.\n\n**Long only:** the account is a spot account; bearish patterns are not traded.\n\nThe rule is the author's code with the declaration changed to `strategy()`, the alerts of each bar recorded in three arrays inside `f_fire`, and the orders added at the end. Its trade is the marker on the chart, [[trade:1]].\n\n| metric | value |\n|---|---|\n| rule | long on a bullish pattern's entry alert; out on its next lifecycle alert |\n| entry | \"entry\" on a closed 1W bar → next bar's open |\n| exit | \"t1\", \"t2\", \"stop\", \"invalidated\" or \"timeout\" → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] costs came to −$33 on 1 trade (run run_f14fa1d1); the exit side is larger because the price had risen 52%. Before costs the trade made $5,205.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$33 (1 trade) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time (run run_f14fa1d1). The engine's stop is off by default, and the invalidation level of the one trade was 85% below the entry, so a $100-risk variant would have bought about $118 of BTC.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | about $118 per trade: every result 85 times smaller |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 5 years, so the whole history is the same 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]], on BTCUSDT 1W. Over it the rule closed 1 trade for +$5,172 after costs (run run_f14fa1d1).\n\n- **The trade:** [[trade:1]], 2023-01-23 → 2023-10-30, entry 22,706.02, exit 34,525.88, +$5,172.\n\nBefore the window, in May 2020, a bullish Bat was proven and reached T1 the next week: bought at the open of 2020-05-04 and sold a week later for −$218, the 2 trades since 2017 together +$4,954. Buy & hold over the 5 years made $2,149 on the weekly closes (49,396.32 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | +$5,172 |\n| trades | 1 |\n| average trade | +$5,172 |\n| winners | 100% |\n| max drawdown | $0 on closed trades |\n| period | 2021-12-06 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]]: 1 trade, +$5,172 (run run_f14fa1d1). The parameters are the script's defaults; nothing was fitted on these bars.\n\nThe trade bought the 2023 recovery seven weeks after the 2022 low, once the ZigZag and the proof had both confirmed it. The engine's own book enters at 15,553, just above D, because its entry limit counts as touched on the first bar after D; an alert user could only buy at 22,706. In the last 12 months the rule made no trade; one bullish Shark was detected in January 2026 and failed its proof.\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | +$5,172 | $0 |\n| trades | 1 | 0 |\n| winners | 100% | — |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, and BTCUSDT, the author's coin, is the main market. Each was run on 1W with the same rule code and the same costs, over the same 5 years as the window [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] of C2; their weekly files start on 2021-08-30, 14 weeks before the window (run run_1036e8a4).\n\n1 of the 10 markets is positive after costs. LINK made +$2,615 and DOT lost $2,857, one trade each; the other eight made no trade.\n\n| market | net $ 5y | trades |\n|---|---|---|\n| ETHUSDT | no trade | 0 |\n| SOLUSDT | no trade | 0 |\n| BNBUSDT | no trade | 0 |\n| XRPUSDT | no trade | 0 |\n| ADAUSDT | no trade | 0 |\n| DOGEUSDT | no trade | 0 |\n| AVAXUSDT | no trade | 0 |\n| LINKUSDT | +$2,615 | 1 |\n| LTCUSDT | no trade | 0 |\n| DOTUSDT | −$2,857 | 1 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] (run run_bcf509c7):\n\n- **Entries:** on flat bars, with probability p = 1 / 220 flat bars = 0.0045 per bar.\n- **Exit:** a random bar has no pattern and no levels, so each random trade is held for the rule's own 40 weeks.\n- **Trades:** 0.80 per random run on average; 394 runs made none.\n\nThe rule's +$5,172 is above 760 of the 1,000 random runs: percentile 76. The random median is $0; 430 of the 1,000 runs are positive. With one trade the comparison says almost nothing.\n\n| metric | value |\n|---|---|\n| rule | +$5,172 |\n| random median | $0 |\n| rule percentile | 76 |\n| buy & hold | +$2,149 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "59 of the 60 months had no closed trade; 2023-10 made $5,172 (run run_f14fa1d1). While the trade was open, the lowest weekly close was 21,783.54 (2023-02-06), 4.1% under the entry, and the lowest low 19,549.09 in the week of 2023-03-06, 13.9% under it; the trade then waited until October for T1.\n\n| metric | value |\n|---|---|\n| losing months | 0 of 60 |\n| worst month | none |\n| losing streak | 0 trades |\n| longest drawdown | none on closed trades |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 1W over [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] under changed conditions, with the number of trades in brackets (run run_ecdf1412). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** eleven numeric inputs of the ZigZag, the score, the entry and the alerts were moved by −30% and +30% (integers rounded, within each input's limits), one at a time and all together; the 36 ratio-band inputs were left at the author's values. 5 inputs change nothing at ±30%: duplicate filter 1.5 ATR, entry 0.5% from D, entry window 0.5, pattern time limit 3.0, ratio tolerance 8%; they are left out of the table.\n- **Options:** the PRZ entry mode, the stop, alerts at D without the proof, and 2-bar pivot confirmation.\n- **2-bar delay:** recomputed from the fills of run run_f14fa1d1, every fill one bar later: bought 2023-01-30, sold 2023-11-06.\n\nNo variant turns the result negative; 6 variants make no trade at all: leg-fit weight 0.7 → 0.49, D-fit weight 0.3 → 0.21, minimum entry score 95 → 100, minimum alert score 80 → 100, Entry mode PRZ level, Pivot confirmation 2 bars. Alerts at D, without the proof, make 2 trades and +$3,264.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$5,172 (1) | — |\n| costs ×2 | +$5,140 (1) | yes |\n| ATR length 14 → 10 | +$4,606 (2) | yes |\n| ATR length 14 → 18 | +$5,172 (1) | yes |\n| ZigZag reversal 2.0 ATR → 1.4 | +$4,258 (1) | yes |\n| ZigZag reversal 2.0 ATR → 2.6 | +$7,541 (1) | yes |\n| leg-fit weight 0.7 → 0.49 | no trade (0) | no trade |\n| leg-fit weight 0.7 → 0.91 | +$5,172 (1) | yes |\n| D-fit weight 0.3 → 0.21 | no trade (0) | no trade |\n| D-fit weight 0.3 → 0.39 | +$5,172 (1) | yes |\n| minimum entry score 95 → 66.5 | +$5,172 (1) | yes |\n| minimum entry score 95 → 100 | no trade (0) | no trade |\n| minimum alert score 80 → 56 | +$5,172 (1) | yes |\n| minimum alert score 80 → 100 | no trade (0) | no trade |\n| all inputs −30% | +$7,568 (1) | yes |\n| all inputs +30% | +$8,406 (1) | yes |\n| Entry mode PRZ level | no trade (0) | no trade |\n| Stop enabled | +$5,172 (1) | yes |\n| Alerts at D, no proof gate | +$3,264 (2) | yes |\n| Pivot confirmation 2 bars | no trade (0) | no trade |\n| 2-bar execution delay | +$4,929 (1) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] and executed at the next week's open with $26 of costs per trade, a $10,000 account would now hold **$15,172** (+$5,172 on 1 closed trade, run run_f14fa1d1). No position is open.\n\n| metric | value |\n|---|---|\n| account | $15,172 |\n| change | +$5,172 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** The rule made one trade in 5 years on BTCUSDT 1W, two since 2017: far short of the 30 a verdict needs. The trade made $5,172 on the 2023 recovery. On the ten other coins it traded twice in five years, one gain and one loss, and six of the C6 variants make no trade at all.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | yes (+$5,172, 1 trade) |\n| C3 ≥ 6/10 | 1/10 (8 with no trade) |\n| C4 ≥ 95 | 76 |\n| C7 > $10,000 | yes ($15,172) |\n| C6 no sign flip | yes; 6 variants with no trade |\n| trades in 5 years ≥ 30 | 1 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] the middle of the distribution is $0 to $0: 59 of 60 months had no closed trade (run run_f14fa1d1).\n\nA weekly harmonic pattern that scores 95 or more appears about once every few years on BTC; one trade is not evidence either way.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | none (1 trade) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is +$5,205 before costs and +$5,172 after costs (run run_f14fa1d1).\n\n- **Late alerts:** the ZigZag confirmed the 2022 low seven weeks after it, and the proof a week later; the alert user buys 46% above the engine's own entry.\n- **Settings:** a ZigZag reversal of 1.4 ATR or a minimum score of 100 changes or removes the trade (C6).\n- **Other timeframes:** 1h −$265 on 50 trades in 2 years, 4h +$1,240 on 25 and 1D +$2,622 on 6 in 5 years (A0).\n\n| metric | value |\n|---|---|\n| flips the sign | none; 6 variants with no trade |\n| negative markets | 1 of 10 (8 with no trade) |\n| result before costs, 5 years | +$5,205 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. On the weekly chart the engine trades once in years, and in 6 months it would most likely do nothing; its own statistics also book entries at prices an alert user never gets.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window, which on the weekly chart will not happen; the follow-up records each new pattern.\n\n**Becomes NO:** at 30 or more trades in the 5-year window, any check of D1 fails.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades in 5 years and a D1 check fails |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with the week [[t:2026-11-23T00:00Z@60013.02]], so there are no new bars yet.\n\nNo position is open. In November 2026 a bearish pattern was proven on the week of 2026-11-09; the rule does not short. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is $15,172 over the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]], from 1 trade. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | +$86 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. It stays UNKNOWN until 30 trades accumulate in the 5-year window.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

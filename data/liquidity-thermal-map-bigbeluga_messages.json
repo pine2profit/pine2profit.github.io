@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "liquidity-thermal-map-bigbeluga",
+  "title": "Liquidity Thermal Map [BigBeluga]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-02",
+  "market": "SOLUSDT",
+  "timeframe": "15m",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "BigBeluga",
+  "tvUrl": "https://www.tradingview.com/script/G30eUYdH-Liquidity-Thermal-Map-BigBeluga/",
+  "cycleStart": "2026-12-02",
+  "reason": "not tradeable: a volume heatmap of 31 price rows over the last 300 bars with a buy / sell liquidity scale on the last bar; its plots are invisible row edges with no side, and there is no alert"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:SOLUSDT at 15 minutes, the same Binance spot pair, shown here on 15m over the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:45Z]].\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 15m, SOLUSDT (the author's pair) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script paints where volume traded over a fixed lookback as a heatmap behind the price:\n\n- **Rows:** the range of the last 300 bars (Profile Depth Balanced; 100 or 600 otherwise), from the highest high to the lowest low, is cut into 31 rows; each bar's volume is added to every row whose middle lies within one row height of its close, so each close counts in two neighbouring rows (lines 72–118).\n- **Heatmap:** on every bar the rows are filled between 32 invisible `plot`s (the 31 row edges and the top), red above the close and green below it, stronger for more volume; the busiest row, the PoC, is solid; rows around the current candle are left blank; on the last bar the rows are extended to the right as line fills (lines 84–96, 256–354, 358–386).\n- **Scale on the last bar:** the volume of the rows below the close is labelled \"BUY LIQ\", that above it \"SELL LIQ\", with their shares and their difference as \"Imbalance\", beside a red / green bar and the PoC's volume (lines 120–250).\n\nThe declaration has `calc_bars_count = 1500` (about 15 days on 15m). The script has no `alertcondition` or `alert()`. The source is under CC BY-NC-SA 4.0. The description calls buy liquidity \"the total traded volume during candles that closed higher than they opened\", but the code splits the rows by their position against the current close, not by the candles' direction. It presents high-volume zones as \"reaction areas\" and names no entry or exit.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| heatmap of 31 rows, PoC | 256–354 | invisible `plot`s and `fill`s | where volume accumulated |\n| BUY LIQ, SELL LIQ, Imbalance | 120–250 | labels, boxes on the last bar | which side dominates the range |\n| category | indicator · volume (volume heatmap) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None with a side. The 32 plots are the edges of the rows, invisible and recomputed on every bar; an alert could watch the close crossing one of them, but such a cross means nothing in the script. The side the script shows, the buy and sell liquidity and their imbalance, exists on the last bar only, as labels.\n\nThe script was converted and run on the last 20 days of SOLUSDT 15m; as declared, it computed the last 1,500 bars. In a scratch copy, `plot` lines added at the end export what the last bar, [[t:2026-12-01T23:45Z@72.49]], computed: the 300-bar range is 69.12 to 74.25 in rows of 0.1655; the rows below the close hold 8,003,083 SOL (\"BUY LIQ\", 64.7%) and those above 4,362,132 SOL (\"SELL LIQ\"), an imbalance of +3,640,951; the PoC row, from 73.588, holds 700,890 SOL. The rows add up to exactly twice the volume of the 300 bars, because each close counts in two rows. The same figures were recomputed from the 15-minute candles outside PyneCore.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description names reaction areas and a dominance to read, with no condition, side or exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| BUY LIQ / SELL LIQ, Imbalance | labels on the last bar (lines 120–250) | not possible: no `plot` or alert |\n| the close crossing a row edge | `ta.cross(close, levels.get(i))` | possible, but it has no side |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: the rows, the heatmap and the scale are recomputed on every bar over the last 300 bars, and the fill colours depend on the current close, so the whole picture is repainted with each new bar; with `calc_bars_count = 1500` it exists only for the last 15 days on 15m.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | none: recomputed on every bar |\n| code findings | each close counts in two rows; \"BUY LIQ\" is volume below the close, not up-candle volume as described |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:45Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | SOLUSDT 15m |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script shows where volume accumulated and how much of it lies below and above the price, but it emits no alert, and its plots are row edges with no side. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a heatmap; the scale on the last bar only) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The heatmap can show a trader of another method where volume sits, but the script does not choose a direction.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a buy or sell signal, for example on the imbalance changing sign, as a plot, an `alertcondition` or an `alert()` at bar close, computed on every bar. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-02 and the chart ends with bar [[t:2026-12-01T23:45Z@72.49]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  }
+ ]
+}

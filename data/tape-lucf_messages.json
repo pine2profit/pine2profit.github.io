@@ -1,0 +1,30 @@
+{
+ "head": {
+  "id": "tape-lucf",
+  "title": "Tape [LucF]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "ETHUSDT",
+  "timeframe": "10m",
+  "author": "LucF",
+  "tvUrl": "https://www.tradingview.com/script/8mVFTxPg-Tape-LucF/",
+  "cycleStart": "2026-12-03",
+  "reason": "cannot be evaluated: its long and short alerts (volume delta bumps, volume delta and tape-line volume above a threshold) are computed only from the live updates the chart receives while it is open (`varip`, `barstate.isrealtime`); history has no such updates, so on 12 months of ETHUSDT 10m every marker and the volume delta are empty"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on COINBASE:ETHUSD at 10 minutes. The same coin on Binance spot is ETHUSDT; Binance has no 10-minute candles, so its 5-minute ones are joined two by two, aligned to 00:00 UTC (as for `be-indicator-aggregator-toolkit`). The page shows the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:50Z]].\n\n**What it computes.** In the author's words, \"an ersatz of a trading console's 'tape' section ... all derived from realtime information\":\n\n- **Each live update.** Everything sits inside `if barstate.isrealtime` (lines 175–278). For each update the chart receives:\n  - its volume is the growth of the bar's volume since the previous update (line 186);\n  - it is signed by the update's price move against the previous update, and a flat update keeps the last sign (lines 117–134, 141);\n  - the signed volumes add up to the bar's volume delta (line 187).\n- **The tape.** The last 25 updates go into a table with time (`timenow`), price and volume, plus a footer with the bar's price move and volume delta (lines 177, 194–259). The variables are `varip`, so the record starts when the chart is opened and is lost on reload.\n- **Three markers with alerts**, all off by default (lines 73–77):\n\n  | marker | condition | when it fires |\n  |---|---|---|\n  | M1 \"bump\" | two bars in a row with a growing positive or negative volume delta, and the bar not moving against it | at bar close |\n  | M2 | the bar's volume delta beyond ±1,000,000 | at bar close |\n  | M3 | one update with volume above 1,000,000, up or down | at once |\n\n  The rules are at lines 191–192 and 266–273. A \"Direction\" filter keeps longs, shorts or both (lines 87–90, 301–302). The messages go out through `alert(alertMsg, alert.freq_all)` (line 319), and `plotchar` arrows show the markers (lines 322–327).\n\n**Why it cannot be evaluated.** The markers are long and short signals that an alert can carry, and M1 and M2 are final at bar close. But they are made only of live updates. A historical bar is one closed candle with no updates inside it, so `barstate.isrealtime` is false on every bar of history. Neither PyneCore nor the data source of this audit has the sequence of updates that a TradingView chart received in the past.\n\n**The run.** The generated Python was run on ETHUSDT 10m over the 12 months, 52,560 bars ending [[t:2026-12-02T23:50Z@1647.16]]:\n\n- with the defaults (run run_f086c865): every marker plot and the \"Volume Delta\" plot were empty on every bar, with no alert and no trade;\n- with all three markers on (run run_71193f57): the same.\n\nWith the default thresholds of 1,000,000, M2 and M3 could not fire on ETHUSDT 10m even live. A volume delta cannot exceed the bar's volume, and the largest 10-minute volume of the 12 months was 254,385 ETH, at [[t:2026-02-07T16:10Z@2048.16]].\n\n**Why no substitute and no edited copy.** Rebuilding past updates from exchange trades would be an approximation of TradingView's feed, which the method does not allow. The edited copy may only add an entry and an exit where the author's words put them; the alerts already exist, and they still need the live updates. So there is no rule, no trade and no money figure.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| M1 / M2 / M3 long, short | 287–302, 319 | `alert()`, `plotchar` | volume delta bumps and thresholds, off by default |\n| Volume Delta | 280 | `plotchar` (data window) | the live bar's volume delta |\n| tape | 177, 194–259 | table, live only | time, price and volume of each update |\n| category | indicator · volume (live tape and volume delta) |  |  |"
+  }
+ ]
+}

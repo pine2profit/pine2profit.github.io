@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "prime-numbers-fikira",
+  "title": "Prime Numbers",
+  "kind": "indicator",
+  "subcategory": "math",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "fikira",
+  "tvUrl": "https://www.tradingview.com/script/0XsXhcKe-Prime-Numbers/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a demonstration of prime numbers that writes the prime factors of each of the last 50 rounded closes in a label, or lists primes from a table of 102,852 kept in four libraries; no plot of the market and no alert, and the author names no trade"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on HTX:BTCUSDT at 1 day. The same pair on Binance spot is BTCUSDT, and the page shows its last 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] (365 bars) on **1D**.\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's HTX:BTCUSDT) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a demonstration of prime numbers and of Pine features. In the author's words it \"highlights prime numbers (no surprise there), tokens and the recent \\\"active\\\" feature in \\\"input\\\"\". It has four modes, chosen in the first input (lines 12–20):\n\n- **Prime Factorization** (the default): on each of the last 50 bars (\"Run script only on `Last x Bars`\", line 22), the previous bar's close is rounded to a whole number and divided by primes until only primes remain (lines 95, 224–345, 403–411). A label at that bar's high shows the result, for example \"2 x 5² x 1637\". It is pink when the number is itself a prime, shown as \"1 x p\", and blue otherwise. The current bar's close is included only with \"Also current price\" (line 32). A typed-in number can be factored instead (\"Manual - Limited\" up to 1,340,011, \"Manual - Not Limited\" above it).\n- **Prime Factorization Without Arrays**: the same by trial division, with no table of primes (lines 131–222).\n- **List Prime Numbers**: a table of up to 200 primes from a given number (lines 101–125).\n- **Find Prime Numbers**: a search for new primes spread over many bars. Its four plots (\"Last index\", \"Array size\", \"Highest Prime\", \"Fase of cycle\") show the progress of the search and are hidden in the other modes (lines 348–431).\n\nThe primes come from four libraries of the author, `fikira/Primes_1/1` to `Primes_4/1` (lines 61–64). To fit the libraries, the numbers are stored shortened: within each hundred, only the last two digits are kept. The script restores them on the first bar (`restoreValues`, lines 89–90) and joins them into two arrays (lines 75–80).\n\nThe script has no `alertcondition` or `alert()`, and its plots measure the prime search, not the market. The header carries the Mozilla Public License 2.0. The description explains the mathematics and the inputs and names no trade. None of the categories fits a number-theory demonstration, so the page uses a new key, `math`.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| factor label on each of the last 50 bars | 213, 337 | labels | the prime factors of the rounded close |\n| table of primes | 101–125 | table on the last bar | list primes from a number |\n| search progress | 428–431 | plots, \"Find Prime Numbers\" only | the state of the prime search |\n| category | indicator · math |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The labels and the table are drawings. The four plots carry `na` in the default mode, and in \"Find Prime Numbers\" they count primes, not anything about the price. The author names no entry or exit.\n\n**What it shows now.** The source was converted and run on all 3,394 daily bars of BTCUSDT (2.2 s). PyneCore drew the 50 labels for the closes of 2026-10-12 to 2026-11-30. The close of the last bar, 2026-12-01 [[t:2026-12-01T00:00Z@59696.32]], gets its label only when the next bar opens. Each label's number and factors were checked in Python against the rounded close and a plain trial division: all 50 agree, and so does the colour.\n\nThree of the 50 rounded closes are primes:\n\n- 77,369 on 2026-10-30 [[t:2026-10-30T00:00Z@77368.77]];\n- 61,987 on 2026-11-19 [[t:2026-11-19T00:00Z@61986.73]];\n- 60,013 on 2026-11-29 [[t:2026-11-29T00:00Z@60013.02]].\n\nOver the whole 12 months, 23 of the 365 rounded closes are prime.\n\nThe last week:\n\n| day | close | rounded | factors |\n|---|---|---|---|\n| 2026-11-24 | 59,832.00 | 59,832 | 2³ x 3³ x 277 |\n| 2026-11-25 | 60,458.01 | 60,458 | 2 x 19 x 37 x 43 |\n| 2026-11-26 | 60,577.18 | 60,577 | 11 x 5507 |\n| 2026-11-27 | 59,923.10 | 59,923 | 31 x 1933 |\n| 2026-11-28 | 59,373.34 | 59,373 | 3⁴ x 733 |\n| 2026-11-29 | 60,013.02 | 60,013 | 60013 (prime) |\n| 2026-11-30 | 59,612.76 | 59,613 | 3 x 31 x 641 |\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description explains prime factorization and the inputs and names no condition to trade on, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| factor label | labels | not possible: no `plot` or alert |\n| search plots | count primes, not the price | an alert would carry no market signal |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. A label is drawn from the previous bar's close, which no longer changes. With \"Also current price\" on, the forming bar's close is factored as well and changes until the bar closes.\n\n**Code findings:**\n\n- **Two primes are wrong in the libraries.** The libraries hold 93,342 numbers in the main array, one fewer than the 93,343 primes up to 1,205,999. The second array holds all 9,510 primes from 1,206,013 to 1,340,011.\n  - 762,989 is missing.\n  - 418,861 is stored in full among shortened neighbours. The restore therefore adds 418,800 to it, so it becomes 837,661, which is not a prime, and the array goes out of order at that place.\n\n  Both were found by comparing the restored arrays with a sieve in Python, after a run in PyneCore. In \"Manual - Limited\", factoring 418,861 or 762,989, or a multiple such as 837,722 = 2 × 418,861, ends in the red label \"(Factor is higher than highest array value)\". 999,983 and 1,340,011 come out as primes, as they should. BTC's rounded closes, under 130,000, are not affected.\n- **Running it.** The converter `pine2pyne` 1.0.1 refuses two constructs: three colours declared on one line with commas (line 8), and the array chain continued on lines that start with `.concat(` (lines 75–78). The copy `__v6` writes them out without changing the logic; each change is marked and listed in `docs/pynecore_vs_pine.md`. The four libraries convert unchanged.\n\nThe site's chart engine refuses the library import (\"no import resolver is configured\"), so the chart on this page shows only the candles.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | the label of a close appears on the next bar |\n| code findings | 418,861 stored as 837,661 and 762,989 missing in the prime libraries |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script writes the prime factors of rounded closing prices, or lists primes. It emits no alert, its plots describe a prime search rather than the market, and the author names no trade. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (number theory on the price) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. Whether a rounded price is a prime depends on the unit and the rounding, and the author does not suggest it means anything for the market.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with a buy or sell signal as a plot, an `alertcondition` or an `alert()` at bar close. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-01T00:00Z@59696.32]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

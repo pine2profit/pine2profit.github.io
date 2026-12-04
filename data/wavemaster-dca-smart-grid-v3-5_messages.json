@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "wavemaster-dca-smart-grid-v3-5",
+  "title": "WaveMaster DCA Smart Grid v3.5",
+  "kind": "indicator",
+  "subcategory": "risk",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "WaveMaster777",
+  "tvUrl": "https://www.tradingview.com/script/Mj7UGkSc-WaveMaster-DCA-Smart-Grid-v3-5/",
+  "cycleStart": "2026-11-30",
+  "reason": "not tradeable: a planner for one DCA grid around three anchors the user places by hand; its alerts report fills of that plan, not signals from the market; the author: \"a planning tool, not a trading signal\""
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 1380 minutes (23 hours). That is not a Binance candle interval. Nothing on this page is computed from bars, so the chart shows BTCUSDT 1D over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]]. The grid itself does not depend on the timeframe: its levels come from the anchors.\n\n**Holding time** and **frequency**: none, because the script produces no trade signal of its own (A2).\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT for display (the author's 1380m is not a Binance interval) |\n| expected hold | no signal of its own |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script plans one dollar-cost-averaging grid for a trade idea the user has already chosen:\n\n- **Anchors:** Start (the first order), End (the adverse extreme where the last add-on sits) and Exit (the final target). Each is a time and a price the user clicks on the chart when adding the indicator (`confirm = true`, lines 57–88). The defaults are dates in 2026 with price 0, which gives no grid.\n- **Grid:** 3 add-ons by default between Start and End, geometric, martingale or even, with order sizes solved for a target \"aggressiveness\" (lines 115–165, 380–400).\n- **Risk:** a deposit of $100,000 and 1% risk. The stop sits 5% beyond End, and the grid is sized so that the loss at the stop with every order filled equals the risk (lines 90–113, 390–396).\n- **Takes:** a ladder at 1 R, 2 R and 3 R plus a share at Exit, or the other take-profit modes (lines 167–226, 420–490).\n- **Fills:** a level counts as filled once price has traded through it after the Start time (lines 403–420).\n- **Display:** grid, average, stop and take lines with labels, and three tables (lines 535–744).\n\nThe alerts are four `alert()` calls: \"order filled\", \"take reached\", \"ultimate EXIT target reached\" and \"STOP hit\" (lines 512–530). There is no `plot`. The author: \"This is a planning tool, not a trading signal or financial advice.\"\n\nA run of the generated Python on BTCUSDT 1D over the 12 months to [[t:2026-11-29T00:00Z@60013.02]], with the default inputs, takes under a second. With anchor prices of 0 no grid is built, so no alert fires.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| order filled / take reached / Exit reached / stop hit | 512–530 | `alert()` | progress of the user's own plan |\n| grid, average, stop, take lines and labels | 557–744 | lines, labels | the plan on the chart |\n| Summary, Grid and Takes tables | 535–744 | tables | sizes, averages, risk and R:R |\n| category | indicator · risk (DCA grid planner) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None that comes from the market. The four `alert()` calls watch price against levels that follow from the three anchors the user places by hand. \"Order 1 filled\" fires when price reaches the user's own Start price. The script never decides where or when to enter. Repeating it would need a new set of anchors for every idea, chosen by a person.\n\nThe alerts are also sent `alert.freq_once_per_bar`, so they fire inside the bar. The script is therefore not tradeable through its alerts as a signal. The last bar of the chart is [[t:2026-11-29T00:00Z@60013.02]].\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| order filled | price through a grid level after the Start time (lines 403–420, 516–517) | possible, but the levels are the user's anchors |\n| take / Exit / stop | price through the plan's take, Exit and stop levels (lines 512–530) | the same: exits of the user's own plan |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: the grid is built once, when price passes the End time or on the last bar, and then stays fixed (`built`, lines 380–400). A level counts as filled from the running low or high since the Start time (lines 403–420). The last bar of the chart is [[t:2026-11-29T00:00Z@60013.02]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no signal of its own |\n| delay to final value | the grid is fixed once built |\n| code findings | levels from user anchors (lines 57–88) |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never on its own. With no trades there is no basis for money figures over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D for display |\n| signals per month | 0 of its own |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script is a careful planner for one grid: sizes from risk, averages and R:R for every fill. But the trade idea, the levels and their timing are the user's. The author calls it \"a planning tool, not a trading signal\". There is no signal to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none of its own (alerts follow user anchors) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on, only a calculator for a plan someone else draws.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version that places its anchors from the market itself, for example from a swing or a wave count, and alerts that entry at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version that chooses its own entry and alerts it at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the chart ends with bar [[t:2026-11-29T00:00Z@60013.02]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal of its own.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

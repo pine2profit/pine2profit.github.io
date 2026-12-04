@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "multi-asset-performance-leviathan",
+  "title": "Multi-Asset Performance [Spaghetti] - By Leviathan",
+  "kind": "indicator",
+  "subcategory": "statistics",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "15m",
+  "author": "LeviathanCapital",
+  "tvUrl": "https://www.tradingview.com/script/yJxpjg0Y-Multi-Asset-Performance-Spaghetti-By-Leviathan/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: a chart of how far each of 30 requested coins has moved since the start of the day (or another period), one line per coin with its name on the last bar; there is no alertcondition or alert(), and the author names no entry or exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P (the BTC perpetual) at 15 minutes. The audit uses the Binance spot pair BTCUSDT at **15m**. The script requests 30 other symbols at the chart's timeframe, so the run covers 30 days [[range:2026-11-04T00:00Z..2026-12-03T23:45Z]], 2,880 bars, for which the spot bars of those symbols were downloaded.\n\n**Holding time** and **frequency**: none. The script has no alert, and the author names no entry or exit.\n\n| metric | value |\n|---|---|\n| run on | 15m, BTCUSDT, with 25 of the 30 default symbols |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws one line per coin: how far its price has moved since the start of the current period, in percent. The author calls it a \"Spaghetti\" chart. Its purpose, in the description: to \"distinguish assets that are overperforming or underperforming\".\n\n- **Symbols:** three groups of 30 symbol inputs, each with a show / hide checkbox (lines 90–151). \"Group 1\", the default, holds 30 Binance perpetual futures, from BTCUSDT.P to INJUSDT.P (line 35 picks the group, lines 186–215 the symbols).\n- **Period:** \"Period\" sets when the lines go back to zero, by default every day (\"1 DAY\", lines 32, 218–237, 278). It can also start at the left edge of the visible chart or at a chosen time.\n- **Value** (lines 284–289): (close − the last close of the previous period) / that close × 100, through one `request.security` per symbol at the chart's timeframe. \"Data\" can switch from price to OBV or open interest.\n- **Plots** (lines 413–447): 30 lines, one per coin, each drawn at 0 on the first bar of a period. A hidden coin draws `na`.\n- **Labels:** the coin's name at the end of its line, on the last bar (lines 474–482).\n- **Off by default** (lines 45–60):\n  - the group mean, a plain average of the 30 values (line 331);\n  - \"Highlight\", which shades all but the top and bottom 3 lines;\n  - a gradient colouring;\n  - a profile of how many coins sit above and below the mean (lines 576–627);\n  - a table with each coin's change, its correlation and beta to the mean over 100 bars, and its RSI (lines 333–365, 485–575).\n- **No output for alerts:** there is no `alertcondition` or `alert()`.\n\nThe description suggests uses: \"identifying mean reversion opportunities\", \"constructing pairs trading strategies\", spotting \"risk-on\" or \"risk-off\" periods and \"trade rotations\". It gives no rule for any of them. The source has no license header. Published 2023-08-31; updates 2023-11-14 \"Symbol selection adjustment\", 2024-04-02 \"Unavailable symbol error fixed.\", 2024-09-12 \"Changed invalid symbols\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| 30 % change lines | 417–446 | plot | which coins lead or lag since the period began |\n| coin names | 474–482 | labels, last bar | read the lines |\n| group mean line | 447 | plot, off by default | the group's average move |\n| table, profile | 485–627 | table, boxes, off by default | change, correlation, beta, RSI; spread around the mean |\n| category | indicator · statistics |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script has no `alertcondition` or `alert()`. A TradingView alert could watch one of the 30 lines, for example BTC crossing 0 % for the day, but the author proposes no such rule. The lines describe how coins moved, not when to buy or sell.\n\n**Setup.**\n\n- The script was converted with pine2pyne. It warned that `ta.sma` sits inside a condition (line 287, used only when \"Smoothing\" is on); the code was kept as on TradingView.\n- It was run on BTCUSDT 15m over [[range:2026-11-04T00:00Z..2026-12-03T23:45Z]], ending with [[t:2026-12-03T23:45Z@52853.16]].\n- The 30 Binance perpetuals were replaced by the Binance spot pairs of the same coins. 1000PEPEUSDT.P maps to PEPEUSDT: a percent change does not depend on the 1000× scale.\n- 5 coins have no spot data, so their slots were switched off:\n  - REEF, TON and FTM are listed on Binance spot but not trading (status BREAK);\n  - POPCAT and NEIROETH have no Binance spot pair.\n- The script requests all 30 symbols even when a coin is hidden (lines 292–301), and PyneCore stops on a request with no data. The 5 switched-off slots were therefore pointed at BTCUSDT. A switched-off slot draws nothing and gets no label. The outputs that do read it — the mean, highlight, gradient, profile and table — are all off by default, so the 25 lines do not depend on that stand-in.\n\n**What the run shows.**\n\n- The 25 lines reset to 0 on the first bar of every day: 29 resets in 30 days.\n- On the last bar every value matches a direct computation from the downloaded closes, the change from the previous day's last 15m close: the same 25 numbers.\n- On the last day [[range:2026-12-03T00:00Z..2026-12-03T23:45Z]], 23 of 25 coins fell. Only DOGS and INJ rose. BTC fell the most, −10.32%.\n\n| coin | change on 2026-12-03 |\n|---|---|\n| INJ | +4.53% |\n| DOGS | +2.91% |\n| PEPE | −1.19% |\n| SUI | −1.29% |\n| WIF | −1.31% |\n| FET | −1.42% |\n| AAVE | −1.53% |\n| WLD | −1.84% |\n| ETH | −1.99% |\n| PENDLE | −2.13% |\n| ADA | −2.16% |\n| AVAX | −2.16% |\n| DOGE | −2.34% |\n| SOL | −2.54% |\n| ENA | −2.67% |\n| ORDI | −3.26% |\n| SUPER | −4.17% |\n| GMT | −4.32% |\n| NOT | −4.63% |\n| COTI | −5.28% |\n| 1000SATS | −5.54% |\n| PEOPLE | −5.78% |\n| BNB | −7.13% |\n| XRP | −8.27% |\n| BTC | −10.32% |\n\n**A finding in the code** (line 331): the \"Group Average\" mean averages all 30 slots, including coins hidden with their checkbox. The description presents the checkbox as a way to \"show/hide a specific asset\", but a hidden coin still moves the mean and the correlation and beta measured against it. It also still sets the thresholds of \"Highlight\" and the gradient's extremes (lines 396–411, 450–467).\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description lists mean reversion, pairs trading and rotation as possible uses but defines none of them, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| 30 % change lines | `plot`, lines 417–446 | possible on a line, but no rule is given |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. Notes from the code:\n\n- **Default settings use closed bars.** Each line uses the close at the chart's own timeframe and the last close of the previous period, so a closed bar's value does not change later.\n- **Labels move.** The names are drawn on the last bar only.\n- **A higher timeframe would change this.** The timeframe input next to \"Period\" is empty by default, which means the chart's timeframe (line 33). If set higher, `request.security` is called without an offset, so on a live chart the line would follow the higher timeframe's unfinished bar.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | bar close (default chart timeframe) |\n| code findings | hidden coins still count in the mean (line 331) |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal. With no trades there is no basis for money figures over 12 months or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 15m |\n| signals per month | 0 |\n| last 30 days | 0 trades (2,880 bars) |\n| last 12 months / 2 / 5 years | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: there are none. The script shows how far 30 coins have moved since the start of the day. On the last day of the run, 23 of the 25 coins with data fell together. The author names no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (no `alertcondition` or `alert()`) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a directional alert, final at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T23:45Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

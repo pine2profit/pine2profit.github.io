@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "120x-ticker-screener-composite-tickers",
+  "title": "120x ticker screener (composite tickers)",
+  "kind": "indicator",
+  "subcategory": "tool",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "MTLUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "fikira",
+  "tvUrl": "https://www.tradingview.com/script/0h0gKNcy-120x-ticker-screener-composite-tickers/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: a table of % change, SMA, RMA and RSI for 120 coins packed three at a time into 40 composite tickers; no alertcondition or alert(), its only plot is a debug candle that is off by default, and the author names no entry or exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the script on BINANCE:MTLUSDT at 1 day, which is already a Binance spot pair. The page shows **MTLUSDT 1D** over the last 12 months, 365 bars [[range:2025-12-04T00:00Z..2026-12-03T00:00Z]]. The chart's own market does not enter the table: the script reads 120 other coins.\n\n**Holding time** and **frequency**: none. The script fills a table on the last bar and gives no signal (A2).\n\n| metric | value |\n|---|---|\n| run on | 1D, MTLUSDT (the author's chart) |\n| expected hold | none: no entry or exit |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The description: \"In specific circumstances, it is possible to extract data, far above the 40 `request.*()` call limit for 1 single script.\" \"The main goal of this publication is 'composite tickers ~ request.security()' though.\"\n\n**Packing** (lines 9–53, 279–286, 322–341). The code lists 120 tickers in 40 triples, each with a multiplier `n` and a number of decimals `r`. `compose_3_()` writes a triple as one composite ticker, for example `BINANCE:SOLUSDT+BINANCE:CAKEUSDT*1000000+BINANCE:FILUSDT*100000000000` (T1). One `request.security(T, res, [open, high, low, close], ignore_invalid_symbol = true)` per triple (lines 344–383) returns the sum; 40 calls carry 120 coins.\n\n**Unpacking** (`split_3_`, lines 288–295, called on lines 398–557). The left coin is `math.round(x / n1, r1)`; its part is subtracted, and the middle coin is `math.round(rest / n2, r2)`; what remains, rounded to `r3`, is the right coin. This is exact only while each coin's price has no more decimals than its `r` and the part to its right stays below half a unit of its last decimal. The author: \"You need to figure out how much you need to multiply each ticker, and the number for rounding, to get a good result\", and \"When a ticker value changes substantially (x10, x100), the multiply number needs to be adjusted accordingly.\"\n\n**Values** (lines 604–653), on the last 1,000 bars (`Mper`, line 113), at the \"HTF\" timeframe (default D, line 80):\n- % change of the close against the previous period's close;\n- SMA, RMA and RSI of length 20 (\"Length\", line 79), built by hand from arrays of the HTF closes.\n\n**Table** (lines 667–714), on the last bar: 120 rows of Ticker, %ch, SMA, RMA, RSI, in six column sets that \"show sets\" can hide, sorted by ticker name (\"Sort?\", line 676); cell colours from %ch steps (±5, ±10), the close above or below SMA/RMA and RSI bands (20, 30, 50, 70, 80).\n\n**Debug outputs**, off by default: `plotcandle` of one ticker's OHLC when \"Show Ticker\" > 0 (lines 655–662), a label with its name and a second table with one composite's raw close when \"check string\" is not NONE (lines 669–673).\n\n**No alerts:** the script has no `alertcondition` or `alert()`.\n\n**Source.** MPL-2.0, Pine v5, published 2023-06-10, not updated since; declared as \"Pushing request.security\"; 715 lines. 75 of the 120 tickers are Binance pairs; the other 45 are on OKX, KuCoin, Poloniex, Gate.io, Coinbase, Bittrex, Bybit and CoinEx.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| table of 120 coins | 667–714 | `table`, last bar | % change, SMA, RMA, RSI per coin |\n| one ticker's candles | 655–662 | `plotcandle` | debug, off by default (\"Show Ticker\" 0) |\n| raw composite close | 669–673 | `table`, `label` | debug, off by default (\"NONE\") |\n| alerts | none | none | none |\n| category | indicator · tool |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The values exist only as table cells on the last bar, and an alert cannot watch a table. The one plot, `plotcandle`, repeats a ticker's prices for checking and is na with the defaults. The description names no entry or exit, so no edited copy was made.\n\n**Run.** pine2pyne converts the source as published (134 no-break spaces inside the group titles of lines 71 and 84–99 written as spaces). On MTLUSDT 1D, 365 bars up to [[t:2026-12-03T00:00Z@0.192]] (run_fae74fc2):\n- PyneCore does not build composite tickers. Each of the 40 requests logs \"no OHLCV data found and ignore_invalid_symbol=true, the context reads na\" and returns na on every bar, so every value cell of the table is NaN (480 cells).\n- The ticker column is empty: `exch()` takes the name after the colon with `str.match(t, \"(?<=:)[\\\\w]+\")` (line 277), and PyneCore matches only at the start of the text (the known case in `docs/pynecore_vs_pine.md`). Not worked around, because the values are NaN anyway.\n- The four `plotcandle` series have no value on any bar; no trades.\n\n**What the composite tickers would carry.** The sums were recomputed in Python from Binance spot daily candles, as the expression each composite names (`t3 + t2 × n2 + t1 × n1`, double precision), and unpacked with the script's `split_3_` and PyneCore's `math.round`. TradingView's own composite values were not available, so whether its arithmetic gives the same sums is not verified.\n\n- 15 of the 75 Binance tickers have no Binance spot candle on 2026-12-02: BAL, EOS, ERN, GAL, HIGH, KDA, KEY, LINA, MATIC, NULS, OMG, ORN, OXT, WAVES, XMR. They sit in 13 of the 22 all-Binance triples, including the author's own example, MTL / XMR / ORN (T16). What TradingView returns for such a composite was not checked.\n- The 9 triples whose three coins all trade were checked on all 365 days, open, high, low and close (1,460 values per coin):\n\n| triple | coins | decimals `r` | Binance tick | values off | largest error | first example |\n|---|---|---|---|---|---|---|\n| 1 | FIL / CAKE / SOL | 4 / 3 / 2 | 0.0001 / 0.001 / 0.01 | 0 / 0 / 0 | 0 / 0 / 0 | none |\n| 2 | BNB / ETH / THETA | 2 / 2 / 3 | 0.01 / 0.01 / 0.0001 | 0 / 0 / 233 | 0 / 0 / 0.001 | none |\n| 15 | UMA / OG / CVX | 3 / 3 / 3 | 0.001 / 0.001 / 0.001 | 0 / 0 / 0 | 0 / 0 / 0 | none |\n| 19 | BCH / COMP / GALA | 1 / 2 / 5 | 0.1 / 0.01 / 1e-06 | 0 / 0 / 50 | 0 / 0 / 1e-05 | none |\n| 20 | APT / TRB / ZIL | 4 / 2 / 5 | 0.0001 / 0.01 / 1e-06 | 0 / 0 / 34 | 0 / 0 / 1e-05 | none |\n| 6 | KAVA / ICP / MASK | 3 / 3 / 3 | 1e-05 / 0.001 / 0.001 | 26 / 1,406 / 0 | 0.001 / 53 / 0 | ICP open 2025-12-04: 3.74 → 13.74 |\n| 10 | UNI / SNX / 1INCH | 3 / 3 / 3 | 0.001 / 0.0001 / 0.0001 | 0 / 0 / 440 | 0 / 0 / 50.001 | 1INCH high 2026-08-20: 0.0884 → -29.912 |\n| 18 | ZEC / KSM / TRX | 1 / 2 / 5 | 0.01 / 0.01 / 0.0001 | 0 / 1,214 / 297 | 0 / 500 / 4e-05 | KSM open 2025-12-04: 8.8 → 108.8 |\n| 22 | AVAX / DOT / XRP | 2 / 3 / 4 | 0.001 / 0.001 / 0.0001 | 0 / 707 / 0 | 0 / 50 / 0 | DOT close 2026-05-20: 1.249 → -18.751 |\n\nThe other 18 triples mix exchanges or contain a coin without candles and were not recomputed.\n\n**The chart on this page** would run the author's script with the site's own Pine engine, not PyneCore. It runs the script in its own pane: the table shows the ticker names (its `str.match` finds the name after the colon) and NaN in every visible value cell, because the engine has no data for the composite tickers either.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| table of 120 coins | cells on the last bar | not possible: no alert can watch a table |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The code shows how the table behaves:\n\n- **It exists only on the last bar** (line 667), so what it showed on a past bar cannot be read from the chart.\n- **HTF values on a lower timeframe.** Below the HTF the %ch, SMA, RMA and RSI include the forming HTF close and change through the period (lines 604–653). The author: \"Daily values are rather similar on a 2-3h TF, but 1h TF and lower is quite different.\"\n\n**Notes from the code and the recomputation (A2).**\n\n- **Fixed packing settings no longer fit the prices.** With the multipliers and decimals of 2023, four of the 9 checked triples unpack a wrong middle or right price, by whole units, because the coin on its left now trades with more decimals than its `r`, and the extra digits land in its neighbour's field:\n  - KAVA (tick 0.00001, `r` 3) → ICP wrong on all 365 days;\n  - ZEC (tick 0.01, `r` 1) → KSM wrong on 364 days;\n  - AVAX (tick 0.001, `r` 2) → DOT wrong on 198 days from 2026-05-20;\n  - SNX (tick 0.0001, `r` 3) → 1INCH wrong on 106 days from 2026-08-20.\n  The table would show these prices, and the %ch, SMA, RMA and RSI built from them, with no warning.\n- **Last-decimal errors.** THETA, GALA, ZIL, TRX and KAVA differ by one or a few units of their last decimal on 26 to 297 values: the sum has more than 15–16 significant digits, the limit the author gives (for example BNB at 519 × 10¹⁰ plus THETA to 3 decimals).\n- Only FIL / CAKE / SOL and UMA / OG / CVX unpack exactly on every value.\n- \"Sort?\" orders the rows by ticker name, not by any value.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measured: no tradeable signal |\n| delay to final value | none final: redrawn on every last bar |\n| code findings | 4 of 9 live Binance triples unpack wrong prices; 13 of 22 contain a coin without candles |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal. With nothing to trade there is no basis for money figures over the 12 months [[range:2025-12-04T00:00Z..2026-12-03T00:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | MTLUSDT 1D |\n| signals per month | 0 |\n| last 12 months | no alert, plot na (365 bars) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through alerts. The script is a demonstration of packing three coins into one `request.security` call, with a screener table of 120 coins. It has no rule and no alert (A2).\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a table only) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. There is nothing to trade: the script gives no entry and no exit.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with an entry and an exit of its own, signalled at bar close. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional rule and an alert |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T00:00Z@0.192]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal of its own.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

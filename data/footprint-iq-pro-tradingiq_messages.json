@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "footprint-iq-pro-tradingiq",
+  "title": "Footprint IQ Pro [TradingIQ]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "ETHUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "Trading-IQ",
+  "tvUrl": "https://www.tradingview.com/script/mxDTtwh8-Footprint-IQ-Pro-TradingIQ/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a footprint of 1-minute volume by price; its one alert, \"Stacked Imbalance\", says three neighbouring levels are imbalanced but not whether buying or selling, and the author names no entry or exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BINANCE:ETHUSDT.P, Binance's perpetual contract, at 30 minutes. The same coin on Binance spot is ETHUSDT, so the run uses ETHUSDT 30m over the 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:30Z]] (17,520 bars), with 500 bars before them for ATR(14), and Binance ETHUSDT 1m (525,600 minutes) for its `request.security_lower_tf`.\n\n**Holding time**: none, because the alert has no side (A2). **Frequency**: the alert fires on 1,070 bars in 12 months, 89 a month.\n\n| metric | value |\n|---|---|\n| run on | 30m, ETHUSDT (the author's BINANCE:ETHUSDT.P on Binance spot), 1-minute bars inside |\n| history | 2025-12-03 → 2026-12-02, 17,520 bars |\n| expected hold | none: no side |\n| alerts per month | 89 (69 to 107), none tradeable |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A footprint chart: the volume of each 30-minute bar split by price level into buying and selling. In the author's words it is \"an all-in-one Footprint indicator\"; \"Stacked imbalances are generally interpreted as significant price moves that are supported by volume, rather than a significant result with disproportionate effort\", and \"traders can set alerts for when stacked imbalances occur!\"\n\n- **Inputs** (lines 13–43): granularity \"1-Minute\" (the \"1-Second\" and \"1-Tick\" modes need data the run does not have); \"Use ATR Levels (Not Recommended)\" on by default; imbalance 70%; stacked imbalance count 3; value area 70%.\n- **Levels** (lines 141, 159–171, 184–195): on the first bar of each day the script sets three levels, the open and the open ± one step, where the step is ATR(14) of the 30-minute bars divided by 4, frozen for the day; whenever a bar's high or low reaches the outermost level, it adds another step. In the 12 months the median step was 2.61 USDT, and an alert bar spanned a median of 11 levels.\n- **Delta** (lines 225–249): every 1-minute bar inside the 30-minute bar gets a sign from its own candle (close against open), and its volume is divided evenly over all the levels between its low and its high. Each level adds up its delta, its buying and selling volume and its total. All of this is reset on every chart bar (line 117).\n- **Imbalance** (lines 344, 381–399): a level is imbalanced when its delta is at least 70% of its total volume. A positive delta draws an upward triangle (buying) and a negative one a downward triangle (selling).\n- **Stack and alert** (lines 383, 401–414): the script walks the levels from the bar's low to its high and counts consecutive imbalanced levels. At the third it calls `alert(\"Stacked Imbalance\", freq = alert.freq_once_per_bar_close)` and turns the triangles gold.\n- **Also drawn**: one box per level with its numbers, the value area (70% of the bar's volume) marked by a dot, and a summary box for the bar. The highest-delta lines are off by default (0 levels), and so is focus mode.\n- **No `plot` and no `alertcondition`.**\n\n**What it raised** (run run_b5933c91, over the 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:30Z]]): \"Stacked Imbalance\" fired on 1,070 bars, from [[t:2025-12-03T14:00Z]] to [[t:2026-12-02T23:00Z]]. An independent recount in Python from the 1-minute candles gives the same 1,070 bars, and the same number of stacks on each bar as the number of times the script calls `alert()`. Of the 1,070 bars, 531 had only buying stacks, 511 only selling stacks, and 28 had stacks on both sides or a stack that mixed the two. Across the 1,200 stacks, 602 were buying, 586 selling and 12 mixed.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| level boxes (delta, %, volumes) | 377 | box | the footprint |\n| imbalance triangles | 387–398 | label, upward or downward | buying or selling imbalance |\n| stacked imbalance | 401–402 | `alert()` once per bar close, gold triangles | \"significant price moves that are supported by volume\" |\n| value area, summary box | 418–490 | label, box | context |\n| category | indicator · volume |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The alert is final at bar close: it is computed from the closed 1-minute bars of a closed 30-minute bar and fires once per bar close. It can be set with \"Any alert() function call\". It cannot be traded, though, because its message is always the fixed text \"Stacked Imbalance\". It does not say whether the stacked levels are buying or selling, and on 28 of the 1,070 bars the stacks pointed both ways. The side appears only in the direction of the triangles drawn on the chart, and an alert cannot watch a drawing. The author's words name no entry, exit or side (\"significant price moves that are supported by volume\"), so a rule would have to invent the direction.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| \"Stacked Imbalance\" | `alert()` at line 402, `stackCount == 3` | Any alert() function call: no side |\n| buying or selling stack | the triangles of lines 387–398 | impossible (drawing) |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal. The alert does not repaint: it uses only the 1-minute bars of its own closed chart bar and the levels set at the day's first bar, and it fires at bar close. In the run, the script and the independent recount agree on all 1,070 alert bars.\n\n**Code findings:**\n\n- **Flat minutes count as buying.** Only `ltfD == -1` flips a minute's volume (line 234). A minute whose close equals its open keeps a positive volume and is added to buying volume (lines 244–247). That was 9,772 minutes in the 12 months (1.86%, 0.45% of the volume).\n- **\"Delta at tick level\" comes from minute candles.** In the default 1-Minute mode, a level's delta is the direction of each minute's candle spread evenly over that minute's range. It is not trades at the bid or the ask; only the \"1-Tick\" mode reads bid and ask (lines 258–275).\n- **A stack can mix sides.** The counter is not reset when the side changes (lines 381–414), so buying and selling imbalances count together. That happened in 12 stacks.\n- **Two stacks, two calls.** A bar with two stacks calls `alert()` twice; with `freq_once_per_bar_close` TradingView sends one.\n- **The description and the code differ in one word.** For a negative net delta of at least 70% the description says \"a buying imbalance will be detected (downwards triangle)\"; the code draws it as selling, in the selling colour (line 390).\n\n| metric | value |\n|---|---|\n| alert bars changed after the fact | no (computed from closed minutes at bar close) |\n| script against recount | 1,070 of 1,070 alert bars the same |\n| code findings | flat minutes as buying; minute-candle delta; mixed stacks |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "The alert fired on 1,070 of the 17,520 bars of [[range:2025-12-03T00:00Z..2026-12-02T23:30Z]]: 89 a month, from 69 in 2026-02 to 107 in 2026-08 (run run_b5933c91). None of them is a trade, because the alert has no side (A2). With no tradeable signal there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 30m |\n| alerts per month | 89 |\n| last 12 months | 1,070 alerts, 0 tradeable |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The one alert says that three neighbouring price levels were imbalanced, but not in which direction, and the author gives no rule. As a chart, it is a footprint of 1-minute candles spread over the bar's price levels.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (the alert has no side) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version whose alerts say the side, for example separate alerts for buying and selling stacks. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alert that has a side |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts on 2026-12-03 and the chart ends with bar [[t:2026-12-02T23:30Z@1647.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

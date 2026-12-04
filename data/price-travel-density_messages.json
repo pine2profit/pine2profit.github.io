@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "price-travel-density",
+  "title": "Price Travel Density",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "NO",
+  "main": -10171,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -1532,
+   -525
+  ],
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "BREVUSDT",
+  "timeframe": "5m",
+  "author": "hasanaksoy199264",
+  "tvUrl": "https://www.tradingview.com/script/La6DVM2r-Price-Travel-Density/",
+  "cycleStart": "2026-12-01",
+  "percentile": 100,
+  "reason": "BREVUSDT 5m, the whole history since 2026-01-06: 495 longs on the \"Efficient uptrend\" marker, out on \"Efficiency lost\", −$10,171; +$2,701 before costs against $12,872 of costs; 0/10 markets positive; percentile 100 against random entries with the same exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BREVUSDT.P at 5 minutes, the perpetual contract. The same coin on Binance spot is BREVUSDT, and every number below is computed there on **5m**. BREVUSDT trades on Binance spot only since 2026-01-06: its whole history [[range:2026-01-06T14:00Z..2026-11-29T23:55Z]] is shorter than 12 months, so the window is the whole history.\n\nIn that history the rule made 495 trades (run run_39aa2e8f).\n\n**Other timeframes.** The same rule was run on 15m, 1h and 4h over BREV's whole history (run run_07e6c0da). On 15m it made +$4,728 on 55 trades, but one trade, the rally of 2026-11-17, made $5,838 of it; the other 54 lost $1,110 together.\n\n**Holding time.** The median trade lasts 4 bars, 20 minutes, and 80% close within 10 bars, 50 minutes; the longest lasted 35 bars. Hold is **minutes**. A trade of typical length: [[trade:10]], 4 bars.\n\n**Frequency.** 46 entries a month. \"Efficient uptrend\" fired 495 times in the history and the rule took every one: the density has to fall below the threshold, which closes the trade, before it can cross above it again.\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 5m (author) | whole history | −$10,171 | 495 |\n| 15m | whole history | +$4,728 | 55 |\n| 1h | whole history | +$576 | 5, fewer than 30 |\n| 4h | whole history | −$53 | 1, fewer than 30 |\n\n| metric | value |\n|---|---|\n| run on | 5m, BREVUSDT (the author's BREVUSDT.P on Binance spot) |\n| evaluation window | the whole history, 2026-01-06 → 2026-11-29: 495 trades |\n| expected hold | 4 bars median, 10 bars p80 → minutes |\n| expected signals per month | 46 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script measures how much of the distance price travels turns into progress:\n\n- **Density:** over the last 20 candles, the net move, the close minus the close 20 candles earlier, divided by the path, the sum of the 20 true ranges; smoothed by an EMA of 3. Its sign is the direction, its size from 0 to 1 the \"efficiency\" (lines 24–29).\n- **Efficient:** the size of the density at 0.35 or more (line 30); the candles are colored in its direction while it is (line 46).\n- **Line and background:** an adaptive line that follows the close when the density is high and flattens when it is low (lines 35–43), and a yellow background when the density is in the top 20% of its last 200 bars (lines 31, 49).\n- **Signals:** ▲ when the density's size crosses above 0.35 with an upward sign, ▼ with a downward sign, ✕ when it crosses back below 0.35 (lines 52–61).\n- **Table:** the density, its percentile and the state on the last bar (lines 72–99).\n\nThe script has no `alertcondition` or `alert()`; the three signals are `plotshape` markers, \"Efficient uptrend\", \"Efficient downtrend\" and \"Efficiency lost\", under the input \"Entry / exit signals\" (line 13). No license header. The author calls ✕ \"efficiency lost (trend fatigue / take-profit zone)\" and writes: \"Use it as a trend QUALITY filter, not a direction signal\", \"not a standalone trading system\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Efficient uptrend ▲ | 56 | `plotshape` | an efficient uptrend begins |\n| Efficient downtrend ▼ | 58 | `plotshape` | an efficient downtrend begins |\n| Efficiency lost ✕ | 60 | `plotshape` | trend fatigue, take-profit zone |\n| density line, candle colors, background, table | 43–99 | plot, barcolor, bgcolor, table | the quality of the move |\n| category | indicator · trend (efficiency ratio) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The markers can be alerted. They use the bar's close, so the author warns: \"Signals are final at bar close. On the live candle they can appear and disappear\". Set to Once Per Bar Close, \"Efficient uptrend\" is final at the close of the 5-minute bar: the entry. \"Efficiency lost\" is the exit.\n\nThe best trade, [[trade:480]]:\n\n- **Signal:** the bar of 2026-11-17 13:10 UTC, [[t:2026-11-17T13:10Z@0.0753]], closed at 0.0753; the density rose from 0.338 to 0.376, above 0.35, with an upward sign: \"Efficient uptrend\".\n- **Exit:** the bar of 14:10, [[t:2026-11-17T14:10Z@0.1002]], closed at 0.1002; the density fell to 0.348, below 0.35: \"Efficiency lost\".\n- **Result:** bought at the next open, 0.0752, sold at the next open, 0.1000: +$3,263, BREV up 33% in an hour.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `up` (\"Efficient uptrend\", lines 52, 56) | alert on \"Efficient uptrend\", Once Per Bar Close |\n| exit | `fade` or `down` (\"Efficiency lost\", \"Efficient downtrend\", lines 53–54, 58–60) | alert on \"Efficiency lost\" or \"Efficient downtrend\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BREVUSDT 5m, each cut at a different bar of the whole history (180 spread over it and 20 on entry bars). Its trades up to each cut were compared with the full run: 36,948 trade comparisons, 0 differences (run run_685a8961).\n\nThe uptrend markers and the exits were exported through `plot` lines added to a scratch copy of the rule: 168,411 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-14T04:10Z@0.0773]] holds the same signals and trades as the full run.\n\nFrom the code: the density uses the closes and true ranges of the last 20 candles, with no higher timeframe and no lookahead; on a closed bar it is final.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 5m close |\n| code findings | closed candles only; no `request.security` |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BREVUSDT 5m the rule entered 495 times in the whole history [[range:2026-01-06T14:00Z..2026-11-29T23:55Z]], 46 times a month; the entries rose from 4 in January to 68–80 a month from August (run run_39aa2e8f). No position is open: the last trade, [[trade:495]], closed on 2026-11-29.\n\n| metric | value |\n|---|---|\n| market / timeframe | BREVUSDT 5m (the author's BREVUSDT.P on Binance spot) |\n| signals per month | 46 |\n| whole history | 495 trades since 2026-01-06 |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after \"Efficient uptrend\" and sell at the next open after \"Efficiency lost\" or \"Efficient downtrend\": the script's own markers under its input \"Entry / exit signals\", with ✕ the author's \"take-profit zone\". The inputs are the defaults.\n\nThe author offers the density as a filter for the trader's own direction; the only direction the script itself gives is the sign of the density, so the rule takes the ▲ as it is.\n\n**Long only:** the account is a spot account. Every exit in the history was \"Efficiency lost\": a ▼ needs the density to cross 0.35 from below, and the ✕ that comes first already closes the long.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:480]].\n\n| metric | value |\n|---|---|\n| rule | long from ▲ to ✕ |\n| entry | Efficient uptrend on a closed 5m bar → next bar's open |\n| exit | Efficiency lost or Efficient downtrend on a closed 5m bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the whole history [[range:2026-01-06T14:00Z..2026-11-29T23:55Z]] costs came to −$12,872 on 495 trades (run run_39aa2e8f). Before costs the trades made $2,701, about $5 a trade.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over the whole history | −$12,872 (495 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 (run run_39aa2e8f). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The whole history [[range:2026-01-06T14:00Z..2026-11-29T23:55Z]] is the window. Over it the rule made 495 trades for −$10,171 after costs (run run_39aa2e8f); before costs +$2,701.\n\n- **Best trade:** [[trade:480]], 2026-11-17 13:15 → 14:15, entry 0.0752, exit 0.1000, +$3,263.\n- **Worst trade:** [[trade:146]], 2026-06-14 13:40 → 13:50, entry 0.0968, exit 0.0904, −$686.\n\nThe first trade made $20, the highest the cumulative result ever stood. It fell to −$14,609 by 2026-11-17, the maximum drawdown of $14,628; the next two trades of that day, +$1,787 and +$3,263, brought it back. Buy & hold over the same history lost $2,813 (0.0750 → 0.0539); BREV spiked to 0.596 the day after its listing.\n\n| metric | value |\n|---|---|\n| net $ | −$10,171 |\n| trades | 495 |\n| average trade | −$21 |\n| winners | 18% |\n| max drawdown | $14,628 |\n| period | 2026-01-06 → 2026-11-29 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the whole history",
+   "md": "The evaluation window is the same whole history [[range:2026-01-06T14:00Z..2026-11-29T23:55Z]]: 495 trades, −$10,171 (run run_39aa2e8f). The parameters are the script's defaults; nothing was fitted on these bars.\n\n88 trades won, +$11,247 together with a median of +$41; 407 lost, −$21,418 with a median of −$44. Before costs 139 of the 495 trades were positive and the average trade made $5, a fifth of the $26 the two fills cost. Ten of the eleven months lost; November made +$2,534 only because two trades of 2026-11-17 made $5,050.\n\n| metric | value |\n|---|---|\n| net $ | −$10,171 |\n| trades | 495 |\n| average trade | −$21 |\n| winners | 18% |\n| max drawdown | $14,628 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 5m with the same rule code and the same costs, over the same months as the window [[range:2026-01-06T14:00Z..2026-11-29T23:55Z]] of C2, with 3 months of warm-up (run run_be6cd78b). The density is a ratio of the chart's own moves, the same on any market.\n\n0 of the 10 markets are positive after costs. The results range from −$4,651 (BNB) to −$843 (ETH); each made 67 to 149 trades.\n\n| market | net $ | trades |\n|---|---|---|\n| ETHUSDT | −$843 | 67 |\n| SOLUSDT | −$2,537 | 74 |\n| BNBUSDT | −$4,651 | 149 |\n| XRPUSDT | −$2,987 | 86 |\n| ADAUSDT | −$2,793 | 76 |\n| DOGEUSDT | −$2,001 | 68 |\n| AVAXUSDT | −$2,421 | 94 |\n| LINKUSDT | −$1,940 | 89 |\n| LTCUSDT | −$3,071 | 93 |\n| DOTUSDT | −$1,997 | 69 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2026-01-06T14:00Z..2026-11-29T23:55Z]] (run run_5ee34067):\n\n- **Entries:** on flat bars, with probability p = 495 / 91,476 flat bars = 0.0054 per bar.\n- **Exit:** the same \"Efficiency lost\" or \"Efficient downtrend\" at the next open, as in the rule.\n- **Trades:** 303.2 per random run on average, against the rule's 495.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the markers of one run of the script; the replay reproduces the rule's 495 trades to the cent. A random entry waits for the next efficient move to fade or for a downtrend to begin, and holds through the falls in between. The rule's −$10,171 is above all 1,000 random runs: percentile 100. The random median is −$23,820, and the middle 90% of random runs lies between −$30,231 and −$17,876; the best lost $12,528, and none is positive. Buy & hold on $10,000 over the same history lost $2,813.\n\nThe ▲ picks better moments than chance, but its gain before costs, about $5 a trade, is a fifth of the $26 the two fills cost.\n\n| metric | value |\n|---|---|\n| rule | −$10,171 |\n| random median | −$23,820 |\n| rule percentile | 100 |\n| buy & hold | −$2,813 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 11 months 10 were losing and 1 positive (run run_39aa2e8f). The worst was 2026-09, −$2,520; the only positive month was 2026-11, +$2,534, thanks to two trades of 2026-11-17 that made $5,050.\n\nThe losses are small, a median of −$44, but there are 46 trades a month and 82% of them lose; the longest run was 21 losses in a row. Of the 6 six-month spans, none made money; the median lost $7,324. On $10,000 the account would have been empty after [[trade:311]] on 2026-09-13.\n\n| metric | value |\n|---|---|\n| losing months | 10 of 11 |\n| worst month | 2026-09 −$2,520 |\n| losing streak | 21 trades |\n| longest drawdown | from 2026-01-20 to the end, at most $14,628 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the net on BREVUSDT 5m over [[range:2026-01-06T14:00Z..2026-11-29T23:55Z]] under changed conditions, with the number of trades in brackets (run run_76ad189a). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the five numeric inputs, each moved by ±30% (integers rounded), and all together. The two line lengths move only the drawn line, not the signals.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nNo variant turns the result positive. Fewer, longer moves lose less: a 26-candle window gives −$5,532 on 273 trades and all inputs +30% −$4,283 on 79; looser settings trade more and lose more, −$61,457 on 2,206 trades with all inputs −30%.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$10,171 (495) | — |\n| costs ×2 | −$23,042 (495) | yes |\n| window 20 → 14 | −$24,240 (972) | yes |\n| window 20 → 26 | −$5,532 (273) | yes |\n| smoothing 3 → 2 | −$14,076 (624) | yes |\n| smoothing 3 → 4 | −$7,701 (396) | yes |\n| efficiency threshold 0.35 → 0.245 | −$25,874 (1,114) | yes |\n| efficiency threshold 0.35 → 0.455 | −$6,652 (196) | yes |\n| line fast length 2 → 1 | −$10,171 (495) | yes |\n| line fast length 2 → 3 | −$10,171 (495) | yes |\n| line slow length 30 → 21 | −$10,171 (495) | yes |\n| line slow length 30 → 39 | −$10,171 (495) | yes |\n| all inputs −30% | −$61,457 (2,206) | yes |\n| all inputs +30% | −$4,283 (79) | yes |\n| 2-bar execution delay | −$11,900 (495) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed since BREVUSDT was listed [[range:2026-01-06T14:00Z..2026-11-29T23:55Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **−$171** (−$10,171 on 495 closed trades, run run_39aa2e8f): it would have been empty after [[trade:311]] on 2026-09-13. No position is open.\n\n| metric | value |\n|---|---|\n| account | −$171 (empty on 2026-09-13) |\n| change | −$10,171 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** On BREVUSDT 5m, the author's chart, the longs from ▲ to ✕ lost $10,171 in 495 trades; they made $2,701 before costs and paid $12,872. None of the 10 other markets is positive. The entries beat random ones with the same exit (percentile 100), but not the costs.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$10,171) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 100 |\n| C7 > $10,000 | no (−$171) |\n| C6 no sign flip | yes: stays negative |\n| trades in the window ≥ 30 | 495 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the whole history [[range:2026-01-06T14:00Z..2026-11-29T23:55Z]] the middle of the distribution is −$1,532 to −$525 (run run_39aa2e8f).\n\nThe ▲ entries do better than random ones, which lose more than twice as much on fewer trades, so the density carries some information about the next minutes; at $26 a trade it is too little to keep.\n\n| metric | value |\n|---|---|\n| expected per month | −$1,532 … −$525 |\n| evidence of an edge | before costs only, and small (+$5 a trade) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The result is +$2,701 before costs and −$10,171 after $12,872 of costs (run run_39aa2e8f). Doubled costs give −$23,042.\n\n- **Costs on a 5-minute chart:** the median trade lasts 20 minutes, and on average the trades gained 0.05% before costs against the 0.26% the two fills cost. On 15m the same rule made +$4,728 on 55 trades, less than one trade of the rally of 2026-11-17 made (A0).\n- **Markets:** all 10 other markets lose, BNB the most, −$4,651 (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 10 of 10 |\n| result before costs, whole history | +$2,701 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. None of the six-month spans of the history made money, every other market lost, and the account would have been empty by September. The author presents the density as a filter for a trader's own system, not as a system.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The paper journal records every trade of the rule from 2026-12-01. The verdict is reviewed at each iteration on the history up to then, and from 2027-01-06 on the last 12 months.\n\n**Becomes YES:** all checks of D1 pass on a later window, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for YES | all D1 checks pass on a later window |\n| next check | 2027-03-01 |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-01 and the history ends with the bar [[t:2026-11-29T23:55Z@0.0539]], so there are no new bars yet. No position is open. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-01: 0 trades, $0. The main number C7 is −$171 over the whole history [[range:2026-01-06T14:00Z..2026-11-29T23:55Z]].\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  }
+ ]
+}

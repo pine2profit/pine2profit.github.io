@@ -1,0 +1,30 @@
+{
+ "head": {
+  "id": "total-waves-ltw",
+  "title": "Total Waves [LTW]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "author": "LoopTheWave",
+  "tvUrl": "https://www.tradingview.com/script/twRnghW1-Total-Waves-LTW/",
+  "cycleStart": "2026-12-01",
+  "reason": "cannot be evaluated: the measure is the volume of BTC summed over Binance, Kraken, Coinbase, OKX and Bybit; the data source has Binance only"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on CRYPTO:BTCUSD at 1 hour; the same coin on Binance spot is BTCUSDT, and the chart here is that market over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:00Z]].\n\n**What it computes.** The volume of five BTC markets on the chart's timeframe, BINANCE:BTCUSDT, KRAKEN:BTCUSD, COINBASE:BTCUSDC, OKX:BTCUSDT and BYBIT:BTCUSDT, each through `request.security` (lines 23–45, 115–123), summed and stacked largest on top (lines 152–175, 211–215). The total is compared with a wave, its HMA over 55 bars, and with two thresholds, 2× and 3× its smoothed level up to the previous bar (lines 51–60, 181–192); a bar above them is breakout A or B, and the bar counts as bullish when the venues whose candle closed up carry at least half the volume (lines 63, 168–176). Four `alertcondition`s: \"Breakout A\", \"Breakout B\", \"Breakout B (Bull)\", \"Breakout B (Bear)\" (lines 303–306). No license header. The author: \"This indicator is a volume analysis tool, not a trading signal\", and a breakout B near an extended move \"often appears around climactic activity, such as a trend exhaustion\".\n\n**Why it cannot be evaluated.** The data source of this project carries Binance spot pairs only. Kraken, Coinbase, OKX and Bybit are not in it. The calls use `ignore_invalid_symbol = true`, so the generated Python runs, but it counts the four missing venues as zero: over 9,480 hourly bars the total is Binance's volume alone and the bull share is 0% or 100%. That is not the script's measure; its whole point is the sum across venues. The last bar of the chart is [[t:2026-11-29T23:00Z@60013.02]].\n\n**Why no substitute.** Binance volume alone, or a guess at the other venues' share, would be another indicator. Without the five feeds there is no total, no breakout and no trade to test.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| stacked volume of five venues | 211–215 | `plot`s | market-wide participation, the dominant venue on top |\n| wave, multiplier A and B lines, peaks | 219–228 | `plot`s | when participation expands |\n| Breakout A / B / B (Bull) / B (Bear) | 303–306 | `alertcondition` | volume above the thresholds, with the side by volume share |\n| what is missing | 23–45, 115–123 | data | KRAKEN:BTCUSD, COINBASE:BTCUSDC, OKX:BTCUSDT, BYBIT:BTCUSDT: not in the data source |\n| category | indicator · volume (multi-venue volume) |  |  |"
+  }
+ ]
+}

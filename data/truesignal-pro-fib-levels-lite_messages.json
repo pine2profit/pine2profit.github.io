@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "truesignal-pro-fib-levels-lite",
+  "title": "TrueSignal Pro Fib Levels Lite",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "NO",
+  "main": -5024,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -371,
+   508
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "SOLUSDT",
+  "timeframe": "4h",
+  "license": "MPL-2.0",
+  "author": "TrueSignalPro",
+  "tvUrl": "https://www.tradingview.com/script/HMxFw6US-TrueSignal-Pro-Fib-Levels-Lite/",
+  "cycleStart": "2026-11-30",
+  "percentile": 1,
+  "reason": "3 years −$5,024 on 33 SOLUSDT trades (window grown from 6 in 12 months): 24 reached the 1.272 target (+$15,877), 9 fell back under the range and lost $20,901; 4/10 markets positive; range period 260 turns it positive; percentile 1"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:SOLUSDT.P at 4h, a perpetual contract. The same coin on Binance spot is SOLUSDT, and every number below is computed there on **4h**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] the rule made 6 trades, fewer than 30, so the evaluation window grew: 15 trades in 2 years, 33 in the last 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] (run run_478904a6). With a window longer than 2 years, the 3 years are also the whole history.\n\nThe table gives the other timeframes over 12 months for reference.\n\n**Holding time.** The median trade lasts 35 bars (5.8 days), and 80% close within 173 bars (29 days). 24% close within a day and 58% within a week. Hold is **days to weeks**. A trade of typical length: [[trade:5]].\n\n**Frequency.** 0.9 entries a month over the 3 years. The busiest months had 4 (2024-03, 2024-11); 21 of the 36 months had none.\n\n| timeframe | net $ 12m | entries/month | median hold |\n|---|---|---|---|\n| 15m | −$4,041 | 11.4 | 35 bars · 8.75 h |\n| 1h | +$1,183 (30 trades + 1 open) | 2.5 | 20 bars · 20 h |\n| 4h (author) | −$3,695 (6 trades) | 0.5 | 102 bars · 17 days |\n| 1D | +$1,003 (1 trade) | 0.08 | 8 bars · 8 days |\n\n| metric | value |\n|---|---|\n| run on | 4h, SOLUSDT (the author's SOLUSDT.P on Binance spot) |\n| evaluation window | the last 3 years: 33 closed trades, none open (6 in the last 12 months) |\n| expected hold | 5.8 days median, 29 days p80 → days to weeks |\n| expected signals per month | 0.9 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws Fibonacci levels on a range built from confirmed swings:\n\n- **Range:** swing highs and lows with 2 bars on each side (lines 69–75). Fib 1 is the highest confirmed swing high and Fib 0 the lowest confirmed swing low of the last 200 bars (lines 77–79).\n- **Levels and zones:** 0, 0.382, 0.5, 0.618, 1 and the 1.272 and −0.272 extensions by default, the Golden Pocket (0.5–0.618) and Premium / Discount shading, all drawn on the last bar (lines 20–45, 115–226).\n- **Confluence and touches:** the same range on a higher timeframe through `request.security` (daily for a 4h chart), and a count of wicks that touched each level (lines 82–113).\n- **Table:** where price sits in the range, the nearest levels and the trend on 15m to W through five `request.security` calls (lines 228–292).\n\nThe alerts: an `alert()` for a close through any enabled level (lines 296–303) and three `alertcondition`s, \"Entered Golden Pocket\", \"Close above Fib 1 (range top)\" and \"Close below Fib 0 (range bottom)\" (lines 304–309). The author on the extensions: \"possible targets after a breakout (above) or breakdown (below)\" (line 35).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Close above Fib 1 / Close below Fib 0 | 306–309 | `alertcondition` at bar close | breakout / breakdown of the range |\n| Entered Golden Pocket | 304–305 | `alertcondition` | price in the 0.5–0.618 zone, either side |\n| close through a level | 296–303 | `alert()` | one alert for all levels |\n| levels, zones, table | 115–292 | lines, boxes, table on the last bar | the reading |\n| category | indicator · structure |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "\"Close above Fib 1 (range top)\" is `ta.crossover(close, rTop[1])`: the close crosses the range top of the previous bar (line 306). The range is built from swings that are already confirmed, so on Once Per Bar Close the alert fires at the close and does not change afterwards. \"Close below Fib 0 (range bottom)\" is the mirror (line 307). \"Entered Golden Pocket\" does not say from which side price came, so it cannot say whether to buy.\n\nOver the 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] on 4h, \"Close above Fib 1\" fired 69 times and \"Close below Fib 0\" 41 times.\n\nExample, [[trade:5]]:\n\n- **Signal:** the range was 92.88 to 142.72. The bar of [[t:2024-03-07T12:00Z@145.91]] closed at 145.91, above the top, after a close of 140.28. The 1.272 extension was 156.28.\n- **Result:** the trade opened at the next open, 145.92, and the limit at 156.28 filled on 2024-03-13 at 12:00, for +$683.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry: Close above Fib 1 | `ta.crossover(close, rTop[1])` (line 306) | \"Close above Fib 1 (range top)\", Once Per Bar Close |\n| target: 1.272 extension | `rBot[1] + rSize[1] × 1.272` at the signal (lines 29, 299) | a limit order at entry |\n| exit of the rest: Close below Fib 0 | `ta.crossunder(close, rBot[1])` (line 307) | \"Close below Fib 0 (range bottom)\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of SOLUSDT 4h, each cut at a different bar of the 3 years. Its trades up to each cut were compared with the full run: 5,132 trade comparisons, 0 differences (run run_c586c90e).\n\nThe two alerts were exported through `plot` lines added to a scratch copy of the rule and compared on all 200 cuts: 7,967 signal comparisons, 0 differences. For example, the history cut at [[t:2026-02-21T04:00Z@84.24]] holds the same signals and trades as the full run.\n\nIn the code the swings come from `ta.pivothigh` and `ta.pivotlow` with 2 bars on each side, so the range uses a swing only 2 bars after it forms (lines 69–79), and the alerts compare with the previous bar's range. The higher-timeframe calls use `lookahead_off` (lines 95, 232–236) and feed only the drawings and the table.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars at the close; swings 2 bars after they form |\n| code findings | lines 69–79: confirmed swings only; `request.security` with `lookahead_off`, display only |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On SOLUSDT 4h \"Close above Fib 1\" fired 14 times in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] and 69 times in the 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]]. The rule entered 6 and 33 times (run run_478904a6); the other alerts came while a position was open. All 33 trades are closed.\n\n| metric | value |\n|---|---|\n| market / timeframe | SOLUSDT 4h (the author's SOLUSDT.P 4h) |\n| signals per month | 1.9 Close above Fib 1 alerts, 0.9 entries |\n| last 12 months | 6 closed trades |\n| whole history | 33 closed trades, 3 years (= the evaluation window) |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** go long on \"Close above Fib 1 (range top)\" at the next bar's open, with a limit at the 1.272 extension, the target the author names for a breakout: \"Extension levels beyond the range: possible targets after a breakout (above)\" (line 35). The target is fixed on the signal bar from the range the alert crossed. The script draws no stop, so the position closes on the opposite alert, \"Close below Fib 0 (range bottom)\", at the next bar's open.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders appended. Its trades are the markers on the chart, for example [[trade:5]].\n\n| metric | value |\n|---|---|\n| rule | long on Close above Fib 1; limit at the 1.272 extension; out on Close below Fib 0 |\n| entry | close above the range top on a closed bar → next bar's open |\n| exit | limit at `rBot + 1.272 × (rTop − rBot)`, or Close below Fib 0 → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] costs came to −$853 on 33 trades (run run_478904a6). Before costs the rule lost $4,172, so the loss is not from costs. The median trade moved 8.47% before costs, about $847, so $26 is small next to it.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 3 years | −$853 (33 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. The rule has no stop, so the variant that risks $100 per trade does not apply. Over the 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] all 33 entries were $10,000 (run run_478904a6).\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 3 years, so the whole history is the same 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]], on SOLUSDT 4h. Over it the rule closed 33 trades for −$5,024 after costs (run run_478904a6); before costs it lost $4,172.\n\n- **Best trade:** [[trade:1]], 2023-12-15 12:00 → 2023-12-21 08:00, entry 79.13, exit 87.69 at the target, +$1,054.\n- **Worst trade:** [[trade:12]], 2024-07-29 04:00 → 2024-08-05 12:00, entry 192.25, exit 115.97 on Close below Fib 0, −$3,989.\n\nThe cumulative result peaked at +$5,376 on 2024-03-14; the maximum drawdown on closed trades was $10,400. Buy & hold over the same 3 years made $2,037 (59.31 → 71.39).\n\n| metric | value |\n|---|---|\n| net $ | −$5,024 |\n| trades | 33 |\n| average trade | −$152 |\n| winners | 72.7% |\n| max drawdown | $10,400 |\n| period | 2023-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 3 years",
+   "md": "Over the window [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] the rule closed 33 trades for −$5,024 after costs (run run_478904a6). The parameters are the script's defaults; nothing was fitted on these bars.\n\n24 of the 33 trades won, and the median trade made +$603, yet the sum is a loss. The exits explain it:\n\n- **Target reached:** 24 trades, +$15,877, +$662 each on average. The 1.272 extension caps a win.\n- **Back under the range:** 9 trades closed on \"Close below Fib 0\", −$20,901, −$2,322 each. With no stop, a failed breakout rides all the way down through the range; [[trade:12]] lost 40%.\n\nOver the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T20:00Z]] the rule made 6 trades for −$3,695, while buy & hold lost $4,748.\n\n| metric | 3 years | last 12 months |\n|---|---|---|\n| net $ | −$5,024 | −$3,695 |\n| trades | 33 | 6 |\n| average trade | −$152 | −$616 |\n| winners | 72.7% | 50.0% |\n| max drawdown | $10,400 | $3,695 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, with BTCUSDT in place of SOLUSDT, the main market. Each was run on 4h with the same rule code and the same costs, over the same 3 years as the window [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] of C2, with 3 months of warm-up and each market's own data for the `request.security` calls (run run_da771bd8).\n\n4 of the 10 markets are positive after costs: BNB +$9,853, LINK +$4,159, ETH +$3,642 and XRP +$3,581. The other six lose, from $1,257 (BTC) to $9,935 (DOT).\n\n| market | net $ 3y | trades |\n|---|---|---|\n| ETHUSDT | +$3,642 | 32 |\n| BTCUSDT | −$1,257 | 32 |\n| BNBUSDT | +$9,853 | 39 |\n| XRPUSDT | +$3,581 | 26 |\n| ADAUSDT | −$7,104 | 27 |\n| DOGEUSDT | −$9,707 | 25 |\n| AVAXUSDT | −$6,575 | 26 |\n| LINKUSDT | +$4,159 | 29 |\n| LTCUSDT | −$1,984 | 31 |\n| DOTUSDT | −$9,935 | 23 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] (run run_d9b97f1a):\n\n- **Entries:** on flat bars, with probability p = 33 / 3,573 flat bars = 0.0092 per bar.\n- **Exit:** the same as the rule's: a limit at the script's 1.272 level at the entry bar, and the rest on Close below Fib 0.\n- **How:** the script calls `request.security` five times, and a series of the full random script died after five and a half hours when a security process was lost. Both exits are fixed at the signal bar or come from the market, not from the entry, so they were exported from one run and replayed with 1,000 random entry series; the replay reproduces the rule's own 33 trades to the cent (the limit rounded up to the tick, as PyneCore does).\n- **Trades:** 24.6 per random run on average, against the rule's 33.\n\nThe rule's −$5,024 is above 11 of the 1,000 random runs: percentile 1. The random median is +$8,666, and the middle 90% of random runs lies between −$1,464 and +$18,668; 923 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 3 years made $2,037.\n\nOver 3 years in which SOL rose, most random longs held to the 1.272 level or to a close below the range made money; the breakout entries, bought after the range top was already broken, did worse than nearly all of them.\n\n| metric | value |\n|---|---|\n| rule | −$5,024 |\n| random median | +$8,666 |\n| rule percentile | 1 |\n| buy & hold | +$2,037 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 36 months 9 were losing, 12 positive and 15 without a closed trade; months are counted by exit date (run run_478904a6).\n\nThe worst month was 2024-08, −$3,989 [[range:2024-08-01T00:00Z..2024-08-31T20:00Z]]: one trade, [[trade:12]], bought at 192.25 on a breakout and sold at 115.97 a week later. The best month, 2024-03, made +$3,400.\n\nThe longest losing streak was 3 trades. The cumulative result peaked at +$5,376 on 2024-03-14 and stayed below that for the remaining 991 days. 10 of the 31 six-month spans were positive. By year: 2023 +$1,976, 2024 −$3,417, 2025 +$112, 2026 −$3,695.\n\n| metric | value |\n|---|---|\n| losing months | 9 of 36 (15 without a trade) |\n| worst month | 2024-08 −$3,989 |\n| losing streak | 3 trades |\n| longest drawdown | 991 days |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 3-year net on SOLUSDT 4h over [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] under changed conditions, with the number of trades in brackets (run run_a300b8b0). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the two numeric inputs that set the range, the range period and the swing strength, were moved by −30% and +30% (rounded to whole bars), one at a time and together. The level switches, the confluence and the display inputs do not change the two alerts.\n- **2-bar delay:** recomputed from the fills of run run_478904a6, with the order size fixed at the signal bar's close and SOL's lot of 0.001. The same formula without the shift gives −$5,024.11, PyneCore's figure to the cent.\n\nA longer range flips the sign: range period 260 gives +$1,814 on 28 trades, and both inputs +30% +$1,293. The result hangs on the range length.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$5,024 (33) | — |\n| costs ×2 | −$5,877 (33) | yes |\n| Range period 200 → 140 | −$4,173 (46) | yes |\n| Range period 200 → 260 | +$1,814 (28) | no |\n| Swing strength 2 → 1 | −$5,974 (40) | yes |\n| Swing strength 2 → 3 | −$7,050 (30) | yes |\n| both inputs -30% | −$5,129 (54) | yes |\n| both inputs +30% | +$1,293 (27) | no |\n| 2-bar execution delay | −$4,119 (33) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$4,976** (−$5,024 on closed trades, run run_478904a6). No position is open.\n\n| metric | value |\n|---|---|\n| account | $4,976 |\n| change | −$5,024 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] the rule lost $5,024 on SOLUSDT 4h, $4,172 of it before costs, while buy & hold made $2,037. Most breakouts reached the target, but the failed ones fell back through the whole range without a stop. 4 of the 10 other markets are positive, and a longer range would have turned the sign.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$5,024) |\n| C3 ≥ 6/10 | 4/10 |\n| C4 ≥ 95 | 1 |\n| C7 > $10,000 | no ($4,976) |\n| C6 no sign flip | no (range period 260: +$1,814) |\n| trades in the window ≥ 30 | 33 (3 years) |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] the middle of the distribution runs from −$371 to +$508 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; the median month is $0, because 15 of the 36 had no closed trade (run run_478904a6). The ten markets of C3 split 4 positive and 6 negative.\n\nAt percentile 1 against random entries with the same exits (random median +$8,666), the breakout above the range picks worse moments than a random bar.\n\n| metric | value |\n|---|---|\n| expected per month | −$371 … +$508 |\n| evidence of an edge | none (percentile 1) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 3-year result is −$4,172 before costs and −$5,024 after $853 of costs (run run_478904a6).\n\n- **A failed breakout:** with no stop the position waits for a close under the range bottom, far below the entry. In August 2024 [[range:2024-08-01T00:00Z..2024-08-31T20:00Z]] [[trade:12]] lost $3,989, almost four average wins.\n- **A falling market:** in the last 12 months, while SOL fell from 135.92 to 71.39, the rule lost $3,695 on 6 trades.\n- **Parameters:** the range period decides the sign: 140 bars −$4,173, 260 bars +$1,814.\n- **Markets:** six of the ten other markets lose; DOT, DOGE and ADA more than $7,000.\n\n| metric | value |\n|---|---|\n| flips the sign | range period 260; both inputs +30% |\n| negative markets | 6 of 10 |\n| result before costs, 3 years | −$4,172 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Buying a close above a swing range with a 1.272 target wins often, but one breakout that fails costs as much as three or four that work, and the script gives no stop. Six months is about five trades on SOLUSDT 4h.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below +$1,524, three months at the upper quartile of the monthly results of C5 over [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]] (+$508).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the window ending then.\n\nThe backtest pace of 0.9 entries a month gives about 5 trades in 6 months, far below the 30 required.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$1,524 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T20:00Z@71.39]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:33]], bought a breakout at 116.80 on 2026-09-21 and closed on Close below Fib 0 on 2026-10-24 at 99.77, −$1,482. On the last bar SOL, at 71.39, sits low in its range, 64.87 to 103.85; the next entry needs a close above 103.85. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is −$5,024 over the 3 years [[range:2023-11-30T00:00Z..2026-11-29T20:00Z]], about −$140 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$140 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

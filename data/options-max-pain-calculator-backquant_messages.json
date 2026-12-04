@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "options-max-pain-calculator-backquant",
+  "title": "Options Max Pain Calculator [BackQuant]",
+  "kind": "indicator",
+  "subcategory": "options",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "12h",
+  "license": "MPL-2.0",
+  "author": "BackQuant",
+  "tvUrl": "https://www.tradingview.com/script/vsPwh0vN-Options-Max-Pain-Calculator-BackQuant/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a max pain level from synthetic open interest built from the close alone (always one strike, about 1%, below the close with the default inputs), drawn on the last bar with a table; no plot and no alert, and the author says it is not a standalone trading signal"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD at 12 hours, TradingView's composite bitcoin–dollar price. The same coin on Binance spot is BTCUSDT, and it is shown here on **12h** over the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T12:00Z]].\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 12h, BTCUSDT (the author's CRYPTO:BTCUSD on Binance spot) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script models an option expiry without any option data and draws where the total payout to option holders would be smallest, the \"max pain\" level:\n\n- **Strikes:** 20 strikes from the close − 10% upward in steps of 1% of the close (`max(Strike Increment $2, range / 20)`), each rounded to a multiple of 5 above 100, so they reach the close + 9% (lines 87–122).\n- **Synthetic open interest:** for each strike, a volume that falls with the distance from the close, `1 / (1 + 8·d) · 0.8^(15·d)` times \"Average Daily Volume\", raised by the market-maker factors and by 1.2 for weekly expiries; put open interest is the call open interest times the Put/Call Ratio, 1.2 by default (lines 132–146, 148–168).\n- **Max pain:** the strike where the payout of the in-the-money calls and puts, over all strikes, is smallest (lines 170–203).\n- **Gamma:** a Black-Scholes gamma per strike with 30% implied volatility and 7 days to expiry, times call minus put open interest (lines 124–130, 162); bars of it, a \"Γ FLIP\" line where it changes sign, a pain heat map, strike lines and a ±2% \"pin zone\" around max pain are drawn on the last bar (lines 217–486).\n- **Table:** current price, max pain, \"Distance to Pain\", days to expiry, strike count, \"Pin Risk\" (HIGH within 2%, MEDIUM within 5%, else LOW) and the model (lines 488–517).\n\nThe script has no `plot`, `alertcondition` or `alert()`; everything is drawn on the last bar. Its header carries the Mozilla Public License 2.0. The description says \"Pine Script cannot access live options data\", so the open interest is synthetic, and asks to \"use this tool as additional context for your analysis, not as a standalone trading signal\". The category key `options` is the one used for option-model scripts since `options-oi-profile`.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| max pain line, pin zone | 222–242 | line, box, last bar | where price may \"gravitate\" into expiry |\n| strike levels, gamma bars, Γ flip, heat map | 228–236, 244–486 | lines, boxes, labels, last bar | support / resistance, hedging flows |\n| table: Distance to Pain, Pin Risk | 488–517 | table, last bar | pin probability |\n| category | indicator · options |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script draws only on the last bar and exposes no value an alert dialog could watch.\n\n**What the level is.** The open interest is built from the close alone, the same shape on both sides of it, with puts 1.2 times calls. So the max pain level is a fixed fraction of the close. The script was converted and run on the whole BTCUSDT 12h history, 3,844 bars from 2021-08-28 to [[t:2026-12-01T12:00Z@59696.32]], with a scratch copy that exports the level on every bar:\n\n- With \"Update Frequency\" set to \"Every Bar\", max pain is the strike one step, about 1%, below the close on all 3,844 bars: the distance ranges from -1.015% to -0.985% (median -1.000%). On the last bar the close is 59,696.32, the strikes run from 53,725 to 65,070, and max pain is 59,100. The same level recomputed outside PyneCore from the close alone, with the script's strikes, open interest and rounding, equals the scratch copy's on all 3,844 bars.\n- So \"Distance to Pain\" always reads about −1.0% and \"Pin Risk\" always reads HIGH. The level follows the price; it does not lead it.\n- The default, \"Daily\", does not update daily: `data_calculated` is set once and never reset (lines 206–215), so the level is computed on the first bar of the chart (48,190) and then again only on the last bar, where it is drawn.\n- With a Put/Call Ratio of 1.0 the level sits on the close (the description warns that \"It does not work if set to 1.0\"); below 1.0 it sits above the close. Days to expiry and implied volatility change only the gamma bars.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description gives \"Expiration Pinning\" and \"Support and Resistance\" as uses with no side or exit, and calls the script \"not a standalone trading signal\", so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| price near max pain (\"Pin Risk HIGH\") | `math.abs(distance_to_pain) < 2` (line 511) | not possible: table text on the last bar; it is true on every bar |\n| price above / below max pain | `current_price > max_pain_level` | not possible: no `plot`; with the default ratio it is always above |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: every drawing is made on the last bar, so history keeps nothing, and the level is a function of the current close, which changes with each tick of the live bar.\n\nTwo code findings:\n\n- **\"Daily\" means once.** `should_update` is true on the last bar, on every bar with \"Every Bar\", or with \"Daily\" while `data_calculated` is false; nothing sets it back to false, so \"Daily\" computes on the first bar and on the last bar only (lines 206–215).\n- **The gamma flip is never drawn.** The gamma of each strike is multiplied by call minus put open interest, and the put open interest is always the call open interest times the same ratio. With a ratio above 1 every strike's gamma is negative, below 1 every one is positive, and at 1 all are zero, so the sign never changes between strikes and the \"Γ FLIP\" line and label of lines 340–372 never appear.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | the last bar only; drawn levels move with the live close |\n| code findings | \"Daily\" computes only on the first and last bar; the gamma flip cannot occur |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T12:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 12h |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script places a max pain level, built from synthetic open interest that depends only on the close, about 1% below the close, and draws it on the last bar with gamma bars and a table. It emits no alert, has no plot, and the author calls it \"not a standalone trading signal\". There is no buy or sell to test, and the level carries no information beyond the close itself.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a last-bar drawing and table) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on, and the level is the close minus one strike step, so even a trader who reads it by eye learns nothing the price does not already show. Real max pain needs real open interest from an options exchange, which this script does not read.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version that reads real option open interest and gives a buy or sell signal as a plot, an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with real open interest and a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-01T12:00Z@59696.32]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

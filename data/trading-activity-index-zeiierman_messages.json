@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "trading-activity-index-zeiierman",
+  "title": "Trading Activity Index (Zeiierman)",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "AVAXUSDT",
+  "timeframe": "1h",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "Zeiierman",
+  "tvUrl": "https://www.tradingview.com/script/rtOfqf13-Trading-Activity-Index-Zeiierman/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: the log of the 20-bar average dollar volume with its 20th–80th percentile bands over 252 bars; the line says how busy the market is, not which way it goes, there is no alert, and the author's uses (breakout follow-through, fading quiet moves) need a breakout or a move the script does not compute"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:AVAXUSDT at 1 hour, which is already the Binance spot pair. It is shown here on **1h** over the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]].\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 1h, AVAXUSDT (the author's chart) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws one line and four bands in a separate pane:\n\n- **Trading Activity:** the dollar volume of each bar (close × volume), averaged over 20 bars (\"Formation Window\") and taken as a natural logarithm (lines 24–29).\n- **Bands P20, P40, P60, P80:** the 20th, 40th, 60th and 80th percentiles of that line over the last 252 bars (\"History Window\"), by linear interpolation (lines 33–36).\n- **Colour:** the line goes from light blue to orange by its place between the lowest and highest value of the same 252 bars, not by its percentile (lines 40–42, 66); the code calls it a \"Percentile rank proxy for display only\".\n\nThe script has no `alertcondition` or `alert()`, and nothing in it chooses a side. Its header carries the CC BY-NC-SA 4.0 license. The description calls it \"a volume-based market activity meter\". It reads \"Above 80th percentile\" as \"breakout trades and trend strategies are favored\" and \"Below 20th percentile\" as \"Market is quiet; fade moves or wait for expansion\". It says that \"High activity near breakouts = strong follow-through likely\" and calls a change from blue to orange \"a signal of growing institutional participation\". It ends with a disclaimer.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Trading Activity | 66 | plot | how busy the market is against its own history |\n| P20 / P40 / P60 / P80 | 70–73 | plots | which quintile the activity is in |\n| colour of the line | 42, 66 | min–max position, display only | low (blue) or high (orange) activity |\n| category | indicator · volume |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The line and its bands are final at bar close, and an alert can watch them, for example \"Trading Activity crossing P80\". None of them has a side: a busy hour can come before a rise or before a fall, and the script does not look at the direction of price.\n\n**What it shows now.** The script was converted and run on the whole AVAXUSDT 1h history (46,101 bars, 3.0 s). The same line and bands recomputed from the candles outside PyneCore are equal on all 45,831 bars whose 252-bar window is full. On the last bar [[t:2026-12-01T23:00Z@6.504]] the activity is 12.58, a 20-hour average of about $290k of AVAX traded per hour. That lies between P40 (12.57, $289k) and P60 (12.77, $351k), in the middle quintile. P20 is 12.41 ($245k) and P80 is 13.06 ($471k).\n\n**The 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]].**\n- The activity was below P20 on 24.3% of the hours and above P80 on 18.6%.\n- It went above P80 93 times, for a median of 15 hours and at most 92. It went below P20 127 times, for a median of 8 hours.\n- A move from below P20 to above P80, the author's \"blue → orange\", happened 39 times.\n- Over the next 24 hours, price moved 3.41% on average either way after an hour above P80, against 2.11% after an hour below P20. So activity tells the size of the next moves.\n- It does not tell their direction. The average move was −0.06% after an hour above P80 (41.2% of them up) and −0.05% after an hour below P20.\n- Over the whole history since 2021 the hours above P80 were followed by +0.48% on average (50.1% up), and those below P20 by −0.21%.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The author's uses need a side the script does not give. \"Breakout trades\" need a breakout, which the script does not compute. \"Fade moves\" needs a move, and its direction, which the script does not measure. \"Trend strategies are favored\" names no trend. A long or a short on a band cross would be a rule invented here, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| Trading Activity against P20 / P80 | `plot(vscale)`, `plot(p80)` (lines 66, 73) | possible (a crossing), but without a side |\n| a breakout with high activity, a faded quiet move | not computed | not possible |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: the line and bands use only the chart's own closed bars (no `request.security`), so a value on a closed bar does not change later. The first 270 bars of any chart are warm-up (19 for the average, 251 more for the bands). The last bar of the chart is [[t:2026-12-01T23:00Z@6.504]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | the bar's close |\n| code findings | closed bars of the chart; the colour is a min–max position, not the percentile its comment names |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | AVAXUSDT 1h |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script measures how much dollar volume is trading against the last 252 bars, and it does that correctly (the recomputation is equal). On AVAXUSDT busy hours were followed by larger moves, but not by moves in one direction. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (the activity line and its bands have no side) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The line can serve a trader of another method as a filter, for example to skip a breakout in a quiet hour, but the script does not choose a direction. Earlier lines without a side were not tradeable for the same reason (`market-randomness-index-mri`, `kinetic-slippage-index-ksi`).\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a buy or sell signal, for example a breakout taken only above P80, as a plot, an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-01T23:00Z@6.504]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

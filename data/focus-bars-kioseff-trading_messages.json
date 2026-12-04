@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "focus-bars-kioseff-trading",
+  "title": "Focus Bars [Kioseff Trading]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-02",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "license": "MPL-2.0",
+  "author": "KioseffTrading",
+  "tvUrl": "https://www.tradingview.com/script/I0MhUmSK-Focus-Bars-Kioseff-Trading/",
+  "cycleStart": "2026-12-02",
+  "reason": "not tradeable: enlarged copies of the last 5 candles with a buy and sell profile inside each, from 1-minute bars, drawn as boxes and lines, with no plot and no alert; the author names no buy or sell"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P at 1 hour, the perpetual contract. The same coin on Binance spot is BTCUSDT, shown here on 1h over the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]]. The profiles are built from 1-minute bars of the same coin (Granularity 1-Minute).\n\n**Holding time** and **frequency**: none, because the script gives no signal that an alert can watch (A2).\n\n| metric | value |\n|---|---|\n| run on | 1h, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script redraws the last few candles large, side by side in its own pane, with a profile inside each:\n\n- **Lower-timeframe bars:** for the last 5 bars only (Bars To Show, at most 8; line 56), `request.security_lower_tf` returns each bar's 1-minute bars with their high, low and volume signed by the direction of their close against the previous close; on 1-tick data the sign comes from the bid and ask (lines 25–29, 40–52, 58). The 5-Minute choice of the Granularity input has no branch in the `switch`, so it leaves the timeframe empty (lines 25–29).\n- **Profile:** the candle's range is cut into 20 rows (Rows); each 1-minute bar spreads its signed volume evenly over the rows it traded through, giving the delta, the buy volume and the sell volume per row (lines 60–97).\n- **Display:** each of the last 5 candles is drawn as a box with two wicks, the newest 25 bars left of the last bar and each older one 60 bars further left (Bars Offset −30); beside it each row is a box whose length shows the row's absolute delta, to the right for a positive delta and to the left for a negative one (Delta Bars, on by default), or its total volume when Delta Bars is off, and two numbers, the sell and the buy volume, with the largest delta of each side in colour (lines 101–166). On the last bar the oldest candle is deleted and the rest are moved into place (lines 169–213).\n\nThe script has no `plot`, no `alertcondition` and no `alert()`. The source is under the Mozilla Public License 2.0. The author calls it \"a way to look inside the candle\" and names no buy or sell.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| enlarged last 5 candles | 117–122 | box, lines | the outer structure of the bar |\n| delta or volume profile per row, sell and buy volume | 129–166 | boxes, boxes with text | where buying or selling pressure concentrated inside the bar |\n| category | indicator · volume (intrabar delta profile) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert can watch a `plot`, an `alertcondition` or an `alert()` call, and the script has none of them: the candles and profiles are boxes and lines.\n\nThe script was converted and run on the last 7 days of BTCUSDT 1h with the 1-minute bars; the chart ends with the bar [[t:2026-12-01T23:00Z@59696.32]]. In PyneCore the converted script got empty arrays from its `request.security_lower_tf` on 4 of the last 5 bars and 5 values on the last one; with the timeframe written as the literal \"1\", the default 1-Minute, every one of the 5 bars got its 60 one-minute bars (a difference recorded in `docs/pynecore_vs_pine.md`). In that scratch copy, `plot` lines added at the end export what the last profile computed: the bar of 2026-12-01 23:00 (open 59,870.81, high 59,980.01, low 59,550.00, close 59,696.32), 20 rows of 21.50, holds 219.48 BTC of buy volume and 265.14 BTC of sell volume, a delta of −45.66 BTC; the most positive delta lies in the row from 59,593.00, the most negative in the row from 59,722.00, and the most volume in the row from 59,679.00. The same figures were recomputed from the 1-minute candles outside PyneCore.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The author describes where buying and selling pressure concentrated inside a candle and names no buy or sell, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| a candle's delta or volume profile | boxes (lines 129–166) | not possible: no `plot` or alert |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: only the last 5 bars are profiled (line 56); with each new bar the oldest profile is deleted and the others move (lines 169–213), so the picture keeps nothing of earlier bars. A closed candle's profile is fixed once its 1-minute bars are known; on the live candle it grows with every new minute, and the 1-second and 1-tick granularities depend on the data of the account's plan.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | the candle's profile is final at its close |\n| code findings | only the last 5 bars are profiled; the 5-Minute granularity has no branch (lines 25–29) |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal an alert can watch. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1h |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script shows where buying and selling took place inside the last 5 candles, but it emits no alert and names no side. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (boxes and lines on the last 5 bars; no plot or alert) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The view inside the last candles can serve a trader of another method, but the script does not choose a direction.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a buy or sell signal, as a plot, an `alertcondition` or an `alert()` at bar close, computed on every bar rather than the last 5. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-02 and the chart ends with bar [[t:2026-12-01T23:00Z@59696.32]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  }
+ ]
+}

@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "ema-200-9-liquidity-sweep-fib-map",
+  "title": "EMA 200/9 | Liquidity Sweep Fib Map",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "verdict": "NO",
+  "main": -736,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -73,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "author": "erdensedat",
+  "tvUrl": "https://www.tradingview.com/script/wLbHL0VM-EMA-200-9-Liquidity-Sweep-Fib-Map/",
+  "cycleStart": "2026-11-30",
+  "percentile": 59,
+  "reason": "2 years −$736 on 33 trades (16 in 12 months): the Fib plan nearly breaks even before costs (+$122), and $26 a trade sinks it; 19 trades hit the stop with both halves; 2/10 markets positive, 4 with no trade; percentile 59"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P, the perpetual contract, at 30 minutes. The same coin on Binance spot is BTCUSDT, and every number below is computed there on **30m**.\n\nIn the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] the rule made 16 trades; in 2 years 33, so the evaluation window is the last 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:30Z]] (run run_182724eb).\n\nThe table gives the other timeframes for reference, each over the shortest window in which it makes 30 trades (5 years at most).\n\n**Holding time.** The median trade lasts 10 bars (5 hours), and 80% close within 40 bars (20 hours). 85% close within a day and all within a week. Hold is **hours**. A trade of typical length: [[trade:14]].\n\n**Frequency.** 1.4 entries a month over the 2 years, unevenly: 11 of the 24 months had none.\n\n| timeframe | net $ | window | entries/month | median hold |\n|---|---|---|---|---|\n| 15m | +$155 (21 trades, fewer than 30) | 5 years | 0.3 | 20 bars · 5 h |\n| 30m (author) | −$736 (33 trades) | 2 years | 1.4 | 10 bars · 5 h |\n| 1h | −$175 (36 trades) | 2 years | 1.5 | 8 bars · 8 h |\n| 4h | −$342 (23 trades, fewer than 30) | 5 years | 0.4 | 7 bars · 28 h |\n| 1D | −$86 (12 trades, fewer than 30) | 5 years | 0.2 | 11 bars · 11 days |\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| evaluation window | the last 2 years: 33 closed trades (16 in the last 12 months) |\n| expected hold | 5 h median, 20 h p80 → hours |\n| expected signals per month | 1.4 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script maps liquidity sweeps and trades a pullback inside a Fibonacci range drawn from the swept extreme:\n\n- **Liquidity:** the high and the low of each completed daily candle, from the 30m bar whose wick made them; a level is swept when a later wick passes it (lines 76–244).\n- **Structure:** pivots of 14 bars on each side mark HH, LH, HL and LL; the sweep candle itself can set a provisional new HH or LL at once (lines 66–75, 330–417).\n- **Pivot Fib, long side:** after a daily low is swept and a new LL forms, Fib 0 is placed at that LL wick and Fib 1 at the last confirmed high. Fib 0 is re-anchored if price makes a lower low (lines 373–432).\n- **Entry:** on a later bar, a green close above EMA 200, above Fib 0.1 and below Fib 0.5, with at least 0.50 price units and 1 × the risk to Fib 0.5: \"Long entry confirmed\" (lines 433–449).\n- **Plan:** stop at Fib 0, TP1 at Fib 0.5, TP2 at Fib 1, tracked for up to 240 bars; EMA 9 marks a \"risk\" state but closes nothing (lines 145–177, 443–449).\n- **Sweep Fib:** a separate set of extension boxes from the sweep candle's wick, a visual reference only (lines 245–329, 506–517).\n\nThe alerts are six `alertcondition`s: long and short entries, EMA 9 risk, TP1, TP2 and the stop (lines 527–532).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Long / Short entry confirmed | 440–441, 527–528 | `alertcondition`, entry line | the entry |\n| TP1, TP2, stop, EMA 9 risk | 145–177, 529–532 | `alertcondition` | managing the plan |\n| daily liquidity boxes, pivots, Fib map, sweep boxes | 76–517 | boxes, lines, labels | context |\n| EMA 200, EMA 9 | 523–524 | plots | trend and momentum |\n| category | indicator · structure (liquidity sweeps) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The whole engine runs inside `if barstate.isconfirmed` (line 145), so \"Long entry confirmed\" is final at the close of the 30-minute bar and set Once Per Bar Close. The stop, TP1 and TP2 of the plan are known at that close.\n\nOver the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:30Z]] the long entry fired 33 times, and each became a trade.\n\nExample, [[trade:22]]:\n\n- **Signal:** the bar of 2026-04-09 01:30 UTC, [[t:2026-04-09T01:30Z@70928.89]], closed green at 70,928.89, above EMA 200 (69,640.28) and inside the Fib range of a swept low: \"Long entry confirmed\". The plan: stop 70,466.00 at Fib 0, TP1 71,661.50, TP2 72,857.00.\n- **Result:** bought at the next open, 70,928.90. Half sold at TP1 and the rest at TP2 by 22:00, +$161.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `longEntry` (line 440) | \"Long entry confirmed\", Once Per Bar Close |\n| exit | the plan's stop, TP1 and TP2 (lines 443–449) | stop and limit orders at the levels of the entry bar; TP1 for half |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 30m, each cut at a different bar of the 2 years. Its trades up to each cut were compared with the full run: 7,653 trade comparisons, 0 differences (run run_4307785a).\n\nThe long entries on flat bars and the short entries were exported through `plot` lines added to a scratch copy of the rule: 11,185 signal comparisons, 0 differences. For example, the history cut at [[t:2026-05-30T11:00Z@73583.0]] holds the same signals and trades as the full run.\n\nIn the code the daily levels come from completed daily candles (`timeframe.change`, line 76) and the pivots are confirmed 14 bars later; an entry is allowed only on a bar after the one that set the Fib. There is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 30m close |\n| code findings | closed bars only (line 145); entries after the anchor bar (line 433) |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 30m the rule entered 33 times in the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:30Z]], 16 of them in the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:30Z]] (run run_182724eb). All are closed.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m (the author's BTCUSDT.P on Binance spot) |\n| signals per month | 1.4 |\n| last 12 months | 16 closed trades |\n| whole history | 33 closed trades in 2 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** the author's own plan, long side. On \"Long entry confirmed\" the rule buys at the next open and places:\n\n- a stop at Fib 0, the swept wick;\n- a limit for half the position at TP1, Fib 0.5;\n- a limit for the rest at TP2, Fib 1, the opposite pivot.\n\nThe levels are fixed at the signal bar. The plan expires 240 bars after the entry, and then the rest closes at the next open.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:22]].\n\n| metric | value |\n|---|---|\n| rule | long on the entry; stop at Fib 0, half at TP1, rest at TP2 |\n| entry | Long entry confirmed on a closed 30m bar → next bar's open |\n| exit | stop or limits at the plan's levels; after 240 bars → next open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:30Z]] costs came to −$858 on 33 trades (run run_182724eb). Before costs the rule made $122. The stop sits close: a median stopped trade lost 0.42% before costs, so the $26 of costs, 0.26%, is more than half the risk.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 2 years | −$858 (33 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. All 33 entries were $10,000 (run run_182724eb).\n\nThe stop is the swept wick, close below the entry: the 19 trades stopped out in full lost between $44 and $149. A $100-risk variant would size each trade by that distance and would trade more than $10,000 most of the time.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | positions above $10,000 for most trades: every result larger |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 2 years, so the whole history is the same 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:30Z]], on BTCUSDT 30m. Over it the rule closed 33 trades for −$736 after costs (run run_182724eb); before costs it made $122.\n\n- **Best trade:** [[trade:1]], 2024-12-13 03:30 → 2024-12-14 01:00, entry 99,579.99, half at TP1 100,872.50 and half at TP2 102,540.00, +$187.\n- **Worst trade:** [[trade:3]], 2024-12-18 16:00 → 19:30, entry 104,428.54, stopped at 103,137.82, −$149.\n\nThe cumulative result peaked at +$187 after the first trade; the maximum drawdown was $923. Buy & hold over the same 2 years lost $3,842 (97,460.00 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | −$736 |\n| trades | 33 |\n| average trade | −$22 |\n| winners | 21% |\n| max drawdown | $923 |\n| period | 2024-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 2 years",
+   "md": "The evaluation window is the same 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:30Z]]: 33 trades, −$736 (run run_182724eb). The parameters are the script's defaults; nothing was fitted on these bars.\n\n7 trades reached TP2 with both halves and 7 took TP1 before the rest was stopped. 19 were stopped with both halves, a median −$68 each. Before costs the plan is close to even, +$122. The $858 of costs make it negative. The last 12 months alone made 16 trades and −$472.\n\n| metric | 2 years | last 12 months |\n|---|---|---|\n| net $ | −$736 | −$472 |\n| trades | 33 | 16 |\n| average trade | −$22 | −$29 |\n| winners | 21% | 19% |\n| max drawdown | $923 | $472 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, and BTCUSDT, the author's coin, is the main one. Each was run on 30m with the same rule code and the same costs, over the same 2 years as the window [[range:2024-11-30T00:00Z..2026-11-29T23:30Z]] of C2, with 3 months of warm-up (run run_13633342).\n\n2 of the 10 markets are positive after costs: SOL +$1,209, ETH +$424. XRP, ADA, DOGE, DOT made no trade. The entry needs at least 0.50 price units of room to TP1 (line 13), a fixed distance that coins priced a few dollars or less hardly ever offer.\n\n| market | net $ 2y | trades |\n|---|---|---|\n| ETHUSDT | +$424 | 39 |\n| SOLUSDT | +$1,209 | 47 |\n| BNBUSDT | −$98 | 43 |\n| XRPUSDT | no trade | 0 |\n| ADAUSDT | no trade | 0 |\n| DOGEUSDT | no trade | 0 |\n| AVAXUSDT | −$1,383 | 6 |\n| LINKUSDT | −$151 | 9 |\n| LTCUSDT | −$2,561 | 41 |\n| DOTUSDT | no trade | 0 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2024-11-30T00:00Z..2026-11-29T23:30Z]] (run run_e85f7674):\n\n- **Entries:** on flat bars, with probability p = 33 / 34,230 flat bars = 0.00096 per bar.\n- **Exit:** a random bar has no swept pivot and so no Fib plan, so each random trade is held for the rule's median of 10 bars and sold at the next open.\n- **Trades:** 33.4 per random run on average, against the rule's 33.\n\nThe rule's −$736 is above 589 of the 1,000 random runs: percentile 59. The random median is −$885, and the middle 90% of random runs lies between −$1,993 and +$125; 79 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 2 years lost $3,842.\n\n| metric | value |\n|---|---|\n| rule | −$736 |\n| random median | −$885 |\n| rule percentile | 59 |\n| buy & hold | −$3,842 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 24 months 11 were losing, 3 positive and 10 had no closed trade; months are counted by exit date (run run_182724eb). The worst was 2025-05, −$228, with four losing trades. The best were 2025-04 (+$67) and 2026-08 (+$63).\n\nThe first trade, [[trade:1]], was the high point: +$187 on 2024-12-14. The result then drifted down to −$736. The longest losing streak was 8 trades.\n\n| metric | value |\n|---|---|\n| losing months | 11 of 24 (10 without closed trades) |\n| worst month | 2025-05 −$228 |\n| losing streak | 8 trades |\n| longest drawdown | from 2024-12-14 to the end of the window |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 2-year net on BTCUSDT 30m over [[range:2024-11-30T00:00Z..2026-11-29T23:30Z]] under changed conditions, with the number of trades in brackets (run run_1df04a7e). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** five numeric inputs were moved by −30% and +30% (integers rounded, within each input's limits), one at a time and all together. 3 of them change nothing at ±30%: last 10 liquidity levels, minimum distance to TP1 0.50, setup lifetime 240 bars; they are left out of the table.\n- **Options:** the liquidity timeframe set to weekly and to 4 hours.\n- **2-bar delay:** a scratch copy of the rule that sends the order one bar after the signal, with the plan of the signal bar.\n\nNo variant turns the result positive. Weekly liquidity makes no trade at all; 4-hour liquidity trades twice as often and loses $2,108.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$736 (33) | — |\n| costs ×2 | −$1,594 (33) | yes |\n| pivot length 14 → 10 | −$855 (36) | yes |\n| pivot length 14 → 18 | −$350 (27) | yes |\n| minimum TP1 reward/risk 1.0 → 0.7 | −$1,024 (46) | yes |\n| minimum TP1 reward/risk 1.0 → 1.3 | −$770 (28) | yes |\n| all five inputs −30% | −$1,110 (46) | yes |\n| all five inputs +30% | −$327 (20) | yes |\n| liquidity from weekly candles | no trade (0) | no trade |\n| liquidity from 4h candles | −$2,108 (71) | yes |\n| 2-bar execution delay | −$945 (33) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:30Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$9,264** (−$736 on 33 closed trades, run run_182724eb). No position is open.\n\n| metric | value |\n|---|---|\n| account | $9,264 |\n| change | −$736 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:30Z]] the rule lost $736 on BTCUSDT 30m: +$122 before costs and $858 of costs on 33 trades. 2 of the 10 other markets are positive and 4 cannot trade at all; against random entries it sits at percentile 59.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$736) |\n| C3 ≥ 6/10 | 2/10 |\n| C4 ≥ 95 | 59 |\n| C7 > $10,000 | no ($9,264) |\n| C6 no sign flip | yes: every variant is negative or has no trade |\n| trades in 2 years ≥ 30 | 33 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:30Z]] the middle of the distribution runs from −$73 to $0 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5; 10 of the 24 months had no closed trade (run run_182724eb).\n\nAt percentile 59 against random entries held for the same 10 bars (random median −$885), the sweep entry shows no edge.\n\n| metric | value |\n|---|---|\n| expected per month | −$73 … $0 |\n| evidence of an edge | none (percentile 59) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 2-year result is +$122 before costs and −$736 after $858 of costs (run run_182724eb); doubled costs give −$1,594.\n\n- **Costs against a close stop:** the stop is the swept wick, a median 0.42% away, so $26 is more than half the risk.\n- **Cheap coins:** the fixed 0.50 minimum distance blocks every entry on XRP, ADA, DOGE and DOT (C3).\n- **Other timeframes:** 15m +$155 on 21 trades in 5 years, 1h −$175 in 2 years, 4h −$342 and 1D −$86 in 5 years (A0).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 4 of 10 (4 with no trade) |\n| result before costs, 2 years | +$122 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The sweep-and-Fib plan is carefully built and nearly breaks even before costs, but it trades about once a month and loses after costs; six months would most likely bring a handful of small stops.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below $0, three months at the upper quartile of the monthly results of C5 over [[range:2024-11-30T00:00Z..2026-11-29T23:30Z]] ($0): the rule must at least stop losing.\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months and at least 30 trades, and the checks of D1 pass when recomputed on the window ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below $0 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, ≥ 30 trades, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:30Z@60013.02]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:33]], bought on 2026-09-23 at 84,064.49 and was stopped the next morning at 83,500.01, −$93. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is $9,264 over the 2 years [[range:2024-11-30T00:00Z..2026-11-29T23:30Z]], a change of −$736, about −$31 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$31 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

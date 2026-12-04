@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "intrabar-efficiency-ratio",
+  "title": "Intrabar Efficiency Ratio",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "NO",
+  "main": -16783,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -2255,
+   -184
+  ],
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "ETHUSDT",
+  "timeframe": "1h",
+  "license": "MPL-2.0",
+  "author": "TradingView",
+  "tvUrl": "https://www.tradingview.com/script/o8tRZCzT-Intrabar-Efficiency-Ratio/",
+  "cycleStart": "2026-12-03",
+  "percentile": 13,
+  "reason": "12 months −$16,783 on 560 longs on ETHUSDT 1h, from the IER mid line crossing above zero to it crossing below (the script has no alert; the default line around zero, reworded as a signal): −$2,226 before costs, $14,557 of costs, while ETH fell 41% (buy & hold −$4,057); 21% winners, median hold 6 hours; 0/10 markets positive; percentile 13 against random entries with the same exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author, TradingView itself, published the indicator on BINANCE:ETHUSDT.P at 1 hour, the perpetual future. The same coin on Binance spot is ETHUSDT, and every number below is computed there on **1h**. In the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] the rule made 560 trades, so the evaluation window is the last 12 months (run run_9f109a76).\n\n**Intrabars.** The script reads the bars of a lower timeframe inside each chart bar and picks that timeframe from the chart's. With the default \"Intrabar precision\", \"Covering less chart bars (more precise)\", the `ltf()` function of the PineCoders library lower_tf v5 gives 1-minute bars on a 1h chart, 5-minute bars on 4h, 2-hour bars on 1D, and 30-second bars or finer on 15m and below. The Binance 1-minute history used here starts on 2025-08-28, so on 1h the whole history is 15 months.\n\n**Other timeframes.** The same rule was run on 4h and 1D, each with the intrabars the script picks there, over the shortest window with 30 trades (run run_8f27771f). The table is for reference only; the author's 1h stays the timeframe of the audit.\n\n- **4h:** 142 trades in the last 12 months, losing; one long has been open since 2026-12-01 04:00 at 1,706.26.\n- **1D:** 22 trades in the last 12 months (−$62), 43 in 2 years.\n- **15m and below:** not run; the data source has no 30-second bars.\n\n**Holding time.** The median trade lasted 6 bars, 6 hours, and 80% ended within 13 hours; 97% closed within a day, and 98 lasted a single bar. Hold is **hours**. A trade of typical length: [[trade:512]], 6 bars.\n\n**Frequency.** 47 entries a month on average, from 41 to 56. Every upward cross of zero was taken: the line always crosses back below zero before it can cross up again, and each such cross closes the long.\n\n| timeframe | intrabars | window | net $ | trades | median hold |\n|---|---|---|---|---|---|\n| 1h (author) | 1m | 12 months | −$16,783 | 560 | 6 bars, 6 h |\n| 4h | 5m | 12 months | −$6,654 | 142 | 6 bars, 24 h |\n| 1D | 2h | 2 years | +$588 | 43, fewer than 30 in 12 months | 7 bars, 168 h |\n\n| metric | value |\n|---|---|\n| run on | 1h, ETHUSDT (the author's BINANCE:ETHUSDT.P on Binance spot) |\n| evaluation window | 12 months, 560 trades |\n| expected hold | 6 hours median, 13 hours p80 → hours |\n| expected signals per month | 47 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script measures how straight the price moved inside each bar. The author calls it a directional variant of Perry Kaufman's Efficiency Ratio:\n\n- **Travel.** For each hourly bar it requests the 1-minute bars inside it and adds up the absolute changes of their closes (`request.security_lower_tf(..., math.abs(ta.change(close)), calc_bars_count = 200000)` and `travels.sum()`, lines 176–179).\n- **Change.** The hour's close minus the close of the hour before (line 181).\n- **IER.** The change divided by the travel (line 187). It is +1 when every minute of the hour closed higher, −1 when every minute closed lower, and near 0 when the price went back and forth. \"Use weighted changes\" would scale it by the percent rank of the hour's change; it is off by default (line 184).\n- **Averages.** Three moving averages of the IER, Arnaud Legoux (ALMA, offset 0.85, sigma 6) by default, of 10, 20 and 40 bars (lines 188–190).\n- **Display.** The default \"Line\" draws the 20-bar average, the mid line, in a pane around a zero line (lines 227–228). \"Candles\" and \"Circles\" draw the other averages instead.\n- **Information box:** the intrabar timeframe, the average number of intrabars per bar and how many chart bars have them (lines 201, 242–255).\n\nThe script has no `alertcondition` and no `alert()`. The author: \"we've opted to preserve directional information by not taking the absolute value of overall change, thus allowing it to be utilized as a momentum oscillator\", and compares it with the Chande Momentum Oscillator.\n\nOn ETHUSDT 1h over the last 12 months the IER ran from −0.67 to +0.62, with a median absolute value of 0.10: in a typical hour the close moved a tenth of the distance the minute closes travelled. The mid line was above zero in 52% of the hours.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| mid line (20-bar ALMA of the IER) | 227 | `plot`, default display | momentum oscillator around zero |\n| zero line | 228 | `hline` | the middle of the oscillator |\n| candles / circles of the 10- and 40-bar averages | 217–226 | `plotcandle`, `plot` | alternative displays |\n| IER, intrabars, travel | 232–239 | `plot`, status line and data window | values of each bar |\n| category | indicator · oscillator (momentum from intrabar travel) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The script has no alert of its own, so its signal is reworded. The default display is one line around zero, and the author presents the IER as a momentum oscillator, so the signal is the mid line crossing zero: **up** when momentum turns positive, **down** when it turns negative. On a closed bar both are final: the hour's 1-minute bars and its close no longer change. On TradingView this is an alert on the script's \"Mid MA\" crossing 0, with \"Once Per Bar Close\".\n\nThe best trade, [[trade:395]]:\n\n- **Signal:** the bar of 2026-08-19 06:00 UTC, [[t:2026-08-19T06:00Z@1917.63]]. ETH rose 7.36 for the hour against 30.2 of minute-by-minute travel, an IER of 0.24, and the mid line rose from -0.0089 to +0.0133.\n- **Exit:** the bar of 2026-08-20 05:00, [[t:2026-08-20T05:00Z@2248.36]]: the mid line fell from +0.0100 to -0.0076.\n- **Result:** bought at the next open, 1,917.64, and sold at the next open, 2,248.36, 23 hours later, through the rally of August 19: +$1,696.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `ta.crossover(maMid, 0)` on the mid line of line 189 | \"Mid MA\" Crossing Up 0, once per bar close |\n| exit | `ta.crossunder(maMid, 0)` | \"Mid MA\" Crossing Down 0, once per bar close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of ETHUSDT 1h, each cut at a different bar: 180 spread over the 12 months and 20 on entry bars. Its trades up to each cut were compared with the full run: 86,014 trade comparisons, 0 differences (run run_007100da).\n\nThe two crossings were exported through `plot` lines of the rule: 171,934 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-01T05:00Z@2484.54]] holds the same signals and trades as the full run. The cuts, like C3, C4 and C6, run the copy of B1 that reads each hour's travel from a precomputed file.\n\n**From the code:**\n\n- **How far back TradingView computes it.** The request takes at most 200,000 one-minute bars (`calc_bars_count = 200000`, line 177), about 139 days. On TradingView, hours older than that get no intrabars and an IER of 0, so the line is flat there and gives no crossings. Live alerts are not affected: each new hour gets its own 1-minute bars. Here every hour of the 15 months gets its 1-minute bars, which is what an alert placed then would have seen.\n- **Intrabar crossings.** While an hour forms, its change and travel move, so the line can cross zero and cross back before the close. An alert set to Once Per Bar Close takes the crossing only at the close.\n- **Nothing else:** no `lookahead`, `varip`, `timenow` or `calc_on_every_tick`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the hourly close |\n| code findings | TradingView computes the last ~139 days only; no effect on live alerts |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On ETHUSDT 1h the rule entered 560 times in the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]], 47 a month (run run_9f109a76). No position is open: the last trade, [[trade:560]], bought on 2026-11-30 23:00 at 1,660.69 and sold on 2026-12-01 17:00 at 1,686.83, +$131. On the last bar, [[t:2026-12-01T23:00Z@1663.52]], the mid line is at −0.060, below zero.\n\nOver the 15 months of the whole history the rule entered 714 times (run run_0befb53b).\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 1h |\n| signals per month | 47 |\n| last 12 months | 560 trades |\n| whole history | 714 trades in 15 months (1-minute data from 2025-08-28) |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open when the mid line crosses above zero on a closed 1h bar, and sell at the next open when it crosses below zero. This is exit (a), the opposite signal. The inputs are the defaults: ALMA, 20 bars, no weighting, 1-minute intrabars.\n\n**Long only:** the account is a spot account, so the cross below zero only closes the long.\n\n**A lighter copy.** The 1-minute request makes one run of the rule take about 143 seconds. The series use a copy in which each hour's travel is added up beforehand from the same Binance 1-minute bars and read from a file. Over the whole 1-minute history, 11,064 hours, the rule with the request and the copy give the same IER on every bar and the same 714 trades to the cent (run run_27fcaf87).\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:395]].\n\n| metric | value |\n|---|---|\n| rule | long while the IER mid line is above zero |\n| entry | mid line crosses above 0 on a closed 1h bar → next bar's open |\n| exit | mid line crosses below 0 on a closed 1h bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] costs came to −$14,557 on 560 trades (run run_9f109a76). Before costs the trades lost $2,226, about $4 a trade; the costs are $26 a trade.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$14,557 (560 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. All 560 entries were $10,000 (run run_9f109a76).\n\nThe rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 after losses. The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 1h the whole history is the 15 months of 1-minute data, from 2025-08-28 to 2026-12-01, on ETHUSDT 1h; the chart shows its last 12 months. The rule made 714 trades for −$25,242 after costs, −$6,687 before (run run_0befb53b): 154 trades and −$8,459 in the three months before the window, and 560 trades and −$16,783 in the 12 months of C2. The last 12 months hold the same trades as the main run. The cumulative result never rose above zero over the 15 months.\n\nIn the last 12 months:\n\n- **Best trade:** [[trade:395]], 2026-08-19 07:00 → 2026-08-20 06:00, entry 1,917.64, exit 2,248.36, +$1,696.\n- **Worst trade:** [[trade:127]], 2026-02-22 23:00 → 2026-02-23 02:00, entry 1,958.53, exit 1,856.88, −$544. The exit hour fell 72.54 against 234.86 of travel, an IER of -0.31.\n\nBuy & hold over the same 15 months lost $6,309 (4,506.71 → 1,663.52).\n\n| metric | value |\n|---|---|\n| net $ | −$25,242 |\n| trades | 714 |\n| average trade | −$35 |\n| winners | 21% |\n| max drawdown | $25,373 |\n| period | 2025-08-28 → 2026-12-01 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The evaluation window is the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]]: 560 trades, −$16,783 (run run_9f109a76). The parameters are the script's defaults; nothing was fitted on these bars.\n\n116 trades won, +$22,056 together, an average of $190; 444 lost, −$38,839, an average of −$87. Before costs 153 trades made money; the $26 of costs turned 37 of them into losses. The cumulative result peaked at +$1,644 on 2025-12-13 and then fell almost without a break, to −$16,914 on 2026-11-30. ETH fell 41% over the window; holding it would have lost $4,057.\n\n| metric | value |\n|---|---|\n| net $ | −$16,783 |\n| trades | 560 |\n| average trade | −$30 |\n| winners | 21% |\n| max drawdown | $18,559 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1h with the same rule code (the copy of B1, with each coin's travel added up from its own Binance 1-minute bars from 2025-08-28) and the same costs, over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] of C2 (run run_d2530d30).\n\nNone of the 10 markets is positive after costs. The results range from −$21,997 (LTC) to −$11,687 (SOL); each made 488 to 549 trades.\n\n| market | net $ | trades |\n|---|---|---|\n| BTCUSDT | −$15,775 | 549 |\n| SOLUSDT | −$11,687 | 501 |\n| BNBUSDT | −$13,416 | 505 |\n| XRPUSDT | −$15,778 | 541 |\n| ADAUSDT | −$14,900 | 515 |\n| DOGEUSDT | −$15,670 | 521 |\n| AVAXUSDT | −$14,504 | 520 |\n| LINKUSDT | −$12,924 | 488 |\n| LTCUSDT | −$21,997 | 525 |\n| DOTUSDT | −$18,790 | 506 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs of the `__random` copy that enter at random over the window [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] (run run_825a853c):\n\n- **Entries:** on flat bars, with probability p = 560 / 4,234 flat bars = 0.1323 per bar.\n- **Exit:** the same cross of the mid line below zero at the next open, as in the rule.\n- **Trades:** 422.1 per random run on average, against the rule's 560.\n\nThe rule's −$16,783 is above 127 of the 1,000 random runs: percentile 13. The random median is −$14,337, and the middle 90% of random runs lies between −$18,064 and −$10,335; 0 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 12 months lost $4,057.\n\n| metric | value |\n|---|---|\n| rule | −$16,783 |\n| random median | −$14,337 |\n| rule percentile | 13 |\n| buy & hold | −$4,057 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Of the 13 calendar months the window touches, 11 lost and 2 made money (run run_9f109a76): 2026-08, +$180, and 2026-12, a single day with one trade, +$131. Months are counted by the exit. The worst was 2026-11, −$3,470, with 56 entries; 2026-05 lost $2,840.\n\nThe longest losing streak was 27 trades. The drawdown began on 2025-12-13, at +$1,644, and lasts to the end of the window, 353 days; the account of C7 would have been empty after [[trade:300]] on 2026-06-19. All 8 six-month spans lost, from −$6,144 to −$10,383.\n\n| metric | value |\n|---|---|\n| losing months | 11 of 13 (2 positive) |\n| worst month | 2026-11 −$3,470 |\n| losing streak | 27 trades |\n| longest drawdown | from 2025-12-13 to the end, 353 days, deepest −$16,914 on 2026-11-30 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on ETHUSDT 1h over [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] under changed conditions, with the number of trades in brackets (run run_c1281061). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the length of the mid line, 20, moved by ±30%; the MA type switched to each of the other types; \"Use weighted changes\" turned on. The short and long lengths only change the other displays. \"Volume-Weighted\" was not run: the copy of B1 keeps the travel where the volume would be.\n- **2-bar delay:** recomputed from the trades of the main run, every fill one bar later, with the order size from the signal bar's close. The same formula without the shift gives the engine's −$16,783 to the cent.\n\nNo variant turns the result positive; they all land between −$13,197 and −$31,340.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$16,783 (560) | — |\n| costs ×2 | −$31,340 (560) | yes |\n| mid MA length 20 → 14 | −$17,095 (674) | yes |\n| mid MA length 20 → 26 | −$13,834 (481) | yes |\n| MA type ALMA → Simple | −$13,197 (560) | yes |\n| MA type ALMA → Exponential | −$20,563 (740) | yes |\n| MA type ALMA → Wilder (RMA) | −$14,406 (550) | yes |\n| MA type ALMA → Weighted | −$21,606 (668) | yes |\n| MA type ALMA → Hull | −$13,249 (512) | yes |\n| Use weighted changes on | −$13,794 (511) | yes |\n| 2-bar execution delay | −$15,074 (560) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **−$6,783** (run run_9f109a76). It would have been empty after [[trade:300]] on 2026-06-19. No position is open.\n\n| metric | value |\n|---|---|\n| account | −$6,783 (empty on 2026-06-19) |\n| change | −$16,783 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 12 months on ETHUSDT 1h, longs held while the IER mid line is above zero lost $16,783 on 560 trades: −$2,226 before costs and $14,557 of costs. None of the 10 other markets is positive, no variant of C6 turns it positive, and random entries with the same exit did better (percentile 13).\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$16,783) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 13 |\n| C7 > $10,000 | no (−$6,783) |\n| C6 no sign flip | yes: stays negative |\n| trades in 12m ≥ 30 | 560 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]], the middle of the distribution is −$2,255 to −$184 (run run_9f109a76).\n\nAt percentile 13 against random entries with the same exit, the cross of zero adds no evidence of an edge over a random entry.\n\n| metric | value |\n|---|---|\n| expected per month | −$2,255 … −$184 |\n| evidence of an edge | none (percentile 13) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$2,226 before costs and −$16,783 after $14,557 of costs (run run_9f109a76). Doubled costs give −$31,340.\n\n- **Costs:** the trades last 6 hours at the median and lose $4 each before costs, so the $26 of costs make up 87% of the loss. A rule that trades 47 times a month needs a much larger edge per trade than this signal has.\n- **The market:** ETH fell 41% over the window, and over the 15 months of C1 the result never rose above zero. The best stretch, the rally of August 2026, gave +$1,696 in one trade, [[trade:395]], and the month still made only +$180.\n- **Markets:** all 10 other markets lose, LTC the most, −$21,997 (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tested |\n| negative markets | 10 of 10 |\n| result before costs, 12 months | −$2,226 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Every six-month span of the window lost, the account would have been empty in June, and before costs the crossings lose a little too.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the checks of D1, recomputed on the 12 months ending 2027-03-03, still fail, or the paper result over those 3 months is below $0.\n\n**Becomes YES:** over 6 months (to 2027-06-03) the paper result is above +$1,000 with at least 4 positive months, and all checks of D1 pass on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | a D1 check fails on the window ending 2027-03-03, or 3 months of paper below $0 |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-03) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the history ends with the bar [[t:2026-12-01T23:00Z@1663.52]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:560]], bought on 2026-11-30 23:00 at 1,660.69 and sold on 2026-12-01 17:00 at 1,686.83, +$131. The mid line is below zero at the last close, so the next entry needs it to cross above zero. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-03: 0 trades, $0. The main number C7 is −$6,783 over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T23:00Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The first D5 check is on 2027-03-03, in 90 days.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

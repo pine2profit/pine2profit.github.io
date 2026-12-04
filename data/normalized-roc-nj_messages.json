@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "normalized-roc-nj",
+  "title": "Normalized ROC [NJ]",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "UNKNOWN",
+  "main": 16801,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "NJ_Algo",
+  "tvUrl": "https://www.tradingview.com/script/q4FUy9eK-Normalized-ROC-NJ/",
+  "cycleStart": "2026-12-01",
+  "percentile": 96,
+  "reason": "27 trades in 5 years on BTCUSDT 1D, fewer than 30: +$16,801 after costs while buy & hold made +$387; 8/10 markets positive, percentile 96 against random entries with the same exit, no C6 flip; every check but the trade count is met"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 day; the same coin on Binance spot is BTCUSDT, and every number below is computed there on **1D**.\n\nIn the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] the rule made 5 trades and in 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] 27: fewer than 30, so the window is 5 years and the verdict is UNKNOWN (run run_2d3bfb2b). The daily history from 2017-08-17 before the window warms up the indicator.\n\n**Other timeframes.** The same rule was run on 4h, 12h and 1W, each over the shortest window with 30 trades (run run_68532aa7).\n\n**Holding time.** The median trade lasts 32 days, and 80% close within 49 days. Hold is **weeks to months**. A trade of typical length: [[trade:21]], 31 days.\n\n**Frequency.** 0.45 entries a month. The oscillator turned bullish 27 times in the 5 years and the rule took every one: each turn up follows a turn down, which closes the trade.\n\n| timeframe | window | net $ | trades |\n|---|---|---|---|\n| 4h | 12 months | −$4,505 | 44 |\n| 12h | 3 years | +$12,543 | 37 |\n| 1D (author) | 5 years | +$16,801 | 27, fewer than 30 |\n| 1W | 5 years | +$17,007 | 2, fewer than 30 |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's BTCUSD on Binance spot) |\n| evaluation window | 5 years, fewer than 30 trades: 27 (5 in the last 12 months) |\n| expected hold | 32 days median, 49 days p80 → weeks to months |\n| expected signals per month | 0.45 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script turns a rate of change into a 0–100 oscillator against its own recent range:\n\n- **Rate of change:** the 30-bar ROC of the close, smoothed by an SMA of 8 and capped at ±10% (lines 33–35).\n- **Normalization:** its position between the lowest and the highest capped value of the last 22 bars, 0 to 100, then smoothed with the factor 0.4 (lines 41–45).\n- **Condition:** bullish while the oscillator is above 50, bearish below 50; exactly 50 keeps the previous one (lines 51–56).\n- **Display:** the oscillator coloured by the condition, a 50 line, a glow between them and coloured candles on the price chart (lines 62–91).\n\nThe script has no `alertcondition` or `alert()`; the oscillator is the `plot` \"ROC\" (line 78), which an alert can watch crossing 50. The source is under the Mozilla Public License 2.0. The author: it \"is best used alongside other forms of analysis rather than as a standalone entry or exit signal\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| ROC (0–100) | 78 | `plot` | momentum within its recent range; bullish above 50 |\n| Threshold 50 | 79 | `hline` | the bullish / bearish line |\n| coloured candles, glow | 68–75, 81–91 | `plotcandle`, `fill` | the condition on the chart |\n| category | indicator · oscillator (normalized momentum) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The \"ROC\" line uses the bar's close, so set to Once Per Bar Close an alert on it crossing 50 is final at the daily close: \"ROC\" crossing up 50 is the entry, crossing down 50 the exit. They are the turns of the script's bullish and bearish condition.\n\nThe best trade, [[trade:14]]:\n\n- **Signal:** the bar of 2024-02-09, [[t:2024-02-09T00:00Z@47132.77]], closed at 47,132.77; the oscillator rose from 40.9 to 53.0, above 50. The capped ROC itself was still −2.0%: the turn means momentum in the upper half of its 22-bar range, not a rise.\n- **Exit:** the bar of 2024-04-06, [[t:2024-04-06T00:00Z@68896]], closed at 68,896.00; the oscillator fell from 60.0 to 36.0, below 50.\n- **Result:** bought at the next open, 47,132.78, sold at the next open, 68,896.00: +$4,585.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `NJ` turns to 1, `snRoc` above 50 (lines 53–54, 78) | \"ROC\" Crossing Up 50, Once Per Bar Close |\n| exit | `NJ` turns to −1, `snRoc` below 50 (lines 55–56, 78) | \"ROC\" Crossing Down 50, Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1D, each cut at a different bar of the 5 years (180 spread over the window and 20 on entry bars). Its trades up to each cut were compared with the full run: 7,536 trade comparisons, 0 differences (run run_40b9e272).\n\nThe turns up and down were exported through `plot` lines added to a scratch copy of the rule: 14,972 signal comparisons, 0 differences. For example, the history cut at [[t:2025-08-27T00:00Z@111262]] holds the same signals and trades as the full run.\n\nFrom the code: the oscillator uses closes of the chart's own bars, with no `request.security` and no lookahead; a forming daily bar moves it until the close.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the daily close |\n| code findings | nothing that repaints |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the rule entered 27 times in the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], 5 times in the last 12 months (run run_2d3bfb2b). No position is open: the last trade, [[trade:27]], closed on 2026-09-27, and at the last bar the oscillator is at 0, bearish.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0.45 |\n| last 12 months | 5 trades |\n| whole history | 27 trades in 5 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after the oscillator turns bullish, crossing above 50, and sell at the next open after it turns bearish, crossing below 50: the script's own two conditions, with the default inputs.\n\n**Long only:** the account is a spot account, so a bearish turn opens nothing.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:14]].\n\n| metric | value |\n|---|---|\n| rule | long while the oscillator is above 50 |\n| entry | \"ROC\" crosses above 50 on a closed 1D bar → next bar's open |\n| exit | \"ROC\" crosses below 50 on a closed 1D bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] costs came to −$725 on 27 trades (run run_2d3bfb2b). Before costs the trades made $17,526.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$725 (27 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 (run run_2d3bfb2b). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window is 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], on BTCUSDT 1D; the history from 2017-08-17 before it warms up the indicator. Over the window the rule made 27 trades for +$16,801 after costs (run run_2d3bfb2b); before costs it made $17,526.\n\n- **Best trade:** [[trade:14]], 2024-02-10 → 2024-04-07, entry 47,132.78, exit 68,896.00, +$4,585.\n- **Worst trade:** [[trade:4]], 2022-06-13 → 2022-06-15, entry 26,574.53, exit 22,136.42, −$1,694: a turn up into the crash of June 2022.\n\nThe first eight trades, in the bear market of 2022, all lost: the cumulative result fell to −$5,219 by 2023-01-05, the maximum drawdown. From 2023 it rose to +$16,801 by 2026-09-27. Buy & hold over the same 5 years made $387 (57,776.25 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | +$16,801 |\n| trades | 27 |\n| average trade | +$622 |\n| winners | 52% |\n| max drawdown | $5,219 |\n| period | 2021-11-30 → 2026-11-29 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]]: 27 trades, +$16,801 (run run_2d3bfb2b), fewer than the 30 a verdict needs. The parameters are the script's defaults; nothing was fitted on these bars by this audit.\n\n14 trades won and 13 lost. The winners came in the rises of 2023 and 2024: +$4,585, +$4,550, +$3,622, +$2,331 and +$2,324 were the five best. The losers were small except in 2022, when eight turns up in a falling market lost $5,219 together. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] the rule made 5 trades for +$2,053 while BTC fell from 90,802 to 60,013 and buy & hold lost $3,391.\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | +$16,801 | +$2,053 |\n| trades | 27 | 5 |\n| average trade | +$622 | +$411 |\n| winners | 52% | 80% |\n| max drawdown | $5,219 | $240 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list. Each was run on 1D with the same rule code and the same costs, over the same 5 years as the window [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] of C2, on its whole Binance history from listing or 2017-08-17 (run run_1fc9e00c).\n\n8 of the 10 markets are positive after costs. The results range from −$6,310 (LTC) to +$35,629 (SOL); each made 26 to 35 trades.\n\n| market | net $ 5y | trades |\n|---|---|---|\n| ETHUSDT | +$10,849 | 32 |\n| SOLUSDT | +$35,629 | 27 |\n| BNBUSDT | +$14,079 | 35 |\n| XRPUSDT | +$26,212 | 34 |\n| ADAUSDT | +$8,843 | 30 |\n| DOGEUSDT | +$32,389 | 29 |\n| AVAXUSDT | +$24,103 | 26 |\n| LINKUSDT | +$15,489 | 34 |\n| LTCUSDT | −$6,310 | 34 |\n| DOTUSDT | −$174 | 30 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] (run run_6432d3b2):\n\n- **Entries:** on flat bars, with probability p = 27 / 909 flat bars = 0.0297 per bar.\n- **Exit:** the same bearish turn at the next open, as in the rule.\n- **Trades:** 22.0 per random run on average, against the rule's 27.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the bearish turns of one run of the script; the replay reproduces the rule's 27 trades to the cent. A random entry waits for the next turn down, often through the rest of a rise. The rule's +$16,801 is above 956 of the 1,000 random runs: percentile 96. The random median is +$8,761, and the middle 90% of random runs lies between +$319 and +$16,524; 960 of the 1,000 runs are positive. Buy & hold on $10,000 over the same 5 years made $387.\n\n| metric | value |\n|---|---|\n| rule | +$16,801 |\n| random median | +$8,761 |\n| rule percentile | 96 |\n| buy & hold | +$387 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 60 months 13 were losing, 14 positive and 33 closed no trade (run run_2d3bfb2b). The worst was 2022-06, −$1,694; the best 2024-04, +$4,585.\n\nThe first year is the hard part: eight losses in a row through 2022, −$5,219, before the first winner in 2023-02. After that the losses stay under $850 each. Of the 55 six-month spans, 43 made money, with a median of +$1,378; the worst lost $3,832.\n\n| metric | value |\n|---|---|\n| losing months | 13 of 60 (33 without a closed trade) |\n| worst month | 2022-06 −$1,694 |\n| losing streak | 8 trades |\n| longest drawdown | from the start to 2023-01-05, at most $5,219 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 1D over [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] under changed conditions, with the number of trades in brackets (run run_5e6bf831). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the three numeric inputs, each moved by ±30% (integers rounded), and all together. The 30-bar ROC and the ±10% cap are fixed in the code.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nNo variant turns the result negative; the weakest, all inputs −30%, keeps +$14,964.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$16,801 (27) | — |\n| costs ×2 | +$16,076 (27) | yes |\n| normalization length 22 → 15 | +$16,112 (31) | yes |\n| normalization length 22 → 29 | +$16,431 (26) | yes |\n| smoothing length 8 → 6 | +$17,824 (27) | yes |\n| smoothing length 8 → 10 | +$16,316 (25) | yes |\n| smoothing multiplier 0.4 → 0.28 | +$17,688 (25) | yes |\n| smoothing multiplier 0.4 → 0.52 | +$16,684 (27) | yes |\n| all inputs −30% | +$14,964 (32) | yes |\n| all inputs +30% | +$15,956 (24) | yes |\n| 2-bar execution delay | +$15,017 (27) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$26,801** (run run_2d3bfb2b). No position is open at the last close.\n\n| metric | value |\n|---|---|\n| account | $26,801 |\n| change | +$16,801 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** The rule made only 27 trades in 5 years on BTCUSDT 1D, three short of the 30 a verdict needs. Every other check passes: +$16,801 while buy & hold made $387, 8 of the 10 other markets positive, percentile 96 against random entries with the same exit, and no sign flip in C6.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | yes (+$16,801) |\n| C3 ≥ 6/10 | 8/10 |\n| C4 ≥ 95 | 96 |\n| C7 > $10,000 | yes ($26,801) |\n| C6 no sign flip | yes |\n| trades in 5 years ≥ 30 | 27 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] the middle of the distribution is $0 to $0: 33 of 60 months had no closed trade (run run_2d3bfb2b). Over the 5 years the rule made about +$280 a month on average, most of it in the rises of 2023 and 2024.\n\nAt percentile 96 the turns up beat 96% of random entries with the same exit; with 27 trades that is a strong hint, not yet an established edge.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | suggestive (percentile 96, 27 trades) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is +$17,526 before costs and +$16,801 after $725 of costs (run run_2d3bfb2b). Doubled costs give +$16,076.\n\n- **Bear markets:** a turn up means momentum in the upper half of its own recent range, not a rise; in 2022 eight such turns lost $5,219 in a row.\n- **Faster charts:** on 4h the same rule lost −$4,505 on 44 trades in 12 months (A0).\n- **Markets:** 2 of the 10 other markets lose, LTC the most, −$6,310 (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 2 of 10 |\n| result before costs, 5 years | +$17,526 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "Not yet. 43 of the 55 six-month spans made money, but a span like 2022 loses about $5,000 before the first winner. The record across markets and against random entries is good; 27 trades are still too few to bet on it.\n\n| metric | value |\n|---|---|\n| bet | no, not on 27 trades |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window. At about five trades a year, with the oldest trades leaving the moving window, that can take years; the follow-up records each new turn.\n\n**Becomes NO:** at 30 or more trades in the 5-year window, any check of D1 fails.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades in 5 years and a D1 check fails |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-01 and the history ends with the bar [[t:2026-11-29T00:00Z@60013.02]], so there are no new bars yet.\n\nNo position is open; the oscillator is bearish at the last bar. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-01: 0 trades, $0. The main number C7 is $26,801 over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]].\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The follow-up counts the new trades toward the 30.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no (first iteration) |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  }
+ ]
+}

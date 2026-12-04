@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "opening-range-break-and-retest",
+  "title": "Opening Range Break and Retest",
+  "kind": "indicator",
+  "subcategory": "levels",
+  "verdict": "NO",
+  "main": -6511,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -968,
+   38
+  ],
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "BTCUSDT",
+  "timeframe": "5m",
+  "author": "ueuito",
+  "tvUrl": "https://www.tradingview.com/script/mXBUf91A-Opening-Range-Break-and-Retest/",
+  "cycleStart": "2026-12-01",
+  "percentile": 2,
+  "reason": "12 months −$6,511 on 138 trades on BTCUSDT 5m: −$2,927 before costs and $3,584 of costs; a retest of a session's opening-range high is held until a bearish retest of any session, 14 hours at the median; 0/10 markets positive; percentile 2"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT.P, the perpetual contract, at 5 minutes. The same coin on Binance spot is BTCUSDT, and every number below is computed there on **5m**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] the rule made 138 trades, so the evaluation window is the last 12 months (run run_c78584f0).\n\nThe table gives the other timeframes for reference, each over the shortest window in which it makes 30 trades.\n\n**Holding time.** The median trade lasts 165 bars (14 hours), and 80% close within 563 bars (47 hours). Hold is **hours to days**. A trade of typical length: [[trade:122]].\n\n**Frequency.** About 11 entries a month, from 6 (2026-10) to 18 (2026-04).\n\n| timeframe | net $ | window | entries/month | median hold |\n|---|---|---|---|---|\n| 1m | −$478 (104 trades) | 1 year | 8.7 | 1056 bars · 17.6 h |\n| 5m (author) | −$6,511 (138 trades) | 1 year | 11.5 | 165 bars · 14 h |\n| 15m | −$6,768 (139 trades) | 1 year | 11.6 | 74 bars · 18.5 h |\n| 1h | −$5,755 (81 trades) | 1 year | 6.8 | 28 bars · 28 h |\n\n| metric | value |\n|---|---|\n| run on | 5m, BTCUSDT (the author's BTCUSDT.P on Binance spot) |\n| evaluation window | the last 12 months: 138 closed trades |\n| expected hold | 14 h median, 47 h p80 → hours to days |\n| expected signals per month | about 11 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script builds an opening range for three stock-market sessions and marks breaks and retests of it:\n\n- **Sessions:** New York 09:30–16:00, London 08:00–16:30 and Tokyo 09:00–15:00, Monday to Friday, each in its own time zone (lines 33–58).\n- **Opening range:** the high and low of each session's first 15 minutes (lines 65–102).\n- **Break:** the first close more than 2 ticks above the range high (Break Up) or below the range low (Break Down) in that session (lines 104–118).\n- **Retest:** a later bar that comes within 4 ticks of the broken level and closes back on the breakout side, within 30 bars and before a close back inside the range (lines 120–148).\n- **Display:** the ranges as filled step lines, Break and Retest labels, and right-edge tags (lines 157–224).\n\nThe alerts are twelve `alertcondition`s, Break Up, Break Down, Bullish Retest and Bearish Retest for each session (lines 227–240). The author: \"This indicator identifies chart conditions; it does not place trades or guarantee outcomes.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| opening-range high / low per session | 158–168 | `plot`, `fill` | the levels |\n| Break Up / Down per session | 171–182, 227–238 | `plotshape`, `alertcondition` | a close beyond the range |\n| Bullish / Bearish Retest per session | 173–184, 229–240 | `plotshape`, `alertcondition` | a held retest of the broken level |\n| category | indicator · levels (session opening range) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The break and retest conditions use the bar's close, so the alerts set to Once Per Bar Close are final at the close of the 5-minute bar. A retest held above the broken high is the setup the author describes, so \"Bullish Retest\" of any session is the entry; the opposite signal, \"Bearish Retest\" of any session, is the exit.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] the script marked 220 bullish and 265 bearish retests; 138 bullish retests found the rule flat and became trades: 52 in the Tokyo session, 53 in London and 33 in New York.\n\nThe best trade, [[trade:123]]:\n\n- **Signal:** the bar of 2026-09-17 00:20 UTC (09:20 in Tokyo), [[t:2026-09-17T00:20Z@76482.71]], came back to the Tokyo range high after a break above it and closed above it at 76,482.71: Tokyo Bullish Retest.\n- **Exit:** BTC rose to about 84,000; the first Bearish Retest came on 2026-09-24 at 08:30.\n- **Result:** bought at the next open, 76,482.71, sold at the open of 08:35, 83,780.74: +$927.\n\nA typical trade, [[trade:122]], bought at 75,850.07 on 2026-09-16 at 00:30 and sold 14 hours later at 75,570.07, −$63.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `retestUp` of NY, London or Tokyo (lines 120–127) | \"NY / London / Tokyo Bullish Retest\", Once Per Bar Close |\n| exit | `retestDown` of any session (lines 129–136) | \"NY / London / Tokyo Bearish Retest\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 5m, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 21,970 trade comparisons, 0 differences (run run_a1cdb859).\n\nThe bullish retests on flat bars and the bearish retests were exported through `plot` lines added to a scratch copy of the rule: 60,856 signal comparisons, 0 differences. For example, the history cut at [[t:2026-08-28T04:45Z@79630.0]] holds the same signals and trades as the full run.\n\nIn the code the signals use the bar's close and have no `barstate.isconfirmed`: on a live bar a break or a retest can appear and disappear, so the alerts must be set to Once Per Bar Close. The sessions come from `time()` with each city's time zone, so daylight saving moves them in UTC.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% on closed bars |\n| delay to final value | 0 bars: final at the 5m close |\n| code findings | signals not gated by `barstate.isconfirmed`: Once Per Bar Close needed |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 5m the rule entered 138 times in the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]]; all 138 trades are closed (run run_c78584f0).\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 5m (the author's BTCUSDT.P on Binance spot) |\n| signals per month | about 11 entries |\n| last 12 months | 138 closed trades |\n| whole history | the same 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open on a \"Bullish Retest\" of any of the three sessions, and sell at the next open on a \"Bearish Retest\" of any session. The author describes no exit, and the script has the opposite signal, so the exit is that signal (B1 (a)). The defaults are used.\n\n**Alternative (C6):** enter on \"Break Up\" instead of the retest: −$5,638 on 215 trades.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:123]].\n\n| metric | value |\n|---|---|\n| rule | long on a Bullish Retest, out on a Bearish Retest |\n| entry | Bullish Retest of any session on a closed 5m bar → next bar's open |\n| exit | Bearish Retest of any session on a closed 5m bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] costs came to −$3,584 on 138 trades (run run_c78584f0). Before costs the rule lost $2,927.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$3,584 (138 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. All 138 entries were $10,000 (run run_c78584f0).\n\nThe exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 5m the whole history is the last 12 months, [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]], the same as the evaluation window. Over it the rule closed 138 trades on BTCUSDT 5m for −$6,511 after costs (run run_c78584f0). Before costs it lost $2,927.\n\n- **Best trade:** [[trade:123]], 2026-09-17 00:25 → 2026-09-24 08:35, entry 76,482.71, exit 83,780.74, +$927.\n- **Worst trade:** [[trade:22]], 2026-01-30 20:25 → 2026-02-02 04:35, entry 83,940.00, exit 76,409.22, −$922: no bearish retest came while BTC fell for two days.\n\nThe cumulative result peaked at +$674 on 2025-12-12 and fell to −$7,240 before ending at −$6,511; the maximum drawdown was $7,914. Buy & hold over the same 12 months lost $3,391 (90,802.44 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | −$6,511 |\n| trades | 138 |\n| average trade | −$47 |\n| winners | 31% |\n| max drawdown | $7,914 |\n| period | 2025-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The window is the same 12 months as C1, [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]]: 138 trades, −$6,511 after costs (run run_c78584f0). The parameters are the script's defaults; nothing was fitted on these bars.\n\n43 trades won, +$7,793 together, a median +$93. 95 lost, −$14,304 together, a median −$104. By session of the entry: Tokyo 52 trades −$2,780, London 53 −$1,913, New York 33 −$1,817; every session loses.\n\n| metric | value |\n|---|---|\n| net $ | −$6,511 |\n| trades | 138 |\n| average trade | −$47 |\n| winners | 31% |\n| max drawdown | $7,914 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, and BTCUSDT is the main one. Each was run on 5m with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] of C2, with 3 months of warm-up (run run_097d5f12). The retest tolerance and the breakout buffer are counted in ticks, so on coins with a larger tick relative to price they are wider.\n\nNone of the 10 markets is positive after costs. The results range from −$11,058 (DOT) to −$399 (LINK).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| ETHUSDT | −$2,548 | 133 |\n| SOLUSDT | −$7,565 | 233 |\n| BNBUSDT | −$8,862 | 176 |\n| XRPUSDT | −$7,967 | 200 |\n| ADAUSDT | −$8,238 | 282 |\n| DOGEUSDT | −$6,514 | 224 |\n| AVAXUSDT | −$2,380 | 189 |\n| LINKUSDT | −$399 | 206 |\n| LTCUSDT | −$7,437 | 251 |\n| DOTUSDT | −$11,058 | 295 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] (run run_f6568942):\n\n- **Entries:** on flat bars, with probability p = 138 / 58,772 flat bars = 0.0023 per bar.\n- **Exit:** the same Bearish Retest at the next open, as in the rule.\n- **Trades:** 126.1 per random run on average, against the rule's 138.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the bearish retests of one run of the script; the replay reproduces the rule's 138 trades to the cent. The rule's −$6,511 is above 22 of the 1,000 random runs: percentile 2. The random median is −$3,096, and the middle 90% of random runs lies between −$5,987 and −$348; 26 of the 1,000 runs are positive. Buying the retest did worse than buying a random bar. Buy & hold on $10,000 over the same 12 months lost $3,391.\n\n| metric | value |\n|---|---|\n| rule | −$6,511 |\n| random median | −$3,096 |\n| rule percentile | 2 |\n| buy & hold | −$3,391 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "8 of 12 months lost; the best was 2026-08, +$872, and the worst 2026-06, −$1,934 (run run_c78584f0). The cumulative result peaked on 2025-12-12 and never came back. The longest losing streak was 7 trades. All seven six-month spans lost money; the worst lost $7,040.\n\n| metric | value |\n|---|---|\n| losing months | 8 of 12 |\n| worst month | 2026-06 −$1,934 |\n| losing streak | 7 trades |\n| longest drawdown | from 2025-12-12 to the end of the window |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on BTCUSDT 5m over [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] under changed conditions, with the number of trades in brackets (run run_cedb0242). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the opening-range length, the breakout buffer, the retest tolerance and the bars to wait for the retest of each session, each moved by −30% and +30% (integers rounded), and all together. The display inputs were left out.\n- **Option:** the entry on Break Up instead of the retest.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nNo variant turns the result positive. Entering on the break loses $5,638 on 215 trades.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$6,511 (138) | — |\n| costs ×2 | −$10,095 (138) | yes |\n| NY opening range (minutes) 15 → 11 | −$6,511 (138) | yes |\n| NY opening range (minutes) 15 → 20 | −$6,577 (135) | yes |\n| NY breakout buffer (ticks) 2 → 1 | −$6,511 (138) | yes |\n| NY breakout buffer (ticks) 2 → 3 | −$6,511 (138) | yes |\n| NY retest tolerance (ticks) 4 → 3 | −$6,511 (138) | yes |\n| NY retest tolerance (ticks) 4 → 5 | −$6,511 (138) | yes |\n| NY bars to wait for the retest 30 → 21 | −$6,511 (138) | yes |\n| NY bars to wait for the retest 30 → 39 | −$6,437 (138) | yes |\n| London opening range (minutes) 15 → 11 | −$6,511 (138) | yes |\n| London opening range (minutes) 15 → 20 | −$5,283 (127) | yes |\n| London breakout buffer (ticks) 2 → 1 | −$6,511 (138) | yes |\n| London breakout buffer (ticks) 2 → 3 | −$6,511 (138) | yes |\n| London retest tolerance (ticks) 4 → 3 | −$6,511 (138) | yes |\n| London retest tolerance (ticks) 4 → 5 | −$6,511 (138) | yes |\n| London bars to wait for the retest 30 → 21 | −$6,285 (133) | yes |\n| London bars to wait for the retest 30 → 39 | −$6,403 (139) | yes |\n| Tokyo opening range (minutes) 15 → 11 | −$6,511 (138) | yes |\n| Tokyo opening range (minutes) 15 → 20 | −$6,793 (145) | yes |\n| Tokyo breakout buffer (ticks) 2 → 1 | −$6,511 (138) | yes |\n| Tokyo breakout buffer (ticks) 2 → 3 | −$6,511 (138) | yes |\n| Tokyo retest tolerance (ticks) 4 → 3 | −$6,511 (138) | yes |\n| Tokyo retest tolerance (ticks) 4 → 5 | −$6,511 (138) | yes |\n| Tokyo bars to wait for the retest 30 → 21 | −$7,030 (136) | yes |\n| Tokyo bars to wait for the retest 30 → 39 | −$6,519 (139) | yes |\n| all twelve −30% | −$6,312 (131) | yes |\n| all twelve +30% | −$6,408 (135) | yes |\n| enter on the break up | −$5,638 (215) | yes |\n| 2-bar execution delay | −$6,211 (138) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$3,489**: −$6,511 on 138 closed trades, with no position open (run run_c78584f0).\n\n| metric | value |\n|---|---|\n| account | $3,489 |\n| change | −$6,511 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] the rule lost $6,511 on BTCUSDT 5m: $2,927 before costs and $3,584 of costs on 138 trades. None of the 10 other markets is positive, against random entries with the same exit it sits at percentile 2, and no variant of C6 turns it positive.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$6,511) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 2 |\n| C7 > $10,000 | no ($3,489) |\n| C6 no sign flip | yes: every variant is negative |\n| trades in 12m ≥ 30 | 138 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] the middle of the distribution runs from −$968 to +$38 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5 (run run_c78584f0).\n\nAt percentile 2 against random entries with the same exit (random median −$3,096), the retest shows no edge; it does worse than chance.\n\n| metric | value |\n|---|---|\n| expected per month | −$968 … +$38 |\n| evidence of an edge | none (percentile 2) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is −$2,927 before costs and −$6,511 after $3,584 of costs (run run_c78584f0); doubled costs give −$10,095.\n\n- **Falling market:** a long waits for a bearish retest of some session, which may not come while BTC falls: −$922 on [[trade:22]].\n- **Other timeframes:** 1m −$478 on 104, 15m −$6,768 on 139, 1h −$5,755 on 81: all lose (A0).\n- **Markets:** all 10 other markets lose (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 10 of 10 |\n| result before costs, 12m | −$2,927 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. A held retest of a stock-market opening range does not carry over to Bitcoin, which trades around the clock: the entry did worse than a random bar, in every session.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-03-01) is below +$114, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] (+$38).\n\n**Becomes YES:** the paper result over 6 months (to 2027-06-01) is above +$1,000, with at least 4 positive months, and the checks of D1 pass when recomputed on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below +$114 (2027-03-01) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-01) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-01 and the history ends with bar [[t:2026-11-29T23:55Z@60013.02]], so there are no new bars yet.\n\nNo position is open. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-01: 0 trades, $0. The main number C7 is $3,489 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]], a change of −$6,511, about −$543 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$543 |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-03-01: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  }
+ ]
+}

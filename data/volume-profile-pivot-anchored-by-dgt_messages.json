@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "volume-profile-pivot-anchored-by-dgt",
+  "title": "Volume Profile, Pivot Anchored by DGT",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "dgtrd",
+  "tvUrl": "https://www.tradingview.com/script/utCRHZeP-Volume-Profile-Pivot-Anchored-by-DGT/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a volume profile between pivot points with POC, VAH and VAL lines; its alerts fire inside a live bar when price touches or crosses one of the lines in either direction, and the author names no buy or sell"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BINANCE:BTCUSDT at 1 day, the same pair this page uses. The page shows the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] (365 bars) on **1D**; the run starts at the first Binance day, 2017-08-17, so that every profile has its history.\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's market) |\n| expected hold | no tradeable signal |\n| expected signals per month | none with a side |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A volume profile between pivot points. The author: \"Specified time period with Pivots Anchored Volume Profile is determined by the Pivot Levels, where the Pivot Points High Low indicator is used\", and \"Volume Weighted Colored Bars indicator is presneted with the study\".\n\n- **Pivots.** `ta.pivothigh` / `ta.pivotlow` with 20 bars on each side (lines 97, 190–191). A pivot is known 20 bars after its bar.\n- **Finished profiles.** When a pivot is confirmed, the bars since the previous pivot get a profile, drawn back in time at their own place (lines 194–293):\n  - 25 rows between the range's low and high;\n  - each bar's volume is spread over the rows its range covers, in proportion to the overlap;\n  - the row with the most volume is the PoC (a red box);\n  - the value area grows from the PoC towards the larger neighbour until it holds 68% of the volume (\"Value Area Volume %\", line 111); VAH and VAL are its edges (blue lines);\n  - labels at the pivots show the price, the change from the previous pivot and the traded volume.\n- **The live profile.** On the last bar the same is drawn for the bars since the last pivot (lines 298–383). Its PoC, VAH and VAL are the levels the alerts use.\n- **Colored bars** (lines 391–393). A bar's volume against its 89-bar average:\n  - above 1.618 × the average, dark green or dark red;\n  - below 0.618 ×, light;\n  - otherwise green or red by the candle.\n- **Alerts** (lines 399–412). Four `alert()` calls:\n  - the close crossing the PoC, the VAH or the VAL (`ta.cross`, either direction);\n  - a volume above 1.618 × its average.\n\nThe header names no license; the code was migrated to Pine v6 in January 2026 (lines 1–12).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| profiles, PoC, VAH / VAL, value-area fill | 259–275, 355–371 | `box`, `line`, `linefill` | where volume traded between pivots |\n| pivot labels | 280–293, 373–383 | `label` | price, change and volume between pivots |\n| volume-weighted colors | 393 | `barcolor` | volume against its average |\n| \"Price touches/crosses Point Of Control / Value Area High / Value Area Low Line\" | 402–409 | `alert()` | a touch or cross of a line |\n| \"high volume\" | 411–412 | `alert()` | volume above 1.618 × average |\n| category | indicator · volume |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None with a side. The script's alerts are `alert()` calls without a frequency, so they use `alert.freq_once_per_bar`: each fires at the first tick of a bar where its condition holds, not at the close. `ta.cross` is true in both directions, and the message says only \"touches/crosses\". The volume alert has no direction either.\n\n**What the alerts would have done.** The script was converted and run in PyneCore on BTCUSDT 1D since 2017-08-17. In 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] 11 pivots were confirmed, and the live profile covered a median 38 bars (20 to 75).\n\nOn history, the alert levels are not the live profile (A3). So the live levels were rebuilt for every day in Python and checked against 40 runs cut at days spread over the 12 months: PoC, VAH, VAL and the profile length agree on all 40.\n\n| alert | closes across the line | of them up / down | on the day the anchor moved | bars whose range reached the line |\n|---|---|---|---|---|\n| PoC | 48 | 24 / 24 | 4 | about 90 |\n| VAH | 32 | 16 / 16 | 2 | about 57 |\n| VAL | 30 | 15 / 15 | 2 | about 55 |\n| high volume | 33 bars | no side | | |\n\nThe last column counts the bars whose range reached the line from the side of the previous close, where an alert inside the bar can fire; it is an estimate from daily candles.\n\n**Examples.**\n\n- **A close across the PoC.** On [[t:2025-12-27T00:00Z@87877.01]] the close of 87,877.01 crossed above the live PoC of 87,594.49; the day before [[t:2025-12-26T00:00Z@87369.56]] it closed at 87,369.56, below.\n- **An anchor jump.** On [[t:2025-12-11T00:00Z@92513.38]] a pivot low was confirmed. The live profile then started 20 bars back, and its PoC jumped from 109,965.00 to 90,392.29. The close of 92,513.38 was now above the line without the price crossing anything.\n\n**Now.** The live profile starts at the pivot high [[t:2026-09-21T00:00Z@87395.67]], confirmed on [[t:2026-10-11T00:00Z@83773.12]]. On the last bar [[t:2026-12-01T00:00Z@59696.32]] it spans 72 bars from 55,130.00 to 87,395.67. Its PoC is 82,878.48, the VAH 87,395.67 (the profile's high) and the VAL 69,326.89; the close of 59,696.32 lies below the value area.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The tooltips call the VAH \"a potential resistance level\", the VAL \"a potential support level\" and the PoC \"a key magnet, support, or resistance level\". These name no condition, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| touch / cross of PoC, VAH, VAL | `ta.cross(close, level)` (lines 402–409) | \"Any alert() function call\": fires inside the bar, either direction |\n| high volume | `nzVolume > vSMA * 1.618` (line 411) | the same alert: no direction |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories for trades was not run; the 40 cut runs of A2 were used to rebuild the live levels. From the code:\n\n- **Pivots with a right side.** `ta.pivothigh(20, 20)` and `ta.pivotlow(20, 20)` (lines 190–191) confirm a pivot 20 bars after its bar. The finished profile is then drawn back at the pivot, so on a live chart each profile appears 20 bars after the period it shows.\n- **The live profile moves.** It is drawn again on every bar from the last pivot. When a pivot is confirmed its start jumps, and its PoC, VAH and VAL jump with it (the example in A2).\n\nCode findings, from the code and the PyneCore run (not measured on TradingView):\n\n- **The alert levels on history are not the profile's.** Off the last bar, `profileLength` is 1 (line 299), so on every closed bar of history the PoC, VAH and VAL of the alerts come from the range of the last two bars.\n  - For example, on 30 Nov 2026 they lie between 57,873.00 and 61,000.00.\n  - In the 12 months this history gives 5 PoC, 110 VAH and 100 VAL crosses, against 48, 32 and 30 with the live levels.\n  - A backtest of the source therefore does not show its live alerts.\n- **A new alert can fire at once.** On the first live bar `ta.cross` compares the previous close with that two-bar level and the current close with the live level. On the last bar of this run all three crosses are true. Across the 40 cut runs at least one is true on the last bar in 30.\n- **The day a pivot is confirmed.** The volume array is shared by the finished and the live profile (lines 174, 223, 319). On that day the live profile also holds the finished profile's volume, counted on another price grid. The rebuilt levels in A2 reproduce this, and 11 days of the 12 months are affected.\n- **A 26th row.** The loop `for priceLevel = priceLowest to priceHighest by priceStep` (lines 221, 317) runs 26 times for 25 rows. The extra row above the high gets the share of the bars that touch the high.\n  - It is counted in the 68% total but never drawn or included in the value area.\n  - Over the 12 months it held a median 0.37% of the live profile's volume (at most 1.42%) and changed the VAH or VAL on 33 of 365 days.\n- **The live profile leaves out the current bar's volume** (the loop starts at 1, line 314) but includes its high and low in the range (lines 300–301).\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | a finished profile: 20 bars after its pivot |\n| code findings | two-bar alert levels on history; a new alert can fire at once; the finished profile's volume in the live one on pivot days; a hidden 26th row |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never as a signal with a side. The alerts would have fired on about 90 days for the PoC, 57 for the VAH and 55 for the VAL in the 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]], in both directions, plus 33 high-volume days. With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades; 48 / 32 / 30 closes across PoC / VAH / VAL |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws volume profiles between pivots and alerts when the price touches or crosses the live PoC, VAH or VAL, in either direction, inside the bar. Nothing in the code or the description says whether to buy or sell. In 12 months the close crossed the PoC 24 times up and 24 times down.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (level touches without a side) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The levels are useful to read the chart, but the alerts carry no side, can fire inside a bar that closes back, can fire at once when created, and jump when a pivot is confirmed (A3). Earlier profile pages were not tradeable for the same reason (`volume-profile-3d-zeiierman`, `hyperfork-matrix`, `pat-ink-key-levels-setups-with-stars-and-hit-rate`).\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a side, for example \"close above the VAH\", as an `alertcondition` or an `alert()` with `alert.freq_once_per_bar_close`. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-01T00:00Z@59696.32]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

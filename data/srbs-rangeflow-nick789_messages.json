@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "srbs-rangeflow-nick789",
+  "title": "SRBS Rangeflow | NICK789",
+  "kind": "indicator",
+  "subcategory": "volatility",
+  "verdict": "NO",
+  "main": -9397,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -1137,
+   -86
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "ETHUSDT",
+  "timeframe": "15m",
+  "license": "MPL-2.0",
+  "author": "NICK789",
+  "tvUrl": "https://www.tradingview.com/script/vWZzQLHU-SRBS-Rangeflow-NICK789/",
+  "cycleStart": "2026-11-30",
+  "percentile": 55,
+  "reason": "12 months −$9,397 on 412 trades on ETHUSDT 15m: +$1,317 before costs and $10,714 of costs; 0/10 markets positive; percentile 55; only the range-breakout source alone is positive, +$3,403 on 52 trades"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on PIONEX:ETHUSDT.P at 15 minutes, a perpetual contract. The same coin on Binance spot is ETHUSDT, and every number below is computed there on **15m**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the rule made 412 trades, so the evaluation window is the last 12 months (run run_945e2344). On 15m the 12 months are also the whole history.\n\nThe table gives the other timeframes for reference, each over the shortest window in which it makes 30 trades.\n\n**Holding time.** The median trade lasts 30.5 bars (7.6 hours), and 80% close within 61 bars (15 hours); 93% close within a day. Hold is **hours**. A trade of typical length: [[trade:27]].\n\n**Frequency.** About 34 entries a month. The busiest month had 42 (2026-08) and the quietest 25 (2026-11, to the 29th).\n\n| timeframe | net $ | window | entries/month | median hold |\n|---|---|---|---|---|\n| 5m | −$43,651 (1,498 trades) | 1 year | 124.8 | 27 bars · 2.25 h |\n| 15m (author) | −$9,397 (412 trades) | 1 year | 34.3 | 30.5 bars · 7.6 h |\n| 1h | −$3,566 (102 trades) | 1 year | 8.5 | 33.5 bars · 33.5 h |\n| 4h | −$501 (50 trades) | 2 years | 2.1 | 23 bars · 3.83333 days |\n| 1D | +$6,355 (20 trades, fewer than 30) | 5 years | 0.3 | 37.5 bars · 37.5 days |\n\n| metric | value |\n|---|---|\n| run on | 15m, ETHUSDT (the author's PIONEX:ETHUSDT.P on Binance spot) |\n| evaluation window | the last 12 months: 412 closed trades |\n| expected hold | 7.6 h median, 15 h p80 → hours |\n| expected signals per month | about 34 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "SRBS stands for Smart Range Breakout System. The script has three layers:\n\n- **Detection:** volatility compression (ATR below 0.8 × its average for a minimum number of bars), a range from rolling high and low percentiles, validated by touches of each edge, rotations around the midpoint and closes inside (lines 131–200). A breakout is a 5-bar EMA of hlc3 crossing a range edge (lines 201–213). Separately, an ATR step trail, 3 × ATR(10) on the Balanced preset, flips the trend when the close crosses it (lines 315–349).\n- **Signals:** \"SRBS Long\" when the trend turns up, by a breakout or a trail flip; \"SRBS Short\" when it turns down (lines 340–358, 796–797). The default \"Require Candle Close\" is off, so a live tag can appear and disappear inside a bar.\n- **Context and plans:** higher-timeframe structure on 5m, 15m, 1h and 4h, a market-regime score, a Gaussian trend reference and a 1h EMA 200, used to qualify a \"visual trade plan\" with a stop and three targets in R (lines 214–303, 360–446, 514–788). The author: the plan \"is a visual simulation rather than an order-management system\".\n\nThe alerts are nine `alertcondition`s: the two SRBS signals, and seven for the visual plan (qualified, T1–T3, stop, closed, reversed) (lines 799–809).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| SRBS Long / Short Signal | 355–356, 796–797, 801–802 | `alertcondition`, tags | the trend turned |\n| visual trade plan | 559–788, 803–809 | lines, labels, `alertcondition` | a simulated entry, stop and three targets |\n| range boxes, cloud, trail, panel | 169–200, 753–795 | boxes, plots, table | context |\n| category | indicator · volatility |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The two SRBS signals use the chart's own bars. With \"Require Candle Close\" off they can change inside a forming bar, so the alert is set Once Per Bar Close: then it is final at the close of the 15-minute bar.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] \"SRBS Long Signal\" fired 413 times while the rule was flat. 412 became trades; the last came on the final bar, 2026-11-29 23:45, and its order would fill at the next open.\n\nThe best trade, [[trade:307]], came from a trail flip:\n\n- **Signal:** the bar of 2026-08-19 06:45 UTC, [[t:2026-08-19T06:45Z@1917.63]], closed at 1,917.63 above the trailing stop of 1,916.66; the bar before had closed at 1,912.13, below it. The trend turned up, the trail restarted at the bar's low minus 3 ATR, 1,901.40: \"SRBS Long Signal\".\n- **Exit:** ETH rose to 2,400. The trail followed at 3 ATR under the closes, and on 2026-08-21 the bar of 11:00 closed at 2,386.34, under the trail of 2,386.72: \"SRBS Short Signal\".\n- **Result:** bought at the next open, 1,917.64, sold at the open of 11:15, 2,386.34, +$2,415.\n\nA typical trade, [[trade:27]], bought at 2,936.54 at 15:15 on 2025-12-25 after a close of 2,936.52 just above the trail of 2,936.12, and sold seven hours later at 2,929.83, after a close under the trail, for −$49.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `bullFlip` (line 355) | \"SRBS Long Signal\", Once Per Bar Close |\n| exit | `bearFlip` (line 356) | \"SRBS Short Signal\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The script is heavy on 15m (a run takes over a minute), so the rule was run on 50 histories of ETHUSDT 15m, each cut at a different bar of the 12 months. Its trades up to each cut were compared with the full run: 15,825 trade comparisons, 0 differences (run run_60fa3531).\n\nThe long signals on flat bars and the short signals were exported through `plot` lines added to a scratch copy of the rule: 31,626 signal comparisons, 0 differences. For example, the history cut at [[t:2026-09-01T05:45Z@2484.54]] holds the same signals and trades as the full run.\n\nIn the code the signals come from the chart's own bars. The `request.security` calls (lines 242–245, 299, 430–441) feed the context panel and the visual plans, and read completed higher-timeframe bars (`[1]` with `lookahead_on`). Inside a live bar the signal can change, because \"Require Candle Close\" is off; an alert set Once Per Bar Close avoids that.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% on closed bars |\n| delay to final value | 0 bars: final at the 15m close |\n| code findings | live tags can change inside the bar (\"Require Candle Close\" off); higher timeframes only for context |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On ETHUSDT 15m the rule made 412 trades in the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]], about 34 a month (run run_945e2344). No position is open.\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 15m (the author's PIONEX:ETHUSDT.P on Binance spot) |\n| signals per month | about 34 entries |\n| last 12 months | 412 closed trades |\n| whole history | the same 12 months |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open on \"SRBS Long Signal\", and sell at the next open on \"SRBS Short Signal\". The two signals are the script's own pair; the defaults are used: the Balanced preset and \"Original Trend Flips\", that is breakouts and trail flips together.\n\nThe visual plan's stop and targets are not used: the author presents them as a simulation, and they are drawn only for signals that pass a qualification gate. The plan alerts fire on touches inside the bar, not at the close.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:307]].\n\n| metric | value |\n|---|---|\n| rule | long on SRBS Long Signal, out on SRBS Short Signal |\n| entry | SRBS Long Signal on a closed 15m bar → next bar's open |\n| exit | SRBS Short Signal on a closed 15m bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] costs came to −$10,714 on 412 trades (run run_945e2344). Before costs the rule made $1,317. The median loss was −$98, so $26 is about a quarter of a typical losing trade.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$10,714 (412 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. All 412 entries were $10,000 (run run_945e2344).\n\nThe exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On 15m the whole history is the last 12 months, [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]], the same as the evaluation window. Over it the rule closed 412 trades on ETHUSDT 15m for −$9,397 after costs (run run_945e2344). Before costs it made $1,317.\n\n- **Best trade:** [[trade:307]], 2026-08-19 07:00 → 2026-08-21 11:15, entry 1,917.64, exit 2,386.34, +$2,415.\n- **Worst trade:** [[trade:213]], 2026-06-05 21:15 → 2026-06-06 04:15, entry 1,613.24, exit 1,541.83, −$468.\n\nThe cumulative result peaked at +$931 on 2025-12-04 and fell to −$10,101; the maximum drawdown was $11,032. Buy & hold over the same 12 months lost $4,459 (2,989.17 → 1,656.21).\n\n| metric | value |\n|---|---|\n| net $ | −$9,397 |\n| trades | 412 |\n| average trade | −$23 |\n| winners | 29% |\n| max drawdown | $11,032 |\n| period | 2025-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The window is the same 12 months as C1, [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]]: 412 trades, −$9,397 after costs (run run_945e2344). The parameters are the script's defaults; nothing was fitted on these bars.\n\n120 trades won, +$23,041 together, a median +$90 each, held a median 16 hours. 292 lost, −$32,437 together, a median −$98 each, held a median 5.5 hours. Before costs the rule is slightly positive, +$1,317; $26 a trade on 412 trades makes it −$9,397.\n\n| metric | value |\n|---|---|\n| net $ | −$9,397 |\n| trades | 412 |\n| average trade | −$23 |\n| winners | 29% |\n| max drawdown | $11,032 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list with BTC in place of ETH, the author's coin. Each was run on 15m with the same rule code and the same costs, over the same 12 months as the window [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] of C2, with 3 months of warm-up (run run_03c7eea3).\n\nNone of the 10 markets is positive after costs. The results range from −$16,422 (LTC) to −$5,490 (XRP).\n\n| market | net $ 12m | trades |\n|---|---|---|\n| BTCUSDT | −$12,183 | 456 |\n| SOLUSDT | −$9,129 | 420 |\n| BNBUSDT | −$12,529 | 472 |\n| XRPUSDT | −$5,490 | 405 |\n| ADAUSDT | −$7,976 | 401 |\n| DOGEUSDT | −$12,025 | 414 |\n| AVAXUSDT | −$10,667 | 424 |\n| LINKUSDT | −$8,899 | 409 |\n| LTCUSDT | −$16,422 | 445 |\n| DOTUSDT | −$13,403 | 422 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] (run run_af4db737):\n\n- **Entries:** on flat bars, with probability p = 412 / 18,124 flat bars = 0.0227 per bar.\n- **Exit:** the same \"SRBS Short Signal\" at the next open, as in the rule.\n- **Trades:** 318 per random run on average, against the rule's 412.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the short signals of one run of the script; the replay reproduces the rule's 412 trades to the cent. The rule's −$9,397 is above 554 of the 1,000 random runs: percentile 55. The random median is −$9,661, and the middle 90% of random runs lies between −$13,611 and −$5,748; 0 of the 1,000 runs are positive. The long signal is no better than a random entry before the same short signal. Buy & hold on $10,000 over the same 12 months lost $4,459.\n\n| metric | value |\n|---|---|\n| rule | −$9,397 |\n| random median | −$9,661 |\n| rule percentile | 55 |\n| buy & hold | −$4,459 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 12 months 9 were losing and 3 positive: 2026-07 (+$3), 2026-08 (+$682) and 2026-11 (+$281) (run run_945e2344). The worst was 2026-06, −$2,611.\n\nThe cumulative result peaked at +$931 on 2025-12-04 after three trades, then fell almost steadily to −$10,101. The longest losing streak was 17 trades. None of the seven six-month spans made money; the best lost $2,976, the worst $7,956.\n\n| metric | value |\n|---|---|\n| losing months | 9 of 12 |\n| worst month | 2026-06 −$2,611 |\n| losing streak | 17 trades |\n| longest drawdown | from 2025-12-04 to the end of the window |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on ETHUSDT 15m over [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] under changed conditions, with the number of trades in brackets (run run_2c49f2b9). \"Sign kept\" means the result stays negative.\n\n- **Inputs:** the nine numeric inputs of detection and trail, each moved by −30% and +30% within its limits, and all together. The basis length only draws the centre line and the cloud, so it changes nothing.\n- **Options:** the Aggressive and Conservative presets, each signal source alone, \"Require Candle Close\" (no change on closed bars) and structure validation off.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close.\n\nOne variant turns the result positive: source: range breakouts only, +$3,403 on 52 trades. Without the trail flips the rule trades only on breakouts of a validated range, 52 times in the year. The loss otherwise follows the number of trades: Aggressive makes 777 and loses $20,129, Conservative 259 and loses $4,170.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$9,397 (412) | — |\n| costs ×2 | −$20,110 (412) | yes |\n| volatility threshold 0.8 → 0.56 | −$8,725 (400) | yes |\n| volatility threshold 0.8 → 1.04 | −$9,968 (407) | yes |\n| synthetic smoothing 5 → 4 | −$9,381 (412) | yes |\n| synthetic smoothing 5 → 7 | −$8,923 (406) | yes |\n| boundary percentile 90 → 70 | −$9,391 (422) | yes |\n| boundary percentile 90 → 100 | −$8,692 (400) | yes |\n| touches per side 3 → 2 | −$8,609 (408) | yes |\n| touches per side 3 → 4 | −$8,861 (405) | yes |\n| touch tolerance (ATR) 0.1 → 0.07 | −$9,285 (411) | yes |\n| touch tolerance (ATR) 0.1 → 0.13 | −$9,444 (412) | yes |\n| midpoint rotations 3 → 2 | −$9,543 (413) | yes |\n| midpoint rotations 3 → 4 | −$9,727 (414) | yes |\n| close containment 0.7 → 0.49 | −$9,397 (412) | yes |\n| close containment 0.7 → 0.91 | −$9,291 (411) | yes |\n| basis length 34 → 24 | −$9,397 (412) | yes |\n| basis length 34 → 44 | −$9,397 (412) | yes |\n| ATR period 10 → 7 | −$10,681 (416) | yes |\n| ATR period 10 → 13 | −$9,317 (421) | yes |\n| all nine inputs −30% | −$11,017 (413) | yes |\n| all nine inputs +30% | −$8,799 (410) | yes |\n| preset Aggressive | −$20,129 (777) | yes |\n| preset Conservative | −$4,170 (259) | yes |\n| source: ATR trail flips only | −$7,827 (369) | yes |\n| source: range breakouts only | +$3,403 (52) | no |\n| Require Candle Close on | −$9,397 (412) | yes |\n| structure validation off | −$8,962 (409) | yes |\n| 2-bar execution delay | −$8,977 (412) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$603** (−$9,397 on 412 closed trades, run run_945e2344). No position is open.\n\n| metric | value |\n|---|---|\n| account | $603 |\n| change | −$9,397 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the rule lost $9,397 on ETHUSDT 15m: +$1,317 before costs and $10,714 of costs on 412 trades. None of the 10 other markets is positive, and against random entries with the same exit it sits at percentile 55.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$9,397) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 55 |\n| C7 > $10,000 | no ($603) |\n| C6 no sign flip | no (source: range breakouts only) |\n| trades in 12m ≥ 30 | 412 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] the middle of the distribution runs from −$1,137 to −$86 per month on $10,000. These are the 25th and 75th percentiles of the monthly results in C5 (run run_945e2344).\n\nAt percentile 55 against random entries with the same exit (random median −$9,661), the long signal shows no edge.\n\n| metric | value |\n|---|---|\n| expected per month | −$1,137 … −$86 |\n| evidence of an edge | none (percentile 55) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 12-month result is +$1,317 before costs and −$9,397 after $10,714 of costs (run run_945e2344); doubled costs give −$20,110.\n\n- **Costs:** 34 round trips a month at $26 each, about $890 a month, against a gross edge of about $110 a month.\n- **Trail flips:** the ATR trail flips are most of the trades; on breakouts alone the rule made +$3,403 on 52 trades, too few for a verdict on its own (C6).\n- **Other timeframes:** 5m −$43,651 and 1h −$3,566 in 12 months, 4h −$501 in 2 years; 1D +$6,355 on 20 trades in 5 years, fewer than 30 (A0).\n- **Markets:** all 10 other markets lose.\n\n| metric | value |\n|---|---|\n| flips the sign | source: range breakouts only |\n| negative markets | 10 of 10 |\n| result before costs, 12m | +$1,317 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. Before costs the signal is close to even, and 34 round trips a month turn it into a steady loss; no six-month span of the year made money.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the paper result over the first 3 months (to 2027-02-28) is below −$258, three months at the upper quartile of the monthly results of C5 over [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]] (−$86).\n\n**Becomes YES:** the paper result over 6 months (to 2027-05-30) is above +$1,000, with at least 4 positive months, and the checks of D1 pass when recomputed on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below −$258 (2027-02-28) |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T23:45Z@1656.21]], so there are no new bars yet.\n\nNo position is open, but \"SRBS Long Signal\" fired on the last bar, 23:45, so the next open buys. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no; a buy is due at the next open |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is $603 over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:45Z]], a change of −$9,397, about −$783 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | −$783 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

@@ -1,0 +1,171 @@
+{
+ "head": {
+  "id": "bitcoin-power-law-of-lows-floor",
+  "title": "Bitcoin Power Law of Lows (Floor)",
+  "kind": "indicator",
+  "subcategory": "cycle",
+  "verdict": "UNKNOWN",
+  "main": 21257,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "BTCUSDT",
+  "timeframe": "1W",
+  "license": "MPL-2.0",
+  "author": "Bthemoon",
+  "tvUrl": "https://www.tradingview.com/script/EbB2Pk3O-Bitcoin-Power-Law-of-Lows-Floor/",
+  "cycleStart": "2026-12-01",
+  "percentile": 86,
+  "reason": "1 trade in 5 years on BTCUSDT 1W and since 2017, too few for a verdict: back above the floor in January 2023 at 20,873, below it in November 2026 at 65,351, +$21,257; the floor is fitted on lows up to 30 Nov 2026, so the past crossings are drawn with hindsight; percentile 86"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BITSTAMP:BTCUSD at 1 week. The same coin on Binance spot is BTCUSDT, and every number below is computed there on **1W**, with all weekly bars since 2017-08 as history.\n\nIn the last 12 months the rule opened no trade. In 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] it made 1, and it is the only one since 2017. That is fewer than 30, so the evaluation window is the last 5 years and the verdict is UNKNOWN (run run_72e479d9).\n\nThe table gives the other timeframes for reference, each over the shortest window in which it makes 30 trades (5 years at most). They all ride the same crossing of 2023.\n\n**Holding time.** The one trade lasted 200 weeks. Hold is **years**. The trade: [[trade:1]].\n\n**Frequency.** 1 entry in 60 months.\n\n| timeframe | net $ | window | entries/month | median hold |\n|---|---|---|---|---|\n| 1h | +$20,569 (30 trades) | 5 years | 0.50 | 3.5 bars · 3.5 h |\n| 4h | +$21,505 (15 trades, fewer than 30) | 5 years | 0.25 | 3 bars · 12 h |\n| 1D | +$21,185 (5 trades, fewer than 30) | 5 years | 0.08 | 2 bars · 2 days |\n| 1W (author) | +$21,257 (1 trade, fewer than 30) | 5 years | 0.02 | 200 bars · 200 weeks |\n\n| metric | value |\n|---|---|\n| run on | 1W, BTCUSDT (the author's BITSTAMP:BTCUSD on Binance spot) |\n| evaluation window | the last 5 years: 1 closed trade (the only one since 2017) |\n| expected hold | 200 weeks → years |\n| expected signals per month | 0.02 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws a floor for Bitcoin from a power law fitted through its lowest closes:\n\n- **Fit:** log10(price) = a + b × log10(block height), with a and b written into the code for six ways of picking the lows; by default the five bear-market lows of 2011, 2015, 2018, 2022 and June 2026, slope 5.604 (lines 13–56).\n- **Block height:** a table of Bitcoin's block height at the start of every month from January 2009 to November 2026, interpolated in between, and 144 blocks a day after it (lines 65–90).\n- **Floor:** the fitted price at each bar's time, a dashed projection, labels on 1 January of chosen years and a table with the distance to the floor (lines 92–177).\n\nThe author: \"Fitted on Coin Metrics daily closes up to 30 November 2026\", and \"This is a statistical fit, not a guarantee. Price has closed below this line before, for example in 2015-2016, March 2020 and late 2022.\" The alerts are two `alertcondition`s, \"BTC below floor\" and \"BTC back above floor\", \"Use them with Once per bar close\" (lines 110–111).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Floor | 100 | `plot` | the power-law floor |\n| BTC below floor / back above floor | 110–111 | `alertcondition` | the close crossing the floor |\n| projection, labels, table | 117–177 | polyline, labels, table, last bar | the floor ahead |\n| category | indicator · cycle (Bitcoin power law) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "Both alerts compare the close with the floor, so they are final at the close of the week and set Once Per Bar Close, as the author says.\n\nSince 2017 the weekly close crossed the floor three times: below it in the week of 2022-11-07, back above it in the week of 2023-01-09, and below it again in the week of 2026-11-09.\n\nThe trade, [[trade:1]]:\n\n- **Entry:** the week of 2023-01-09, [[t:2023-01-09T00:00Z@20871.5]], closed at 20,871.50, above the floor of 17,908.97: \"BTC back above floor\". Bought at the next open, 20,872.99.\n- **Exit:** the week of 2026-11-09, [[t:2026-11-09T00:00Z@65351.05]], closed at 65,351.05, under the floor of 66,812.00: \"BTC below floor\". Sold at the next open, 65,351.05: +$21,257.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `ta.crossover(close, flr)` (line 111) | \"BTC back above floor\", Once Per Bar Close |\n| exit | `ta.crossunder(close, flr)` (line 110) | \"BTC below floor\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1W, each cut at a different week of the 5 years. Its trades up to each cut were compared with the full run: 160 trade comparisons, 0 differences (run run_52d4317b).\n\nThe crossings were exported through `plot` lines added to a scratch copy of the rule: 329 signal comparisons, 0 differences. For example, the history cut at [[t:2025-07-14T00:00Z@117265.12]] holds the same signals and trades as the full run.\n\nThe cut test cannot see the real issue. The fit constants in lines 41–56 and the block-height table in line 65 were made from data up to 30 November 2026, and the 2022 and June 2026 lows are points of the fit. On every past bar the floor is drawn with knowledge of lows that came later, so the crossings of 2022, 2023 and 2026 are hindsight; only crossings after the publication are a fair test.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% within the code |\n| delay to final value | 0 bars: final at the weekly close |\n| code findings | lines 41–56 and 65: the floor is fitted on lows up to 30 Nov 2026 |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1W the rule entered once in the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]], in January 2023, and that is its only trade since 2017 (run run_72e479d9). No position is open: the close has been under the floor since the week of 2026-11-09.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1W (the author's BITSTAMP:BTCUSD on Binance spot) |\n| signals per month | 0.02 |\n| last 12 months | no entry (the exit of the one trade came in November 2026) |\n| whole history | 1 closed trade since 2017 |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open on \"BTC back above floor\" and sell at the next open on \"BTC below floor\". The two alerts are the script's only signals and a natural pair; the default fit is used.\n\n**Alternatives (C6):** the other five fits of the floor.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trade is the marker on the chart, [[trade:1]].\n\n| metric | value |\n|---|---|\n| rule | long on the close back above the floor, out on the close below it |\n| entry | \"BTC back above floor\" on a closed weekly bar → next bar's open |\n| exit | \"BTC below floor\" on a closed weekly bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] costs came to −$54 on 1 trade (run run_72e479d9); the exit side is larger because the price had tripled. Before costs the trade made $21,310.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$54 (1 trade) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time (run run_72e479d9). The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. The script has no stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "On Binance's weekly history since 2017-08 the rule made one trade, the same as in the 5-year window [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]]: +$21,257 after costs (run run_72e479d9).\n\n- **The trade:** [[trade:1]], 2023-01-16 → 2026-11-16, entry 20,872.99, exit 65,351.05, +$21,257.\n\nBuy & hold over the 5 years made $2,149 (49,396.32 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | +$21,257 |\n| trades | 1 |\n| average trade | +$21,257 |\n| winners | 100% |\n| max drawdown | $0 on closed trades |\n| period | 2021-12-06 → 2026-11-23 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]]: 1 trade, +$21,257 (run run_72e479d9). The parameters are the script's defaults; nothing was fitted on these bars by the audit, but the author's floor was.\n\nThe close went back above the floor two months after the 2022 low and fell under it three weeks before the end of the history, so the trade held through the whole 2023–2025 rise and part of the 2026 fall. In the last 12 months no trade was opened.\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | +$21,257 | no entry |\n| trades | 1 | 0 |\n| average trade | +$21,257 | — |\n| winners | 100% | — |\n| max drawdown | $0 | $0 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, and BTCUSDT, the author's coin, is the main market. Each was run on 1W with the same rule code over the same 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] (run run_ae0fe32f). The floor is a Bitcoin price, 11,500 to 67,600 over the window, and no other coin of the list trades near it, so none of the ten made a trade. The author: \"Made for BTC in USD. The line has no meaning on other symbols.\"\n\n| market | net $ 5y | trades |\n|---|---|---|\n| ETHUSDT | $0 | 0 |\n| SOLUSDT | $0 | 0 |\n| BNBUSDT | $0 | 0 |\n| XRPUSDT | $0 | 0 |\n| ADAUSDT | $0 | 0 |\n| DOGEUSDT | $0 | 0 |\n| AVAXUSDT | $0 | 0 |\n| LINKUSDT | $0 | 0 |\n| LTCUSDT | $0 | 0 |\n| DOTUSDT | $0 | 0 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] (run run_90352966):\n\n- **Entries:** on flat bars, with probability p = 1 / 60 flat bars = 0.0167 per bar.\n- **Exit:** the same \"BTC below floor\" at the next open, as in the rule.\n- **Trades:** 0.98 per random run on average; 32 runs made none.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the crossings of one run of the script; the replay reproduces the rule's trade to the cent. The rule's +$21,257 is above 856 of the 1,000 random runs: percentile 86. The random median is +$12,259, and 774 of the 1,000 runs are positive: with one exit in November 2026, any week bought before the 2025 top did well. With one trade the comparison says almost nothing.\n\n| metric | value |\n|---|---|\n| rule | +$21,257 |\n| random median | +$12,259 |\n| rule percentile | 86 |\n| buy & hold | +$2,149 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "59 of the 60 months had no closed trade; 2026-11 made $21,257 (run run_72e479d9).\n\nWhile the trade was open, the lowest weekly close was 21,783.54 (week of 2023-02-06), above the entry. The lowest low was 19,549.09 in the week of 2023-03-06, 6.3% under it. The trade then held through the top of October 2025, 126,199.63, and gave back about 60% of the rise before the close fell under the floor.\n\n| metric | value |\n|---|---|\n| losing months | 0 of 60 (59 without a closed trade) |\n| worst fall while in the trade | −6.3% (2023-03-06) |\n| losing streak | 0 trades |\n| open position | none |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 1W over [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] under changed conditions, with the number of trades in brackets (run run_53ed28bf). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the one numeric input that moves the floor, blocks per day, ±30%; it acts only after the end of the block-height table (November 2026), so it changes nothing in the window.\n- **Options:** the five other fits of the floor.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later.\n\nNo variant turns the result negative. The 50k-block fit sits higher and is crossed more often: 6 trades, +$8,569. Every fit rides the same 2023–2025 rise, so the sign says little.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$21,257 (1) | — |\n| costs x2 | +$21,203 (1) | yes |\n| blocks per day 144 → 100.8 | +$21,257 (1) | yes |\n| blocks per day 144 → 187.2 | +$21,257 (1) | yes |\n| blocks per day −30% (all inputs) | +$21,257 (1) | yes |\n| blocks per day +30% (all inputs) | +$21,257 (1) | yes |\n| fit: bear market lows + COVID (6) | +$21,016 (2) | yes |\n| fit: 100k-block windows (9) | +$25,713 (1) | yes |\n| fit: 50k-block windows (18) | +$8,569 (6) | yes |\n| fit: half epochs of 105k blocks (9) | +$18,664 (2) | yes |\n| fit: days since genesis | +$21,016 (2) | yes |\n| 2-bar execution delay | +$18,425 (1) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] and executed at the next week's open with $26 of costs per trade, a $10,000 account would now hold **$31,257** (+$21,257 on 1 closed trade, run run_72e479d9). No position is open. The floor itself was drawn after the fact (A3).\n\n| metric | value |\n|---|---|\n| account | $31,257 |\n| change | +$21,257 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** The rule made one trade in 5 years on BTCUSDT 1W, the only one since 2017: far short of the 30 a verdict needs. That trade caught the 2023–2025 rise for $21,257, but on a floor fitted through the very lows it traded around. No other coin trades near the floor, and against random entries with the same exit it sits at percentile 86.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | yes (+$21,257) |\n| C3 ≥ 6/10 | 0/10 (no trades) |\n| C4 ≥ 95 | 86 |\n| C7 > $10,000 | yes ($31,257) |\n| C6 no sign flip | yes |\n| trades in 5 years ≥ 30 | 1 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]] the middle of the distribution is $0 to $0: 59 of 60 months had no closed trade (run run_72e479d9).\n\nA weekly close crosses a power-law floor about once a cycle; one trade is not evidence either way.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | not measurable (1 trade, percentile 86) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is +$21,310 before costs and +$21,257 after costs (run run_72e479d9).\n\n- **Hindsight:** the floor is fitted through the 2022 and 2026 lows, so where the past crossings fall is known in advance (A3).\n- **A floor that keeps rising:** the line rose 8% in the last quarter and 36% in the last year; in 2026 it overtook the price and the rule is out of the market at 60,013 (A4).\n- **Faster charts:** 1h +$20,569 on 30 trades, 4h +$21,505 on 15, 1D +$21,185 on 5, all in 5 years and all on the same 2023 crossing (A0).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| other markets | no trades: the floor is a Bitcoin price |\n| result before costs, 5 years | +$21,310 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The floor is a long-range valuation line that trades once a cycle; in 6 months it would most likely do nothing, and its one past trade was drawn with the lows already known.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window, which on the weekly chart will not happen; the follow-up records each new crossing, the first ones made after the fit.\n\n**Becomes NO:** at 30 or more trades in the 5-year window, any check of D1 fails.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades in 5 years and a D1 check fails |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-01 and the history ends with the week [[t:2026-11-23T00:00Z@60013.02]], so there are no new bars yet.\n\nNo position is open: the close has been under the floor since the week of 2026-11-09; the last close, 60,013.02, is 11% under the floor of 67,590. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-01: 0 trades, $0. The main number C7 is $31,257 over the 5 years [[range:2021-12-06T00:00Z..2026-11-23T00:00Z]], from 1 trade. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | +$354 |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. It stays UNKNOWN until 30 trades accumulate in the 5-year window.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  }
+ ]
+}

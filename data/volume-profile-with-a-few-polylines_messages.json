@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "volume-profile-with-a-few-polylines",
+  "title": "Volume Profile with a few polylines",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "fikira",
+  "tvUrl": "https://www.tradingview.com/script/HBMP20tn-Volume-Profile-with-a-few-polylines/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: a volume-by-price profile of the whole history, drawn with polylines 200 bars right of the last bar, with the 3 largest levels as lines; no plot and no alert, and the author names no entry or exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 day. The same coin on Binance spot is BTCUSDT. The profile takes up to 20,000 bars, which is more than the whole history, so the page shows all 3,396 daily bars [[range:2017-08-17T00:00Z..2026-12-03T00:00Z]] on **1D**.\n\n**Holding time** and **frequency**: none. The script has no plot and no alert. It draws on the last bar only.\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's CRYPTO:BTCUSD) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws a volume profile: how much was traded at each price over the history. The description presents it as a way of coding a profile with maps and a few polylines. It is based on the author's earlier Volume Profile (Maps) [LuxAlgo].\n\n- **Collecting:** every bar among the last \"Amount of bars\" (default 20,000, at most the chart's bars) adds its volume to a map keyed by its price (lines 58–61).\n  - The price is the close by default (\"source\").\n  - The volume is multiplied by that price by default (\"Volume * currency\"), so it is in dollars.\n- **Rounding** (lines 31–34): with \"Round\" at 0 the price keeps the symbol's tick, 0.01 on BTCUSDT. A positive value n rounds to the nearest 10^n, a negative one drops decimals, and \"Step\" rounds to a chosen step.\n  - The tooltip's example has the sign the other way round: in the code, \"Round\" 1 turns 123456.789 into 123460, as the description's own rules say.\n- **Drawing on the last bar** (lines 108–133):\n  - The prices are sorted. Each one becomes a horizontal stroke that starts 200 bars to the right of the last bar (\"Offset\") and runs left. Its length is its volume against the largest, which is 205 bars long (\"Max width\").\n  - The strokes are joined into polylines of up to 9,999 points, 3 points per price.\n  - The 3 prices with the most volume get their own lines in red, orange and yellow (lines 83–107, 124–129).\n- **No output for alerts:** the only `plot` is commented out (line 135). There is no `alertcondition` or `alert()`.\n\nThe source is under CC BY-NC-SA 4.0. The description names no entry, exit, buy or sell.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| profile strokes | 108–133 | polylines, last bar | volume at each price |\n| 3 largest levels | 83–107, 124–129 | lines, last bar | highlight the busiest prices |\n| category | indicator · volume (profile) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script has no `plot`, `alertcondition` or `alert()`. The profile and its three lines are drawings made on the last bar.\n\n**Setup.** The script was converted with pine2pyne and run on BTCUSDT 1D over the whole history, 3,396 bars up to [[t:2026-12-03T00:00Z@52853.16]]. A probe copy plots the map's size, its three largest levels and the number of points drawn. A Python rebuild from the bars gives the same numbers to the last digit.\n\n**What the default profile holds:**\n\n- 3,395 price levels for 3,396 bars. With a tick of 0.01, only one close repeats: 6,700.00, on [[t:2018-08-26T00:00Z@6700.0]] and [[t:2018-09-05T00:00Z@6700.0]]. So the default profile is one stroke per day, the day's close with the day's dollar volume, rather than volume gathered at prices.\n- The three largest:\n  - 24,670.41, the close of [[t:2023-03-14T00:00Z@24670.41]], $17.25 bn;\n  - 27,395.13, the close of [[t:2023-03-17T00:00Z@27395.13]], $17.11 bn;\n  - 24,113.48, the close of [[t:2023-03-13T00:00Z@24113.48]], $16.59 bn.\n- Stroke lengths: the median level is 14 bars long, 908 levels are at most 5 bars long and 104 round to zero.\n\n**Coarser rounding** puts many days on one level:\n\n| \"Round\" | levels | three largest |\n|---|---|---|\n| 0 (default) | 3,395 | 24,670.41 · 27,395.13 · 24,113.48 |\n| −2 (whole dollars) | 3,280 | 24,670 · 27,395 · 24,113 |\n| 2 (nearest $100) | 961 | 20,200 · 19,400 · 19,300 ($61.62 bn at the first) |\n| 3 (nearest $1,000) | 122 | 20,000 · 23,000 · 19,000 ($229.64 bn at the first) |\n\n**A price left out.** At 3 points per price, the first polyline is full after 3,333 prices. When the next price comes, the script starts a new polyline instead of adding it (line 121), and that price is never drawn: here 114,311.96, the close of [[t:2025-09-29T00:00Z@114311.96]]. The other 61 prices go to the second polyline: 10,182 points for 3,394 prices.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description names no entry or exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| profile strokes | drawn on the last bar | not possible |\n| 3 largest levels | drawn on the last bar | not possible |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The drawing is rebuilt on the last bar from the whole history. Each new bar adds its volume, so the strokes and the three lines can change on every update.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | not applicable |\n| code findings | last bar only; whole history in one profile |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal. With no trades there is no basis for money figures over the last 12 months or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 |\n| last 12 months | 0 trades |\n| last 2 / 5 years | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: there are none. The script draws how much was traded at each price over the whole history, to the right of the last bar. With the default rounding on BTCUSDT that is one stroke per day, and its three largest are days of March 2023. The author names no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (no plot, no alert) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a directional alert, final at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T00:00Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

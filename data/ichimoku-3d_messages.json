@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "ichimoku-3d",
+  "title": "Ichimoku 3D",
+  "kind": "indicator",
+  "subcategory": "visualization",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "SOLUSDT",
+  "timeframe": "5m",
+  "author": "mm_mitsuya",
+  "tvUrl": "https://www.tradingview.com/script/cpx7gk8f/",
+  "cycleStart": "2026-12-01",
+  "reason": "not tradeable: Ichimoku drawn as a 3D scene from drawing objects on the last bar; the only plots are two transparent scale anchors and there is no alert; the author: \"It does not generate buy or sell signals\""
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:SOLUSDT.P at 5 minutes, the perpetual contract; the same coin on Binance spot is SOLUSDT, shown here on 5m over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]].\n\n**Holding time** and **frequency**: none, because the script gives no signal that an alert can watch (A2).\n\n| metric | value |\n|---|---|\n| run on | 5m, SOLUSDT (the author's SOLUSDT.P on Binance spot) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script computes the standard Ichimoku and draws it as a 3D scene in its own pane:\n\n- **Ichimoku:** Tenkan-sen 9, Kijun-sen 26, Senkou Span A as their average, Span B 52, displaced 26 bars, Chikou Span the close 26 bars back (lines 6–9, 46–52).\n- **3D scene:** on the last bar only (`if barstate.islast`, line 418), a virtual camera with yaw, pitch and distance projects the cloud as an opaque volume, the last 60 bars as lit prisms, the lines as beams and up to six recent Tenkan / Kijun crosses as spheres, with hidden parts redrawn dotted (lines 105–417, 418–748).\n- **Display:** a floor grid, a price ruler, a \"Now\" marker and a one-cell table: close above, inside or below the cloud, and the cloud bullish or bearish (lines 733–748).\n\nThe only `plot`s are \"scaleTop\" and \"scaleBot\", fully transparent, which hold the pane's vertical range for the drawing (lines 749–750). There is no `alertcondition` and no `alert()`. The source has no license header. The author: \"a visualization and learning project … It does not generate buy or sell signals.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| 3D cloud, prisms, beams, cross spheres | 418–748 | polylines, lines, boxes, labels | the picture, redrawn on the last bar |\n| cloud-position table | 733–736 | table | where the close stands against the cloud |\n| scaleTop / scaleBot | 749–750 | transparent `plot` | the pane's vertical range |\n| category | indicator · visualization (Ichimoku in 3D) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. Everything the script shows is a drawing made on the last bar, and a TradingView alert cannot watch a drawing; the two plots are constant scale anchors with no direction.\n\nThe Ichimoku it draws does contain the usual events. A run on SOLUSDT 5m over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]], with them exported through `plot` lines added to a scratch copy: Tenkan crossed above Kijun 2,665 times and below 2,687 times; the close was above the cloud on 44,450 bars and below it on 44,422 of the 105,120. The script shows only the latest six crosses inside its 60-bar scene, and only on the chart's last bar. At the last bar [[t:2026-11-29T23:55Z@71.39]] the close stands inside the cloud, with Tenkan at 70.72 and Kijun at 70.61.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The author says the script \"does not generate buy or sell signals\", so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| Tenkan / Kijun cross | drawn as a sphere on the last bar only (lines 700–730) | not possible: a drawing |\n| close against the cloud | a table cell on the last bar (lines 733–736) | not possible: no plot or alert |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: the scene is rebuilt from scratch on every update of the last bar (all drawings deleted and redrawn), so its picture follows the live price; there is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no signal |\n| delay to final value | the bar's close |\n| code findings | the scene is redrawn on the last bar; nothing is kept for earlier bars |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal an alert can watch. With no trades there is no basis for money figures over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | SOLUSDT 5m |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: the script is a 3D picture of the Ichimoku with no plot or alert that carries a buy or a sell, as its author says.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings only; two transparent scale plots) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The scene shows where the price stands against the cloud, which another method may use, but the script itself does not choose a direction an alert can carry.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a directional alert, for example on the Tenkan / Kijun cross, as a plot, an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-01 and the chart ends with bar [[t:2026-11-29T23:55Z@71.39]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional alert.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  }
+ ]
+}

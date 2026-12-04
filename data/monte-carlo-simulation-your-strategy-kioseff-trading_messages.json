@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "monte-carlo-simulation-your-strategy-kioseff-trading",
+  "title": "Monte Carlo Simulation - Your Strategy [Kioseff Trading]",
+  "kind": "indicator",
+  "subcategory": "statistics",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "KioseffTrading",
+  "tvUrl": "https://www.tradingview.com/script/cvEVOXaH-Monte-Carlo-Simulation-Your-Strategy-Kioseff-Trading/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: simulates 251 random 15-bar paths from the last 200 bars' returns (or pasted trade returns) once, on the last confirmed bar, and draws them with a histogram of the end points; no alert, and its only plot is the chart's own candles"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the script on BYBIT:BTCUSDT.P, the Bybit perpetual future, at 30 minutes. The same coin on Binance spot is BTCUSDT, so the page shows BTCUSDT on **30m**: the last 30 days, 1,440 bars [[range:2026-11-04T00:00Z..2026-12-03T23:30Z]]. The simulation uses only the last 201 bars.\n\n**Holding time** and **frequency**: none. The script has no alert, and its only plot repeats the chart's candles. It simulates once, on the last confirmed bar.\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (the author's BYBIT:BTCUSDT.P) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script runs a Monte Carlo simulation of the chart's price, or of trade returns pasted into its settings. The description: it \"uses Monte Carlo simulations for your inputted strategy returns or the asset on your chart\".\n\n- **Returns** (lines 108–110): with \"Price\", the default, the log returns of the last 201 bars (\"Historical Data Points\" 200). With \"My Strategy\", the numbers pasted into up to four text boxes (lines 136–153).\n- **Simulation** (lines 143–190): once, on the last confirmed bar of history (`barstate.islastconfirmedhistory`). `for i = 0 to sims` runs 251 paths of 15 steps (\"Simulations\" 250, \"Forecast\" 15). Each step is a random draw:\n  - \"Normal\" (default): mean + standard deviation × a Box–Muller number made from two `math.random` calls (lines 63–73);\n  - \"Bootstrap\": one of the returns, picked at random (line 61).\n  - A price path multiplies by e^draw at each step; a strategy path adds the draw (lines 76–81).\n- **Seed** (line 8): 0 by default, passed to every `math.random` call that draws returns, so the same data give the same paths.\n- **Lines** (lines 192–235): the first 31 paths as coloured lines (31 × 16 points fit in the 500-line limit), on an axis \"Time #\" 0 to 15 with a price scale.\n- **Histogram** (lines 323–445): the 251 end points in Rice bins (13 for 251). Each bin shows its lowest end point as a fraction of the close, for example \"-.0715\", and its count. A percent scale stands beside it.\n- **\"Cumulative Prob\"** (lines 466–494): the band of bins around the fullest one that first holds 70% of the end points (\"Cumulative Probability Target\").\n- **Other views:** best and worst case only, up to 1,000 end points as a scatter, the distribution only.\n- **Candles** (lines 500–506): the chart's own open, high, low and close as a `plotcandle` in the script's pane.\n- **No output for alerts:** there is no `alertcondition` or `alert()`.\n\nThe source is under MPL-2.0. Version 2 (2023-09-24) adds text boxes for long return lists; version 3 (2023-09-29) adds the seed, \"values will remain stagnant now\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| 31 simulated paths | 206–215 | lines, from the last confirmed bar | possible futures |\n| histogram of 251 end points | 396–405 | boxes and labels | distribution of outcomes |\n| \"Cumulative Prob\" | 479–484 | label and fill | range holding 70% of outcomes |\n| Candles | 506 | `plotcandle` in the pane | the chart's own prices |\n| category | indicator · statistics |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. There is no `alertcondition` or `alert()`, and the only plot, \"Candles\", repeats the chart's own prices. The simulation is a drawing made once.\n\n**Setup.**\n\n- The script was converted with pine2pyne and run on BTCUSDT 30m, 1,440 bars up to [[t:2026-12-03T23:30Z@52853.16]].\n- In PyneCore, `barstate.islastconfirmedhistory` is never true on a run over closed bars (`docs/pynecore_vs_pine.md`, section 3), so the converted script draws nothing and plots only the candles. A probe copy simulates under `barstate.islast` instead, the same bar when the data's last bar is closed, and logs every random draw and every end point.\n- A Python rebuild with PyneCore's random generator gives the same 251 end points.\n\n**The run on [[t:2026-12-03T23:30Z@52853.16]], close 52,853.16:**\n\n- **Returns:** 201 log returns [[range:2026-11-29T19:30Z..2026-12-03T23:30Z]], mean -0.066% per bar, standard deviation 0.663%. The price fell over these days, so the mean is negative.\n- **End points:** from 49,073.81 (-7.15%) to 56,559.09 (+7.01%), median 52,437.29 (-0.79%). 90% lie between -5.08% and +3.94%. 92 of 251 end above the close.\n- **Drawn:** 31 paths, 465 segments; 13 histogram bins with counts 7, 10, 12, 40, 20, 49, 35, 26, 24, 13, 8, 4, 2; \"Cumulative Prob: 82.40%\".\n\nThe paths are not a forecast. Their centre is the average return of the last 200 bars carried forward, here a fall of about 0.8% over 15 bars, and their spread is that of the same bars.\n\n**Code findings.**\n\n- **The two random numbers of a draw are the same.** `r1` and `r2` (lines 66–67) are two `math.random` calls with the same seed. PyneCore keeps one generator per call, seeded at its first call, so both give the same sequence; the probe's 3,765 logged pairs are all equal.\n  - Box–Muller needs two independent numbers. With one number u, √(−2 ln u)·cos(2πu) is not a normal draw: for u from 0.01 to 0.99 it lies between -1.21 and 3.03, with mean +0.023.\n  - So no simulated bar lands more than 1.21 standard deviations below the mean return, while it can land up to 3.03 above it.\n  - Whether TradingView also keeps one sequence per call was not checked. The seed came with version 3.\n- **The lines and the end points disagree.** Point x of a path is stored before step x is applied (lines 183–187), so every line runs flat from 0 to 1 and shows 14 steps at \"15\". The end point (line 189) applies the last draw a second time: 16 returns, the 15th twice. The drawn paths end between 49,783.44 and 55,189.81, the end points between 49,073.81 and 56,559.09.\n- **The highest end point is not counted.** Its bin number equals the number of bins (lines 341–343), so the histogram holds 250 of 251.\n- **The percent scale is shifted.** It starts at the smallest count, 2, instead of its share, 0.80% (line 458), so it reads \"2.00%\" to \"20.80%\" instead of 0.80% to 19.60%.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description names no entry or exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| \"Candles\" | the chart's own open, high, low, close | no signal in it |\n| simulated paths, histogram | drawn once, on the last confirmed bar | not possible |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The simulation runs once, on the last confirmed bar when the script loads. With the seed fixed, the same data give the same paths; a reload a bar later uses one more return and draws new paths.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | not applicable |\n| code findings | simulated once, on the last confirmed bar |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal. With no trades there is no basis for money figures over the last 12 months or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m |\n| signals per month | 0 |\n| last 12 months | 0 trades |\n| last 2 / 5 years | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: there are none. The script draws random 15-bar paths built from the last 200 bars' returns, or from trade returns the user pastes in. Their middle simply continues the recent average return. It shows a spread of outcomes, not a rule to trade.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (no alert; the plot repeats the candles) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a directional alert, final at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T23:30Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

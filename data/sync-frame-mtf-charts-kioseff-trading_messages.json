@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "sync-frame-mtf-charts-kioseff-trading",
+  "title": "Sync Frame (MTF Charts) [Kioseff Trading]",
+  "kind": "indicator",
+  "subcategory": "visualization",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "KioseffTrading",
+  "tvUrl": "https://www.tradingview.com/script/LbobwUkJ-Sync-Frame-MTF-Charts-Kioseff-Trading/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: draws five small candle charts of lower timeframes to the right of the last bar, with a percent change and a regression line each; no plot and no alert"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the script on BINANCE:BTCUSDT.P, the Binance perpetual future, at 30 minutes. The same coin on Binance spot is BTCUSDT, so the page shows BTCUSDT on **30m**: the last 30 days, 1,440 bars [[range:2026-11-04T00:00Z..2026-12-03T23:30Z]]. The script draws only within the last 500 bars (line 288).\n\n**Holding time** and **frequency**: none. The script has no plot and no alert. It draws on the last bar.\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (the author's BINANCE:BTCUSDT.P) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws five small candle charts of lower timeframes to the right of the last bar, one above the other. The description: \"displays various lower timeframe charts for the asset on your screen\".\n\n- **Timeframes** (lines 34–57): with \"Use Custom Timeframes\" off, timeframe k is the chart's period minus k sixths of it, from `timeframe.from_seconds`. On 30m that gives 25, 20, 15, 10 and 5 minutes; on 1h it would give 50, 40, 30, 20 and 10. Each comes from `request.security_lower_tf` (open, high, low, close), from `ticker.heikinashi` with the \"Heikin Ashi\" candle type.\n- **Intrabars** (lines 79–89): each timeframe collects its intrabars on the last ⌈90 ÷ (chart period ÷ timeframe)⌉ × 4 chart bars, from 60 bars for 5m to 300 bars for 25m. The frames use the newest 90 (\"Intrabars\").\n- **Vertical place** (lines 70–76, 110–128): the highest high and lowest low of the visible bars, split into five equal bands. The 25-minute chart sits in the lowest band and the 5-minute chart in the highest. Each chart is rescaled from its own range into its band, so the bands show shape, not price.\n- **Frame** (lines 184–187): a blue box from 25 bars right of the last bar, labelled with the timeframe and the change from the oldest to the newest of the 90 closes, for example \"5 (-2.64%)\".\n- **Candles** (lines 202–258): 90 boxes and wicks, green when the close is at or above the open. The width per candle, 2 to 5 bars, grows with the number of visible bars (lines 26–30, 333–334). \"Baseline\" draws a line chart around a dashed middle line instead (lines 189–198, 260–284).\n- **Regression line** (lines 132–163, 300–330): a least-squares line through the 90 rescaled closes, coloured from white to green by a rising slope and from white to red by a falling one, with a fill to the frame's top or bottom.\n- **No output for alerts:** there is no `plot`, `alertcondition` or `alert()`.\n\nThe source is under MPL-2.0. Version 3 (2023-11-05) makes timeframe 4 independent of timeframe 5; version 2 (2023-10-12) fixed \"a few bugs\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| five frames \"TF (x%)\" | 184–187 | box with text, last bar | lower-timeframe chart and its change |\n| 90 candles per frame | 202–258 | boxes and lines | the lower-timeframe candles |\n| regression line and fill | 159–163, 300–330 | line and linefill | direction of the 90 closes |\n| category | indicator · visualization |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script has no `plot`, `alertcondition` or `alert()`. Everything it shows is a drawing on the last bar.\n\n**Setup.**\n\n- The script was converted with pine2pyne and run on BTCUSDT 30m, 1,440 bars up to [[t:2026-12-03T23:30Z@52853.16]].\n- pine2pyne turns `box.all.flush()`, `label.all.flush()` and `line.all.flush()` (line 290), methods of the HeWhoMustNotBeNamed/arraymethods library, into a call PyneCore does not have. A copy, `__v6`, writes the three calls out as `arraymethods.flush(...)`; nothing else differs (`docs/pynecore_vs_pine.md`, section 3).\n- Intrabars: Binance 5m and 15m bars, and 25m, 20m and 10m bars built from the 5m ones. PyneCore passes a lower-timeframe request its file as it is, so each timeframe needs a file of its own.\n- **25 minutes do not divide a day.** PyneCore's own aggregator counts 25m bars from 1970, while its lower-timeframe request counts them from each UTC midnight. With the first kind, 18 of the 1,440 bars, all at 00:00, get no intrabar, and the script stops at line 85. The run uses 25m bars counted from midnight, the last of each day 15 minutes long, which gives one or two intrabars on every bar. Counted from 1970, the 25m frame would read -11.66% instead of -11.60%. How TradingView counts them was not checked.\n- PyneCore treats the last 21 bars as visible, [[range:2026-12-03T13:30Z..2026-12-03T23:30Z]]: high 55,059.75, low 51,169.48, so each band is 778.05 high. On TradingView the range follows the user's zoom.\n\n**What the run draws on the last bar, [[t:2026-12-03T23:30Z@52853.16]]:**\n\n| timeframe | frame text | band | 90 intrabars (UTC) | green candles | regression |\n|---|---|---|---|---|---|\n| 25 min | 25 (-11.60%) | 51,169.48–51,947.53 | 12-02 10:50 → 12-03 23:45 (37.5 h) | 36 of 90 | down |\n| 20 min | 20 (-11.33%) | 51,947.53–52,725.59 | 12-02 18:00 → 12-03 23:40 (30 h) | 33 of 90 | down |\n| 15 min | 15 (-11.25%) | 52,725.59–53,503.64 | 12-03 01:30 → 12-03 23:45 (22.5 h) | 30 of 90 | down |\n| 10 min | 10 (-5.47%) | 53,503.64–54,281.70 | 12-03 09:00 → 12-03 23:50 (15 h) | 37 of 90 | down |\n| 5 min | 5 (-2.64%) | 54,281.70–55,059.75 | 12-03 16:30 → 12-03 23:55 (7.5 h) | 36 of 90 | up |\n\n- A Python rebuild from the same 5m and 15m bars gives the same five texts, bands and regression slopes.\n- 455 boxes (5 frames, 450 candle bodies), 460 lines (450 wicks, 5 regression lines, 5 helper lines) and 5 fills. 172 of the 450 candles are green.\n- The 25, 20 and 15 minute frames each show a fall of about 11%, the 10 and 5 minute frames 5.5% and 2.6%. They differ because 90 intrabars cover 37.5 h on 25m and 7.5 h on 5m, not because the timeframes disagree on direction.\n\n**Code findings.**\n\n- The second colour input is also titled \"Up Color\" (line 16), so the settings show two inputs of that name; the second sets the down colour.\n- A chart bar without an intrabar of some timeframe, inside the collection window, stops the script: `for i = 0 to Close.size() - 1` (line 85) then counts from 0 down to −1 on an empty array. On complete 24/7 data every 30m bar has at least one.\n- The `var` arrays of slopes and regression lines (line 130) are never emptied. On a live chart each new bar adds five slopes, while the old lines are deleted by the flush (line 290). The colour scale of lines 316 and 327 then includes the slopes of earlier bars. This is code reading; a live chart was not run.\n- The \"Heikin Ashi\" candle type was not run: PyneCore refuses a chart type in a lower-timeframe request.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description names no entry or exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| frames and regression lines | drawn on the last bar | not possible |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The frames are deleted and drawn again on every update of the last bar and always show its newest 90 intrabars.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | not applicable |\n| code findings | drawn on the last bar only, redrawn on each update |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal. With no trades there is no basis for money figures over the last 12 months or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m |\n| signals per month | 0 |\n| last 12 months | 0 trades |\n| last 2 / 5 years | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: there are none. The script redraws five lower-timeframe candle charts next to the last bar, each with its percent change and a regression line. It is a way to look at the chart, not a rule to trade.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (no plot, no alert) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a directional alert, final at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T23:30Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

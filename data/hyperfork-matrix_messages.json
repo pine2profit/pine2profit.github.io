@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "hyperfork-matrix",
+  "title": "Hyperfork Matrix",
+  "kind": "indicator",
+  "subcategory": "levels",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-02",
+  "market": "ETHUSDT",
+  "timeframe": "1D",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "BlueprintResearch",
+  "tvUrl": "https://www.tradingview.com/script/Sq5Xt0eZ-Hyperfork-Matrix/",
+  "cycleStart": "2026-12-02",
+  "reason": "not tradeable: a manual Andrews pitchfork on three pivot times the user clicks (none by default), with action / reaction lines and a lattice; its alerts fire when the close crosses a line in either direction and carry no side"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:ETHUSD at 1 day. The same coin on Binance spot is ETHUSDT, shown here on 1D over the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]].\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 1D, ETHUSDT (the author's ETHUSD on Binance spot) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a manual Andrews pitchfork:\n\n- **Pivots:** the user clicks three bars on the chart, A, B and C (three `input.time` with `confirm = true`, 0 by default); the script takes their highs or lows, low–high–low or high–low–high, \"Auto\" by default (lines 62–66, 142–190).\n- **Fork:** a median line from A (or, for Schiff and Modified Schiff, a point shifted toward B) through the middle of B and C, with parallels through B and C and optional extra parallels (lines 192–230, 343–402).\n- **Action / reaction lines:** the handle from A to the middle of B–C is repeated along the median, and at each step a line parallel to A–B (action) and to B–C (reaction) is drawn, forward to the last bar (lines 92–100, 443–530).\n- **Lattice:** off by default; a horizontal at one pivot's price and verticals where it meets the fork's lines (lines 106–111, 531–652).\n- **Alerts:** five `alertcondition`s fire when the close crosses a pitchfork line, an action line, a reaction line, the lattice horizontal, or any of them, in either direction (lines 239–243, 653–846).\n\nThe script has no `plot`; the fork is drawn once, with lines and labels, on the first bar where all three pivots exist (lines 283–300). The source is under CC BY-NC-SA 4.0. The description builds on Andrews' rule that \"price tends to return to the median line roughly 80% of the time\" and says crossings \"trigger alerts based on your configuration\"; it names no entry or exit.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| median line, parallels | 192–230, 343–402 | lines | the trend channel |\n| action / reaction lines | 443–530 | lines | where proportional reactions may come |\n| lattice | 531–652 | lines | price–time points |\n| Pitchfork / Action / Reaction / Lattice / Any Line Crossing | 827–846 | `alertcondition` | the close crossed a line, up or down |\n| category | indicator · levels (pitchfork) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The five alerts are known at bar close, but none has a side: `f_price_crossed_line` (lines 239–243) is true when the previous close was below a line and the close is at or above it, **or** the previous close was above and the close is at or below it, and the alert says only \"Price crossed a pitchfork line\". The description gives a crossing no direction either. And the fork exists only after the user picks three pivots: with the default times of 0 nothing is drawn.\n\nThe script was converted and run on ETHUSDT 1D. With the default inputs it drew nothing and raised no alert in the 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]]. For a demonstration, the first three pivots of a 15% zigzag on the window were entered as A, B and C: the low of 2025-12-02 (2,782.19), the high of 2025-12-10 (3,447.44) and the low of 2025-12-18 (2,775.19). In a scratch copy, `plot` lines added at the end export the alert conditions: 4 bars raised an alert, 3 for a pitchfork line and 1 for an action line, on 2025-12-21, 12-25, 2026-01-06 and 01-07; on 2 of them the close rose through the line and on 2 it fell through. After that the fork's median, rising 27.4 a day, left the price far below, and no line was crossed again up to [[t:2026-12-01T00:00Z@1663.52]].\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description names Andrews' return-to-median tendency without a rule, side or exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| any crossing | `crossed_pitchfork or crossed_action or crossed_reaction or crossed_lattice_h` | possible, but a cross up and a cross down raise the same alert |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: a crossing uses the closes of the bar and the bar before, so it is final at the close; but how many action and reaction lines exist forward depends on `last_bar_index` (lines 725–729), so on a longer chart an old bar can fall inside a line that did not exist when that bar closed, and the alerts on history change with the chart's length.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | 0 bars for a crossing at close |\n| code findings | the fork needs three clicked pivots; forward lines are counted from `last_bar_index` |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 1D |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script draws a pitchfork on three points the user picks and alerts when the close crosses one of its lines, in either direction; the alert does not say up or down, and with the default inputs there is no fork at all. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (line crossings without a side) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The fork is a drawing tool for a trader who picks the pivots and decides what a crossing means.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version that finds its pivots itself and alerts with a side, for example a close above the upper parallel as a buy, as an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with automatic pivots and a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-02 and the chart ends with bar [[t:2026-12-01T00:00Z@1663.52]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  }
+ ]
+}

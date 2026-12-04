@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "zigzag-candles",
+  "title": "Zigzag Candles",
+  "kind": "indicator",
+  "subcategory": "structure",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "Trendoscope",
+  "tvUrl": "https://www.tradingview.com/script/cgbTZXz3-Zigzag-Candles/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: draws zigzag swings as candles with boxes and lines, in 5 years each drawn 1–11 days after its last pivot; no plot, alertcondition or alert(), and the grouping of pivots into candles depends on where the chart's history starts"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on COINBASE:BTCUSD at 1 day. The page uses the Binance spot pair BTCUSDT on **1D** and shows the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] (365 bars). The script was run on the whole Binance history, from 2017-08-17 to [[t:2026-12-02T00:00Z@58934.83]] (3,395 bars), because what it draws depends on the first bar (A3).\n\n**Holding time** and **frequency**: none, because the script gives no signal that an alert can carry (A2). For scale: in those 12 months it drew 12 zigzag candles, each spanning a median 28 days.\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's COINBASE:BTCUSD) |\n| expected hold | no tradeable signal |\n| expected signals per month | none; about 1 zigzag candle drawn |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "Zigzag swings redrawn as candlesticks. The author: \"Here is an attempt to visualize zigzag as candlesticks\", and \"Body of the candle tells the start and end zigzag pivot in the range. And Wicks signify highest and lowest pivots in the range.\"\n\n- **Zigzag** (lines 18–56). A bar is a high pivot when its high is the highest of the last 5 bars (Zigzag Length 5), a low pivot when its low is the lowest. While the direction stays the same, a new extreme replaces the newest pivot (lines 32–38), so the last pivot moves until the direction turns.\n- **One candle** (lines 58–93). When 6 pivots are stored, the script takes pivots 2 to 6 back, leaving out the newest one, which can still move (Candle Width 4):\n  - open = the oldest of them, close = the second newest;\n  - high and low = the highest and lowest of the five, with wicks at their bars;\n  - green when the close is above the open, red when below (line 83).\n\n  It draws the body as a `box` and the wicks as `line`s, back on the bars of the open and close pivots (lines 85–93), then deletes all but the last two pivots, so the close becomes the next candle's open.\n- **Limits.** Up to 500 boxes and 100 wick lines stay on the chart (line 5).\n\nOpen and close are 4 swings apart, so both are always the same kind of pivot. On the Binance history all 111 candles go from a swing low to a swing low; a green candle says the latest swing low is higher than the low two swings before it.\n\nThere is no `plot`, `alertcondition` or `alert()`. The author names no entry or exit: \"I believe zigzag can be used to derive better trend following methods\", with a moving average, ATR or supertrend on these candles as \"next steps\".\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| candle body | 89 | `box` | from the open pivot to the close pivot |\n| upper and lower wicks | 90–93 | `line` | the highest and lowest pivot in between |\n| category | indicator · structure (zigzag visualization) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert watches a `plot`, an `alertcondition` or an `alert()` call, and the script has none: boxes and lines cannot trigger an alert, so a green or red zigzag candle cannot be sent to a broker.\n\n**What the candles are.** The generated Python, with plots of each drawn candle added in a scratch copy, was run on BTCUSDT 1D from 2017-08-17 (run run_57ef5d67):\n\n- **They are late.** A candle appears only when the next pivot after its close forms: 1 to 7 days after its close pivot in the last 12 months (median 3), up to 11 days in 5 years. Example: the green candle of [[range:2026-08-14T00:00Z..2026-09-15T00:00Z]], from the swing low of 62,535.24 to the swing low of 74,967.97 with a wick to 82,300, appeared on [[t:2026-09-18T00:00Z@80883.87]], 3 days after its close. The red candle of [[range:2026-01-25T00:00Z..2026-02-24T00:00Z]], from 86,074.72 to 62,510.28 with a wick down to 60,000, appeared the next day, [[t:2026-02-25T00:00Z@67988.04]].\n- **Colors.** In 12 months [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]]: 12 candles, 6 green and 6 red. In 5 years: 61, 33 green and 28 red.\n- **No sign of a lead in the colors.** In 110 pairs of neighbouring candles, the next one had the same color 58 times. Over 5 years, BTC was higher 30 days after a green candle appeared in 17 of 33 cases and after a red one in 13 of 28, against 52.7% of all days.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. They describe a picture and future ideas (\"derive moving average, atr ... and probably supertrend too\"), not an entry or exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| green / red zigzag candle | `zClose > zOpen` inside a function, drawn as a box (line 83) | not possible: no plot or alert |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. Code findings, from the code and the PyneCore runs (not measured on TradingView):\n\n- **The newest pivot moves.** Until the direction turns, every new 5-bar extreme replaces it (lines 32–38): on the Binance history this happened 1,126 times. The candles use only pivots that can no longer move, so a drawn candle does not change, but it lands on bars 1–11 days in the past.\n- **The candles depend on the first bar of the history.** The script groups pivots four at a time from the first one it sees, so the start decides both the kind of pivot (lows or highs) and which swings share a candle. The same run started on 9 different dates gave:\n\n  | start | candles from swing … | 12-month candles also in the main run |\n  |---|---|---|\n  | 2017-08-17 (main) | low to low | 12 of 12 |\n  | 2017-09-01, 2021-12-03 | low to low | 0 |\n  | 2018-01-01, 2019-01-01, 2020-01-01, 2021-01-01, 2022-06-01, 2023-01-01 | high to high | 0 |\n\n  On TradingView the first bar depends on the exchange (the author's COINBASE:BTCUSD) and on how many bars the plan loads, so two users can see different candles over the same weeks [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]].\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | 1–11 bars after the close pivot in 5 years (1–12 over the whole history) |\n| code findings | the newest pivot moves; candles drawn in the past; grouping set by the history start |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: there is no signal an alert can carry. In the 12 months [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] the script drew 12 zigzag candles. With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades; 12 candles drawn |\n| whole history | 0 trades; 111 candles drawn |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script redraws zigzag swings as candles with boxes and lines. It has no plot, no alert and no entry or exit. In the last 5 years each candle appeared 1–11 days after its last pivot, and the candle colors showed no lead on the next 30 days [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]].\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings only) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. As a picture it is a compact view of swings, but a green candle only says the latest swing low is above the one two swings back, it arrives days late, and which swings form a candle depends on where the chart's history starts (A3). Earlier drawing-only scripts were not tradeable for the same reason, e.g. `prime-numbers-fikira` and `volume-rotor-clock-hapharmonic`.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with an entry and an exit, as an `alertcondition` or orders, for example the moving average or supertrend on zigzag candles that the description announces. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an entry and an exit |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-02T00:00Z@58934.83]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

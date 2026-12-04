@@ -1,0 +1,31 @@
+{
+ "head": {
+  "id": "btcdvol-implied-deviation-tracker-from-sigma-t",
+  "title": "(BTCDVOL) Implied Deviation Tracker from Sigma(t)",
+  "kind": "indicator",
+  "subcategory": "volatility",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "splitmyIVandmelt",
+  "tvUrl": "https://www.tradingview.com/script/ljbieqe5-BTCDVOL-Implied-Deviation-Tracker-from-Sigma-t/",
+  "cycleStart": "2026-11-30",
+  "reason": "cannot be evaluated: every signal needs COINBASE:DVOL, Bitcoin's implied-volatility index, which the data source does not have"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on COINBASE:BTCUSDT, 1D; the same coin on Binance spot is BTCUSDT, and the chart here is that market over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]].\n\n**What it computes.** The script compares Bitcoin's 30-day implied volatility, the index COINBASE:DVOL, with a curve of the author's own: σ(t) = (0.2068 + 13.00 · t^−1.461) × 100, where t is the time in years since the genesis block of 2009-01-03 (lines 60–61, 111–120). The spread DVOL − σ(t), in percentage points, is drawn in its own pane with zones at −8, −3, +3, +10, +15 and +20 (lines 90–96, 190–264).\n\nTwo events are computed on settled daily closes of DVOL: \"COIL RELEASE\", a turn of at least 1 point up from a low of a cheap run (spread below −3), and \"WASHOUT\", a turn of at least 1 point down from the peak of a rich run (spread above +3). They are drawn as arrows on the edges of the pane (lines 11–20, 131–162, 266–280). The script has no `alertcondition` or `alert()`; the author: \"Chart-only: no alert() calls yet\" (line 68). Both symbols are fixed in the code, COINBASE:DVOL and COINBASE:BTCUSD (lines 98–99).\n\n**Why it cannot be evaluated.** The data source of this project carries Binance spot crypto pairs only; DVOL, an index of option prices on Deribit, is not in it. Every value of the pane comes from `request.security(DVOL_SYM, \"D\", ...)` (lines 168, 176–177), which has no `ignore_invalid_symbol`, so the generated Python stops at once with \"`request.security` needs the data of COINBASE:DVOL on the D timeframe, and none was given\". The realized-volatility line (line 169) would run on BTC, but it carries no signal. The last bar of the chart is [[t:2026-11-29T00:00Z@60013]].\n\n**Why no substitute.** DVOL is an index of Deribit option prices; realized volatility of BTC is a different quantity, and a spread built from it would not be this script's spread. Without DVOL there is no signal, no rule, no trade and no money figure.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Spread (DVOL − σ(t)) | 190 | plot | \"is the options market pricing vol above that curve or below it?\" |\n| COIL RELEASE ↑ / WASHOUT ↓ | 131–162, 266–280 | `plotchar` arrows | the turn of a cheap or a rich run |\n| zones and state ribbon | 90–96, 192–264 | plots, fills | how rich or cheap vol is |\n| what is missing | 98, 168, 176–177 | data | COINBASE:DVOL: not in the data source, so nothing can be computed |\n| category | indicator · volatility |  |  |"
+  }
+ ]
+}

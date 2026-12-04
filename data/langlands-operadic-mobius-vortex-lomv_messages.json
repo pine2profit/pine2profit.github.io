@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "langlands-operadic-mobius-vortex-lomv",
+  "title": "Langlands-Operadic Möbius Vortex (LOMV)",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "NO",
+  "main": -466364,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   -40839,
+   -34655
+  ],
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "DOGEUSDT",
+  "timeframe": "1m",
+  "author": "DskyzInvestments",
+  "tvUrl": "https://www.tradingview.com/script/rXrAfveF-Langlands-Operadic-M%C3%B6bius-Vortex-LOMV/",
+  "cycleStart": "2026-12-03",
+  "percentile": 0,
+  "reason": "12 months −$466,364 on 17,897 one-to-two-minute longs from the \"Long Entry\" triangle to the author's exit on DOGEUSDT 1m: −$1,044 before costs, $465,320 of costs; 4% winners; every month lost; 0/10 markets; percentile 0: every random run with the same exit lost less"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:DOGEUSDT at 1 minute, the Binance spot pair the data source carries, so every number below is computed on DOGEUSDT **1m**, with the 1-hour bars of the same pair for the script's `request.security` calls.\n\n**Window.** In the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:59Z]] the rule made 17,897 trades, far more than 30, so the evaluation window is the last 12 months (run run_7e2ca267). Every run starts 3 months before the window, so the 50-bar SMA, the 30-bar L-function and the 1-hour indicators are formed by its first bar.\n\n**Heavy.** One run of the rule over the 12 months and its 3 months of warm-up takes about 226 seconds (525,600 bars of the window and 132,480 before it), so the script is heavy and the series of section 9 are reduced: C4 replays the rule's exit with 1,000 random entry series, A3 uses 50 cuts, and C6 moves the 14 numeric inputs that feed the score; costs ×2 and the 2-bar delay are recomputed from the trades. Each block says so.\n\n**Other timeframes.** The same rule was run on 15m, 1h, 4h and 1D, each over the shortest window with 30 trades (run run_6f80182a). All of them lose. The author's 1m stays the timeframe of the audit.\n\n| timeframe | window | net $ | trades | median hold |\n|---|---|---|---|---|\n| 1m (author) | 12 months | −$466,364 | 17,897 | 2 bars, 0.03 h |\n| 15m | 12 months | −$27,231 | 1,036 | 2 bars, 0.5 h |\n| 1h | 12 months | −$8,345 | 267 | 2 bars, 2 h |\n| 4h | 12 months | −$3,338 | 75 | 1 bars, 4 h |\n| 1D | 3 years | −$4,779 | 34 | 1 bars, 24 h |\n\n**Holding time.** Median 2 bars (2 minutes), 80% of trades within 7 minutes; 7,668 trades (43%) were sold one minute after the purchase. Hold is **minutes**.\n\n**Frequency.** 17,897 entries in 12 months, about 1,490 a month or 49 a day. The script drew 18,296 \"Long Entry\" triangles in the window; the rule takes the first one while flat.\n\n| metric | value |\n|---|---|\n| run on | 1m, DOGEUSDT (the author's BINANCE:DOGEUSDT) |\n| evaluation window | 12 months (17,897 trades) |\n| expected hold | 2 minutes median, 7 minutes p80 → minutes |\n| expected signals per month | about 1,490 entries |\n| one run | about 226 s: heavy, reduced series |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "Behind the names from number theory and category theory the script adds up a handful of ordinary indicators into one \"Unified AI Score\" from −10 to +10 and draws long and short triangles from it:\n\n- **\"L-function\"** (lines 538–557): the returns of the last 30 bars (Modular Level), each weighted by a fixed array called the Möbius function divided by n^1.5 (Critical Strip), summed and passed through tanh. The array (line 474) equals the Möbius function μ(n) only up to n = 11: 11 of the 30 weights used, n = 12–30, are wrong (μ(12) = 0, the array has 1; μ(14) = 1, the array has 0, and so on), so the sum is a fixed weighted average of recent returns, not μ(n).\n- **\"Galois rank\"** (line 535): the percent rank of ATR(14) over 21 bars, negative when ATR is 20% above its 20-bar average or the 1-hour trend is down.\n- **\"Operadic composition\"** (lines 563–604): the first four of five sub-signals (Composition Arity 4): RSI(14) momentum, a Bollinger reversion term, the order flow index (OFPI) and ADX(14) − 25; the fifth, the 1-hour RSI, is left out at the default. Their confidence-weighted mean is scaled by the trend vs SMA 50 and the 1-hour trend; three of four above +0.2 is \"agreement\".\n- **\"Correspondence\"**: 1 − |L-function − correlation of close and volume over 21 bars|.\n- **OFPI** (lines 487–513): each bar's volume split by where the close sits in the range, summed over 14 bars, divided by the volume and smoothed by a T3 of 5.\n- **Score** (lines 635–667): 0.3 × L + 0.2 × Galois + 0.3 × composition + 0.2 × correspondence, ×1.5, ×1.2 when ATR is not 20% above its 20-bar average, ×1.3 when OFPI > 0.1, ×1.15 when the 1-hour trend is up, clipped to ±1 and ×10.\n\n**Long Entry** (lines 705–710) needs the script's own direction flat and more than 10 bars since its last signal, then any of five paths: the score above 3.0 (0.6 × the threshold of 5) with the volatility and trend filter on and no bearish agreement; OFPI > 0.15 with the composition > 0.2; a bullish candle pattern with the score above 1.5 and OFPI > 0; the 1-hour trend up with an OFPI turn and OFPI > 0, whatever the score; OFPI > 0.3 with the score above 0. **Exit Long** (line 720): the score below 1.0, the filter off, or OFPI below −0.15 and growing in size. \"Short Entry\" mirrors the long one; on 390 of the rule's entry bars the short fired too (A2).\n\nThe description calls it \"a groundbreaking fusion of three profound mathematical frameworks\" and lists the five entry paths and the three exit conditions as \"Long Entry Conditions\" and \"Exit Logic\". The dashboard's \"Win Rate\" counts an exit as a win when the close is above the entry close, without costs. No license header.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| \"Long Entry\" ▲ | 967 | `plotshape`, drawn one bar to the right | long setup |\n| \"Short Entry\" ▼ | 968 | `plotshape`, drawn one bar to the right | short setup |\n| exit_long / exit_short | 720–721 | conditions, no plot | the description's \"Exit Logic\" |\n| dashboard | 973–1215 | table on the last bar | score, components, win rate |\n| bands, fractal grid, portals, background | 752–963 | drawings | context |\n| category | indicator · oscillator (composite score) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The script has no `alertcondition` or `alert()`. \"Long Entry\" is a `plotshape` series that is true only on its bar, so an alert on it with \"Once Per Bar Close\" fires when the minute closes with the triangle; it is drawn with `offset = 1`, one bar to the right, on the bar where the rule buys. The exit has no plot: the rule copy evaluates the author's `exit_long` and sells on it. Both depend only on the script's own state, not on the rule's position.\n\nA typical trade, [[trade:17869]]:\n\n- **Signal:** the bar of 2026-12-02 11:00, [[t:2026-12-02T11:00Z@0.05889]]: the score was 5.17, above 3.0, with the filter on: \"Long Entry\".\n- **Exit:** on the next bar, 11:01, [[t:2026-12-02T11:01Z@0.05891]], the score was −1.26, below 1.0: Exit Long.\n- **Result:** bought at the open of 11:01, 0.05888, sold at the open of 11:02, 0.05892: DOGE rose 0.07%, and the trade lost $19.21 after $26 of costs.\n\nThe score swings across its whole range within minutes: [[trade:17859]] was bought after a score of 9.06 with OFPI 0.43 at 07:49 and sold after −8.89 at 08:00, +$30.95. At the rule's entry bars the median score is 4.58; at its exit bars -0.01.\n\n**When the long and short triangles coincide.** Both use the same \"direction flat\" test, so on 390 of the rule's entry bars \"Short Entry\" fired as well and the script's direction became short. Exit Long then waits for the script to go flat and long again: these 390 trades were held a median 25 minutes and lost $9,729 together.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| bullish: entry | `long_entry` (lines 705–710) | \"Long Entry\", once per bar close |\n| exit | `exit_long` (line 720), the description's \"Exit Logic\" | needs a copy with a plot or `alertcondition` of it |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "One run of the rule over the 12 months and its 3 months of warm-up takes about 226 seconds (525,600 bars of the window and 132,480 before it), so the script is heavy and the series of section 9 are reduced. So the check uses 50 cut points instead of 200, 45 spread over the 12 months and 5 on entry bars, and each cut is a pair of short runs: the rule copy from 4 days before the cut up to it, and the same start running one day past it (run run_799ef95f). Their trades up to the cut were compared: 9,777 trade comparisons, 0 differences. \"Long Entry\", Exit Long, the raw exit condition and the script's direction were compared on the last 1,000 bars of each cut: 200,000 comparisons, 0 differences. For example, the history cut at [[t:2026-06-03T12:00Z@0.09389]] holds the same signals and trades as the longer run.\n\nFrom the code:\n\n- **`request.security` without an offset** (lines 478–482, under the heading \"HTF (NON-REPAINT) FEATURES\"): the 1-hour close, RSI(14), SMA(50) and ATR(14), with `lookahead_off`. On history each minute sees the last closed hour (checked: PyneCore gave the previous hour's close on 1,475 of 1,500 bars and the hour's own close on its last minute); on a live chart the minutes see the forming hour. The 1-hour trend scales the score, sets the sign of the Galois term and opens entry path four, and the 1-hour ATR is half of the volatility filter, so live alerts can differ from the history.\n- **`barstate.isrealtime`** (lines 899, 1224): the fractal grid and the watermark animation only; no effect on the signals.\n- **`offset = 1`** on the triangles: drawn one bar later, not earlier; no repainting.\n- **Conditional calls** of `ta.sma` / `ta.atr` (line 801, pine2pyne's warning) are in the background colouring only.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% on history |\n| delay to final value | 0 bars: final at the 1m close |\n| code findings | 1-hour values from the forming hour on a live chart (lines 478–482) |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On DOGEUSDT 1m the rule entered 17,897 times in the 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:59Z]] (run run_7e2ca267), about 49 times a day; every trade is closed. The script drew \"Long Entry\" on 18,296 bars and \"Short Entry\" on 21,775 in the window; the 10-bar spacing between signals is the only brake. The last trade, [[trade:17897]], was bought at 23:46 on 2026-12-02 and sold at 23:51.\n\n| metric | value |\n|---|---|\n| market / timeframe | DOGEUSDT 1m |\n| signals per month | about 1,490 entries |\n| last 12 months | 17,897 trades, none open |\n| whole history | the 12 months (1-minute data from 2025-08-28) |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open after a \"Long Entry\" triangle on a closed 1-minute bar; sell at the next open after the author's Exit Long on a closed bar. All inputs are the defaults. The description names the exit (\"Exit Logic\": score deterioration, signal quality degradation, opposing order flow acceleration), and the code has it as `exit_long`, so the rule uses it.\n\n**Long only:** the account is a spot account, so \"Short Entry\" opens nothing. Exit Long follows the script's own direction: when \"Short Entry\" fires on the same bar as \"Long Entry\", the script turns short and the long waits for its next long cycle to end (A2).\n\n**The rule file** is the author's code with the declaration changed to `strategy()` and two orders at the end (lines 1253–1258 of the rule), plus hidden plots of the triangles, the exit, the score, the filter and the OFPI. Its trades are the markers on the chart, for example [[trade:17869]].\n\n| metric | value |\n|---|---|\n| rule | long on \"Long Entry\", out on the author's Exit Long |\n| entry | \"Long Entry\" on a closed 1m bar → next bar's open |\n| exit | `exit_long` on a closed 1m bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:59Z]] costs came to −$465,320 on 17,897 trades (run run_7e2ca267). Before costs the trades lost $1,044, six cents a trade. The median trade moved DOGE by +0.0135%, while a round trip costs 0.26%.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 12 months | −$465,320 (17,897 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000 through the loss; all 17,897 entries were $10,000 at the signal bar's close, rounded down to whole DOGE (run run_7e2ca267). The exit is a signal at the next open, not a resting stop order, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The project's 1-minute DOGEUSDT history starts on 2025-08-28; with 3 months of warm-up the whole history is the evaluation window, the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:59Z]]: 17,897 trades, −$466,364 after costs (run run_7e2ca267); −$1,044 before costs.\n\n- **Best trade:** [[trade:1688]], 2026-01-06 20:45 → 21:35, entry 0.14719, exit 0.15084, +$222.\n- **Worst trade:** [[trade:13068]], 2026-08-22 05:08 → 05:10, entry 0.09754, exit 0.09108: DOGE fell 6.6% in two minutes, −$687.\n\n768 trades won $15,875 (4%, $20.67 on average); 17,129 lost $482,239 ($28.15 on average). Before costs 9,622 of the 17,897 trades (54%) were up, which is what the dashboard's \"Win Rate\" counts; only 768 covered the $26. Buy & hold over the same 12 months lost $6,036 (0.14578 → 0.05778).\n\n| metric | value |\n|---|---|\n| net $ | −$466,364 |\n| trades | 17,897 |\n| average trade | −$26.06 |\n| winners | 4% |\n| max drawdown | $466,364 |\n| period | 2025-12-03 → 2026-12-02 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 12 months",
+   "md": "The evaluation window is the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:59Z]], the same as C1: 17,897 trades, −$466,364 (run run_7e2ca267). The parameters are the script's defaults; nothing was fitted on these bars.\n\nA $10,000 account would have been empty after [[trade:399]], on 2025-12-10, a week into the window. The rule declares $1,000,000 so that every order stays at $10,000 and the 12 months can be measured.\n\n| metric | 12 months |\n|---|---|\n| net $ | −$466,364 |\n| before costs | −$1,044 |\n| trades | 17,897 |\n| average trade | −$26.06 |\n| winners | 4% |\n| $10,000 account empty | after trade 399 (2025-12-10) |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, with BTC in place of DOGE. Each was run on 1m with its own 1-hour bars, the same rule code and the same costs, from 3 months before the window, over the same 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:59Z]] (run run_82b01ac4).\n\nNone of the 10 markets is positive: from −$393,447 (DOT) to −$528,082 (LTC), on 15,178 to 20,206 trades. Before costs the ten results lie between −$4,606 (XRP) and +$6,337 (ETH), 7 of them slightly positive; the costs of $26 a trade, $394,645 to $525,351 a market, are the loss.\n\n| market | net $ 12 months | trades | before costs |\n|---|---|---|---|\n| ETHUSDT | −$471,728 | 18,387 | +$6,337 |\n| BNBUSDT | −$516,882 | 19,802 | −$2,050 |\n| XRPUSDT | −$468,594 | 17,846 | −$4,606 |\n| ADAUSDT | −$463,458 | 17,853 | +$727 |\n| SOLUSDT | −$498,956 | 19,206 | +$399 |\n| BTCUSDT | −$488,316 | 18,797 | +$388 |\n| AVAXUSDT | −$472,677 | 18,244 | +$1,687 |\n| LINKUSDT | −$478,902 | 18,549 | +$3,391 |\n| LTCUSDT | −$528,082 | 20,206 | −$2,731 |\n| DOTUSDT | −$393,447 | 15,178 | +$1,198 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2025-12-03T00:00Z..2026-12-02T23:59Z]] (run run_1cc2d740):\n\n- **Entries:** on flat bars, with probability p = 17,897 / 435,975 flat bars = 0.0411 per bar.\n- **Exit:** the same Exit Long at the next open, as in the rule.\n- **How:** one run of the rule over the 12 months and its 3 months of warm-up takes about 226 seconds (525,600 bars of the window and 132,480 before it), so the script is heavy and the series of section 9 are reduced. Exit Long depends only on the script's own state, so the 1,000 runs replay the exits of the main run with 1,000 random entry series (`random.Random(seed)`, seeds 1–1,000). The replay reproduces the rule's own 17,897 trades to the cent.\n- **Trades:** 10,173 per random run on average, against the rule's 17,897.\n\nThe rule's −$466,364 is below all 1,000 random runs: percentile 0. The random median is −$266,826, and the middle 90% of random runs lies between −$272,250 and −$261,835; none is positive. Random entries lose less because they wait longer for a flat bar and trade less often; per trade they are no better. Buy & hold on $10,000 over the same 12 months lost $6,036.\n\n| metric | value |\n|---|---|\n| rule | −$466,364 |\n| random median | −$266,826 |\n| rule percentile | 0 |\n| buy & hold | −$6,036 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "All 13 calendar months of the window lost, the first and the last partial (run run_7e2ca267). The worst was 2026-04, −$44,298 on 1,726 entries; the least bad full month 2026-10, −$34,343 on 1,344. The loss grows with the number of trades, about $26 each.\n\nThe longest losing streak was 403 trades in a row, [[trade:12463]] to [[trade:12865]], 2026-08-11 to 2026-08-19. The account never stood above zero: the drawdown is the whole loss, $466,364, and it was still growing at the last bar. All 8 six-month spans lost, the smallest loss −$195,674.\n\n| month | net $ | entries |\n|---|---|---|\n| 2025-12 | −$34,655 | 1,330 |\n| 2026-01 | −$35,984 | 1,390 |\n| 2026-02 | −$33,837 | 1,284 |\n| 2026-03 | −$42,523 | 1,591 |\n| 2026-04 | −$44,298 | 1,726 |\n| 2026-05 | −$42,988 | 1,635 |\n| 2026-06 | −$36,406 | 1,360 |\n| 2026-07 | −$40,796 | 1,575 |\n| 2026-08 | −$40,839 | 1,634 |\n| 2026-09 | −$39,159 | 1,501 |\n| 2026-10 | −$34,343 | 1,344 |\n| 2026-11 | −$37,526 | 1,407 |\n| 2026-12 | −$3,011 | 120 |\n\n| metric | value |\n|---|---|\n| losing months | 13 of 13 |\n| worst month | 2026-04 −$44,298 |\n| losing streak | 403 trades |\n| longest drawdown | the whole window, $466,364 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 12-month net on DOGEUSDT 1m over [[range:2025-12-03T00:00Z..2026-12-02T23:59Z]] under changed conditions, with the number of trades in brackets (run run_c82c08fa). \"Sign kept\" means the result stays at or below zero.\n\n- **Inputs (reduced, heavy):** one run of the rule over the 12 months and its 3 months of warm-up takes about 226 seconds (525,600 bars of the window and 132,480 before it), so the script is heavy and the series of section 9 are reduced. The 14 numeric inputs that feed the score, the entries and the exit were each moved by ±30% within their limits (OFPI T3 Volume Factor −30% stops at its minimum 0.5), then all together. Four display inputs are left out: Field Transparency, Morphism Flow Transparency, Morphism Recursion Depth and Wick Glow Intensity.\n- **Costs ×2 and the 2-bar delay** are recomputed from the trades: a cash order's size does not depend on the commission, and the same formula without the change gives the engine's −$466,363.84 to the cent. In the delay every fill comes one bar later, with the order size fixed at the signal bar's close.\n\nNo variant turns the result positive. The results range from −$488,130 to −$438,032; the trade count moves between 16,675 and 18,613, and every trade still pays $26.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | −$466,364 (17,897) | — |\n| costs ×2 | −$931,684 (17,897) | yes |\n| Modular Level 30 → 21 | −$466,447 (17,905) | yes |\n| Modular Level 30 → 39 | −$466,406 (17,899) | yes |\n| L-Function Critical Strip 1.5 → 1.05 | −$466,229 (17,877) | yes |\n| L-Function Critical Strip 1.5 → 1.95 | −$465,794 (17,901) | yes |\n| Frobenius Trace Period 21 → 15 | −$473,242 (18,034) | yes |\n| Frobenius Trace Period 21 → 27 | −$465,164 (17,778) | yes |\n| Composition Arity 4 → 3 | −$473,318 (18,156) | yes |\n| Composition Arity 4 → 5 | −$459,956 (17,754) | yes |\n| Agreement Threshold 3 → 2 | −$456,707 (17,493) | yes |\n| Agreement Threshold 3 → 4 | −$462,498 (17,778) | yes |\n| Swiss-Cheese Mixing 0.382 → 0.2674 | −$479,788 (18,501) | yes |\n| Swiss-Cheese Mixing 0.382 → 0.4966 | −$452,601 (17,298) | yes |\n| OFPI Length 14 → 10 | −$476,108 (18,242) | yes |\n| OFPI Length 14 → 18 | −$456,525 (17,459) | yes |\n| OFPI T3 Smoothing 5 → 4 | −$469,677 (17,954) | yes |\n| OFPI T3 Smoothing 5 → 7 | −$465,165 (17,855) | yes |\n| OFPI T3 Volume Factor 0.7 → 0.5 | −$460,608 (17,645) | yes |\n| OFPI T3 Volume Factor 0.7 → 0.91 | −$474,290 (18,171) | yes |\n| L-Function Weight 0.3 → 0.21 | −$467,155 (17,883) | yes |\n| L-Function Weight 0.3 → 0.39 | −$466,997 (17,947) | yes |\n| Galois Rank Weight 0.2 → 0.14 | −$476,626 (18,210) | yes |\n| Galois Rank Weight 0.2 → 0.26 | −$463,823 (17,735) | yes |\n| Operadic Weight 0.3 → 0.21 | −$477,364 (18,247) | yes |\n| Operadic Weight 0.3 → 0.39 | −$464,267 (17,756) | yes |\n| Correspondence Weight 0.2 → 0.14 | −$438,032 (16,688) | yes |\n| Correspondence Weight 0.2 → 0.26 | −$481,827 (18,490) | yes |\n| Signal Score Threshold 5 → 3.5 | −$474,869 (18,180) | yes |\n| Signal Score Threshold 5 → 6.5 | −$449,110 (17,147) | yes |\n| all 14 inputs −30% | −$488,130 (18,613) | yes |\n| all 14 inputs +30% | −$438,743 (16,675) | yes |\n| 2-bar execution delay | −$469,610 (17,897) | yes |\n\nThe description's settings for \"Scalping (1-5 minute charts)\" (\"Reduce all lookback parameters by 30-40%\", \"Increase L-Function precision\"): Modular Level 21, Frobenius Trace Period 15, OFPI Length 10 and Critical Strip 1.95 give −$483,751 on 18,437 trades, shown for reference."
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:59Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **−$456,364** (run run_7e2ca267): the loss is 47 times the account, which was empty after a week ([[trade:399]], 2025-12-10). No position is open.\n\n| metric | value |\n|---|---|\n| account | −$456,364 |\n| change | −$466,364 |\n| open position | none |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO.** Over the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:59Z]] on DOGEUSDT 1m, longs from \"Long Entry\" to the author's Exit Long lost $466,364 on 17,897 trades: −$1,044 before costs and $465,320 of costs. None of the 10 other markets is positive, every random run with the same exit lost less (percentile 0), and no input change turns the sign.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| C2 > 0 | no (−$466,364) |\n| C3 ≥ 6/10 | 0/10 |\n| C4 ≥ 95 | 0 |\n| C7 > $10,000 | no (−$456,364) |\n| C6 no sign flip | yes: no variant positive |\n| trades in 12 months ≥ 30 | 17,897 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:59Z]] the middle of the distribution is −$40,839 to −$34,655; every month lost, the median month −$37,526 (run run_7e2ca267).\n\nBefore costs the triangles are a coin toss, −$0.06 a trade; with about 1,490 trades a month the $26 a trade decides everything.\n\n| metric | value |\n|---|---|\n| expected per month | −$40,839 … −$34,655 |\n| evidence of an edge | none (percentile 0; −$0.06 a trade before costs) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "It does not work under any of the conditions tested (run run_7e2ca267):\n\n- **Costs:** the median trade moves +0.0135% against 0.26% of costs; before costs the 12 months are −$1,044, after costs −$466,364, with doubled costs −$931,684.\n- **Score noise on 1-minute bars:** the score falls below 1.0 within a minute of most entries; 7,668 trades were sold one minute after the purchase and 13,021 within five.\n- **Markets and timeframes:** all ten other coins lose (C3), and on 15m, 1h, 4h and 1D the rule loses as well (A0), with fewer trades and smaller losses.\n- **Inputs:** no ±30% change and not the description's scalping settings (C6).\n- **Live chart:** the 1-hour values come from the forming hour (A3), which the backtest cannot reproduce.\n\n| metric | value |\n|---|---|\n| flips the sign | nothing tested |\n| negative markets | 10 of 10 |\n| result before costs, 12 months | −$1,044 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The rule trades about 49 times a day on a signal that is no better than a coin toss before costs; the $10,000 would be gone in about a week.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Stays NO:** the checks of D1, recomputed on the 12 months ending 2027-06-03, still fail.\n\n**Becomes YES:** over 6 months (to 2027-06-03) the paper result is above +$1,000 with at least 4 positive months, and all checks of D1 pass on the 12 months ending then.\n\n| metric | value |\n|---|---|\n| condition for NO | a D1 check still fails on the window ending 2027-06-03 |\n| condition for YES | 6 months above +$1,000, ≥ 4 positive months, D1 checks pass (2027-06-03) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the history ends with the bar [[t:2026-12-02T23:59Z@0.05778]], so there are no new bars yet. No position is open: the last trade, [[trade:17897]], closed at 23:52 on 2026-12-02.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | none |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-12-03: 0 trades, $0. The main number C7 is −$456,364 over the 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:59Z]]. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The D5 check is on 2027-06-03, in 182 days.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no (first iteration) |\n| days to the D5 check | 182 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

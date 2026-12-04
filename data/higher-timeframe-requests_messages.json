@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "higher-timeframe-requests",
+  "title": "Higher-timeframe requests",
+  "kind": "indicator",
+  "subcategory": "tool",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "ETHUSDT",
+  "timeframe": "1m",
+  "license": "MPL-2.0",
+  "author": "PineCoders",
+  "tvUrl": "https://www.tradingview.com/script/W1YpYcOI-Higher-timeframe-requests/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: a teaching script that plots the close of a higher timeframe four ways, three without repainting and one default call as the control; no entry, exit, alertcondition or alert(). On ETHUSDT 1m and 5S the three agree on every bar, and the control shows each higher-timeframe close one chart bar earlier on history"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The authors published the script on BINANCE:ETHUSDT.P, the perpetual, at **5 seconds**; here that is Binance spot ETHUSDT. The site's chart reads no timeframe under one minute, so this page shows the 1-minute candles of the last 30 days [[range:2026-11-03T00:00Z..2026-12-02T23:59Z]], 43,200 bars. The script was run at both timeframes (run run_6f67fa42, run run_296b9c1d): at 1m on the Binance 1-minute klines, and at 5S on 5-second bars built from the 1-second klines of the same 30 days.\n\n**The requested timeframe** is the chart's times 4 by default (line 63): 20 seconds on the authors' 5S chart, 4 minutes on this page's 1m chart. Binance has neither, so both were built from smaller bars of the same archive: the 4-minute bars from the 1-minute klines, the 20-second ones from the 1-second klines.\n\n**Holding time** and **frequency**: none, because the script gives no signal (A2).\n\n| metric | value |\n|---|---|\n| run on | 1m (page) and 5S (authors), ETHUSDT (the authors' BINANCE:ETHUSDT.P) |\n| history | 2026-11-03 → 2026-12-02: 43,200 1m bars; 508,922 5S bars |\n| requested timeframe | chart × 4: 4m on 1m, 20S on 5S |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A teaching script by PineCoders on how to request data from a higher timeframe without repainting. It plots the same value, the close of the requested timeframe (\"Source\" = close), four ways:\n\n- **Method 1** (lime, line 75): `request.security(ticker, tf, close[1], lookahead = barmerge.lookahead_on)`. The `[1]` takes the previous requested bar, and the lookahead makes it available from the first chart bar of the new period: the close of the last finished higher-timeframe bar.\n- **Method 2** (fuchsia, lines 96–106): the same inside a function `htfSecurity()` with a `repaint` switch, the \"Repainting\" input, Off by default. On, it makes the default call of Method 4.\n- **Method 3** (white, lines 118–123): the same for a tuple `[open[1], close[1]]`; only the close is plotted, the open (`o2`) is never used.\n- **Method 4** (orange, line 135): the default call `request.security(ticker, tf, close)`, the control. The authors: it \"is subject to repainting\".\n- **Around them:** squares at the bottom, grey on historical and orange on real-time bars (lines 158–159); a grey background where a requested bar starts (line 162); a table with the requested timeframe (lines 165–170); a runtime error when the requested timeframe is not above the chart's (lines 97 and 144).\n- **No signal:** no `alertcondition` or `alert()`, and the description gives no trading use; it explains the request technique. Published 2024-03-29, version 2.0 on 2024-03-30 (the runtime check inside `htfSecurity()`), Pine v5, 171 lines, MPL-2.0.\n\n**What the runs show.** The four lines were compared with each other and with the closes of the requested bars, computed apart in Python (run run_6f67fa42, run run_296b9c1d):\n\n| check | 1m chart, 4m requested | 5S chart, 20S requested |\n|---|---|---|\n| bars | 43,200 | 508,922 |\n| Methods 1, 2, 3 equal on every bar | yes | yes |\n| … and equal to the close of the last finished requested bar | 43,200 of 43,200 | 508,922 of 508,922 |\n| Method 4 equal to the default `lookahead_off` value | 43,200 of 43,200 | 508,922 of 508,922 |\n| bars where Method 4 differs from Method 1 | 10,768, all closing a 4m bar | 123,252, all closing a 20S bar |\n\nOn history the difference is one chart bar: Method 4 shows a 4-minute close on the 1-minute bar that ends it, Methods 1–3 one bar later. At [[t:2026-11-03T00:07Z@2250.27]] Method 4 already shows 2,250.27, the close of the 4-minute bar 00:04–00:08, while Method 1 still shows 2,251.95 and takes 2,250.27 on the next bar. Of the 10,800 closing bars, 32 show no difference because that 4-minute close equalled the previous one. On the last bar [[t:2026-12-02T23:59Z@1647.16]] Method 4 reads 1,647.16 and Methods 1–3 1,646.64. At 5S the same holds for the 20-second bars (run run_296b9c1d); where the last five seconds of a 20-second bar had no trade (2,555 of 129,594), no chart bar closes it, and Method 4 shows its close on the next bar together with Methods 1–3.\n\n| output | line | type | role the authors intend |\n|---|---|---|---|\n| Method 1 | 75, 152 | plot | non-repainting request in its simplest form |\n| Method 2 | 96–106, 153 | plot | the same with a repainting switch |\n| Method 3 | 118–123, 154 | plot | the same for a tuple |\n| Method 4 | 135, 151 | plot | default request, the control |\n| category | indicator · tool | | a teaching script without a market reading (`tool` as for `wheel-within-wheels-timeframe-synch`) |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The four lines are the same higher-timeframe close, and the authors name no entry, exit or reading of the price against them; the description explains how to request the data. There is no `alertcondition` or `alert()`.\n\n**The edited copy.** An alert on the price crossing the Method 1 line would be a rule the authors do not give: which side to buy, when to sell. That is beyond their words, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| none | — | the lines can be chosen as alert sources, but no entry or exit is defined |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, but repainting is the subject of the script, so its claims were checked on what a backtest can see, closed bars:\n\n- **Methods 1–3 do not look ahead.** On every bar of both runs they equal the close of the last finished requested bar, computed apart from the requested candles (run run_6f67fa42, run run_296b9c1d). The `lookahead_on` with `[1]` gives no future value.\n- **Method 4 on history** shows each requested close on the chart bar that ends it, one bar earlier than Methods 1–3, and never a value from the future either. What makes it repaint is real time: inside an open requested bar it moves with every tick, and after a reload those bars become history and show only the final close. A backtest has no ticks, so that part was not measured; the orange squares (line 159) mark such bars on TradingView.\n- **\"Repainting\" On** turns Methods 2 and 3 into Method 4 on every bar (run run_be899bb9); Method 1 stays as it is.\n- **A fixed timeframe, 1D:** Methods 1–3 give the previous day's close on all 43,200 minutes, Method 4 the day's close on its last minute only, 30 bars in 30 days (run run_2a15aaa0).\n- **The cost of the technique**, which the authors state: a new value arrives at the open of the next requested bar. Here that is one chart bar, 1 minute on 1m and 5 seconds on 5S.\n\n**The data.** Binance's 1-second klines hold a row for every second; a second without trades is filled with the last price and zero volume (791,450 of 2,592,000 seconds, 30.5%). TradingView has no bar for an interval without trades, so the 5- and 20-second bars were built from traded seconds only: 508,922 of the 518,400 five-second slots and 129,594 of the 129,600 twenty-second ones have a bar. Rebuilt into minutes, they match all 43,200 Binance 1-minute klines in open, high, low, close and volume. The 15- and 30-second bars of two earlier audits were built with those rows; they are to be rebuilt and the audits rechecked.\n\n**Code findings:** the parameter of `htfSecurity()` is named `timeframe` (line 96), the name of Pine's namespace, and the next line calls `timeframe.in_seconds(timeframe)`; Pine accepts it, and the converter renamed the parameter. The plot title says \"Non-repaintng\" (line 152). The tuple's open is requested and never used.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| Methods 1–3 vs. the finished requested bars | 0 differences in 552,122 bars |\n| Method 4 on history | one chart bar ahead of Methods 1–3 on the bar that ends each requested bar |\n| code findings | parameter named `timeframe`; unused `o2`; typo in a plot title |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never as a trade: the script draws four copies of a higher-timeframe close and has no signal an alert can watch (run run_6f67fa42). With no trades there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 1m and 5S |\n| signals per month | 0 tradeable |\n| history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. PineCoders' script teaches how to request a higher timeframe's data without repainting and plots the same close four ways. There is no entry, no exit and no alert [[range:2026-11-03T00:00Z..2026-12-02T23:59Z]]. What it teaches holds on closed bars here: the three recommended requests agree on every bar of ETHUSDT 1m and 5S and never look ahead.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (four plots of the same close) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The script is a reference for writing other scripts: a rule that reads a higher timeframe with `close[1]` and `lookahead_on` gets values that do not change after the fact, one requested bar late.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the authors publish a version with an entry and an exit, which a teaching script is unlikely to get. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alert, entry and exit |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-04 and the chart ends with bar [[t:2026-12-02T23:59Z@1647.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the authors have published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

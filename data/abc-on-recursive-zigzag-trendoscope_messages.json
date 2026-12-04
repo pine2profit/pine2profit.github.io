@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "abc-on-recursive-zigzag-trendoscope",
+  "title": "ABC on Recursive Zigzag [Trendoscope]",
+  "kind": "indicator",
+  "subcategory": "patterns",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "ETHUSDT",
+  "timeframe": "1h",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "Trendoscope",
+  "tvUrl": "https://www.tradingview.com/script/RGNBIIcD-ABC-on-Recursive-Zigzag-Trendoscope/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: its alert says only \"New ABC Pattern Detected\", for bullish and bearish patterns alike, with no price; entry, target and stop exist only as drawn boxes, and the long trades its own table counts lost $562 on 67 in 12 months after costs"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the script on BINANCE:ETHUSDT at 1 hour, the same Binance spot pair, so the page runs it on ETHUSDT **1h**: the last 12 months, 8,760 bars [[range:2025-12-04T00:00Z..2026-12-03T23:00Z]].\n\n**Holding time.** The script's own trade boxes, from entry to target or stop, last a median 19 bars (about 19 hours) for the long ones.\n\n**Frequency.** \"New ABC Pattern Detected\" fired 390 times in 12 months, about 32 a month, for bullish and bearish patterns alike. The long trades the script's table counts: 67 in 12 months, about 5.6 a month.\n\n| metric | value |\n|---|---|\n| run on | 1h, ETHUSDT (the author's BINANCE:ETHUSDT) |\n| expected hold | median 19 bars of the script's long boxes |\n| alerts per month | about 32, no side |\n| tradeable signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script finds ABC patterns on Trendoscope's recursive zigzag and draws an entry box and a target box for each one. The description: \"Allows users to set their trading rules with respect to entry, target and stop ratios\", and \"Trade Box is the box representing trade signals of the pattern\".\n\n- **Zigzag** (lines 57–58): `ZigzagLite` v3 on each bar's high and low, length 13, depth 200. `nextlevel()` builds higher levels from it (line 292).\n- **ABC** (lines 217–239): on every new pivot, at every level, the last three pivots A, B, C form a pattern when C retraces 0.618–0.786 of AB (line 227). With B above C the pattern is bullish, otherwise bearish (line 212). \"Trade Condition\" can demand trend or reverse pivots; the default \"any\" takes all.\n- **Levels** (lines 112–118), \"ABC Extension\" by default: entry = C + 0.3 × (B − A), target = C + 1.0 × (B − A), stop = C (+ 0 × (B − A)).\n- **Drawing** (lines 274–293): A, B, C labels, the AB, BC and AC lines and two boxes, red from entry to stop and green from entry to target. A pattern is drawn and followed only if, when it is found, the close has not yet passed the entry (lines 120–122, 283); at most 10 are kept on the chart (lines 286–289).\n- **Status** (lines 250–266), on closes by default: 1 when a close passes the entry, 2 when a close passes the target. A close back beyond C ends the pattern, as \"Invalid\" before entry or \"Stopped\" after it. A pattern at status 2 is ended on the next bar as \"Complete\".\n- **Table** (lines 300–331), on the last bar: for bullish and bearish patterns, Invalid, Stopped, Complete, \"Win Ratio\" = Complete / (Complete + Stopped), and \"Risk Reward\".\n- **Alerts** (lines 200 and 281): `alert('New ABC Pattern Detected')` for every new pattern and `alert('ABC Pattern Coordinates Updated')` when a pattern's C moves. The description: \"Both conditions will alert simple text messages.\"\n- **Libraries:** `Trendoscope/Drawing/2`, `ZigzagLite/3` (with `arrays/2`), `utils/1` and `FibRatios/1`, fetched from pine-facade and converted.\n\nThe source is under CC BY-NC-SA 4.0. Published 2023-09-06; updates: 2023-09-11 \"Alerts were missed out in updates. Added them back\", 2023-09-21 more test options, 2023-10-02 \"Added a condition to suppress pattern if the entry is already breached\", 2024-11-30 Pine v6.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| A, B, C labels and lines | 165–195 | drawings | the pattern |\n| entry and target boxes | 184–193 | boxes | \"trade signals of the pattern\" |\n| summary table | 300–331 | table, last bar | \"Win Ratio and Risk Reward\" |\n| \"New ABC Pattern Detected\" | 281 | `alert()` | a new pattern, either side |\n| \"ABC Pattern Coordinates Updated\" | 200 | `alert()` | a pattern's C moved |\n| category | indicator · patterns |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The only alerts are two fixed texts. \"New ABC Pattern Detected\" fires for bullish and bearish patterns alike and carries no price, so it cannot tell a spot account to buy. The entry, target and stop exist only as boxes on the chart, and a TradingView alert cannot watch a box.\n\n**Setup.**\n\n- pine2pyne converts the script, but the run stops at the first pattern: the `Drawing` library's `color` and `yloc` fields are renamed in the converted library, not in the keywords the script passes (lines 169, 172, 176, 178–179; `docs/pynecore_vs_pine.md`, section 3). `content/abc_on_recursive_zigzag_trendoscope__v6.pine` passes those fields by position, each change marked `// pynecore_vs_pine`, with the library's own defaults for the fields left out.\n- A probe copy logs every pattern, status change and close. The run covers ETHUSDT 1h, 8,760 bars up to [[t:2026-12-03T23:00Z@1614.46]], and the whole history from 2021-08-29 (46,149 bars).\n\n**The alerts in 12 months.**\n\n- \"New ABC Pattern Detected\": 390 times, 218 bullish and 172 bearish. By zigzag level: 213 at level 0, 113 at level 1, 44 at level 2, 10 at level 3, 10 at level 4.\n- 40 of them (11 bearish, 29 bullish) are for patterns the script does not draw, because the close was already past the entry. The 2023-10-02 update suppressed those drawings, but the alert on line 281 fires before the check on line 283. Example: [[t:2026-10-23T14:00Z@2408.98]], entry 2,395.75, close 2,408.98.\n- \"ABC Pattern Coordinates Updated\": never, in 12 months or in 2,102 patterns since 2021. `update` runs only when a stored pattern's C is later than the zigzag's newest pivot (line 234).\n\n**The script's own trades.** The table on [[t:2026-12-03T23:00Z@1614.46]]:\n\n| direction | Invalid | Stopped | Complete | Win Ratio | Risk Reward |\n|---|---|---|---|---|---|\n| Bullish | 122 | 41 | 26 | 38.81% | 2.33 |\n| Bearish | 105 | 33 | 23 | 41.07% | 2.33 |\n\n- **\"Risk Reward\" is the settings, not the trades:** (1.0 − 0.3) / (0.3 − 0) (line 315).\n- **Real fills are worse than the levels.** A trade starts on the close past the entry and ends on the close past the target or back below C. On the long trades the median win is 2.25 and the median loss -1.19 times the risk to C. With those sizes, 38.81% wins leaves +$17.64 a trade before costs, less than the $26 the costs take.\n- **In dollars,** each long trade at $10,000 with $26 of costs: 67 trades, 26 targets and 41 stops, +$1,181.91 before costs, $1,743.54 of costs, **−$561.63** after. Filled at the next bar's open instead: −$562.15. The trades overlap, up to 3 at once; taking only one at a time leaves 36 trades and −$41.91.\n- **Since 2021-08-29:** the table reads Bullish 586 / 214 / 144 (40.22%), Bearish 648 / 192 / 137 (41.64%). The 358 long trades make +$1,366.25 before costs and **−$7,943.53** after; one at a time, 233 trades, −$6,116.42.\n- **The bearish trades** need a short sale, which a spot account cannot make.\n- **For comparison,** holding ETHUSDT for the 12 months lost −$4,962 on $10,000.\n\n**One long trade from start to end.** A 2,174.08 [[t:2026-10-30T01:00Z@2195.34]], B 2,317.84 [[t:2026-11-02T03:00Z@2309.25]], C 2,226.44 on the detection bar [[t:2026-11-04T03:00Z@2249.34]]. Entry 2,269.57, target 2,370.20, stop 2,226.44.\n\n- The close passed the entry at [[t:2026-11-04T04:00Z@2279.84]] (2,279.84) and the target at [[t:2026-11-04T14:00Z@2379.06]] (2,379.06).\n- That is +$408.64 at $10,000.\n\n**One that failed.** C 1,650.00 on [[t:2026-12-01T22:00Z@1663.41]]; entry 1,682.34 passed at [[t:2026-12-02T12:00Z@1684.07]] (1,684.07). The close fell back below C at [[t:2026-12-02T23:00Z@1647.16]] (1,647.16): −$244.89.\n\n**Code findings.**\n\n- The alerts have no side and no price (lines 200, 281). Of the 390, 40 name patterns that are never drawn.\n- The update alert cannot fire in practice (line 234).\n- \"Retest\" (line 46) feeds `retested` (line 259), which nothing uses; `increment` (line 263) is unused too.\n- \"Risk Reward\" is a constant from the inputs (line 315).\n- \"Win Ratio\" counts closes past the target, before costs. Its value depends on how much history the chart loads: 38.81% on 12 months, 40.22% since 2021.\n\n**The edited copy.** Section 6 adds an entry and an exit only before a verdict is left UNKNOWN. Alerts on these boxes would trade the long trades counted above, at the next open: −$562.15 on 67 in 12 months. So they would not change the verdict, and no copy was written.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| \"New ABC Pattern Detected\" | `alert()` on every new pattern, line 281 | \"Any alert() function call\": no side, no price |\n| \"ABC Pattern Coordinates Updated\" | `alert()` in `update`, line 200 | never fired |\n| a close past a bullish entry | status 0 → 1 inside the script (line 258), not plotted | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. The code shows how the alert behaves on a live chart:\n\n- **The pivot can still move.** The zigzag (lines 57–58) uses each bar's high and low. In 12 months, 331 of 390 patterns were found on the bar of C itself, the zigzag's newest pivot, which later bars can still move. For the rest, C was a median 10 bars back.\n- **The alert can fire before the close.** `alert()` keeps its default, once per bar, so on a live bar it fires on the first tick that forms the pattern, even if the bar then closes differently.\n- **Most drawn patterns end before entry.** 122 of 189 drawn bullish patterns closed back below C before reaching the entry (\"Invalid\").\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measured: no tradeable signal |\n| delay to final value | the pattern's C is the newest zigzag pivot (331 of 390) |\n| code findings | `alert()` once per bar, can fire before the close (lines 200, 281) |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: there is no tradeable signal, so blocks B and C are not written. For reference:\n\n- \"New ABC Pattern Detected\": 390 alerts in 12 months, 2,102 since 2021-08-29.\n- The script's own long trades: 67 in 12 months, 358 since 2021.\n\n| metric | value |\n|---|---|\n| market / timeframe | ETHUSDT 1h |\n| alerts per month | about 32 (no side) |\n| tradeable signals in 12 months | 0 |\n| the table's long trades | 67 in 12 months, 358 since 2021 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. They say \"New ABC Pattern Detected\" for either side and give no price.\n\nThe trades behind the script's own table do not make money either, at $10,000 each with $26 of costs:\n\n- 12 months: 67 long trades, −$561.63;\n- since 2021-08-29: 358 long trades, −$7,943.53.\n\nIts \"Win Ratio\" of about 40% sits beside a \"Risk Reward\" of 2.33 that is only the settings. The real trades win less per win and lose more per loss than the levels say.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (the alert has no side or price) |\n| the table's long trades, 12 months | 67, −$562 |\n| the table's long trades since 2021 | 358, −$7,944 |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| tradeable signals in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. There is no alert to trade. The trades in the script's own table lost money after costs over 12 months and over five years.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version whose alert names the side and fires at bar close, and whose trades then pay their costs. That version would get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert, final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T23:00Z@1614.46]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional alert.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "market-stats-panel-daveatt",
+  "title": "Market Stats Panel [Daveatt]",
+  "kind": "indicator",
+  "subcategory": "statistics",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "author": "Daveatt",
+  "tvUrl": "https://www.tradingview.com/script/51ywcZIw-Market-Stats-Panel-Daveatt/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a panel of past returns (1W to 1Y boxes and one line per year 2018-2024), drawn on the last bar only; no plot, alertcondition or alert(), so nothing can be put into an alert"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on BINANCE:BTCUSDT at 30 minutes, which is Binance spot, so the run uses BTCUSDT 30m over the 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:30Z]] (17,520 bars after 500 of warm-up). Its requests get Binance BTCUSDT daily and monthly candles, and yearly candles added up from the monthly ones (the open of each year is its January open).\n\n**Holding time** and **frequency**: none. The script draws a panel of past returns and has no signal (A1).\n\n| metric | value |\n|---|---|\n| run on | 30m, BTCUSDT (the author's market) |\n| history | 2025-12-03 → 2026-12-02, 17,520 bars; daily, monthly and yearly requests |\n| expected hold | none: no signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A copy of TradingView's watchlist statistics on the chart. In the author's words it \"brings TradingView's watchlist stats panel functionality directly to your charts\": \"key performance metrics (1W, 1M, 3M, 6M, YTD, 1Y)\" in coloured boxes, and \"year-over-year performance with color-coded lines\".\n\n- **Returns** (lines 44–65): the last close against the daily close 7, 30, 90, 180 and 365 days back (`request.security(..., 'D', close[N])`), and against the year's open for YTD (`'12M'` with `lookahead_on`).\n- **Monthly opens** (lines 73–79, 99): one monthly request returns the last 128 monthly opens and their times.\n- **Year lines** (lines 188–331): for each year from Start Year to End Year (2018–2024 by default), a polyline of the monthly opens as a change from January's open, a label with the year and its change from January's open to the next January's open.\n- **Axis and frame** (lines 112, 137–185): a framed area of 200 bars, 11 percentage labels and 12 month labels.\n- **Boxes** (lines 334–394): six boxes right of the last bar, green text when the return is positive, red when negative.\n- **No `plot`, `alertcondition` or `alert()`.** Everything is deleted and drawn again on the last bar (lines 397–411).\n\n**What it draws** (run run_5f8f2132), at the last bar [[t:2026-12-02T23:30Z@58934.83]], close 58,934.83:\n\n| box | value | reference |\n|---|---|---|\n| 1W | −2.52% | close of 2026-11-25, 60,458.01 |\n| 1M | −23.28% | close of 2026-11-02, 76,816.00 |\n| 3M | −27.48% | close of 2026-09-03, 81,270.37 |\n| 6M | −3.47% | close of 2026-06-05, 61,056.47 |\n| YTD | −0.13% | 59,011.88, the open of the last 30-minute bar (see A3); from the year's open 87,648.21 it is −32.76% |\n| 1Y | −35.43% | close of 2025-12-02, 91,277.88 |\n\nYear labels: 2018 −73.01%, 2019 94.4%, 2020 301.98%, 2021 59.79%, 2022 −64.21%, 2023 155.62%, 2024 121.31%. An independent computation from the same daily and monthly candles in Python gives the same five daily returns, the same seven year changes and the same label heights.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| year lines | 313–316 | polylines on the last bar | \"year-over-year performance\" |\n| year and change labels | 326–331 | labels | the year's return |\n| axis, months, frame | 112, 168–185 | labels, box | scale of the lines |\n| return boxes | 367–394 | boxes and labels | \"1W, 1M, 3M, 6M, YTD, 1Y\" |\n| alerts | — | none | — |\n| category | indicator · statistics |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script has no `plot`, `alertcondition` or `alert()`; the boxes, lines and labels are drawings, which a TradingView alert cannot watch, and the author describes the panel as an overview of returns, not as a signal.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| none | drawings only | impossible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal. The panel is drawn only on the last bar and drawn again on every update: on a live chart the boxes change with the forming bar's close, and nothing stays on past bars.\n\n**Code findings:**\n\n- **Years stop at 2024.** Start Year and End Year have `maxval = 2024` (lines 6–7), so 2025 and 2026 cannot be shown, and the branch for the current year (line 196) never runs; the description promises \"any start year, any end year\".\n- **One request, not two.** The description speaks of a \"dual-request system\" for indices 0–63 and 64–127; the code makes one monthly request of 128 values (line 99).\n- **Scale against December, lines against January.** The range of the percentage axis takes, for each year, the first value it finds in an array that runs from the newest month back, which is December's open (lines 150–156); the lines are drawn against January's open (lines 274–280). The axis therefore runs from −100% to 250% (−67.44% to 239.39% before rounding), while the lines stay between −70.54% and 193.26%.\n- **Label value and height differ.** Each year label prints the change to the next January's open but stands at the height of December's open: 2020 reads 301.98% at the height of 173.73%. The labels of 2023 and 2024 stand at 128.05% and 128.00% and cover each other.\n- **YTD in PyneCore.** The YTD request is reached only on the last bar; PyneCore then returns the open of that 30-minute bar, 59,011.88, and the box reads −0.13%; from the year's open, 87,648.21, the return is −32.76%. The condition `year(time) == year` (line 51) is always true. Both PyneCore findings of this run are in `docs/pynecore_vs_pine.md` section 3; the run uses a scratch copy that stops the drawing code inside the monthly request's own context (run run_5f8f2132).\n\n| metric | value |\n|---|---|\n| signals changed after the fact | no signal |\n| history drawn | none: the last bar only |\n| code findings | years capped at 2024; one request, not two; axis against December; label heights; YTD |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: over the 17,520 bars of [[range:2025-12-03T00:00Z..2026-12-02T23:30Z]] the script raised no alert and drew only the panel on the last bar (run run_5f8f2132). With no signal there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 30m |\n| signals per month | 0 |\n| last 12 months | 0 alerts (17,520 bars) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: it has none. It shows how far the price has moved over six periods and how past years went, which is a summary, not a rule.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (drawings only) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with an alert at bar close, for example on one of the returns crossing a threshold. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alert |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-02T23:30Z@58934.83]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

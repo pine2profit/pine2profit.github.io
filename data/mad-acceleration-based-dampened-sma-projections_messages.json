@@ -1,0 +1,95 @@
+{
+ "head": {
+  "id": "mad-acceleration-based-dampened-sma-projections",
+  "title": "[MAD] Acceleration based dampened SMA projections",
+  "kind": "indicator",
+  "subcategory": "projection",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-04",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "author": "djmad",
+  "tvUrl": "https://www.tradingview.com/script/QREVZoDw-MAD-Acceleration-based-dampened-SMA-projections/",
+  "cycleStart": "2026-12-04",
+  "reason": "not tradeable: a 20-bar SMA and, on the last bar, 9 curves projected from the SMA's slope and acceleration 20 bars back; no alert, and the description names no entry or exit"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BYBIT:BTCUSD.P at 1 hour. That is an inverse perpetual; it is run here on the Binance spot pair BTCUSDT at 1h. The page shows the last 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:00Z]]. The script was run over the whole local 1h history: 46,149 bars from 2021-08-29.\n\n**Holding time** and **frequency**: none. The script has no alert. Its one plot is a moving average without a rule.\n\n| metric | value |\n|---|---|\n| run on | 1h, BTCUSDT |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script plots a moving average and, on the last bar, draws a fan of 9 curves that extend it:\n\n- **SMA:** a simple moving average of the close over 20 bars, plotted in green (lines 36, 142). The description calls it a \"Smoothed Moving Average\", but the code uses `ta.sma`.\n- **Slope and acceleration:** the slope is the last change of the SMA (line 94). The acceleration is the mean of its second differences over 5 bars (lines 76–81, 95).\n- **The fan:** 9 curves `value + slope·d + ½·k·acceleration·d²` (lines 71–73, 108–116). Their factors k run from −2 to +2 in steps of 0.5 (start factor 0, grow factor 0.5, lines 39–40, 99–104), coloured red at the edges and green in the middle.\n- **The anchor:** each curve starts at the SMA, slope and acceleration of the bar 20 bars back (\"Offset\" 20, line 37). It runs for 30 bars (`Prediction length` 10 + 20, line 41), so it ends 10 bars after the last bar.\n- **Redrawing:** with \"cleanup history\" on, as by default, all curves are deleted on every bar and redrawn only on the last one (lines 131–139).\n\nThe description presents the script as \"partly an experiment as an educational post\" on arrays of user-defined types and polylines. It ends with \"Have fun trading\". It names no entry, exit, buy or sell.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| SMA | 142 | `plot` | the 20-bar average |\n| 9 projection curves | 136–139 | polylines, last bar only | possible future paths of the SMA |\n| category | indicator · projection (SMA extrapolation) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None with a side. The script has no `alertcondition` or `alert()`. The SMA plot can be put in an alert only as a value. The curves exist only on the last bar.\n\nThe script was converted with pine2pyne and run on all 46,149 bars of BTCUSDT 1h. The plot equals a 20-bar mean of the close, the same to the cent on the last 60 bars.\n\n**The fan on the last bar.** The 9 curves, 31 points each, start at [[t:2026-12-03T03:00Z@59581.46]], the SMA 20 bars back at 59,581. They match the formula above exactly.\n\n- **At the last bar [[t:2026-12-03T23:00Z@52853.16]]:** the curves span 57,865 to 59,677. The SMA there is already 53,873 and the close 52,853, below every curve.\n- **10 bars after it:** the curves end between 56,327 and 60,405.\n\nThe script measures nothing about its curves. Their accuracy was measured from the same closes on every bar of the 12 months (8,750 bars to 2026-12-03, the last 10 bars have no outcome yet). Each fan was compared with the SMA 10 bars later, where the curves end.\n\n| metric | 12 months | whole history (46,094 bars) |\n|---|---|---|\n| SMA 10 bars later inside the fan | 84.4% | 83.5% |\n| median width of the fan at its end, % of price | 12.874% | 14.129% |\n| median error of the middle curve (k = 0), % of price | 1.492% | 1.771% |\n| median error of \"the SMA stays where it is now\" | 0.456% | 0.507% |\n| middle curve already off the current SMA at the last bar | 0.878% | 1.031% |\n| direction of the next 10 bars: middle curve right | 49.5% | 48.0% |\n| direction of the next 10 bars: current SMA slope right | 79.2% | 78.0% |\n\n**Median error by curve, 12 months:** -2.0: 6.36% · -1.5: 4.88% · -1.0: 3.37% · -0.5: 2.08% · 0.0: 1.49% · 0.5: 2.46% · 1.0: 3.83% · 1.5: 5.30% · 2.0: 6.89%.\n\n**Closest curve, 12 months:** -2.0: 9% · -1.5: 3% · -1.0: 7% · -0.5: 18% · 0.0: 32% · 0.5: 13% · 1.0: 6% · 1.5: 3% · 2.0: 8%.\n\n**What the measurement shows:**\n\n- The fan holds the outcome 84% of the time, but only because it is wide: about 13% of the price at its end.\n- Its best curve, the straight middle one, misses by 3.3 times as much as simply assuming the SMA stays where it is now.\n- The middle curve calls the direction of the next 10 bars no better than a coin toss (49.5%). The SMA's own current slope is right 79.2% of the time, since a 20-bar average changes slowly.\n\nThe cause is the anchor: with \"Offset\" 20, the curves ignore the last 20 bars, which are known when they are drawn.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description names no entry or exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| SMA | `src_input` (line 142) | as a value, with no side |\n| the curves | `barstate.islast` only | not possible |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run.\n\n- **The SMA** is final at bar close.\n- **The curves** are deleted on every bar and redrawn only on the last one. A curve seen in the past cannot be found again on the chart: each new hour replaces the whole fan.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | the SMA at bar close; the curves start 20 bars back |\n| code findings | curves redrawn on the last bar only, history cleared |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. With no trades there is no basis for money figures over the 12 months [[range:2025-12-04T00:00Z..2026-12-03T23:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1h |\n| signals per month | 0 |\n| last 12 months | 0 trades |\n| last 2 / 5 years | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: there are none. The script plots a 20-bar SMA and draws a fan of 9 curves from where the SMA was 20 bars ago. As a forecast of the SMA 10 bars ahead, its best curve misses 3.3 times as much as no forecast at all. It calls the direction no better than a coin toss. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (no alert, an SMA plot without a rule) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on, and the fan does not forecast the SMA better than its current value.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a directional alert, final at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration. The cycle starts at 2026-12-04, and the chart ends with bar [[t:2026-12-03T23:00Z@52853.16]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-04"
+  }
+ ]
+}

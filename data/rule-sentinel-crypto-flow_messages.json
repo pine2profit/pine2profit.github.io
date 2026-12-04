@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "rule-sentinel-crypto-flow",
+  "title": "Rule Sentinel Crypto Flow",
+  "kind": "indicator",
+  "subcategory": "trend",
+  "verdict": "YES",
+  "main": 11727,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "RuleSentinel",
+  "tvUrl": "https://www.tradingview.com/script/MIOB88sI-Rule-Sentinel-Crypto-Flow/",
+  "cycleStart": "2026-11-30",
+  "percentile": 98,
+  "reason": "5 years +$11,727 on 31 trades from the script's own alert pair, BTC's daily close crossing its 200-day EMA; 6/10 markets positive; percentile 98; no C6 variant flips the sign; most of the money is one long trend (2023-10 → 2024-07, +$10,969)"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 day. Its alerts read BINANCE:BTCUSDT itself through `request.security`, whatever the chart, and every number below is computed on BTCUSDT **1D**.\n\nIn the last 12 months the rule made 2 trades, in 2 years 10, in 3 years 18 and in 4 years 27. In 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] it made 31, so the evaluation window is the last 5 years (run run_64065e46).\n\nThe run uses every Binance daily bar since 2017-08-17 as history. The 200-day EMA needs that much: with only 9 months of warm-up it starts too far from its settled value, and the run makes 28 trades instead of 31. TradingView also loads the whole history.\n\n**Other timeframes.** The alerts are daily by design (the \"Main TF (1D)\" input). On 4h and 12h the same daily crossings arrive at the bar that closes the day, and the rule makes the same 31 trades, +$11,727 over 5 years (run run_0b07b9cb).\n\n**Holding time.** The median trade lasts 3 days, and 80% close within 48 days. A quarter close within a day and 65% within a week, but the winners run for months: the median winner lasted 94 days. Hold is **days to months**. A trade of typical length: [[trade:1]].\n\n**Frequency.** 0.5 entries a month; 43 of the 60 months had none.\n\n| timeframe | net $ 5y | trades | median hold |\n|---|---|---|---|\n| 4h | +$11,727 | 31 | 18 bars · 3.0 days |\n| 12h | +$11,727 | 31 | 6 bars · 3 days |\n| 1D (author) | +$11,727 | 31 | 3 bars · 3 days |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the alerts read BINANCE:BTCUSDT) |\n| evaluation window | the last 5 years: 31 closed trades (2 in the last 12 months) |\n| expected hold | 3 days median, 48 days p80 → days to months |\n| expected signals per month | 0.5 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a dashboard of who is moving Bitcoin and where crypto money rotates. It draws its data from ten feeds, whatever the chart (lines 26–37):\n\n- **Positioning:** Binance spot and the perpetual future, its open interest and funding rate, and the Coinbase premium against USDT. Together they give a \"Driver\" read: a spot-led or leverage-led rally, deleveraging, new shorts and so on (lines 62–160).\n- **Rotation:** the market caps of BTC, ETH, TOTAL3 and OTHERS, ranked from safest to riskiest (lines 164–188).\n- **Context:** BTC's daily close against its 200-day EMA, from BINANCE:BTCUSDT (lines 62–64, 103, 190–191).\n- **Display:** a table with a daily and a 4-hour column, and the history of the Coinbase premium as columns (lines 225–366).\n\nThe alerts are eleven `alertcondition`s: four driver states, the premium turning positive or negative, hot funding, two rotation leaders, and BTC reclaiming or losing the 200-day average (lines 368–378). The author: \"It is a context tool, not an entry signal.\"\n\n**What this audit can feed.** The data source carries Binance spot candles only, with no perpetual, open interest, funding, Coinbase or CRYPTOCAP feed. Those requests have `ignore_invalid_symbol` and read as missing, so the driver, premium, funding and rotation alerts never fire here. The 200-day pair needs only BINANCE:BTCUSDT daily closes, and it is the one tested.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| BTC reclaimed / lost the 200-day average | 190–191, 377–378 | `alertcondition` | the long-term trend |\n| driver, premium, funding, rotation | 139–188, 368–376 | `alertcondition` (no data here) | who drives the move, where money rotates |\n| dashboard, premium history | 225–366 | table, plot | context |\n| category | indicator · trend (context dashboard) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The 200-day pair compares the daily close of BINANCE:BTCUSDT with its EMA 200, read with `lookahead_off` (line 103). On a daily chart it is final at the close of the day, set Once Per Bar Close.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] BTC crossed above its 200-day EMA 31 times and each crossing became a trade.\n\nThe big trade, [[trade:13]]:\n\n- **Entry:** the day of 2023-10-15, [[t:2023-10-15T00:00Z@27154.15]], closed at 27,154.15 above the 200-day EMA of 27,014.30. The day before, 26,852.48, had been below it: \"BTC: reclaimed the 200-day average\". Bought at the next open, 27,154.14.\n- **Exit:** BTC stayed above the line for nine months. The day of 2024-07-04 closed at 57,050.01, under the EMA of 58,249.64: \"BTC: lost the 200-day average\". Sold at the next open, 57,050.02: +$10,969.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `trend_up and not trend_up[1]` (line 377) | \"BTC: reclaimed the 200-day average\", Once Per Bar Close |\n| exit | `not trend_up and trend_up[1]` (line 378) | \"BTC: lost the 200-day average\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1D, each cut at a different bar of the 5 years. Its trades up to each cut were compared with the full run: 6,638 trade comparisons, 0 differences (run run_c16bc803).\n\nThe crossings up on flat bars and the crossings down were exported through `plot` lines added to a scratch copy of the rule: 13,366 signal comparisons, 0 differences. For example, the history cut at [[t:2025-08-17T00:00Z@117405.01]] holds the same signals and trades as the full run.\n\nIn the code the daily close and its EMA come from `request.security(spot_sym, \"D\", …, lookahead_off)` (line 103): on a daily chart the same bar, closed.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the daily close |\n| code findings | `lookahead_off` on the daily timeframe; the chart's own bar |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the rule entered 31 times in the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], twice in the last 12 months (run run_64065e46). No position is open.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0.5 |\n| last 12 months | 2 closed trades |\n| whole history | 31 closed trades in 5 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open on \"BTC: reclaimed the 200-day average\", and sell at the next open on \"BTC: lost the 200-day average\". These are the script's own alert pair, and the only one the data source can feed.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:13]].\n\n| metric | value |\n|---|---|\n| rule | long when BTC closes above its 200-day EMA, out when it closes below |\n| entry | reclaimed on a closed daily bar → next bar's open |\n| exit | lost on a closed daily bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] costs came to −$822 on 31 trades (run run_64065e46). Before costs the rule made $12,549. The median loss was −$264, so $26 is about a tenth of a typical losing trade.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$822 (31 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. The rule declares $1,000,000 of initial capital only so that the order size stays at $10,000. All 31 entries were $10,000 (run run_64065e46). The exit is a signal at the next open, not a resting stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no resting stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 5 years, so the whole history is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], on BTCUSDT 1D. Over it the rule closed 31 trades for +$11,727 after costs (run run_64065e46). Before costs it made $12,549.\n\n- **Best trade:** [[trade:13]], 2023-10-16 → 2024-07-05, entry 27,154.14, exit 57,050.02, +$10,969.\n- **Worst trade:** [[trade:4]], 2022-03-28 → 2022-04-07, entry 46,827.76, exit 43,170.47, −$806.\n\nThe maximum drawdown was $3,041, from the start of the window to 2023-01-19. Buy & hold over the same 5 years made $387 (57,776.25 → 60,013.02).\n\n| metric | value |\n|---|---|\n| net $ | +$11,727 |\n| trades | 31 |\n| average trade | +$378 |\n| winners | 23% |\n| max drawdown | $3,041 |\n| period | 2021-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]]: 31 trades, +$11,727 (run run_64065e46). The parameters are the script's defaults; nothing was fitted on these bars.\n\n7 trades won, +$19,823 together; 24 lost, −$8,096 together, a median −$264 each. The rule loses small and often when BTC hovers around the line, and gains large in long trends. Four trends held: 2023-03 → 06 (+$1,395), 2023-10 → 2024-07 (+$10,969), 2024-09 → 2025-02 (+$3,937) and 2025-04 → 10 (+$2,481). Without the second the result would be +$758. In the last 12 months the rule made 2 trades and +$310; it has been out since 2026-11-06, while BTC fell 19% below its 200-day EMA.\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ | +$11,727 | +$310 |\n| trades | 31 | 2 |\n| average trade | +$378 | +$155 |\n| winners | 23% | 50% |\n| max drawdown | $3,041 | $82 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, and BTCUSDT is the main one. The script always reads BTC for its alert (\"BTC spot\" input, line 26). On another coin's chart the same BTC crossings trade that coin. Each was run on 1D with the same rule code and the same costs, over the same 5 years as the window [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] of C2 (run run_7919e5ae).\n\n6 of the 10 markets are positive after costs. The results range from −$12,872 (DOT) to +$41,378 (SOL).\n\n| market | net $ 5y | trades |\n|---|---|---|\n| ETHUSDT | +$11,240 | 31 |\n| SOLUSDT | +$41,378 | 31 |\n| BNBUSDT | +$13,373 | 31 |\n| XRPUSDT | +$21,125 | 31 |\n| ADAUSDT | −$1,892 | 31 |\n| DOGEUSDT | +$4,187 | 31 |\n| AVAXUSDT | −$958 | 31 |\n| LINKUSDT | +$1,688 | 31 |\n| LTCUSDT | −$2,943 | 31 |\n| DOTUSDT | −$12,872 | 31 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] (run run_878cc015):\n\n- **Entries:** on flat bars, with probability p = 31 / 831 flat bars = 0.0373 per bar.\n- **Exit:** the same \"lost the 200-day average\" at the next open, as in the rule.\n- **Trades:** 15.7 per random run on average, against the rule's 31.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the crossings down of one run of the script; the replay reproduces the rule's 31 trades to the cent. The rule's +$11,727 is above 975 of the 1,000 random runs: percentile 98. The random median is +$3,691, and the middle 90% of random runs lies between −$3,040 and +$10,733; 800 of the 1,000 runs are positive. Entering on the crossing up beats entering at random before the same exit. Buy & hold on $10,000 over the same 5 years made $387.\n\n| metric | value |\n|---|---|\n| rule | +$11,727 |\n| random median | +$3,691 |\n| rule percentile | 98 |\n| buy & hold | +$387 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 60 months 11 were losing, 7 positive and 42 had no closed trade (run run_64065e46). The worst was 2021-12, −$1,969, three quick stops; the best was 2024-07, +$10,969, the close of the big trade.\n\nThe window began with five losses, the deepest point −$3,041 on 2023-01-19. The result then climbed with each trend to its peak, +$12,028 on 2025-10-18. The longest losing streak was 7 trades. Of the 55 six-month spans, 28 made money, with a median of +$8; the worst lost $2,775.\n\n| metric | value |\n|---|---|\n| losing months | 11 of 60 (42 without a closed trade) |\n| worst month | 2021-12 −$1,969 |\n| losing streak | 7 trades |\n| longest drawdown | from the start of the window to 2023-01-19; back above zero in 2024-07 |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net on BTCUSDT 1D over [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] under changed conditions, with the number of trades in brackets (run run_b4b9240b). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the one input of the signal, the EMA length of 200 days (\"BTC long-term average\", line 40), was moved by −30% and +30%. The other inputs feed the dashboard, not this alert.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close. The same formula without the shift gives +$11,726.85, PyneCore's figure to the cent.\n\nNo variant turns the result negative. The delay costs the most, about $4,800: a crossing day is often followed by a sharp move, and a day late the rule buys higher and sells lower.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$11,727 (31) | — |\n| costs ×2 | +$10,905 (31) | yes |\n| EMA length 200 → 140 | +$15,057 (23) | yes |\n| EMA length 200 → 260 | +$9,441 (24) | yes |\n| 2-bar execution delay | +$6,883 (31) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] and executed at the next day's open with $26 of costs per trade, a $10,000 account would now hold **$21,727** (+$11,727 on 31 closed trades, run run_64065e46). No position is open.\n\n| metric | value |\n|---|---|\n| account | $21,727 |\n| change | +$11,727 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**YES.** Over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] the script's own alert pair, BTC's daily close crossing its 200-day EMA, made +$11,727 on 31 trades. 6 of the 10 other markets traded on the same BTC signal are positive. Against random entries with the same exit it sits at percentile 98, and no variant of C6 changes the sign. It is a classic long-term trend filter; the author offers it as context, and most of its money came from one long trend.\n\n| metric | value |\n|---|---|\n| verdict | YES |\n| C2 > 0 | yes (+$11,727) |\n| C3 ≥ 6/10 | 6/10 |\n| C4 ≥ 95 | 98 |\n| C7 > $10,000 | yes ($21,727) |\n| C6 no sign flip | yes (positive in every variant) |\n| trades in 5 years ≥ 30 | 31 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] the 25th and 75th percentiles of the monthly results are $0 and $0 on $10,000. They sit at zero because 42 of the 60 months closed no trade; the average month made +$195 (run run_64065e46). Over any 6 months the middle half of results lies between −$143 and +$1,956, with a median of +$8.\n\nAgainst random entries with the same exit the rule is at percentile 98. The edge is likely but rests on few winners: 7 of 31 trades, and one of them made most of the money.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 (average month +$195) |\n| 6 months, middle half | −$143 … +$1,956 |\n| evidence of an edge | moderate (percentile 98; 7 winning trades) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is +$12,549 before costs and +$11,727 after $822 of costs (run run_64065e46). Doubled costs give +$10,905.\n\n- **Choppy years:** when BTC hovers around the 200-day line, the rule buys and sells every few days. 2021-12 to 2022-04 lost $2,775 on four trades, and 2024-08 lost $1,460 on five.\n- **No long trend:** without the 2023–2024 trend the 5 years would be +$758.\n- **Late action:** a day of delay takes the result to +$6,883 (C6).\n- **Markets:** 4 of the 10 other markets lose on the same BTC signal; DOT lost $12,872 (C3).\n\n| metric | value |\n|---|---|\n| flips the sign | none of the C6 variants |\n| negative markets | 4 of 10 |\n| result before costs, 5 years | +$12,549 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "Yes, but knowing what it is. Over 6 months the rule makes two or three trades, and the result depends on whether one long trend comes. Of the 55 six-month spans of the 5 years, 28 made money, with a median of +$8; the worst lost $2,775. Losses are cut within days at the crossing down, while a trend is held for months. It is a long-only trend-following position, not a source of frequent trades, and right now it is out: BTC is 19% under its 200-day EMA.\n\n| metric | value |\n|---|---|\n| bet | yes, as a trend-following position |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "**Becomes NO:** the paper result over the first 3 months (to 2027-02-28) is below −$3,041, the largest drawdown of the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]]. NO also follows if the checks of D1, recomputed on the 5 years ending then, fail.\n\n**Stays YES:** over 6 months (to 2027-05-30) the paper result is above −$2,775, the worst 6-month result of the 5 years, and the checks of D1 still pass on the 5 years ending then. The window then loses the trades of December 2021. If it falls under 30 trades, the verdict becomes UNKNOWN until new crossings refill it.\n\n| metric | value |\n|---|---|\n| condition for NO | 3 months of paper trading below −$3,041 (2027-02-28), or a D1 check fails |\n| condition to stay YES | 6 months above −$2,775 and the D1 checks pass (2027-05-30) |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with the day [[t:2026-11-29T00:00Z@60013.02]], so there are no new bars yet.\n\nNo position is open. The last trade, [[trade:31]], bought on 2026-08-21 at 73,027.02 and sold on 2026-11-06 at 76,088.01, +$393. BTC closed the last day at 60,013.02, 19% under its 200-day EMA of 74,137.50; the next entry needs a close back above it. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is $21,727 over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], about +$195 a month. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | +$195 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No: this is the first verdict. The first condition of D5 is checked after 3 months of paper trading, on 2027-02-28: 90 days from now.\n\n| metric | value |\n|---|---|\n| verdict | YES |\n| changed | no (first iteration) |\n| days to the first D5 check | 90 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

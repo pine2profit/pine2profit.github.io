@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "doubled-numbered-square-of-nine-progression-regression",
+  "title": "Doubled Numbered Square of Nine Progression | Regression",
+  "kind": "indicator",
+  "subcategory": "levels",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "BlueprintResearch",
+  "tvUrl": "https://www.tradingview.com/script/dh3Cpnga-Doubled-Numbered-Square-of-Nine-Progression-Regression/",
+  "cycleStart": "2026-12-03",
+  "reason": "not tradeable: a Square of Nine table and horizontal levels counted from a bar the user picks; no plot, alertcondition or alert(), and with the default inputs nothing is drawn"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Market and timeframe.** The author published the indicator on CRYPTO:BTCUSD at 1 day. The same coin on Binance spot is BTCUSDT, so the run uses BTCUSDT 1D: all 3,395 daily bars from 2017-08-17, because the square starts at a date the user picks; the chart shows the 12 months [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]] (365 bars).\n\n**Holding time** and **frequency**: none. The script draws a table and levels and has no signal (A1).\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's CRYPTO:BTCUSD on Binance spot) |\n| history | 2017-08-17 → 2026-12-02, 3,395 bars |\n| expected hold | none: no signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "A Gann Square of Nine laid out as a table, counted from a high or low the user picks. In the author's words it \"enables forecasting of support and resistance levels using the SQ9 progression or regression from a user-selected pivot price\"; the header names the code's author as Javonnii, with code from ThiagoSchmitz (MPL-2.0, Pine v5, published 2025-02-24, version 8 of 2025-03-10).\n\n- **The start** (lines 37–41, 100–103): `input.time(0, …, confirm = true)` asks the user to click a bar; \"Select High/Low\" takes that bar's low (default) or high. The defaults are a price step of 1.0 per cell and 3 rotations.\n- **The square** (lines 488–563): on the start bar a table of (2 × rotations + 1)² cells spirals out from the centre, the centre holding `round(start price) + step` and each next cell one step more. The cells on the cardinal cross and on the diagonals are coloured.\n- **The angles** (lines 47, 570–604): \"Select Angle\" picks one of eight spokes of the square (0°, 45° … 315°); its cells turn aqua, and on the last bar the script draws a horizontal line and a price label at each of them, from the start bar to 30 bars past the last one (lines 249–386), plus the start line with \"Start Price | Increment | Round precision\" to 90 bars past it.\n- **The pivots** (lines 111–150, 608–651): from the start bar on, `ta.pivothigh` and `ta.pivotlow` (10 / 10 bars) are labelled on the chart, and the cell of the square holding each pivot's rounded price turns green (high), red (low) or orange (a price that was both). The first pivot on the chosen side is labelled but not coloured.\n- **No `plot`, `alertcondition` or `alert()`.** A table, lines and labels cannot be watched by a TradingView alert.\n\n**With the default inputs nothing is drawn** (run run_42333e27): the start time is 0, so `time == dateTime` never holds; the table stays empty (0 of 49 cells), with no line and no label. On TradingView the \"confirm\" prompt makes the user pick the bar when adding the script.\n\n**With the author's chart** (the card's chart state, the example of the description: \"progressing from the significant low at a rate of $200 per cell\", \"I've selected the 315-degree angle on the diagonal cross as it aligns with a few recent pivots\"; start 2024-08-05, 9 rotations; run run_42333e27): the start bar is 2024-08-05, low 49,000; the 19 × 19 table runs from 49,200 at the centre to 121,200 in the corner; the 315° spoke gives nine levels, the odd squares 9, 25 … 361 of the count: 50,800, 54,000, 58,800, 65,200, 73,200, 82,800, 94,000, 106,800 and 121,200. Since the start the script labelled 50 pivots; 22 cells are red, 19 green and 1 orange (65,000, a high and a low); 3 pivot highs lie above the square's top, as BTC reached 126,199.63. An independent recount in Python gives the same 50 labels and the same coloured cells.\n\n**In the 12 months [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]]** BTC traded between 55,130 [[t:2026-11-21T00:00Z@55130]] and 97,924.49 [[t:2026-01-14T00:00Z@97924.49]], so five of the nine levels lie inside: 58,800 was inside 12 daily ranges, 65,200 inside 29, 73,200 inside 18, 82,800 inside 18 and 94,000 inside 8; the daily close crossed them 2, 15, 7, 9 and 2 times. The script labelled 20 pivots in these 12 months.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Square of Nine | 488–563 | table, filled on the start bar | the price spiral |\n| angle levels | 319–363 | lines and labels on the last bar | support and resistance |\n| pivots | 123–150, 608–651 | labels, coloured cells | where price turned in the square |\n| alerts | — | none | — |\n| category | indicator · levels |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. The script has no `plot`, `alertcondition` or `alert()`: the square is a table and the levels are lines and labels, which a TradingView alert cannot watch. The author's method is a reading of the chart: pick the angle \"that correlates with the most market pivots\", then watch its levels, and \"Do not expect the price to turn sharply at the levels the indicator generates\". There is no entry or exit in it.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| none | table, lines and labels only | impossible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal. The square and its levels are fixed once the start bar is picked: they depend only on that bar's low or high, the step and the rotations. A pivot is labelled 10 bars after it, when it is confirmed. The choice of the start, the step and the angle is the user's, made by looking at the pivots already on the chart, so a level that fits the past was chosen because it fits.\n\n**Code findings:**\n\n- **The pivots are computed only after the start bar.** `ta.pivothigh` and `ta.pivotlow` are called inside `if dateTimeReached` (lines 111–114), so their window holds only the bars since the start, and the first pivot can come from fewer than 10 bars on the left. The first low labelled is the start bar itself, 49,000. With a full 21-bar window one pivot high would differ: 70,079.99 on 2024-07-29 instead of 62,745.14 on 2024-08-08, which moves one green cell from 62,800 to 70,200.\n- **The close's cell is never marked on a closed bar.** The cell holding the close is highlighted only when `not barstate.isconfirmed` (lines 701, 721), that is on a bar still forming.\n- **The default step does not fit the market.** At 1.0 per cell and 3 rotations the square covers 48 dollars of BTC; the user has to set the step, as the tooltip of line 34 says.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | no signal |\n| levels | fixed from the start bar |\n| code findings | pivots on a partial window; close cell only while a bar forms; default step |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: over the 3,395 daily bars, and the 365 of [[range:2025-12-03T00:00Z..2026-12-02T00:00Z]], the script raised no alert and drew only a table, lines and labels (run run_42333e27). With no signal there is no basis for money figures, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 |\n| last 12 months | 0 alerts (365 bars) |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: it has none. It is a Square of Nine table with levels drawn from a date the user picks.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (table, lines and labels) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict would change only if the author published a version with an alert at bar close, for example on a close across one of the angle levels. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with an alert |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-03 and the chart ends with bar [[t:2026-12-02T00:00Z@58934.83]]. There is no rule, so there are no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a new version.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-03"
+  }
+ ]
+}

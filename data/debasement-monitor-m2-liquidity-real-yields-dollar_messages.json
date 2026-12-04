@@ -1,0 +1,31 @@
+{
+ "head": {
+  "id": "debasement-monitor-m2-liquidity-real-yields-dollar",
+  "title": "Debasement Monitor (M2, Liquidity, Real Yields, Dollar)",
+  "kind": "indicator",
+  "subcategory": "macro",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "BTCUSDT",
+  "timeframe": "1W",
+  "license": "MPL-2.0",
+  "author": "tfox2791",
+  "tvUrl": "https://www.tradingview.com/script/BtLxj1uW-Debasement-Monitor-M2-Liquidity-Real-Yields-Dollar/",
+  "cycleStart": "2026-12-01",
+  "reason": "cannot be evaluated: every alert comes from a score of US M2, Fed net liquidity, the 10-year real yield and the dollar index (ECONOMICS, FRED and TVC symbols), which the data source does not have, so the score is never computed"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on CRYPTO:BTCUSD at 1 week, an index of BTC prices; the same coin on Binance spot is BTCUSDT, shown here as its weekly bars of the last 12 months [[range:2025-12-01T00:00Z..2026-11-23T00:00Z]]. The author advises a daily chart as the reference.\n\n**What it computes.** In its own pane, the script scores from 0 to 5 how many macro drivers of the \"debasement trade\" are on:\n\n- **Five drivers:** US M2 higher than a year ago; M2 growth faster than 3 months earlier; Fed net liquidity (balance sheet minus the Treasury General Account minus reverse repo) above its 13-week average; the 10-year real yield below its 50-day average; the dollar index below its 200-day average (lines 111–118, 208–263).\n- **Response check:** gold, and separately bitcoin, \"outrunning M2\" when its 52-week change exceeds M2's year-on-year growth (lines 268–272).\n- **State:** the backdrop is ON when the score is at least 3 and gold or bitcoin outruns M2, held for 3 weekdays in a row (lines 274–281).\n- **Display:** score columns, a shaded pane while ON, triangles where it switches, a table of the drivers and the Data Window values (lines 296–372).\n\nThe alerts are six `alertcondition`s on closed bars: backdrop ON / OFF, score reached / fell below the minimum, M2 growth turned positive / negative (lines 283–290, 341–346). The author: \"It does not generate buy or sell signals and it does not predict price\", and \"The alerts are for being told when the picture changes, not for timing entries.\"\n\n**Why it cannot be evaluated.** Every input of the score is a `request.security` of a non-crypto series with `ignore_invalid_symbol = true`: `ECONOMICS:USM2` monthly, the spread `FRED:WALCL-FRED:WTREGEN-FRED:RRPONTSYD` weekly, `FRED:DFII10` and `TVC:DXY` daily, and for the response check `OANDA:XAUUSD` and `COINBASE:BTCUSD` (lines 111–118, 214, 230–240). The data source of this audit carries Binance spot candles only, so all of them are na; no driver has data and the score is never computed.\n\n**The run.** The generated Python was run on BTCUSDT 1W from 2017-08-14 to [[t:2026-11-23T00:00Z@60013.02]] (485 bars, 4.1 s). \"Debasement score (0-5)\" and every reading (M2 growth, net liquidity, real yield, dollar index, the 52-week changes) were na on every bar; \"Drivers with data (0-5)\" was 0, and none of the six events fired.\n\n**Why no substitute and no edited copy.** The signal is made of macro series; replacing them with anything on Binance would be a different indicator, and the edited copy of the method may add an entry and an exit where the author's words put them, not replace the data. The author's words name no entry or exit either (\"not for timing entries\"). So there is no rule, no trade and no money figure.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Debasement backdrop ON / OFF | 283–284, 341–342 | `alertcondition`, triangles | the backdrop changed |\n| Score reached / fell below the minimum | 285–286, 343–344 | `alertcondition` | the score changed |\n| M2 growth turned positive / negative | 289–290, 345–346 | `alertcondition` | the sign of M2 growth changed |\n| Debasement score (0-5) | 298 | plot, columns | how many drivers are on |\n| table, Data Window | 349–372 | table, plots | readings of the drivers |\n| category | indicator · macro (economic data) |  |  |\n\nThe key `macro` is new: no existing key covers a score built from economic series rather than from the chart's prices."
+  }
+ ]
+}

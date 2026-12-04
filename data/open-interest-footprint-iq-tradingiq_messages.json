@@ -1,0 +1,31 @@
+{
+ "head": {
+  "id": "open-interest-footprint-iq-tradingiq",
+  "title": "Open Interest Footprint IQ [TradingIQ]",
+  "kind": "indicator",
+  "subcategory": "volume",
+  "verdict": "UNKNOWN",
+  "iterations": 1,
+  "updated": "2026-12-03",
+  "market": "BTCUSDT",
+  "timeframe": "30m",
+  "license": "MPL-2.0",
+  "author": "Trading-IQ",
+  "tvUrl": "https://www.tradingview.com/script/lLG6gDb4-Open-Interest-Footprint-IQ-TradingIQ/",
+  "cycleStart": "2026-12-03",
+  "reason": "cannot be evaluated: the footprint and its only alert, Stacked Imbalance, are built from the 1-minute open interest of the Binance perpetual (BTCUSDT.P_OI), which the data source does not have; the generated Python stops at the first bar"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "**Cannot be evaluated: verdict UNKNOWN.** The author published the indicator on BINANCE:BTCUSDT.P at 30 minutes, a perpetual contract; the same coin on Binance spot is BTCUSDT, shown here as its 30-minute bars of the last 12 months [[range:2025-12-03T00:00Z..2026-12-02T23:30Z]].\n\n**What it computes.** A footprint of open interest drawn over each candle:\n\n- **Data:** for every chart bar the script reads the 1-minute bars inside it (the Granularity input also offers 1 second and 1 tick) with `request.security_lower_tf`, and with them the open interest of the chart's coin and its change, `request.security(req(), tf, close)` and `close - close[1]` (lines 79–80). `req()` turns the ticker BTCUSDT into `BTCUSDT.P_OI`, the open interest of the Binance USDT perpetual (lines 55–66).\n- **Four classes per minute:** the sign of the minute's price change and of its open-interest change give longs opened (up / up), shorts closed (up / down), shorts opened (down / up) and longs closed (down / down) (lines 247–258). The minute's open-interest change is spread evenly over the price levels it covered; the levels are ATR(14) × the minimum tick apart and restart each day unless Cumulative Levels is on (lines 174–188, 260–271).\n- **Boxes:** each level of the bar gets a box with the net change (δ), δ% and the four amounts, coloured by the class that dominates; a point of control and a 70% value area are marked (lines 314–395, 446–500).\n- **Imbalances:** a level whose net change is at least 80% of its total, |δ%| ≥ 80 (lines 366, 399), gets a ▌ mark; when 3 such levels follow each other in one bar the script calls `alert(\"Stacked Imbalance\", freq = alert.freq_once_per_bar_close)` (lines 427–429), and a level below 80% resets the count (lines 438–442).\n\nThe alert is the only one and its text names no side: the stacked levels can be of any of the four classes. The author: \"This can signal aggressive buying or selling pressure, potential breakout zones, or institutional absorption.\"\n\n**Why it cannot be evaluated.** Every box and every imbalance is made of the open-interest change, and the data source of this audit carries Binance spot candles only, with no open-interest series. The two `request.security` calls have no `ignore_invalid_symbol`, so the generated Python, run on BTCUSDT 30m with its 1-minute bars, stops at the first bar with \"`request.security` needs the data of BTCUSDT.P_OI on the 1 timeframe, and none was given\" (run run_83222410).\n\n**The check.** In a scratch copy that only adds `ignore_invalid_symbol = true` to both calls and counters, the last 7 days of BTCUSDT 30m [[range:2026-11-26T00:00Z..2026-12-02T23:30Z]] (336 bars holding 10,080 one-minute bars, 287 s) read open interest as na on every minute: every level's total stayed 0, δ% was na, and the copy counted 0 imbalance levels and 0 Stacked Imbalance alerts (run run_c189a2e3). At that pace a full year would take about 4 hours, with the same zero, since no minute has open interest. The last bar is [[t:2026-12-02T23:30Z@58934.83]].\n\n**Why no substitute and no edited copy.** Volume is not open interest, and the author sets the script apart from \"standard footprint charts that rely solely on volume\": a substitute would be a different indicator. The edited copy of the method may add an entry and an exit where the author's words put them; the words name no side for the alert, and any copy would still need open interest. So there is no rule, no trade and no money figure.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| Stacked Imbalance | 427–429 | `alert()`, once per bar close | 3 levels in a row with \\|δ%\\| ≥ 80 in one bar; \"aggressive buying or selling pressure\" |\n| ▌ marks | 399–437 | labels | the imbalance levels |\n| footprint boxes | 314–395 | boxes | δ, δ%, longs and shorts opened and closed per level |\n| POC and value area | 446–500 | labels, lines | the level with the most open-interest change and the 70% around it |\n| category | indicator · volume (open-interest footprint) |  |  |"
+  }
+ ]
+}

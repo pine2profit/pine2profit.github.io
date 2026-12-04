@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "byo-pattern-v1-trendoscope",
+  "title": "BYO Pattern V1 [Trendoscope]",
+  "kind": "indicator",
+  "subcategory": "patterns",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "BTCUSDT",
+  "timeframe": "5m",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "Trendoscope",
+  "tvUrl": "https://www.tradingview.com/script/e2S2v4fl-BYO-Pattern-V1-Trendoscope/",
+  "cycleStart": "2026-12-01",
+  "reason": "not tradeable: a scanner of user-defined zigzag patterns (Three Drives by default) drawn as polylines, labels and a reversal-zone box, with no plot and no alert; the author: \"It does not generate buy/sell signals\""
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 5 minutes, the same Binance spot pair, shown here on 5m over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]].\n\n**Holding time** and **frequency**: none, because the script gives no signal that an alert can watch (A2). With the default settings it drew 111 patterns in those 12 months, about 9 a month (A2).\n\n| metric | value |\n|---|---|\n| run on | 5m, BTCUSDT (the author's pair) |\n| expected hold | no tradeable signal |\n| expected signals per month | none (about 9 patterns drawn) |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script looks for a pattern of 5 or 6 zigzag pivots whose legs keep the Fibonacci ratios the user sets, and draws each one it finds:\n\n- **Zigzag:** Trendoscope's `Zigzag` library (v11) adds a pivot when a bar makes the highest high or lowest low of the last 5 bars (Length), and moves the last pivot while the swing extends; up to 50 pivots (Depth), and the same zigzag recursively on higher levels (lines 24, 66–75, 366–367).\n- **Pattern:** on every new pivot, on each level, the last 6 pivots X-A-B-C-D-E (Number of Pivots 6) give eight retracement ratios; the default, \"Three Drives\", requires XAB 0.618, ABC 1.272, BCD 0.618 and CDE 1.272, each widened by the Error Percent of 20% (0.494–0.742 and 1.018–1.526); XAD, XCD, ABE and ADE are off (lines 77–154, 177–213, 328–342).\n- **Drawing:** a valid pattern not already drawn on the same pivots is drawn as a polyline with X…E labels, dotted ratio lines with their values and, from the terminal ratio (CDE by default), a Potential Reversal Zone box three bars wide at E (lines 223–311, 313–326).\n- **Summary:** a table with the pattern's name, pivots, ratio ranges and the number identified, on the last bar (lines 353–370).\n\nThe script has no `plot`, no `alertcondition` and no `alert()`. It is published under CC BY-NC-SA 4.0 and imports Trendoscope's `Zigzag`, `utils` and `FibRatios` libraries. The author: \"This is a detection and visualization tool. It does not generate buy/sell signals or manage trades.\"\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| pattern X…E with ratios | 223–276 | polyline, lines, labels | a pattern that fits the rules |\n| Potential Reversal Zone | 277–311 | box | where the pattern's terminal ratio puts E |\n| summary table | 353–370 | table | rules and count |\n| category | indicator · patterns (custom Fibonacci zigzag patterns) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert can watch a `plot`, an `alertcondition` or an `alert()` call, and the script has none of them: the patterns, ratios and zones are drawings.\n\nThe script and the four libraries it imports (`Zigzag` v11 with `arrays` v2, `utils` v1, `FibRatios` v1) were converted and run on the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] of BTCUSDT 5m: 105,120 bars in 73 s. In a scratch copy, `plot` lines added at the end export the count and the last pattern found. With the default Three Drives rules the script drew 111 patterns, about 9 a month: 66 ending at a low and 45 at a high. Every one was drawn on the bar of its last pivot E, and the median pattern spans 2 h 15 min from X to E (70 minutes to 23 hours). The last one ends at a high of 59,458.01 on 2026-11-28 at 23:00 UTC; the chart ends with the bar [[t:2026-11-29T23:55Z@60013.02]].\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The author draws a Potential Reversal Zone and closes with \"Design it. Detect it. Trade it.\", but states that the script \"does not generate buy/sell signals\", and names no entry or exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| a pattern found | `p.valid and not patterns.checkIfPatternExist(p)` (line 334), drawn only | not possible: no `plot` or alert |\n| price in the reversal zone | a box (lines 308–311) | not possible: a drawing |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: the zigzag puts its newest pivot on the current bar and moves it while price extends the swing; a pattern is checked whenever that happens, so its E is the bar on which it is found (in the run of A2, all 111). With \"Use Real Time Bars\" on, as by default, the forming bar counts too (lines 73–75, 171).\n\nOnce drawn, a pattern stays as it was found: the duplicate check compares the pivots without E (line 320), so the same X…D with a later E is not drawn again, and nothing is removed when price moves on through the zone. There is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | E is the detection bar and can still extend; the drawing is kept |\n| code findings | pattern drawn on its last pivot; the forming bar counts by default |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal an alert can watch. With no trades there is no basis for money figures over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T23:55Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 5m |\n| signals per month | 0 tradeable (about 9 patterns drawn) |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script finds and draws patterns that fit the ratios a user sets, but it emits no alert and, in the author's words, \"does not generate buy/sell signals\". There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (polylines, labels, boxes; no plot or alert) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The patterns and their reversal zones can serve a trader who adds an entry, a stop and a target, but the script does not choose a direction an alert can carry.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a directional alert, for example when a pattern completes in its reversal zone, as a plot, an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-01 and the chart ends with bar [[t:2026-11-29T23:55Z@60013.02]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  }
+ ]
+}

@@ -1,0 +1,170 @@
+{
+ "head": {
+  "id": "mrapex-stc-heat-schaff-trend-cycle-with-hot-and-cool-zones",
+  "title": "MrApeX STC Heat - Schaff Trend Cycle with Hot and Cool Zones",
+  "kind": "indicator",
+  "subcategory": "oscillator",
+  "verdict": "UNKNOWN",
+  "main": 2906,
+  "paper": 0,
+  "paperTrades": 0,
+  "expected": [
+   0,
+   0
+  ],
+  "iterations": 1,
+  "updated": "2026-11-30",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "author": "Mr4peX",
+  "tvUrl": "https://www.tradingview.com/script/hMWtQlU1-MrApeX-STC-Heat-Schaff-Trend-Cycle-with-Hot-and-Cool-Zones/",
+  "cycleStart": "2026-11-30",
+  "percentile": 64,
+  "reason": "25 trades in 5 years on BTCUSDT 1D, too few for a verdict: +$2,906 closed (three trades +$6,733) and an open position −$2,568; 4/10 markets positive; percentile 64; a hot level of 97.5 flips the sign"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "B",
+   "title": "Signal → trade"
+  },
+  {
+   "code": "C",
+   "title": "Money"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on BINANCE:BTCUSDT at 1 day. Every number below is computed on BTCUSDT at **1D**. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] the rule closed 2 trades, in 2 years 10, in 3 years 17, in 4 years 24 and in 5 years 25: fewer than 30, so the evaluation window is the last 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], also the whole history, and the verdict is UNKNOWN (run run_33326631).\n\nThe table gives the other timeframes for reference, each over the shortest window in which it makes 30 trades (5 years at most).\n\n**Holding time.** The median trade lasts 12 days, and 80% close within 25 days; 6 of the 25 close within a week. Hold is **days to weeks**. A trade of typical length: [[trade:25]].\n\n**Frequency.** 26 entries in 60 months, at most 2 in a month; 36 months had none.\n\n| timeframe | net $ | window | entries/month | median hold |\n|---|---|---|---|---|\n| 1h | −$3,405 (107 trades, 1 open) | 1 year | 8.92 | 12 bars · 12 h |\n| 4h | +$2,310 (51 trades) | 2 years | 2.12 | 15 bars · 2.5 days |\n| 1D (author) | +$2,906 (25 trades, fewer than 30, 1 open) | 5 years | 0.42 | 12 bars · 12 days |\n| 1W | +$7,319 (4 trades, fewer than 30) | 5 years | 0.07 | 33.5 bars · 33.5 weeks |\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's market and timeframe) |\n| evaluation window | the last 5 years: 25 closed trades and 1 open (2 closed in the last 12 months) |\n| expected hold | 12 days median, 25 days p80 → days to weeks |\n| expected signals per month | 0.4 entries |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script draws Doug Schaff's Trend Cycle in its own pane:\n\n- **Cycle:** the MACD line of EMA 23 and EMA 50 of the close, put through two stochastic steps over 12 bars, each smoothed by a factor of 0.5, giving a line from 0 to 100 (lines 7–11, 32–41).\n- **Turns:** \"leaves cool\" when the cycle crosses up through 25, \"leaves hot\" when it crosses down through 75 (lines 13–14, 44–45).\n- **Trend filter:** on by default; a turn counts \"with trend\" when the close is above EMA 100 for a cool turn and below it for a hot turn (lines 15–16, 43, 46–49).\n- **Display:** the line in four colours, the hot and cool zones shaded, triangles for with-trend turns and grey circles for the others (lines 18–27, 51–63).\n\nThe alerts are four `alertcondition`s: \"leaves cool (with trend)\", \"leaves hot (with trend)\", and the same two turns with the trend filter ignored (lines 65–68).\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| leaves cool (with trend) | 44, 48, 60, 65 | triangle, `alertcondition` | the cycle rises out of the bottom zone in an uptrend |\n| leaves hot (with trend) | 45, 49, 61, 66 | triangle, `alertcondition` | the cycle falls out of the top zone in a downtrend |\n| leaves cool / hot (any) | 44–45, 62–63, 67–68 | circles, `alertcondition` | the same turns, any trend |\n| STC line, zones | 54–59 | plot, backgrounds | where the cycle is |\n| category | indicator · oscillator (cycle) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "The turns are crossings of the cycle on the closed bar, so they are final at the close of the daily bar; the alert is set Once Per Bar Close.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] \"leaves cool (with trend)\" fired 32 times and \"leaves hot\" 52 times; 26 cool turns came on a flat position and became trades.\n\nExample, [[trade:7]]:\n\n- **Signal:** the cycle was at 3.12 on 2023-10-15. On 2023-10-16, [[t:2023-10-16T00:00Z@28500.78]], it rose to 25.35 while the close, 28,500.78, was above EMA 100 at 27,356.98: \"leaves cool (with trend)\".\n- **Exit:** the cycle stood at 100 on 2023-11-12 and fell to 50 on 2023-11-13: \"leaves hot\". The close was 36,462.93.\n- **Result:** bought at the next open, 28,500.77, sold at the open of 2023-11-14, 36,462.93: +$2,764.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| entry | `buyTurn` (lines 44, 48, 65) | \"STC Heat: leaves cool (with trend)\", Once Per Bar Close |\n| exit | `leaveHot` (lines 45, 68) | \"STC Heat: leaves hot (any)\", Once Per Bar Close |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "The rule was run on 200 histories of BTCUSDT 1D, each cut at a different bar of the 5 years. Its trades up to each cut were compared with the full run: 3,001 trade comparisons, 0 differences (run run_e33f2cd6).\n\nThe cool turns on flat bars and the hot turns were exported through `plot` lines added to a scratch copy of the rule: 9,761 signal comparisons, 0 differences. For example, the history cut at [[t:2025-09-06T00:00Z@110188]] holds the same signals and trades as the full run.\n\nIn the code everything is computed on the chart's own closed bars; there is no `request.security`.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | 0% |\n| delay to final value | 0 bars: final at the 1D close |\n| code findings | none: the chart's own closed bars |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "On BTCUSDT 1D the rule entered 26 times in the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]]: 25 trades are closed and one is open since 2026-11-05. In the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] it entered 3 times (run run_33326631).\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D (the author's market) |\n| signals per month | 0.4 entries |\n| last 12 months | 2 closed trades and 1 open |\n| whole history | 25 closed trades in 5 years |"
+  },
+  {
+   "code": "B1",
+   "title": "What is the simplest honest trade rule for this signal?",
+   "md": "**Main rule:** buy at the next open on \"STC Heat: leaves cool (with trend)\", and sell at the next open on \"STC Heat: leaves hot (any)\", the opposite turn of the cycle. The with-trend hot turn needs the close below EMA 100; a long bought in an uptrend would often wait months for it, so the exit uses the same turn without the filter, which the script offers as its own alert.\n\n**Long only:** the account is a spot account.\n\nThe rule is the author's code with the declaration changed to `strategy()` and the orders added at the end. Its trades are the markers on the chart, for example [[trade:7]].\n\n| metric | value |\n|---|---|\n| rule | long on a with-trend cool turn, out on a hot turn |\n| entry | leaves cool (with trend) on a closed 1D bar → next bar's open |\n| exit | leaves hot (any) on a closed 1D bar → next bar's open |\n| direction | long only |"
+  },
+  {
+   "code": "B2",
+   "title": "Which costs are included?",
+   "md": "The cost class is crypto spot, taker. Each side pays:\n\n- commission 0.10%;\n- half the spread, 0.01%;\n- slippage 0.02%.\n\nThat is 0.13% per side, $13 on entry and $13 on exit at $10,000 notional. The backtest engine charges it as a 0.13% commission on every fill.\n\nOver the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] costs came to −$655 on 25 trades (run run_33326631). Before costs the rule made $3,560. The median trade moved 5.5%, so $26 is a small part of a typical move.\n\n| metric | value |\n|---|---|\n| class | crypto spot, taker |\n| commission | 0.10% per side |\n| spread/2 | 0.01% per side |\n| slippage | 0.02% per side |\n| total per trade | −$26 at $10,000 notional |\n| costs over 5 years | −$655 (25 trades) |"
+  },
+  {
+   "code": "B3",
+   "title": "What position size?",
+   "md": "Each trade is a fixed $10,000 notional, with no leverage, no compounding and at most one position at a time. All 26 entries were $10,000 (run run_33326631). The rule has no stop, so the variant that risks $100 per trade does not apply.\n\n| metric | value |\n|---|---|\n| size | $10,000 notional per trade |\n| max simultaneous positions | 1 |\n| $100-risk variant | not applicable: no stop |"
+  },
+  {
+   "code": "C1",
+   "title": "How much did the rule make or lose on the author's market and timeframe over the whole history?",
+   "md": "The window grew to 5 years, so the whole history is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], on BTCUSDT 1D. Over it the rule closed 25 trades for +$2,906 after costs (run run_33326631); before costs it made $3,560.\n\n- **Best trade:** [[trade:7]], 2023-10-17 → 2023-11-14, entry 28,500.77, exit 36,462.93, +$2,764.\n- **Worst trade:** [[trade:18]], 2025-02-21 → 2025-04-07, entry 98,305.01, exit 78,430.00, −$2,045.\n\nThe maximum drawdown on closed trades was $2,405. Buy & hold over the same 5 years made $387 (57,776.25 → 60,013.02). The position bought on 2026-11-05 at 80,504.01 is not in these figures; at the last close it is −$2,568.\n\n| metric | value |\n|---|---|\n| net $ | +$2,906 |\n| trades | 25 |\n| average trade | +$116 |\n| winners | 40% |\n| max drawdown | $2,405 |\n| period | 2021-11-30 → 2026-11-30 |"
+  },
+  {
+   "code": "C2",
+   "title": "The same for the evaluation window: the last 5 years",
+   "md": "The evaluation window is the same 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]]: 25 closed trades, +$2,906 (run run_33326631). The parameters are the script's defaults; nothing was fitted on these bars.\n\n10 trades won +$11,960 and 15 lost $9,055. Three trades in 2023 and 2024 made $6,733: [[trade:7]], [[trade:10]] (+$1,690) and [[trade:15]] (+$2,278). By year of exit: 2022 −$1,288, 2023 +$3,420, 2024 +$2,551, 2025 −$1,648, 2026 −$129. The open position, bought at 80,504 on 2026-11-05 when the cycle left the cool zone, has waited through BTC's fall to 60,013 without a hot turn.\n\n| metric | 5 years | last 12 months |\n|---|---|---|\n| net $ (closed) | +$2,906 | −$129 |\n| trades | 25 | 2 |\n| average trade | +$116 | −$65 |\n| winners | 40% | 50% |\n| max drawdown | $2,405 | $241 |\n| open position at the last close | −$2,568 | −$2,568 |"
+  },
+  {
+   "code": "C3",
+   "title": "The same on 10 other markets of the same class, over the evaluation window",
+   "md": "The data source carries crypto spot only, so the ten other markets are the fixed crypto list, and BTCUSDT, the author's market, is the main one. Each was run on 1D with the same rule code and the same costs, over the same 5 years as the window [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] of C2, with 9 months of warm-up (run run_e1360f5a).\n\n4 of the 10 markets are positive after costs, on closed trades. The results range from −$9,862 (ADA) to +$10,351 (SOL).\n\n| market | net $ 5y | trades |\n|---|---|---|\n| ETHUSDT | +$6,047 | 22 |\n| SOLUSDT | +$10,351 | 22 |\n| BNBUSDT | −$1,512 | 23 |\n| XRPUSDT | −$2,050 | 20 |\n| ADAUSDT | −$9,862 | 14 |\n| DOGEUSDT | −$7,124 | 14 |\n| AVAXUSDT | +$6,837 | 17 |\n| LINKUSDT | +$5,630 | 21 |\n| LTCUSDT | −$2,000 | 22 |\n| DOTUSDT | −$3,646 | 15 |"
+  },
+  {
+   "code": "C4",
+   "title": "Is it better than chance?",
+   "md": "The rule was compared with 1,000 runs that enter at random over the window [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] (run run_bed5ea73):\n\n- **Entries:** on flat bars, with probability p = 26 / 1,386 flat bars = 0.0188 per bar.\n- **Exit:** the same hot turn at the next open, as in the rule.\n- **Trades:** 23.3 closed per random run on average, against the rule's 25.\n\nThe exit does not depend on the entry, so the 1,000 runs replay the hot turns of one run of the script; the replay reproduces the rule's 25 trades to the cent. The rule's +$2,906 is above 636 of the 1,000 random runs: percentile 64. The random median is +$1,187, and the middle 90% of random runs lies between −$5,966 and +$9,253; 587 of the 1,000 runs are positive. With 25 trades the comparison says little. Buy & hold on $10,000 over the same 5 years made $387.\n\n| metric | value |\n|---|---|\n| rule | +$2,906 |\n| random median | +$1,187 |\n| rule percentile | 64 |\n| buy & hold | +$387 |"
+  },
+  {
+   "code": "C5",
+   "title": "What is it like to sit through?",
+   "md": "Over the 60 months 13 were losing, 9 positive and 38 had no closed trade (run run_33326631). The worst was 2025-04, −$2,045 [[range:2025-04-01T00:00Z..2025-04-30T00:00Z]], with [[trade:18]], bought near 98,000 in February 2025 and held through the fall to 78,000; the best 2023-11, +$2,764, with [[trade:7]].\n\nThe closed-trade peak, +$5,260, came on 2024-11-26; the drawdown has run 734 days since, and with the open position the account stands $4,922 below that peak. The longest losing streak was 4 trades. 25 of the 55 six-month spans were positive.\n\n| metric | value |\n|---|---|\n| losing months | 13 of 60 |\n| worst month | 2025-04 −$2,045 |\n| losing streak | 4 trades |\n| longest drawdown | 734 days (still running) |"
+  },
+  {
+   "code": "C6",
+   "title": "What breaks it?",
+   "md": "The table gives the 5-year net of closed trades on BTCUSDT 1D over [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] under changed conditions, with the number of trades in brackets (run run_78758262). \"Sign kept\" means the result stays positive.\n\n- **Inputs:** the seven numeric inputs of the cycle, the levels and the trend EMA were moved by −30% and +30% (integers rounded, within each input's limits), one at a time and all together; the trend filter was also turned off.\n- **2-bar delay:** recomputed from the replay of C4, every fill one bar later, with the order size fixed at the signal bar's close. The same formula without the shift gives +$2,905.60, PyneCore's figure.\n\nThe sign flips with hot level 75 → 97.5: the exit then waits for the cycle to fall from almost 100, which on most trades never comes before the next drop. Without the trend filter the rule makes 50 trades and +$6,942.\n\n| variant | net $ (trades) | sign kept |\n|---|---|---|\n| base | +$2,906 (25) | — |\n| costs ×2 | +$2,251 (25) | yes |\n| fast length 23 → 16 | +$4,483 (29) | yes |\n| fast length 23 → 30 | +$6,051 (22) | yes |\n| slow length 50 → 35 | +$4,083 (29) | yes |\n| slow length 50 → 65 | +$5,590 (24) | yes |\n| cycle length 12 → 8 | +$3,558 (24) | yes |\n| cycle length 12 → 16 | +$9,697 (21) | yes |\n| smoothing factor 0.5 → 0.35 | +$8,862 (22) | yes |\n| smoothing factor 0.5 → 0.65 | +$2,160 (26) | yes |\n| hot level 75 → 52.5 | +$774 (25) | yes |\n| hot level 75 → 97.5 | −$1,097 (19) | no |\n| cool level 25 → 17.5 | +$3,048 (25) | yes |\n| cool level 25 → 32.5 | +$3,539 (26) | yes |\n| trend EMA 100 → 70 | +$2,962 (25) | yes |\n| trend EMA 100 → 130 | +$5,516 (25) | yes |\n| all inputs −30% | +$2,804 (28) | yes |\n| all inputs +30% | +$7,212 (18) | yes |\n| Trend filter off | +$6,942 (50) | yes |\n| 2-bar execution delay | +$3,629 (25) | yes |"
+  },
+  {
+   "code": "C7",
+   "title": "The main number",
+   "md": "Had the alerts of this rule been placed for the last 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] and executed at the next bar's open with $26 of costs per trade, a $10,000 account would now hold **$10,338**: +$2,906 on 25 closed trades and −$2,568 on the position bought on 2026-11-05 at 80,504.01, valued at the last close of 60,013.02 less the exit cost (run run_33326631).\n\n| metric | value |\n|---|---|\n| account | $10,338 |\n| change | +$338 |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**UNKNOWN.** The rule made 25 trades in 5 years on BTCUSDT 1D, short of the 30 a verdict needs. What there is made $2,906 on closed trades, and the position open now has lost almost as much, $2,568. 4 of the 10 other markets are positive, the result sits at percentile 64 against random entries with the same exit, and a hot level of 97.5 turns it negative.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| C2 > 0 | yes (+$2,906) |\n| C3 ≥ 6/10 | 4/10 |\n| C4 ≥ 95 | 64 |\n| C7 > $10,000 | yes ($10,338) |\n| C6 no sign flip | no (hot level 75 → 97.5) |\n| trades in 5 years ≥ 30 | 25 |"
+  },
+  {
+   "code": "D2",
+   "title": "How much",
+   "md": "By calendar month over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]] the middle of the distribution is $0 to $0: 38 of 60 months had no closed trade (run run_33326631). The 25 trades averaged +$116.\n\nAt percentile 64 against random entries with the same exit (random median +$1,187), the cool turn shows no edge over entering at random.\n\n| metric | value |\n|---|---|\n| expected per month | $0 … $0 |\n| evidence of an edge | none (percentile 64, 25 trades) |"
+  },
+  {
+   "code": "D3",
+   "title": "Under what conditions does it stop working?",
+   "md": "The 5-year result is +$3,560 before costs and +$2,906 after $655 of costs (run run_33326631).\n\n- **A falling market:** with no stop a long waits for the cycle to reach 75 and turn; in February–April 2025 that cost $2,045, and the open trade of November 2026 is −$2,568.\n- **Other markets:** BNB, XRP, ADA, DOGE, LTC and DOT lose (C3).\n- **Other timeframes:** 1h −$3,405 on 107 trades in 12 months; 4h +$2,310 on 51 in 2 years; 1W +$7,319 on 4 in 5 years (A0).\n\n| metric | value |\n|---|---|\n| flips the sign | hot level 75 → 97.5 |\n| negative markets | 6 of 10 |\n| result before costs, 5 years | +$3,560 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No. The cycle's cool turn in an uptrend caught some good swings in 2023 and 2024, but it trades a few times a year, the gains and losses nearly cancel, and the trade open now is deep in loss.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "The verdict stays UNKNOWN until the rule has 30 trades in a 5-year window; at about five trades a year that can happen within a year or two, so the follow-up records each new trade, beginning with the exit of the open one.\n\n**Becomes NO:** at 30 or more trades in the 5-year window, any check of D1 fails.\n\n**Becomes YES:** at 30 or more trades, all checks of D1 pass, including the 95th percentile.\n\n| metric | value |\n|---|---|\n| condition for NO | ≥ 30 trades in 5 years and a D1 check fails |\n| condition for YES | ≥ 30 trades in 5 years and all D1 checks pass |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-11-30 and the history ends with bar [[t:2026-11-29T00:00Z@60013.02]], so there are no new bars yet.\n\nOne position is open: [[trade:26]], bought on 2026-11-05 at 80,504.01 after a with-trend cool turn; at the last close, 60,013.02, it is −$2,568. It closes at the next hot turn. The paper journal starts empty.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | yes, −$2,568 at the last close |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "Since 2026-11-30: 0 trades, $0. The main number C7 is $10,338 over the 5 years [[range:2021-11-30T00:00Z..2026-11-29T00:00Z]], from 25 closed trades and the open one. There is nothing to compare it with yet.\n\n| metric | value |\n|---|---|\n| paper result | $0 |\n| trades | 0 |\n| C7 per month | +$6 |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. It stays UNKNOWN until 30 trades accumulate in the 5-year window.\n\n| metric | value |\n|---|---|\n| verdict | UNKNOWN |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-11-30"
+  }
+ ]
+}

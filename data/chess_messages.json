@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "chess",
+  "title": "Chess",
+  "kind": "indicator",
+  "subcategory": "game",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-01",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "MPL-2.0",
+  "author": "SimpleCryptoLife",
+  "tvUrl": "https://www.tradingview.com/script/HmMDG0mr-Chess/",
+  "cycleStart": "2026-12-01",
+  "reason": "not tradeable: a game of chess against the computer drawn in a table; it never reads a price and has no plot or alert"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the indicator on COINBASE:BTCUSD at 1 day. The same coin on Binance spot is BTCUSDT, shown here on 1D over the last 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]]; the author says any timeframe and any market will do.\n\n**Holding time** and **frequency**: none, because the script gives no signal that an alert can watch (A2).\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's BTCUSD on Binance spot) |\n| expected hold | no tradeable signal |\n| expected signals per month | none |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script is a game of chess against the computer, played in a table in its own pane:\n\n- **Your moves:** typed into the Moves input in coordinate notation (`e2e4`, `e7e8q`); Play as White or Black, Thinking Deep or Quick, Replies Random or Deterministic, Trash Talk on or off (lines 46–92).\n- **The engine:** four libraries of the author, `Public_Library_ChessCore` (the rules, including castling, en passant and threefold repetition), `ChessAI` (a ten-rule move ladder with a look-ahead), `ChessBook` (an opening book) and `ChessTalk` (the computer's jokes) (lines 7–10).\n- **Computing on the chart:** the script uses the chart's past bars as steps of its calculation: one bar to parse the moves, one bar per half-move to replay them, then bars for the look-ahead and for each rule of the ladder (lines 252–600, `calc_bars_count = 1000`). It reads no price, volume or time of the bars, only their number (line 429) and `timenow` to vary the replies (line 422).\n- **Display:** the board, the captured pieces and a status line such as \"Add my move d7d5 to the Moves input field\", drawn on the last bar (lines 603–642, 645–786).\n\nThe script has no `plot`, no `alertcondition` and no `alert()`. The source is under the Mozilla Public License 2.0. The key `game` is new: none of the existing categories describes a script unrelated to the market.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| board, pieces, last moves | 645–786 | table | the game |\n| status line with the computer's move | 603–642, 692–696 | table cell | the computer's reply |\n| category | indicator · game (chess) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None. A TradingView alert can watch a `plot`, an `alertcondition` or an `alert()` call, and the script has none of them; nothing it computes depends on the price.\n\nThe script and its four libraries were converted and run on the last 1,000 daily bars of BTCUSDT, the chart ending with the bar [[t:2026-11-29T00:00Z@60013.02]]. With no moves entered the status reads \"White to move – type moves like e2e4 in the settings\"; with `e2e4` entered the computer answers \"Add my move c7c5 to the Moves input field\". The converter turns one call, `Core.newStartingPosition()` (line 274), into a name that does not exist, so the run used a scratch copy with that call restored; the published conversion keeps the converter's output.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The author describes a game and nothing about trading, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| the computer's move | a table cell on the last bar | not possible: no `plot` or alert, and not related to the market |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: the game is replayed from the Moves input on every load, over the chart's past bars, and the board is drawn on the last bar. With Replies set to Random, the reply to the same position can change on a reload, because it is seeded with `timenow` (lines 422–423); Deterministic gives the same reply every time.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no signal |\n| delay to final value | the reply is shown on the last bar after the replay |\n| code findings | `timenow` seeds the Random replies; prices are never read |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal an alert can watch. With no trades there is no basis for money figures over the 12 months [[range:2025-11-30T00:00Z..2026-11-29T00:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 tradeable |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts: it is a game of chess. It never reads a price, emits no alert and names no side. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (a chess board in a table) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The script is for playing chess on a chart.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version that reads the market and gives a buy or sell signal as a plot, an `alertcondition` or an `alert()` at bar close. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-01 and the chart ends with bar [[t:2026-11-29T00:00Z@60013.02]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-01"
+  }
+ ]
+}

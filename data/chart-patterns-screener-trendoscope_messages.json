@@ -1,0 +1,96 @@
+{
+ "head": {
+  "id": "chart-patterns-screener-trendoscope",
+  "title": "Chart Patterns Screener [Trendoscope]",
+  "kind": "indicator",
+  "subcategory": "patterns",
+  "usable": false,
+  "verdict": "NO",
+  "iterations": 1,
+  "updated": "2026-12-02",
+  "market": "BTCUSDT",
+  "timeframe": "1D",
+  "license": "CC BY-NC-SA 4.0",
+  "author": "Trendoscope",
+  "tvUrl": "https://www.tradingview.com/script/a7a6yS0y-Chart-Patterns-Screener-Trendoscope/",
+  "cycleStart": "2026-12-02",
+  "reason": "not tradeable: a pine-screener script that counts channels, wedges and triangles found in the last 20 bars; its alert says only \"New Pattern Alert\" and the counts exist on the last bar only"
+ },
+ "groups": [
+  {
+   "code": "A",
+   "title": "What it is"
+  },
+  {
+   "code": "D",
+   "title": "Verdict"
+  },
+  {
+   "code": "E",
+   "title": "Iterations"
+  }
+ ],
+ "messages": [
+  {
+   "code": "A0",
+   "title": "How to run it: timeframe, holding time, signal frequency",
+   "md": "**Timeframe.** The author published the script on BINANCE:BTCUSDT at 1 day, the same Binance spot pair, shown here on 1D over the last 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]]. The script is built for TradingView's Pine Screener, which runs it on a watchlist, not on a chart.\n\n**Holding time** and **frequency**: none, because the script gives no signal with a side that an alert can carry (A2).\n\n| metric | value |\n|---|---|\n| run on | 1D, BTCUSDT (the author's pair) |\n| expected hold | no tradeable signal |\n| expected signals per month | none with a side; \"New Pattern Alert\" about once a month |"
+  },
+  {
+   "code": "A1",
+   "title": "What does the script compute and which signals does it emit?",
+   "md": "The script finds chart patterns and reports how many were formed recently, so that a screener can list the symbols that have them:\n\n- **Patterns:** on a zigzag of length 8 and depth 55 (up to four zigzags can be switched on), each new pivot tests the last 5 pivots for two trend lines within a 20% error: ascending, descending or ranging channels, rising or falling wedges, and converging, diverging, ascending or descending triangles, expanding or contracting; this is done by Trendoscope's `basechartpatterns` and `abstractchartpatterns` libraries on `ZigzagLite` (lines 24–30, 35–242, 252–301).\n- **Screen:** on the last bar the patterns whose last pivot lies within the last 20 bars (Fixed) are drawn and counted by type, and the counts are plotted to the data window for the screener's columns (lines 308–345).\n- **Alert:** `alert('New Pattern Alert')` whenever a valid pattern is found (line 270).\n- **Note:** a table in the middle of the chart says \"The script is built to be used with pine-screener and not as indicator on chart\" (lines 347–352). The script computes only the last 500 bars (`calc_bars_count = 500`).\n\nThe source is under CC BY-NC-SA 4.0. The description names no entry, exit, buy or sell.\n\n| output | line | type | role the author intends |\n|---|---|---|---|\n| New Pattern Alert | 270 | `alert()` | a pattern was found, of any type |\n| Current Patterns and 23 counts by type | 321–345 | `plot` (data window) | the screener's columns |\n| patterns of the last 20 bars | 308–319 | lines, labels | the patterns drawn |\n| category | indicator · patterns (chart pattern screener) |  |  |"
+  },
+  {
+   "code": "A2",
+   "title": "Which signal is known at bar close and can be placed in an alert?",
+   "md": "None with a side. The alert's text is only \"New Pattern Alert\", the same for a rising wedge and a falling one, and the counts that name the pattern type are computed on the last bar only, so on every earlier bar they are 0 and an alert on them could not have fired in the past.\n\nThe script and the six libraries it imports (`utils` v6, `ohlc` v3, `LineWrapper` v2, `ZigzagLite` v4 with `arrays` v2, `abstractchartpatterns` v10, `basechartpatterns` v9) were converted with pine2pyne. The converted script does not run: the converter renames the `color` and `xloc` fields of `LineWrapper`'s `Line` but not their uses in the other libraries, and turns the library method `push(pattern, maxItems)` (line 269) into the built-in `array.push`. A scratch copy with those three calls corrected ran on BTCUSDT 1D: as declared, it computed the last 500 bars, from 2025-07-20, and found 16 patterns, 14 of them in the 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]]: 5 ascending, 3 descending and 3 ranging channels, 1 expanding ascending triangle, 1 contracting rising wedge and 1 contracting descending triangle. On the last bar, [[t:2026-12-01T00:00Z@59696.32]], the screen holds one: an expanding ascending triangle.\n\n**The edited copy.** Section 6 allows adding an entry where the author's own words put one. The description names no entry or exit, so nothing was added.\n\n| signal | Pine condition | how to set the alert |\n|---|---|---|\n| New Pattern Alert | `valid` (lines 266–270) | possible, but it has no side |\n| a pattern of a given type | `counts.get(k)` on the last bar (lines 308–345) | not on history: 0 before the last bar |\n| a buy or a sell | none in the code | not possible |"
+  },
+  {
+   "code": "A3",
+   "title": "Does the tradeable signal repaint?",
+   "md": "There is no tradeable signal, so the comparison of cut histories was not run. From the code: with \"Repaint\" on, as by default, the scan also runs on the forming bar (lines 72, 301); the zigzag's last pivot moves until it is confirmed, and the screen keeps only the patterns of the last 20 bars, so a pattern drops out of the counts as the bars pass.\n\n| metric | value |\n|---|---|\n| signals changed after the fact | not measurable: no tradeable signal |\n| delay to final value | the counts are rebuilt on the last bar |\n| code findings | the forming bar is scanned by default; counts exist on the last bar only |"
+  },
+  {
+   "code": "A4",
+   "title": "How often does the tradeable signal fire?",
+   "md": "Never: the script has no signal with a side. With no trades there is no basis for money figures over the 12 months [[range:2025-12-02T00:00Z..2026-12-01T00:00Z]] or any other window, so blocks B and C are not written.\n\n| metric | value |\n|---|---|\n| market / timeframe | BTCUSDT 1D |\n| signals per month | 0 tradeable (\"New Pattern Alert\" about once a month) |\n| last 12 months | 0 trades |\n| whole history | 0 trades |"
+  },
+  {
+   "code": "D1",
+   "title": "Can money be made on this?",
+   "md": "**NO**, not through its alerts. The script lists chart patterns for a screener; its alert names no pattern and no side, and the per-type counts exist only on the last bar. There is no buy or sell to test.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| tradeable signal | none (an alert without a side; counts on the last bar only) |\n| C2 > 0 | not computed |\n| C3 ≥ 6/10 | not computed |\n| C4 ≥ 95 | not computed |\n| C7 > $10,000 | not computed |\n| C6 no sign flip | not computed |\n| trades in 12m ≥ 30 | 0 |"
+  },
+  {
+   "code": "D4",
+   "title": "Would the agent put its own $10,000 on this for 6 months?",
+   "md": "No: there is no rule to put money on. The screen can point a trader to symbols with a fresh pattern, but the script does not choose a direction.\n\n| metric | value |\n|---|---|\n| bet | no |"
+  },
+  {
+   "code": "D5",
+   "title": "What must happen in the forward test for the verdict to change?",
+   "md": "There is no paper journal, because there is no rule. The verdict changes only if the author publishes a version with a directional alert, for example on the break of a pattern's trend line, as an `alertcondition` or an `alert()` at bar close. That version would then get a full first iteration with blocks B and C. The weekly follow-up checks the published version.\n\n| metric | value |\n|---|---|\n| condition for a new audit | a published version with a directional alert final at bar close |\n| paper journal | none |"
+  },
+  {
+   "code": "E1",
+   "title": "What happened since the previous iteration?",
+   "md": "This is the first iteration: the cycle starts at 2026-12-02 and the chart ends with bar [[t:2026-12-01T00:00Z@59696.32]]. There is no rule, so no trades and no open position.\n\n| metric | value |\n|---|---|\n| new bars | 0 |\n| trades this iteration | 0 |\n| open position | no |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E2",
+   "title": "Paper result since the first iteration on $10,000",
+   "md": "None: without a tradeable signal there is no paper journal.\n\n| metric | value |\n|---|---|\n| paper result | none |\n| trades | 0 |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  },
+  {
+   "code": "E3",
+   "title": "Did the verdict change?",
+   "md": "No. The next follow-up, in 7 days, checks whether the author has published a version with a directional signal.\n\n| metric | value |\n|---|---|\n| verdict | NO |\n| changed | no |",
+   "iteration": 1,
+   "date": "2026-12-02"
+  }
+ ]
+}
